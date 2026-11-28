@@ -1,0 +1,12 @@
+abstract final class NotificationConstants {
+  static const String channelId = 'azkar_reminders';
+  static const String storageKey = 'active_notifications';
+
+  static const String keyId = 'id';
+  static const String keyOwner = 'owner';
+  static const String keyTitle = 'title';
+  static const String keyBody = 'body';
+  static const String keyHour = 'hour';
+  static const String keyMinute = 'minute';
+  static const String keyWeekdays = 'weekdays';
+}

@@ -1,0 +1,85 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:permission_handler/permission_handler.dart' as ph;
+import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/services/notifications/app_notification.dart'
+    show AppNotification, notificationPlatformId;
+import 'package:sana/core/services/notifications/notification_constants.dart';
+import 'package:sana/core/services/notifications/notification_platform.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+class LocalNotificationPlatform implements NotificationPlatform {
+  LocalNotificationPlatform(this._plugin);
+
+  final FlutterLocalNotificationsPlugin _plugin;
+
+  // Initialize
+  @override
+  Future<void> initialize() async {
+    tzdata.initializeTimeZones();
+    final timezone = await FlutterTimezone.getLocalTimezone();
+    tz.setLocalLocation(tz.getLocation(timezone.identifier));
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      ),
+    );
+  }
+
+  // Notification permission
+  @override
+  Future<bool> requestNotificationPermission() async =>
+      (await ph.Permission.notification.request()).isGranted;
+
+  // Exact alarm permission
+  @override
+  Future<bool> canScheduleExactNotifications() async =>
+      await _android.canScheduleExactNotifications() ?? false;
+
+  // Requests exact alarm permission
+  @override
+  Future<void> requestExactAlarmsPermission() =>
+      _android.requestExactAlarmsPermission();
+
+  // Zoned schedule
+  @override
+  Future<void> zonedSchedule(
+    AppNotification notification,
+    DateTime scheduledAt,
+    bool exact,
+  ) =>
+      _plugin.zonedSchedule(
+        id: notification.platformId,
+        title: notification.title,
+        body: notification.body,
+        scheduledDate: tz.TZDateTime.from(scheduledAt, tz.local),
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            NotificationConstants.channelId,
+            AppStrings.notificationChannelName,
+            channelDescription: AppStrings.notificationChannelDescription,
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority,
+          ),
+        ),
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: notification.owner,
+      );
+
+  // Notification settings
+  @override
+  Future<void> openNotificationSettings() => ph.openAppSettings();
+
+  // Cancel
+  @override
+  Future<void> cancel(String id) =>
+      _plugin.cancel(id: notificationPlatformId(id));
+
+  // Android plugin
+  AndroidFlutterLocalNotificationsPlugin get _android =>
+      _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>()!;
+}

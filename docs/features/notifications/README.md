@@ -1,7 +1,8 @@
 # Notifications
 
-> **Last reviewed:** 2026-11-28
-> **Status:** In development
+> **Last reviewed:** 2026-11-29
+> **Status:** Stable
+> **Approved:** Confirmed in production by the developer on 2026-11-29 after testing on `SM A226B`.
 
 ## Purpose & Scope
 
@@ -56,10 +57,10 @@
 
 ### D-006: 30-reminder total budget
 - **Decision:** Cap active reminders at 30 across the app; each feature spec defines its own share.
-- **Reason:** Leaves room for prayer times, Quran memorization and Azkar while staying far below the 500-alarm limit reported on Samsung devices. [Inferred]
+- **Reason:** Developer-approved on 2026-11-29; leaves room for prayer times, Quran memorization and Azkar while staying far below the 500-alarm limit reported on Samsung devices. [Confirmed]
 - **Rejected alternatives:** No cap, or a much smaller single-digit cap.
 - **Date:** 2026-11-28
-- **Status:** Unconfirmed
+- **Status:** Active
 
 ### D-007: Battery optimization guidance in settings
 - **Decision:** Guide the user into the system settings screen to disable battery optimization with clear steps, rather than only showing a tip.
@@ -68,8 +69,14 @@
 - **Date:** 2026-11-28
 - **Status:** Active
 
-## Tech Debt / Incomplete
+## Verification
 
-- No notification service code has been written yet.
-- Azkar defines its own budget: five categories with one reminder each per day. Other consumers define theirs when implemented.
-- No screenshots have been captured for the permission states.
+- Unit and widget tests cover the model, budget, service, store and every notification state view.
+- Scroll tests confirm no unnecessary scrolling at `320×640` and `400×900`, including at text scale 1.5, in line with `docs/ui/05_scroll.md`.
+- Integration tests cover scheduling, cancellation and rescheduling on a real device (`SM A226B`).
+
+## Notes
+
+- Azkar defines its own budget: five categories with one reminder each per day. Other consumers define theirs when wired in their own turns.
+- No screenshots were captured for the shared service; screenshot work belongs to the consuming features.
+- Exact alarm permission is declared for Android 14+; the Play Console declaration remains a manual developer step.

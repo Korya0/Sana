@@ -180,6 +180,32 @@ class AppStrings {
   static String remainingCountOfTotal(int remaining, int total) =>
       'متبقي $remaining من $total';
 
+  // Notifications
+  static const String notificationChannelName = 'التنبيهات';
+  static const String notificationChannelDescription = 'تذكيرات التطبيق';
+  static const String notificationPermissionTitle = 'نحتاج إلى إذن الإشعارات';
+  static const String notificationPermissionStep = 'اضغط «السماح» عند ظهور الطلب';
+  static const String notificationAllow = 'السماح بالإشعارات';
+  static const String exactAlarmTitle = 'السماح بالتنبيهات الدقيقة';
+  static const String exactAlarmMessage =
+      'افتح «الأذونات» ثم اسمح للتطبيق بضبط المنبهات والتذكيرات.';
+  static const String batteryOptimizationTitle = 'لضمان وصول التنبيهات في وقتها';
+  static const String batteryOptimizationStep =
+      'اختر «عدم تحسين البطارية» ثم ارجع إلى التطبيق.';
+  static const String batteryOptimizationAction = 'فتح إعدادات البطارية';
+  static const String notificationPermissionError = 'تعذّر طلب إذن الإشعارات';
+  static const String notificationScheduleError = 'تعذّر جدولة التنبيه';
+  static const String notificationDeniedTitle = 'تم رفض إذن الإشعارات';
+  static const String notificationDeniedStep1 = 'اضغط «فتح الإعدادات» أولًا.';
+  static const String notificationDeniedStep2 =
+      'اختر «الأذونات» من صفحة التطبيق.';
+  static const String notificationDeniedStep3 =
+      'ابحث عن «الإشعارات» واضغط عليه.';
+  static const String notificationDeniedStep4 =
+      'اختر «السماح» ثم ارجع إلى التطبيق.';
+  static const String notificationOpenSettings = 'فتح إعدادات الإشعارات';
+  static const String exactAlarmAction = 'فتح إعدادات التنبيهات الدقيقة';
+
   // States
   static const String errorWidgetTitle = 'عذرًا، حدث خطأ';
   static const String tryAgain = 'حاول مرة أخرى';
