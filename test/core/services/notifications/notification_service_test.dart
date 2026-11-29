@@ -16,6 +16,9 @@ class _FakePlatform implements NotificationPlatform {
   Future<void> initialize() async {}
 
   @override
+  Future<bool> hasNotificationPermission() async => true;
+
+  @override
   Future<bool> requestNotificationPermission() async => true;
 
   @override

@@ -25,6 +25,7 @@ class AppIcons {
   static const IconData add = SolarIconsBold.addCircle;
   static const IconData list = SolarIconsBold.list;
   static const IconData play = SolarIconsBold.play;
+  static const IconData reminder = SolarIconsBold.bell;
   static const IconData edit = SolarIconsOutline.pen;
   static const IconData personAdd = SolarIconsBold.userPlus;
   static const IconData fontSize = SolarIconsBold.text;

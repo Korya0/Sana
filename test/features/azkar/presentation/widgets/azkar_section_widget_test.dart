@@ -3,14 +3,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/notifications/app_notification.dart';
+import 'package:sana/core/services/notifications/notification_platform.dart';
+import 'package:sana/core/services/notifications/notification_service.dart';
+import 'package:sana/core/services/notifications/notification_store.dart';
 import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/core/widgets/cards/app_section_card.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
+import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_tasbeeh_settings_entity.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
+import 'package:sana/features/azkar/domain/repositories/azkar_reminder_repository.dart';
 import 'package:sana/features/azkar/domain/repositories/azkar_repository.dart';
 import 'package:sana/features/azkar/domain/repositories/custom_category_repository.dart';
 import 'package:sana/features/azkar/domain/repositories/azkar_tasbeeh_settings_repository.dart';
@@ -21,6 +29,7 @@ import 'package:sana/features/azkar/domain/use_cases/get_azkar_tasbeeh_settings_
 import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settings_use_case.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
+import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_section_widget.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_skeleton.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_category_card.dart';
@@ -30,6 +39,20 @@ import '../../../../helpers/scroll_assertions.dart';
 
 void main() {
   group('AzkarSectionWidget', () {
+    setUp(() {
+      sl.registerLazySingleton<AzkarRemindersCubit>(
+        () => AzkarRemindersCubit(
+          repository: _StubReminderRepository(),
+          notificationService: NotificationService(
+            platform: _StubNotificationPlatform(),
+            store: _StubNotificationStore(),
+            logger: const AppLogger(),
+          ),
+        ),
+      );
+    });
+
+    tearDown(() async => sl.reset());
     testWidgets('shows the skeleton before the first load', (tester) async {
       await _pump(tester, _cubit(categories: const []));
 
@@ -252,4 +275,60 @@ class _FakeCustomCategoryRepository implements CustomCategoryRepository {
   Future<Result<void>> saveCustomCategory(
     CustomCategoryEntity category,
   ) async => const Result.success(null);
+}
+
+
+class _StubReminderRepository implements AzkarReminderRepository {
+  @override
+  Result<List<AzkarReminderEntity>> load() => const Success([]);
+
+  @override
+  Future<Result<void>> save(AzkarReminderEntity reminder) async =>
+      const Success(null);
+
+  @override
+  Future<Result<void>> delete(String notificationId) async =>
+      const Success(null);
+
+  @override
+  Future<Result<void>> deleteByCategory(String categoryId) async =>
+      const Success(null);
+}
+
+class _StubNotificationPlatform implements NotificationPlatform {
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<bool> hasNotificationPermission() async => true;
+
+  @override
+  Future<bool> requestNotificationPermission() async => true;
+
+  @override
+  Future<bool> canScheduleExactNotifications() async => true;
+
+  @override
+  Future<void> requestExactAlarmsPermission() async {}
+
+  @override
+  Future<void> openNotificationSettings() async {}
+
+  @override
+  Future<void> cancel(String id) async {}
+
+  @override
+  Future<void> zonedSchedule(
+    AppNotification notification,
+    DateTime scheduledAt,
+    bool exact,
+  ) async {}
+}
+
+class _StubNotificationStore implements NotificationStore {
+  @override
+  List<AppNotification> load() => const [];
+
+  @override
+  Future<void> save(List<AppNotification> notifications) async {}
 }

@@ -16,6 +16,7 @@ class AppNotification {
     required this.hour,
     required this.minute,
     required this.weekdays,
+    this.payload,
   });
 
   final String id;
@@ -25,6 +26,7 @@ class AppNotification {
   final int hour;
   final int minute;
   final Set<int> weekdays;
+  final String? payload;
 
   // Stable numeric id for the platform notification channel
   int get platformId => notificationPlatformId(id);

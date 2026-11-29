@@ -305,8 +305,6 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                           children: [
                             Row(
                               children: [
-                                // Both sides shrink before the row can
-                                // overflow; the texts already ellipsize.
                                 Flexible(
                                   fit: FlexFit.loose,
                                   child: AppTextButton(
@@ -316,34 +314,26 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                                         _openZikrFormBottomSheet(),
                                   ),
                                 ),
-                                const Spacer(),
-                                Flexible(
-                                  fit: FlexFit.loose,
-                                  child: ConstrainedBox(
-                                    constraints: BoxConstraints(
-                                      maxWidth: AppSize.w88 * 2,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          AppIcons.info,
-                                          size: AppSize.icon16,
-                                          color: context.color.iconSecondary,
+                                AppGap.w(AppSize.p8),
+                                Expanded(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      Icon(
+                                        AppIcons.info,
+                                        size: AppSize.icon16,
+                                        color: context.color.iconSecondary,
+                                      ),
+                                      AppGap.w(AppSize.p4),
+                                      Flexible(
+                                        child: Text(
+                                          AppStrings.reorderZikrHint,
+                                          textAlign: TextAlign.start,
+                                          style: AppTextStyles
+                                              .font12W500Secondary(context),
                                         ),
-                                        AppGap.w(AppSize.p4),
-                                        Expanded(
-                                          child: Text(
-                                            AppStrings.reorderZikrHint,
-                                            maxLines: AppConstants.maxOneLine,
-                                            overflow: TextOverflow.ellipsis,
-                                            textAlign: TextAlign.start,
-                                            style: AppTextStyles
-                                                .font12W500Secondary(context),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],

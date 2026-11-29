@@ -19,6 +19,14 @@
 - Guide the user through disabling battery optimization for the app in system settings, with clear steps and a button that opens the settings screen.
 - Restore schedules on app start and after `BOOT_COMPLETED`.
 - Use the phone's default notification sound and a dedicated channel; never ship a sound file for notifications.
+- Register a tap handler per feature with `NotificationNavigation.register(owner, handler)` using the `owner:target` payload format.
+
+## Notification Navigation (Deep-link)
+
+- **Payload format:** `<owner>:<target>` (separated by `NotificationConstants.payloadSeparator`). For example, Azkar reminders use `azkar:<categoryId>`.
+- **Registration:** Each consuming feature registers a `NotificationTargetHandler` via `NotificationNavigation.register(owner, handler)` during initialization (e.g. `AzkarNotificationNavigation.register()`).
+- **Warm-start & Cold-start:** `NotificationNavigation.handle(payload, ...)` stores `pendingPayload` and, when `navigate: true`, dispatches to the registered handler after the first frame (`addPostFrameCallback`). If the app was launched from a terminated state (`navigate: false`), `NotificationNavigation.consumePending(router: ...)` dispatches `pendingPayload` once the UI and router are ready.
+- **Azkar target flow:** `AzkarNotificationNavigation._openCategory` navigates to `AppRoutes.adhkarView` first so the shell tab is underneath, then pushes `AppRoutes.zikrListView` for `categoryId` (whose title is resolved from built-in categories or custom storage when `extra` is absent).
 
 ## Decisions
 

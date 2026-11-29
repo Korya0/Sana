@@ -106,6 +106,20 @@ class AppStrings {
       'هل تريد استعادة الأذكار الأصلية وحذف التعديلات؟';
   static String azkarCountLabel(int count) => 'عدد الأذكار: $count';
 
+  // Azkar reminders
+  static const String azkarReminder = 'التذكير';
+  static const String azkarReminderTime = 'وقت التذكير';
+  static const String azkarReminderSelectTime = 'اختر الوقت';
+  static const String azkarReminderDays = 'أيام التكرار';
+  static String azkarReminderBody(String category) => 'تذكير $category';
+  static const String azkarReminderLimitReached =
+      'يمكنك إضافة تذكير لخمسة أقسام كحد أقصى';
+  static const String azkarReminderLoadError = 'تعذّر تحميل التذكيرات';
+  static const String azkarReminderSaveError = 'تعذّر حفظ التذكير';
+  static const String azkarReminderDeleteError = 'تعذّر حذف التذكير';
+  static const String azkarReminderCategoryDeleteError =
+      'تعذّر حذف تذكيرات القسم';
+
   // Reading settings
   static const String azkarTasbeehSettingsTitle = 'إعدادات القراءة';
   static const String fontSize = 'حجم الخط';
@@ -156,6 +170,26 @@ class AppStrings {
 
   // Counters
   static String counterValue(int value) => '$value';
+
+  // Weekdays
+  static const String daySaturday = 'السبت';
+  static const String daySunday = 'الأحد';
+  static const String dayMonday = 'الاثنين';
+  static const String dayTuesday = 'الثلاثاء';
+  static const String dayWednesday = 'الأربعاء';
+  static const String dayThursday = 'الخميس';
+  static const String dayFriday = 'الجمعة';
+
+  static String weekdayLabel(int weekday) => switch (weekday) {
+        1 => dayMonday,
+        2 => dayTuesday,
+        3 => dayWednesday,
+        4 => dayThursday,
+        5 => dayFriday,
+        6 => daySaturday,
+        7 => daySunday,
+        _ => dayMonday,
+      };
 
   // Fields
   static const String requiredField = 'حقل مطلوب';

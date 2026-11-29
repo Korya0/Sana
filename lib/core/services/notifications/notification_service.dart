@@ -20,6 +20,10 @@ class NotificationService {
   // Initialize
   Future<void> initialize() => platform.initialize();
 
+  // Notification permission status
+  Future<bool> hasNotificationPermission() =>
+      platform.hasNotificationPermission();
+
   // Notification permission
   Future<Result<bool>> requestNotificationPermission() async {
     try {

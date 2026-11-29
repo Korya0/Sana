@@ -124,6 +124,41 @@ void main() {
     expect(tapped, isTrue);
   });
 
+  for (final size in <Size>[
+    const Size(320, 640),
+    const Size(400, 900),
+  ]) {
+    testWidgets('permission state does not scroll in a sheet at $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _pump(NotificationStateView.permission(onAllow: () {})),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byType(SingleChildScrollView),
+        findsNothing,
+        reason: 'small permission state must not add a scroller inside a sheet',
+      );
+      for (final position in find.byType(Scrollable).evaluate().map(
+            (element) => (element.widget as Scrollable).controller?.position,
+          )) {
+        if (position != null) {
+          expect(
+            position.extentAfter,
+            0.0,
+            reason: 'small permission state must not scroll inside a sheet',
+          );
+        }
+      }
+    });
+  }
+
   final states = <String, Widget Function(VoidCallback)>{
     'permission': (callback) =>
         NotificationStateView.permission(onAllow: callback),

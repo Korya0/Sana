@@ -4,6 +4,9 @@ abstract interface class NotificationPlatform {
   // Initialize
   Future<void> initialize();
 
+  // Notification permission status
+  Future<bool> hasNotificationPermission();
+
   // Notification permission
   Future<bool> requestNotificationPermission();
 

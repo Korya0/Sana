@@ -144,13 +144,79 @@ void main() {
     expect(result, isNull);
     expect(find.byType(AzkarCategoryActionsBottomSheet), findsNothing);
   });
+
+  for (final categoryId in const [
+    'morning',
+    'evening',
+    'waking_up',
+    'sleep',
+    'custom_1',
+  ]) {
+    testWidgets('shows reminder action for $categoryId', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          isCustom: categoryId.startsWith('custom_'),
+          categoryId: categoryId,
+        ),
+      );
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.azkarReminder), findsOneWidget);
+    });
+  }
+
+  testWidgets('hides reminder action for other built-in categories', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(isCustom: false, categoryId: 'after_prayer'));
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.azkarReminder), findsNothing);
+  });
+
+  testWidgets('disables reminder action when canOpenReminder is false', (
+    tester,
+  ) async {
+    AzkarCategoryAction? result;
+    await tester.pumpWidget(
+      _app(
+        isCustom: false,
+        categoryId: 'morning',
+        canOpenReminder: false,
+        onResult: (value) => result = value,
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    final tile = tester.widget<OptionTile>(
+      find.ancestor(
+        of: find.text(AppStrings.azkarReminder),
+        matching: find.byType(OptionTile),
+      ),
+    );
+    expect(tile.onPressed, isNull);
+
+    await tester.tap(find.text(AppStrings.azkarReminder));
+    await tester.pumpAndSettle();
+
+    expect(result, isNull);
+    expect(find.byType(AzkarCategoryActionsBottomSheet), findsOneWidget);
+  });
 }
 
 Widget _app({
   bool isCustom = true,
   bool canRestore = false,
+  bool canOpenReminder = true,
   bool showAzkarTasbeehSettings = false,
   AzkarTasbeehSettingsCubit? settingsCubit,
+  String categoryId = '',
   void Function(AzkarCategoryAction?)? onResult,
 }) => MaterialApp(
   theme: AppTheme.light,
@@ -168,8 +234,10 @@ Widget _app({
               child: AzkarCategoryActionsBottomSheet(
                 isCustom: isCustom,
                 canRestore: canRestore,
+                canOpenReminder: canOpenReminder,
                 showAzkarTasbeehSettings: showAzkarTasbeehSettings,
                 azkarTasbeehSettingsCubit: settingsCubit,
+                categoryId: categoryId,
               ),
             );
             onResult?.call(result);

@@ -7,6 +7,7 @@ import 'package:sana/core/utils/app_validators.dart';
 import 'package:sana/features/azkar/domain/extensions/custom_category_id_extension.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
+import 'package:sana/features/azkar/domain/repositories/azkar_reminder_cleaner.dart';
 import 'package:sana/features/azkar/domain/use_cases/delete_custom_category_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_azkar_categories_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_custom_categories_use_case.dart';
@@ -20,6 +21,7 @@ class CustomAzkarCubit extends Cubit<CustomAzkarState> {
     required SaveCustomCategoryUseCase saveCustomCategoryUseCase,
     required DeleteCustomCategoryUseCase deleteCustomCategoryUseCase,
     required GetAzkarCategoriesUseCase getAzkarCategoriesUseCase,
+    this.reminderCleaner,
   }) : _getCustomCategoriesUseCase = getCustomCategoriesUseCase,
        _saveCustomCategoryUseCase = saveCustomCategoryUseCase,
        _deleteCustomCategoryUseCase = deleteCustomCategoryUseCase,
@@ -30,6 +32,7 @@ class CustomAzkarCubit extends Cubit<CustomAzkarState> {
   final SaveCustomCategoryUseCase _saveCustomCategoryUseCase;
   final DeleteCustomCategoryUseCase _deleteCustomCategoryUseCase;
   final GetAzkarCategoriesUseCase _getCategoriesUseCase;
+  final AzkarReminderCleaner? reminderCleaner;
 
   // Loads categories
   Future<void> loadCustomCategories() =>
@@ -147,6 +150,7 @@ class CustomAzkarCubit extends Cubit<CustomAzkarState> {
 
     switch (result) {
       case Success():
+        await reminderCleaner?.deleteByCategory(id);
         await _refreshCategories(showLoading: false, emitError: false);
       case FailureResult():
         // The caller shows the failure; keep the loaded list visible.

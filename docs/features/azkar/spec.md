@@ -185,7 +185,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 ## Part 6: Reminders (added 2026-11-28)
 
 ### Scope
-- [ ] The user can add a reminder to any azkar category, including built-in categories such as morning and sleep azkar and custom categories.
+- [ ] The user can add a reminder to any custom azkar category and to the four built-in daily categories: morning (`morning`), evening (`evening`), waking up (`waking_up`), and sleep (`sleep`); other built-in categories do not show the reminder option.
 - [ ] The user can set the reminder time and choose which days it repeats.
 - [ ] The user can edit or remove an existing reminder.
 - [ ] Deleting an azkar category cancels all reminders attached to it.
@@ -193,9 +193,9 @@ Let users browse and read azkar with a simple counter, create and manage their o
 ### System behavior
 - [ ] The app asks for notification and exact alarm permissions using the shared flow in `docs/features/notifications/spec.md`.
 - [ ] Reminders follow the shared scheduling and presentation rules in `docs/features/notifications/spec.md`.
-- [ ] At most five azkar categories can have reminders, whether built-in or custom, chosen by the user.
-- [ ] Each category has at most one reminder per day.
-- [ ] The user chooses whether a reminder repeats every day or only on selected days.
+- [ ] At most five eligible azkar categories can have reminders, whether custom or from the four eligible built-in categories, chosen freely by the user.
+- [ ] Each eligible category has at most one reminder schedule (one time across the selected weekdays).
+- [ ] The user selects which days of the week a reminder repeats on (from Saturday to Friday; selecting all seven repeats every day).
 - [ ] The app follows the battery-optimization guidance in `docs/features/notifications/spec.md`.
 
 ---
@@ -211,9 +211,9 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 ---
 
-## Planned phase: shared notification service
+## Shared notification service integration
 
-Not implemented yet. This phase is defined in `docs/features/notifications/spec.md`.
+Azkar reminders are wired to the shared `NotificationService` defined in `docs/features/notifications/spec.md`.
 
 - [ ] Azkar reminders are built on the shared notification service instead of a feature-owned notification implementation.
 - [ ] Azkar does not define its own permission, scheduling or presentation rules for notifications.

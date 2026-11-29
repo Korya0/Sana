@@ -2,9 +2,11 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/theme/colors/colors_light.dart';
 import 'package:sana/core/services/notifications/app_notification.dart'
     show AppNotification, notificationPlatformId;
 import 'package:sana/core/services/notifications/notification_constants.dart';
+import 'package:sana/core/services/notifications/notification_navigation.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -22,10 +24,26 @@ class LocalNotificationPlatform implements NotificationPlatform {
     tz.setLocalLocation(tz.getLocation(timezone.identifier));
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('@drawable/ic_notification'),
       ),
+      onDidReceiveNotificationResponse: (response) =>
+          NotificationNavigation.handle(response.payload),
     );
+
+    // A tap that launched a terminated app is not delivered to the callback.
+    final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+    if (launchDetails?.didNotificationLaunchApp ?? false) {
+      NotificationNavigation.handle(
+        launchDetails?.notificationResponse?.payload,
+        navigate: false,
+      );
+    }
   }
+
+  // Notification permission status
+  @override
+  Future<bool> hasNotificationPermission() async =>
+      (await ph.Permission.notification.status).isGranted;
 
   // Notification permission
   @override
@@ -61,12 +79,16 @@ class LocalNotificationPlatform implements NotificationPlatform {
             channelDescription: AppStrings.notificationChannelDescription,
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
+            color: ColorsLight.primary,
+            largeIcon: DrawableResourceAndroidBitmap(
+              '@drawable/ic_launcher_foreground',
+            ),
           ),
         ),
         androidScheduleMode: exact
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle,
-        payload: notification.owner,
+        payload: notification.payload ?? notification.owner,
       );
 
   // Notification settings

@@ -16,6 +16,8 @@ class AppSheetHeader extends StatelessWidget {
     this.isNested = false,
     this.onSave,
     this.isSaveEnabled = true,
+    this.onDelete,
+    this.isDeleteEnabled = true,
     this.isSaving = false,
   });
 
@@ -24,6 +26,8 @@ class AppSheetHeader extends StatelessWidget {
   final bool isNested;
   final VoidCallback? onSave;
   final bool isSaveEnabled;
+  final VoidCallback? onDelete;
+  final bool isDeleteEnabled;
   final bool isSaving;
 
   @override
@@ -53,6 +57,14 @@ class AppSheetHeader extends StatelessWidget {
         AppTextButton(
           label: AppStrings.save,
           onPressed: isSaving || !isSaveEnabled ? null : onSave,
+        ),
+
+      // Delete
+      if (onDelete != null)
+        AppTextButton(
+          label: AppStrings.delete,
+          textStyle: AppTextStyles.font14W700Error(context),
+          onPressed: isSaving || !isDeleteEnabled ? null : onDelete,
         ),
     ],
   );
