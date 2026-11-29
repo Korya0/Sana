@@ -2,7 +2,7 @@
 
 | Feature | Status | README | Spec |
 | --- | --- | --- | --- |
-| Azkar | In development | [README](azkar/README.md) | [Spec](azkar/spec.md) |
+| Azkar | Stable | [README](azkar/README.md) | [Spec](azkar/spec.md) |
 | Qibla | Stable | [README](qibla/README.md) | [Spec](qibla/spec.md) |
 | Quran | In development | [README](quran/README.md) | [Spec](quran/spec.md) |
 | Notifications | Stable | [README](notifications/README.md) | [Spec](notifications/spec.md) |
