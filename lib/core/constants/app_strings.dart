@@ -14,6 +14,8 @@ class AppStrings {
   // Quran
   static const String quranInitError = 'تعذّر تجهيز المصحف';
   static const String quranContinueReading = 'أكمل قراءة';
+  static const String quranContinueShort = 'أكمل';
+  static const String quranQuickActions = 'أدوات سريعة';
   static const String quranIndex = 'الفهرس';
   static const String quranSearch = 'البحث';
   static const String quranBookmarks = 'الفواصل';
