@@ -13,7 +13,7 @@
 - `lib/features/quran/presentation/views/quran_home_view.dart`
 - `lib/features/quran/presentation/views/quran_view.dart`
 - `lib/core/constants/app_strings.dart`
-- `assets/svgs/quran_back_arrow.svg`
+- `lib/core/theme/icons/app_icons.dart`
 
 ## Architecture & Flow
 
@@ -24,12 +24,13 @@ flowchart LR
   Reader -->|Back button| Landing
 ```
 
-The reader remains the existing `QuranView`; the landing page is the Quran branch's initial route and pushes the reader as a child route. The app bottom navigation is hidden while the reader route is active.
+The reader remains the existing `QuranView`; the landing page is the Quran branch's initial route and pushes the reader as a child route. The app bottom navigation is hidden while the reader route is active. The landing card's list, search, and bookmark shortcuts pass a requested tab to the reader.
 
 ## Edge Cases & Limitations
 - **Reader initialization:** Opening the reader retains the existing QuranCubit initialization and error/retry flow; this navigation change does not add preloading.
 - **Back button customization:** The library retains its app bar layout and back action; the app supplies a matching SVG through `QuranTopBarStyle`.
 - **Theme tinting:** The library applies its current theme color to the back SVG, so one shared asset is used for light and dark themes.
+- **Shortcut tab selection:** The package does not expose a public menu-opening or initial-tab API. The app locates the rendered menu button and three-tab controller; this depends on the package toolbar's widget order and tab count. It shows an error if either cannot be found.
 - **Last-read position:** The app does not show or manage last-read details. Existing library behavior remains unchanged.
 
 ## Screenshots

@@ -24,6 +24,8 @@ class AppIcons {
   static const IconData dropdown = SolarIconsBold.altArrowDown;
   static const IconData add = SolarIconsBold.addCircle;
   static const IconData list = SolarIconsBold.list;
+  static const IconData search = SolarIconsBold.magnifier;
+  static const IconData bookmark = SolarIconsBold.bookmark;
   static const IconData play = SolarIconsBold.play;
   static const IconData reminder = SolarIconsBold.bell;
   static const IconData edit = SolarIconsOutline.pen;

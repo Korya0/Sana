@@ -14,6 +14,8 @@ Let users open the existing Quran library from the Quran tab using a continue-re
 ### Quran tab
 - [ ] The Quran tab shows a card with an «أكمل قراءة» text button.
 - [ ] Tapping «أكمل قراءة» opens the existing Quran library screen.
+- [ ] The Quran tab provides list, search, and bookmark shortcuts using the app icon system.
+- [ ] Tapping each shortcut opens the Quran reader and selects its matching library bottom-sheet tab.
 
 ### Reader navigation
 - [ ] The Quran library app bar shows a back button that returns to the Quran tab.

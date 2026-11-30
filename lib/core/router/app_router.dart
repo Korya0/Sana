@@ -8,6 +8,7 @@ import 'package:sana/core/widgets/navigation/main_view.dart';
 import 'package:sana/core/widgets/views/app_error_view.dart';
 import 'package:sana/core/widgets/views/settings_view.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
+import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
 import 'package:sana/features/quran/presentation/views/quran_home_view.dart';
 import 'package:sana/features/quran/presentation/views/quran_view.dart';
 
@@ -45,11 +46,10 @@ abstract final class AppRouter {
 
       // Main shell
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            MainView(
-              navigationShell: navigationShell,
-              isQuranReader: state.uri.path == AppRoutes.quranReaderView,
-            ),
+        builder: (context, state, navigationShell) => MainView(
+          navigationShell: navigationShell,
+          isQuranReader: state.uri.path == AppRoutes.quranReaderView,
+        ),
         branches: [
           // Home tab
           StatefulShellBranch(
@@ -76,7 +76,14 @@ abstract final class AppRouter {
                   GoRoute(
                     path: 'reader',
                     name: AppRoutes.quranReaderView,
-                    builder: (context, state) => const QuranView(),
+                    builder: (context, state) {
+                      final shortcut = state.extra;
+                      return QuranView(
+                        initialShortcut: shortcut is QuranLibraryShortcut
+                            ? shortcut
+                            : null,
+                      );
+                    },
                   ),
                 ],
               ),
