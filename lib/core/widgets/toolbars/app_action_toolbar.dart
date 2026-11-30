@@ -38,14 +38,6 @@ class AppActionToolbar extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.color.secondaryScaffoldBackgroundColor,
           borderRadius: BorderRadius.circular(AppSize.r16),
-          boxShadow: [
-            BoxShadow(
-              color: context.color.dividerColor.withValues(alpha: 0.8),
-              blurRadius: AppSize.p12,
-              spreadRadius: AppSize.p2,
-              offset: Offset(0, AppSize.p4),
-            ),
-          ],
         ),
         child: Container(
           margin: EdgeInsets.all(AppSize.p4),
