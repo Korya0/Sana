@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/utils/context_extension.dart';
-import 'package:sana/features/qibla/presentation/widgets/qibla_state_content.dart';
+import 'package:sana/core/widgets/views/app_permission_state.dart';
 
 import 'widget_test_harness.dart';
 
-Widget _content(List<String> points) => QiblaStateContent(
+Widget _content(List<String> points) => AppPermissionState(
   icon: Icons.info,
   iconColor: Colors.amber,
   title: AppStrings.qiblaPermissionTitle,
   points: points,
   buttonLabel: AppStrings.qiblaAllow,
-  onButtonPressed: () {},
+  onPressed: () {},
+  isEmbedded: true,
 );
 
 void main() {
@@ -34,7 +35,7 @@ void main() {
           (widget.decoration! as BoxDecoration).shape == BoxShape.circle,
     );
     expect(dots, findsNWidgets(points.length));
-    final context = tester.element(find.byType(QiblaStateContent));
+    final context = tester.element(find.byType(AppPermissionState));
     for (final dot in dots.evaluate()) {
       final decoration = (dot.widget as Container).decoration! as BoxDecoration;
       expect(decoration.color, context.color.textSecondary);

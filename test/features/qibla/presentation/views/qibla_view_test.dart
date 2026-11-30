@@ -21,7 +21,7 @@ import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
 import 'package:sana/features/qibla/presentation/widgets/loading_skeleton.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
-import 'package:sana/features/qibla/presentation/widgets/qibla_state_content.dart';
+import 'package:sana/core/widgets/views/app_permission_state.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart'
     as compass_widget;
@@ -218,13 +218,14 @@ void main() {
           const SliverAppBar(title: Text('Qibla')),
           SliverFillRemaining(
             hasScrollBody: false,
-            child: QiblaStateContent(
+            child: AppPermissionState(
               icon: Icons.location_on,
               iconColor: Colors.green,
               title: 'Long instructions',
               points: List<String>.generate(40, (i) => 'Instruction $i'),
               buttonLabel: 'Allow',
-              onButtonPressed: () {},
+              onPressed: () {},
+              isEmbedded: true,
             ),
           ),
         ],

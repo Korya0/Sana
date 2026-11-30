@@ -20,10 +20,12 @@ import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart'
 import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_state.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
+import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/common/counter_increment_result.dart';
 import 'package:sana/features/azkar/presentation/utils/azkar_settings_flow.dart';
 import 'package:sana/features/azkar/presentation/utils/haptic_feedback.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/reading_settings_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/volume_counter_binding.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_content.dart';
@@ -251,11 +253,16 @@ class _ZikrListViewState extends State<ZikrListView> {
     final state = context.read<AzkarCubit>().state;
     if (state is! AzkarLoaded) return;
 
+    final canOpenReminder = (sl<AzkarRemindersCubit>()..load())
+        .canOpenReminderFor(widget.categoryKey);
     final action = await AppBottomSheet.show<AzkarCategoryAction>(
       context: context,
       child: AzkarCategoryActionsBottomSheet(
         isCustom: state.isCustom,
         canRestore: state.isModified,
+        canOpenReminder: canOpenReminder,
+        categoryId: widget.categoryKey,
+        categoryName: widget.categoryTitle,
       ),
     );
 
@@ -270,7 +277,25 @@ class _ZikrListViewState extends State<ZikrListView> {
         await _handleRestoreCategory(context);
       case AzkarCategoryAction.delete:
         await _handleDeleteCustomCategory(context);
+      case AzkarCategoryAction.reminder:
+        await _openReminders(context);
     }
+  }
+
+  Future<void> _openReminders(BuildContext context) async {
+    final goBack = await AppBottomSheet.show<bool>(
+      context: context,
+      child: BlocProvider<AzkarRemindersCubit>.value(
+        value: sl<AzkarRemindersCubit>(),
+        child: AzkarReminderFormSheet(
+          categoryId: widget.categoryKey,
+          categoryName: widget.categoryTitle,
+          showBackButton: true,
+        ),
+      ),
+    );
+    if (goBack != true || !context.mounted) return;
+    await _handleCategoryActions(context);
   }
 
   Future<void> _openAzkarTasbeehSettings(BuildContext context) =>
@@ -379,7 +404,7 @@ class _ZikrListViewState extends State<ZikrListView> {
                 if (!mounted || !context.mounted) return;
                 final route = ModalRoute.of(context);
                 if (route != null && !route.isCurrent) return;
-                Navigator.of(context).pop();
+                context.popOnce();
               });
             },
             child: PopScope(

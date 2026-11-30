@@ -8,8 +8,40 @@ class AppStrings {
   // Navigation
   static const String homeTab = 'الرئيسية';
   static const String adhkarTab = 'الأذكار';
-  static const String quranTab = 'القرآن';
   static const String settingsTab = 'الإعدادات';
+
+  // Quran
+  static const String quranInitError = 'تعذّر تجهيز المصحف';
+  static const String quranStartReading = 'ابدأ قراءة';
+  static const String quranReadingTitle = 'قراءة القرآن';
+  static const String quranIndex = 'الفهرس';
+  static const String quranSearch = 'البحث';
+  static const String quranBookmarks = 'الفواصل';
+  static const String quranAudio = 'صوت';
+  static const String quranTafsir = 'تفسير';
+  static const String quranCopy = 'نسخ';
+  static const String quranTasmeeEnabled = 'تسميع مفعل';
+  static const String quranTasmeeDisabled = 'تسميع معطل';
+  static const String quranAutoScrollEnabled = 'التمرير مفعل';
+  static const String quranAutoScrollDisabled = 'التمرير معطل';
+  static const String quranFonts = 'الخطوط';
+  static const String microphonePermissionTitle = 'نحتاج إلى إذن الميكروفون';
+  static const String microphonePermissionStep =
+      'اسمح باستخدام الميكروفون لتشغيل وضع التسميع وتقييم التلاوة.';
+  static const String microphoneAllow = 'السماح بالميكروفون';
+  static const String microphoneDeniedTitle = 'تم رفض إذن الميكروفون';
+  static const String microphoneDeniedStep1 = 'اضغط «فتح الإعدادات» أولًا.';
+  static const String microphoneDeniedStep2 =
+      'اختر «الأذونات» من صفحة التطبيق.';
+  static const String microphoneDeniedStep3 =
+      'ابحث عن «الميكروفون» واضغط عليه.';
+  static const String microphoneDeniedStep4 =
+      'اختر «السماح» ثم ارجع إلى التطبيق.';
+  static const String microphoneOpenSettings = 'فتح إعدادات الميكروفون';
+  static const String microphonePermissionError =
+      'تعذّر التحقق من إذن الميكروفون أو طلبه';
+  static const String microphoneSettingsError =
+      'تعذّر فتح إعدادات إذن الميكروفون';
   static const String generalAppearance = 'المظهر العام';
   static const String themeSystem = 'نظام';
   static const String themeLight = 'فاتح';
@@ -55,7 +87,6 @@ class AppStrings {
   static const String customZikr = 'ذكر مخصص';
   static const String customAzkar = 'الأذكار المخصصة';
   static const String noCustomAzkarYet = 'لا توجد أذكار مخصصة بعد';
-  static const String startFirstZikr = 'ابدأ بإنشاء أول ذكر لإدارته';
   static const String addCustomAzkar = 'إنشاء أذكار';
   static const String manageCustomAzkar = 'إدارة الأذكار';
   static const String editAzkar = 'تعديل الأذكار';
@@ -72,9 +103,7 @@ class AppStrings {
   static const String addZikr = 'إضافة ذكر';
   static const String reorderZikrHint = 'اضغط مطولاً لإعادة الترتيب';
   static const String editZikr = 'تعديل الذكر';
-  static const String editCustomZikr = 'تعديل ذكر مخصص';
   static const String deleteZikr = 'حذف الذكر';
-  static const String deleteCustomZikrDialogTitle = 'حذف الذكر المخصص';
   static const String deleteCustomAzkarDialogTitle = 'حذف الأذكار';
   static const String deleteCustomAzkarDialogMessage =
       'هل تريد حذف هذه الأذكار نهائيًا؟';
@@ -103,6 +132,20 @@ class AppStrings {
       'هل تريد استعادة الأذكار الأصلية وحذف التعديلات؟';
   static String azkarCountLabel(int count) => 'عدد الأذكار: $count';
 
+  // Azkar reminders
+  static const String azkarReminder = 'التذكير';
+  static const String azkarReminderTime = 'وقت التذكير';
+  static const String azkarReminderSelectTime = 'اختر الوقت';
+  static const String azkarReminderDays = 'أيام التكرار';
+  static String azkarReminderBody(String category) => 'تذكير $category';
+  static const String azkarReminderLimitReached =
+      'يمكنك إضافة تذكير لخمسة أقسام كحد أقصى';
+  static const String azkarReminderLoadError = 'تعذّر تحميل التذكيرات';
+  static const String azkarReminderSaveError = 'تعذّر حفظ التذكير';
+  static const String azkarReminderDeleteError = 'تعذّر حذف التذكير';
+  static const String azkarReminderCategoryDeleteError =
+      'تعذّر حذف تذكيرات القسم';
+
   // Reading settings
   static const String azkarTasbeehSettingsTitle = 'إعدادات القراءة';
   static const String fontSize = 'حجم الخط';
@@ -117,23 +160,14 @@ class AppStrings {
 
   // Tasbeeh
   static const String tasbeehTitle = 'السبحة';
-  static const String chooseTasbeehToStart = 'اختر سبحة للبدء';
   static const String chooseOrAddCustomTasbeeh = 'السبحة المخصصة';
-  static const String tasbeehPresetSubhan =
-      'سبحان الله وبحمده، سبحان الله العظيم';
   static const String tasbeehPresetIstighfar = 'أستغفر الله';
   static const String tasbeehPresetAlhamdulillah = 'الحمد للّه';
   static const String tasbeehPresetSubhanAllah = 'سبحان الله';
-  static const List<String> tasbeehPresets = [
-    tasbeehPresetSubhan,
-    tasbeehPresetIstighfar,
-  ];
   static const String allTasbeeh = 'كل السبح';
   static const String tasbeehListTitle = 'قائمة السبح';
   static const String chooseTasbeeh = 'اضغط لاختيار السبحة';
-  static const String continueTasbeeh = 'متابعة';
   static const String continueCounting = 'متابعة التسبيح';
-  static const String customTasbeeh = 'سبحة مخصصة';
   static const String addTasbeeh = 'إنشاء سبحة';
   static const String editTasbeeh = 'تعديل السبحة';
   static const String deleteTasbeeh = 'حذف السبحة';
@@ -149,10 +183,29 @@ class AppStrings {
   static const String tasbeehLoadError = 'تعذّر تحميل السبح';
   static const String tasbeehSaveError = 'تعذّر حفظ السبحة';
   static const String tasbeehDeleteError = 'تعذّر حذف السبحة';
-  static const String tasbeehOptions = 'خيارات السبحة';
 
   // Counters
   static String counterValue(int value) => '$value';
+
+  // Weekdays
+  static const String daySaturday = 'السبت';
+  static const String daySunday = 'الأحد';
+  static const String dayMonday = 'الاثنين';
+  static const String dayTuesday = 'الثلاثاء';
+  static const String dayWednesday = 'الأربعاء';
+  static const String dayThursday = 'الخميس';
+  static const String dayFriday = 'الجمعة';
+
+  static String weekdayLabel(int weekday) => switch (weekday) {
+    1 => dayMonday,
+    2 => dayTuesday,
+    3 => dayWednesday,
+    4 => dayThursday,
+    5 => dayFriday,
+    6 => daySaturday,
+    7 => daySunday,
+    _ => dayMonday,
+  };
 
   // Fields
   static const String requiredField = 'حقل مطلوب';
@@ -177,6 +230,34 @@ class AppStrings {
   static String remainingCountOfTotal(int remaining, int total) =>
       'متبقي $remaining من $total';
 
+  // Notifications
+  static const String notificationChannelName = 'التنبيهات';
+  static const String notificationChannelDescription = 'تذكيرات التطبيق';
+  static const String notificationPermissionTitle = 'نحتاج إلى إذن الإشعارات';
+  static const String notificationPermissionStep =
+      'اضغط «السماح» عند ظهور الطلب';
+  static const String notificationAllow = 'السماح بالإشعارات';
+  static const String exactAlarmTitle = 'السماح بالتنبيهات الدقيقة';
+  static const String exactAlarmMessage =
+      'افتح «الأذونات» ثم اسمح للتطبيق بضبط المنبهات والتذكيرات.';
+  static const String batteryOptimizationTitle =
+      'لضمان وصول التنبيهات في وقتها';
+  static const String batteryOptimizationStep =
+      'اختر «عدم تحسين البطارية» ثم ارجع إلى التطبيق.';
+  static const String batteryOptimizationAction = 'فتح إعدادات البطارية';
+  static const String notificationPermissionError = 'تعذّر طلب إذن الإشعارات';
+  static const String notificationScheduleError = 'تعذّر جدولة التنبيه';
+  static const String notificationDeniedTitle = 'تم رفض إذن الإشعارات';
+  static const String notificationDeniedStep1 = 'اضغط «فتح الإعدادات» أولًا.';
+  static const String notificationDeniedStep2 =
+      'اختر «الأذونات» من صفحة التطبيق.';
+  static const String notificationDeniedStep3 =
+      'ابحث عن «الإشعارات» واضغط عليه.';
+  static const String notificationDeniedStep4 =
+      'اختر «السماح» ثم ارجع إلى التطبيق.';
+  static const String notificationOpenSettings = 'فتح إعدادات الإشعارات';
+  static const String exactAlarmAction = 'فتح إعدادات التنبيهات الدقيقة';
+
   // States
   static const String errorWidgetTitle = 'عذرًا، حدث خطأ';
   static const String tryAgain = 'حاول مرة أخرى';
@@ -186,7 +267,8 @@ class AppStrings {
   static const String qiblaHeader = 'القبلة';
   static const String qiblaPermissionTitle = 'نحتاج إلى موقعك الحالي';
   static const String qiblaPermissionStep1 = 'اضغط زر «السماح بالوصول للموقع»';
-  static const String qiblaPermissionStep2 = 'اختر «السماح أثناء استخدام التطبيق»';
+  static const String qiblaPermissionStep2 =
+      'اختر «السماح أثناء استخدام التطبيق»';
   static const String qiblaAllow = 'السماح بالوصول للموقع';
   static const String qiblaDeniedTitle = 'تم رفض إذن الموقع';
   static const String qiblaDeniedStep1 = 'اضغط على زر «فتح الإعدادات» أولًا.';
@@ -212,7 +294,6 @@ class AppStrings {
   static const String qiblaPlaceFlat = 'ضع الهاتف على سطح مستوٍ';
   static const String qiblaFlatSurfaceGuidance =
       'ضع الهاتف على سطح مستوٍ وأبعده عن المعادن لتكون القراءة دقيقة.';
-  static const String qiblaDeterminingLocation = 'جارٍ تحديد موقعك';
   static String qiblaRemainingDegrees(int degrees) =>
       'متبقي $degrees° تقريبًا. واصل الدوران ببطء حتى تواجه القبلة.';
 }

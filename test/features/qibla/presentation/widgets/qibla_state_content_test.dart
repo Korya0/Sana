@@ -3,16 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
-import 'package:sana/features/qibla/presentation/widgets/qibla_state_content.dart';
+import 'package:sana/core/widgets/views/app_permission_state.dart';
 
 import 'widget_test_harness.dart';
 
 void main() {
-  testWidgets('QiblaStateContent renders its inputs and taps', (tester) async {
+  testWidgets('AppPermissionState renders its inputs and taps', (tester) async {
     var calls = 0;
     await pumpQiblaWidget(
       tester,
-      QiblaStateContent(
+      AppPermissionState(
         icon: AppIcons.compass,
         iconColor: Colors.amber,
         title: AppStrings.qiblaPermissionTitle,
@@ -21,7 +21,8 @@ void main() {
           AppStrings.qiblaPermissionStep2,
         ],
         buttonLabel: AppStrings.qiblaAllow,
-        onButtonPressed: () => calls++,
+        onPressed: () => calls++,
+        isEmbedded: true,
       ),
     );
 
@@ -37,7 +38,7 @@ void main() {
     var calls = 0;
     await pumpQiblaWidget(
       tester,
-      QiblaStateContent(
+      AppPermissionState(
         icon: AppIcons.location,
         iconColor: Colors.amber,
         title: AppStrings.qiblaPermissionTitle,
@@ -46,7 +47,8 @@ void main() {
           AppStrings.qiblaPermissionStep2,
         ],
         buttonLabel: AppStrings.qiblaAllow,
-        onButtonPressed: () => calls++,
+        onPressed: () => calls++,
+        isEmbedded: true,
       ),
     );
 
@@ -74,7 +76,7 @@ void main() {
     var calls = 0;
     await pumpQiblaWidget(
       tester,
-      QiblaStateContent(
+      AppPermissionState(
         icon: AppIcons.locationOff,
         iconColor: Colors.amber,
         title: AppStrings.qiblaDeniedTitle,
@@ -85,7 +87,8 @@ void main() {
           AppStrings.qiblaDeniedStep4,
         ],
         buttonLabel: AppStrings.qiblaOpenSettings,
-        onButtonPressed: () => calls++,
+        onPressed: () => calls++,
+        isEmbedded: true,
       ),
     );
 
@@ -108,7 +111,7 @@ void main() {
     var calls = 0;
     await pumpQiblaWidget(
       tester,
-      QiblaStateContent(
+      AppPermissionState(
         icon: AppIcons.gpsNotFixed,
         iconColor: Colors.amber,
         title: AppStrings.qiblaFailedTitle,
@@ -117,7 +120,8 @@ void main() {
           AppStrings.qiblaFailedStep2,
         ],
         buttonLabel: AppStrings.qiblaOpenLocationSettings,
-        onButtonPressed: () => calls++,
+        onPressed: () => calls++,
+        isEmbedded: true,
       ),
     );
 
@@ -135,13 +139,14 @@ void main() {
     var calls = 0;
     await pumpQiblaWidget(
       tester,
-      QiblaStateContent(
+      AppPermissionState(
         icon: AppIcons.compass,
         iconColor: Colors.amber,
         title: AppStrings.qiblaUnsupportedTitle,
         points: const [AppStrings.qiblaUnsupportedMessage],
         buttonLabel: AppStrings.back,
-        onButtonPressed: () => calls++,
+        onPressed: () => calls++,
+        isEmbedded: true,
       ),
     );
 
@@ -158,7 +163,7 @@ void main() {
   testWidgets('state content fits a scaled small screen', (tester) async {
     await pumpQiblaWidget(
       tester,
-      QiblaStateContent(
+      AppPermissionState(
         icon: AppIcons.locationOff,
         iconColor: Colors.amber,
         title: AppStrings.qiblaDeniedTitle,
@@ -169,7 +174,8 @@ void main() {
           AppStrings.qiblaDeniedStep4,
         ],
         buttonLabel: AppStrings.qiblaOpenSettings,
-        onButtonPressed: () {},
+        onPressed: () {},
+        isEmbedded: true,
       ),
       size: const Size(320, 640),
       textScaler: const TextScaler.linear(1.5),

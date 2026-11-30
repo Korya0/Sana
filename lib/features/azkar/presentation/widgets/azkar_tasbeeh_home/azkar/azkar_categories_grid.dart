@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
@@ -16,11 +17,13 @@ import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart'
 import 'package:sana/features/azkar/domain/enums/azkar_category_type.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
+import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/utils/azkar_destructive_action.dart';
 import 'package:sana/features/azkar/presentation/utils/azkar_settings_flow.dart';
 import 'package:sana/features/azkar/presentation/utils/open_custom_azkar_form.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_category_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_sheet.dart';
 
 class AzkarCategoriesGrid extends StatelessWidget {
   const AzkarCategoriesGrid({
@@ -75,11 +78,16 @@ class AzkarCategoriesGrid extends StatelessWidget {
     BuildContext context,
     AzkarCategoryEntity category,
   ) async {
+    final canOpenReminder = (sl<AzkarRemindersCubit>()..load())
+        .canOpenReminderFor(category.key);
     final action = await AppBottomSheet.show<AzkarCategoryAction>(
       context: context,
       child: AzkarCategoryActionsBottomSheet(
         isCustom: category.isCustom,
         canRestore: category.isModified,
+        canOpenReminder: canOpenReminder,
+        categoryId: category.key,
+        categoryName: category.title,
       ),
     );
 
@@ -97,7 +105,28 @@ class AzkarCategoriesGrid extends StatelessWidget {
         await _restoreCategory(context, category);
       case AzkarCategoryAction.delete:
         await _deleteCategory(context, category);
+      case AzkarCategoryAction.reminder:
+        await _openReminders(context, category);
     }
+  }
+
+  Future<void> _openReminders(
+    BuildContext context,
+    AzkarCategoryEntity category,
+  ) async {
+    final goBack = await AppBottomSheet.show<bool>(
+      context: context,
+      child: BlocProvider<AzkarRemindersCubit>.value(
+        value: sl<AzkarRemindersCubit>(),
+        child: AzkarReminderFormSheet(
+          categoryId: category.key,
+          categoryName: category.title,
+          showBackButton: true,
+        ),
+      ),
+    );
+    if (goBack != true || !context.mounted) return;
+    await _openActions(context, category);
   }
 
   Future<void> _editCategory(

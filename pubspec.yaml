@@ -21,6 +21,7 @@ dependencies:
 
   # Injection
   get_it: ^9.2.1
+  get: ^4.7.3
 
   # Motion
   flutter_animate: ^4.5.2
@@ -56,6 +57,15 @@ dependencies:
 
   # Permissions
   permission_handler: ^11.3.1
+
+  # Quran
+  quran_library:
+    path: packages/quran_library
+
+  # Notifications
+  flutter_local_notifications: 22.3.0
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   # Linting

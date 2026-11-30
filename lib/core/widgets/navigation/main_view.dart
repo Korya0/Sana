@@ -8,12 +8,14 @@ import 'package:sana/core/widgets/navigation/bottom_nav_tab_config.dart';
 const List<BottomNavTabConfig> mainBottomNavTabs = [
   BottomNavTabConfig(label: AppStrings.homeTab, icon: AppIcons.home),
   BottomNavTabConfig(label: AppStrings.adhkarTab, icon: AppIcons.adhkar),
-  BottomNavTabConfig(label: AppStrings.quranTab, icon: AppIcons.quran),
   BottomNavTabConfig(label: AppStrings.settingsTab, icon: AppIcons.settings),
 ];
 
 class MainView extends StatelessWidget {
-  const MainView({super.key, required this.navigationShell});
+  const MainView({
+    super.key,
+    required this.navigationShell,
+  });
 
   final StatefulNavigationShell navigationShell;
 

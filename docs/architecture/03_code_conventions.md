@@ -11,6 +11,21 @@
   not a Cubit: Cubit state is for what the UI must remember, and an identical
   repeated state is dropped.
 
+## Constants and keys
+
+- **No raw string literals as keys in code.** Every fixed key — storage keys,
+  map/JSON field names, channel ids, preference keys — lives in a constants file
+  and is referenced by name. Use `core/constants/` for app-wide values and a
+  `<service>_constants.dart` / `data/constants/` file inside a feature or shared
+  service for its own values.
+- Example: a notifications service keeps `channelId`, `storageKey` and every
+  JSON field (`keyId`, `keyOwner`, …) in `notification_constants.dart`; the store
+  and the platform adapter use those names instead of `'id'`, `'owner'`, ….
+- User-facing text always goes in `AppStrings` (see `ui/03_text.md`); numbers and
+  sizes go in `AppSize` / `AppConstants` (see `design_system/02_tokens.md`).
+- Never introduce a magic string just because it appears once — a named constant
+  is required from the first use, not after a second one.
+
 ## Feature wiring
 
 A feature plugs into the app through its own files. The shared entry points only

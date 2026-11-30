@@ -14,6 +14,7 @@ class AppStateView extends StatelessWidget {
     this.message,
     this.action,
     this.fillHeight,
+    this.isEmbedded = false,
   });
 
   final IconData icon;
@@ -26,18 +27,15 @@ class AppStateView extends StatelessWidget {
   /// pass the remaining sliver extent; otherwise the full screen is used.
   final double? fillHeight;
 
+  /// Use inside a bottom sheet or a compact surface — never force a full
+  /// viewport height there.
+  final bool isEmbedded;
+
   // Builds state
   @override
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context);
-    return SingleChildScrollView(
-      child: ConstrainedBox(
-        // Keep the content vertically centred on roomy viewports, but let long
-        // error/empty strings scroll instead of overflowing the RenderFlex.
-        // A full-screen height here double-counts the app bar when this view is
-        // nested in a SliverFillRemaining, so sliver callers pass fillHeight.
-        constraints: BoxConstraints(minHeight: fillHeight ?? viewport.height),
-        child: Center(
+    final content = Center(
           child: Padding(
             padding: EdgeInsets.all(AppSize.p24),
             child: Column(
@@ -85,7 +83,21 @@ class AppStateView extends StatelessWidget {
               ],
             ),
           ),
+        );
+
+    if (isEmbedded) {
+      return Column(mainAxisSize: MainAxisSize.min, children: [content]);
+    }
+
+    // Keep the content centred on roomy viewports, but let long strings scroll.
+    // A full-screen height double-counts the app bar inside a sliver, so callers
+    // in that position pass fillHeight explicitly.
+    return SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: fillHeight ?? viewport.height,
         ),
+        child: content,
       ),
     );
   }

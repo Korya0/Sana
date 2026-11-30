@@ -2,7 +2,7 @@ abstract final class AppRoutes {
   // Main tabs
   static const String homeView = '/home';
   static const String adhkarView = '/azkar';
-  static const String quranView = '/quran';
+  static const String quranReaderView = '/quran/reader';
   static const String settingsView = '/settings';
 
   // Azkar tasbeeh

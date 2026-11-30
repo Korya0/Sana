@@ -6,13 +6,12 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
+import 'package:sana/core/widgets/views/app_permission_state.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/widgets/loading_skeleton.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
-import 'package:sana/features/qibla/presentation/widgets/qibla_state_content.dart';
 
 class QiblaView extends StatelessWidget {
   const QiblaView({super.key});
@@ -54,24 +53,21 @@ class _QiblaViewContent extends StatelessWidget {
                 builder: (context, state) => switch (state) {
                   QiblaInitial() ||
                   QiblaLoading() => const QiblaLoadingSkeleton(),
-                  QiblaPermission() => QiblaStateContent(
+                  QiblaPermission() => AppPermissionState(
                     icon: AppIcons.location,
-                    iconColor: context.color.iconBrand,
                     title: AppStrings.qiblaPermissionTitle,
                     points: const [
                       AppStrings.qiblaPermissionStep1,
                       AppStrings.qiblaPermissionStep2,
                     ],
                     buttonLabel: AppStrings.qiblaAllow,
-                    onButtonPressed: context
-                        .read<QiblaCubit>()
-                        .requestPermission,
+                    onPressed: context.read<QiblaCubit>().requestPermission,
                     fillHeight: fillHeight,
                   ),
                   QiblaCompass() => QiblaCompassContent(state: state),
-                  QiblaDenied() => QiblaStateContent(
+                  QiblaDenied() => AppPermissionState(
                     icon: AppIcons.locationOff,
-                    iconColor: context.color.errorText,
+                    tone: AppPermissionTone.error,
                     title: AppStrings.qiblaDeniedTitle,
                     points: const [
                       AppStrings.qiblaDeniedStep1,
@@ -80,30 +76,28 @@ class _QiblaViewContent extends StatelessWidget {
                       AppStrings.qiblaDeniedStep4,
                     ],
                     buttonLabel: AppStrings.qiblaOpenSettings,
-                    onButtonPressed: context.read<QiblaCubit>().openAppSettings,
+                    onPressed: context.read<QiblaCubit>().openAppSettings,
                     fillHeight: fillHeight,
                   ),
-                  QiblaFailed() => QiblaStateContent(
+                  QiblaFailed() => AppPermissionState(
                     icon: AppIcons.gpsNotFixed,
-                    iconColor: context.color.iconBrand,
                     title: AppStrings.qiblaFailedTitle,
                     points: const [
                       AppStrings.qiblaFailedStep1,
                       AppStrings.qiblaFailedStep2,
                     ],
                     buttonLabel: AppStrings.qiblaOpenLocationSettings,
-                    onButtonPressed: context
-                        .read<QiblaCubit>()
-                        .openLocationSettings,
+                    onPressed:
+                        context.read<QiblaCubit>().openLocationSettings,
                     fillHeight: fillHeight,
                   ),
-                  QiblaUnsupported() => QiblaStateContent(
+                  QiblaUnsupported() => AppPermissionState(
                     icon: AppIcons.compass,
-                    iconColor: context.color.iconSecondary,
+                    tone: AppPermissionTone.neutral,
                     title: AppStrings.qiblaUnsupportedTitle,
                     points: const [AppStrings.qiblaUnsupportedMessage],
                     buttonLabel: AppStrings.back,
-                    onButtonPressed: () => context.pop(),
+                    onPressed: () => context.pop(),
                     fillHeight: fillHeight,
                   ),
                 },

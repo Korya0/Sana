@@ -1,6 +1,6 @@
 # Azkar
 
-> **Last reviewed:** 2026-11-24  
+> **Last reviewed:** 2026-11-29  
 > **Status:** Stable
 
 ## Purpose & Scope
@@ -13,6 +13,7 @@
 - `lib/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart`
 - `lib/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart`
 - `lib/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart`
+- `lib/features/azkar/presentation/cubits/azkar_reminders/azkar_reminders_cubit.dart`
 - `lib/features/azkar/data/data_sources/versioned_list_store.dart`
 - `lib/core/router/features/azkar_tasbeeh_router.dart`
 
@@ -62,6 +63,7 @@ flowchart LR
 - **Counters:** `CounterRing` drives both zikr and tasbeeh counters. Null target = count freely to 9999; non-null target shows remaining and completes on reaching it.
 - **Form fields:** `AppTextAreaField` fixed-height box (`minHeight ?? AppSize.h75`), scrolls internally — never grows with content. Character counters use `text.characters.length` matching the enforced formatter limit. Every target-count field shares `AppConstants.targetCountMaxDigits = 4`.
 - **Routes:** reader `/azkar/:categoryKey`, custom form `/custom-zikr-form`, manage list `/custom-azkar-list`, azkar tab in shell. (`app_routes.dart`, `azkar_tasbeeh_router.dart`)
+- **Reminders:** `AzkarRemindersCubit` integrates with the shared `NotificationService` (`core/services/notifications/`) and `AzkarReminderRepository`. Only custom categories (`custom_*`) and four built-in daily categories (`morning`, `evening`, `waking_up`, `sleep`) are eligible (`AzkarReminderConstants.isCategoryEligible`), with a total cap of `5` categories (`maxCategoriesWithReminder`). Deleting a custom category cancels and removes its reminder via `AzkarReminderCleaner`. Notification taps route to the category reader via `AzkarNotificationNavigation`.
 
 ## Data & Storage
 - **Bundled source:** `assets/json/azkar/categories.json` and `assets/json/azkar/<key>.json` via `AzkarLocalDataSourceImpl`.
@@ -294,6 +296,20 @@ flowchart LR
 - **Date:** 2026-11-20
 - **Status:** Confirmed
 
+### D-035: Reminder form sheet — unified UX patterns
+- **Decision:** The azkar reminder form sheet (`azkar_reminder_form_sheet.dart`) uses: (a) `AppTimePicker.show(context, initialTime: _time ?? TimeOfDay.now())` for time selection — never raw `showTimePicker()`; (b) Save button disabled until both a time and at least one weekday are selected; (c) Delete button in the header after Save, red (`font14W700Error`), enabled only when a reminder already exists for the category (`hasExisting`); (d) weekday chips in one `Row` using `Expanded` + `FittedBox` ordered Saturday-first (Islamic week: 6,7,1,2,3,4,5); (e) `AppPermissionState` named constructors for all permission/denied states.
+- **Reason:** Consistent tap targets, one-row weekday layout that fits any phone width, and the shared permission widget keep the form aligned with the rest of the app. [Confirmed]
+- **Rejected alternatives:** Wrapping weekdays in a horizontal scroll or a `Wrap`; bottom Save/Cancel buttons; a separate permission screen.
+- **Date:** 2026-11-29
+- **Status:** Confirmed
+
+### D-036: Reminder eligibility — 4 daily built-ins + all custom categories (max 5 total)
+- **Decision:** Restrict azkar reminders to custom categories (`custom_*`) and the four built-in daily categories (`morning`, `evening`, `waking_up`, `sleep`), enforced via `AzkarReminderConstants.isCategoryEligible(categoryId)` in both `AzkarCategoryActionsBottomSheet` (UI) and `AzkarRemindersCubit.save` (cubit guard). The total cap remains `maxCategoriesWithReminder = 5` across any mix of eligible categories.
+- **Reason:** Other built-in categories (e.g. restroom, clothes, travel) are situational rather than daily scheduled routines; limiting reminders to the four daily categories plus user-created custom categories keeps the options sheet clean while letting the user freely allocate all 5 reminder slots. [Confirmed]
+- **Rejected alternatives:** Showing the reminder option on all 23 built-in categories.
+- **Date:** 2026-11-29
+- **Status:** Confirmed
+
 ## Screenshots
 
 Full gallery: [`screenshots/azkar/`](../../../screenshots/azkar/). Each frame is named after the screen/state and suffixed `_light` or `_dark`.
@@ -331,6 +347,27 @@ Full gallery: [`screenshots/azkar/`](../../../screenshots/azkar/). Each frame is
       <td align="center"><b>Built-in / restore — light</b><br><img src="../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_builtin_restore_light.jpeg" width="200"></td>
       <td align="center"><b>Built-in / restore — dark</b><br><img src="../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_builtin_restore_dark.jpeg" width="200"></td>
       <td align="center"><b>Category actions — dark</b><br><img src="../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_sheet_dark.jpeg" width="200"></td>
+      <td align="center"><b>With reminder — light</b><br><img src="../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_with_reminder_light.jpeg" width="200"></td>
+      <td align="center"><b>With reminder — dark</b><br><img src="../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_with_reminder_dark.jpeg" width="200"></td>
+    </tr>
+  </table>
+</div>
+
+### Category reminder sheets
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><b>Reminder form — light</b><br><img src="../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_form_light.jpeg" width="200"></td>
+      <td align="center"><b>Reminder form — dark</b><br><img src="../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_form_dark.jpeg" width="200"></td>
+      <td align="center"><b>Time picker — light</b><br><img src="../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_time_picker_light.jpeg" width="200"></td>
+      <td align="center"><b>Time picker — dark</b><br><img src="../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_time_picker_dark.jpeg" width="200"></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Permission rationale — light</b><br><img src="../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_permission_light.jpeg" width="200"></td>
+      <td align="center"><b>Permission rationale — dark</b><br><img src="../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_permission_dark.jpeg" width="200"></td>
+      <td align="center"><b>Permission denied — light</b><br><img src="../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_denied_light.jpeg" width="200"></td>
+      <td align="center"><b>Permission denied — dark</b><br><img src="../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_denied_dark.jpeg" width="200"></td>
     </tr>
   </table>
 </div>

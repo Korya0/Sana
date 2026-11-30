@@ -6,6 +6,7 @@ import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart'
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/domain/repositories/azkar_repository.dart';
 import 'package:sana/features/azkar/domain/repositories/custom_category_repository.dart';
+import 'package:sana/features/azkar/domain/repositories/azkar_reminder_cleaner.dart';
 import 'package:sana/features/azkar/domain/use_cases/delete_custom_category_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_azkar_categories_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_custom_categories_use_case.dart';
@@ -111,6 +112,22 @@ void main() {
       expect(cubit.state, isA<CustomAzkarEmpty>());
     });
 
+    test('delete cancels the category reminders', () async {
+      final cleaner = _FakeReminderCleaner();
+      final cubit = _createCubit(
+        _FakeCustomCategoryRepository(
+          categories: const [
+            CustomCategoryEntity(id: 'custom_1', name: 'قسمي', azkar: []),
+          ],
+        ),
+        reminderCleaner: cleaner,
+      );
+
+      await cubit.deleteCustomCategory('custom_1');
+
+      expect(cleaner.deleted, ['custom_1']);
+    });
+
     test('delete failure keeps the current list and returns the failure', () async {
       final cubit = _createCubit(
         _FakeCustomCategoryRepository(
@@ -131,14 +148,26 @@ void main() {
   });
 }
 
-CustomAzkarCubit _createCubit(_FakeCustomCategoryRepository customRepository) {
+CustomAzkarCubit _createCubit(
+  _FakeCustomCategoryRepository customRepository, {
+  AzkarReminderCleaner? reminderCleaner,
+}) {
   final azkarRepository = _FakeAzkarRepository(categories: const []);
   return CustomAzkarCubit(
     getCustomCategoriesUseCase: GetCustomCategoriesUseCase(customRepository),
     saveCustomCategoryUseCase: SaveCustomCategoryUseCase(customRepository),
     deleteCustomCategoryUseCase: DeleteCustomCategoryUseCase(customRepository),
     getAzkarCategoriesUseCase: GetAzkarCategoriesUseCase(azkarRepository),
+    reminderCleaner: reminderCleaner,
   );
+}
+
+class _FakeReminderCleaner implements AzkarReminderCleaner {
+  final List<String> deleted = <String>[];
+
+  @override
+  Future<void> deleteByCategory(String categoryId) async =>
+      deleted.add(categoryId);
 }
 
 class _FakeAzkarRepository implements AzkarRepository {

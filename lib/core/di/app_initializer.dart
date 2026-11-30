@@ -4,6 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/di/features/azkar_di.dart';
 import 'package:sana/core/di/features/qibla_di.dart';
+import 'package:sana/core/di/features/quran_di.dart';
+import 'package:sana/core/services/notifications/notification_navigation.dart';
+import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/utils/app_bloc_observer.dart';
 
 final class AppInitializer {
@@ -24,8 +27,14 @@ final class AppInitializer {
 
     // Dependency injection
     await setupCoreDependencies(sl);
+    await sl<NotificationService>().initialize();
+    await sl<NotificationService>().rescheduleAll(now: DateTime.now());
     setupAzkarDependencies(sl);
     setupQiblaDependencies(sl);
+    setupQuranDependencies(sl);
+
+    // Notification opened while the app was not running
+    NotificationNavigation.consumePending();
 
     // Bloc observer
     Bloc.observer = const AppBlocObserver();

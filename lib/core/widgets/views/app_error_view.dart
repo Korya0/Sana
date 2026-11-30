@@ -11,6 +11,7 @@ class AppErrorView extends StatelessWidget {
     super.key,
     this.onRetry,
     this.fillHeight,
+    this.isEmbedded = false,
   });
 
   final String message;
@@ -20,6 +21,9 @@ class AppErrorView extends StatelessWidget {
   /// sliver extent so the full-screen default does not create extra scroll.
   final double? fillHeight;
 
+  /// Use inside a sliver or a compact surface to avoid a nested scroll view.
+  final bool isEmbedded;
+
   // Builds error view
   @override
   Widget build(BuildContext context) => AppStateView(
@@ -28,6 +32,7 @@ class AppErrorView extends StatelessWidget {
     title: AppStrings.errorWidgetTitle,
     message: message,
     fillHeight: fillHeight,
+    isEmbedded: isEmbedded,
     action: onRetry == null
         ? null
         : AppPrimaryButton(
