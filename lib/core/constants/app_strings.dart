@@ -13,6 +13,7 @@ class AppStrings {
 
   // Quran
   static const String quranInitError = 'تعذّر تجهيز المصحف';
+  static const String quranContinueReading = 'أكمل قراءة';
   static const String generalAppearance = 'المظهر العام';
   static const String themeSystem = 'نظام';
   static const String themeLight = 'فاتح';
@@ -181,15 +182,15 @@ class AppStrings {
   static const String dayFriday = 'الجمعة';
 
   static String weekdayLabel(int weekday) => switch (weekday) {
-        1 => dayMonday,
-        2 => dayTuesday,
-        3 => dayWednesday,
-        4 => dayThursday,
-        5 => dayFriday,
-        6 => daySaturday,
-        7 => daySunday,
-        _ => dayMonday,
-      };
+    1 => dayMonday,
+    2 => dayTuesday,
+    3 => dayWednesday,
+    4 => dayThursday,
+    5 => dayFriday,
+    6 => daySaturday,
+    7 => daySunday,
+    _ => dayMonday,
+  };
 
   // Fields
   static const String requiredField = 'حقل مطلوب';
@@ -218,12 +219,14 @@ class AppStrings {
   static const String notificationChannelName = 'التنبيهات';
   static const String notificationChannelDescription = 'تذكيرات التطبيق';
   static const String notificationPermissionTitle = 'نحتاج إلى إذن الإشعارات';
-  static const String notificationPermissionStep = 'اضغط «السماح» عند ظهور الطلب';
+  static const String notificationPermissionStep =
+      'اضغط «السماح» عند ظهور الطلب';
   static const String notificationAllow = 'السماح بالإشعارات';
   static const String exactAlarmTitle = 'السماح بالتنبيهات الدقيقة';
   static const String exactAlarmMessage =
       'افتح «الأذونات» ثم اسمح للتطبيق بضبط المنبهات والتذكيرات.';
-  static const String batteryOptimizationTitle = 'لضمان وصول التنبيهات في وقتها';
+  static const String batteryOptimizationTitle =
+      'لضمان وصول التنبيهات في وقتها';
   static const String batteryOptimizationStep =
       'اختر «عدم تحسين البطارية» ثم ارجع إلى التطبيق.';
   static const String batteryOptimizationAction = 'فتح إعدادات البطارية';
@@ -249,7 +252,8 @@ class AppStrings {
   static const String qiblaHeader = 'القبلة';
   static const String qiblaPermissionTitle = 'نحتاج إلى موقعك الحالي';
   static const String qiblaPermissionStep1 = 'اضغط زر «السماح بالوصول للموقع»';
-  static const String qiblaPermissionStep2 = 'اختر «السماح أثناء استخدام التطبيق»';
+  static const String qiblaPermissionStep2 =
+      'اختر «السماح أثناء استخدام التطبيق»';
   static const String qiblaAllow = 'السماح بالوصول للموقع';
   static const String qiblaDeniedTitle = 'تم رفض إذن الموقع';
   static const String qiblaDeniedStep1 = 'اضغط على زر «فتح الإعدادات» أولًا.';

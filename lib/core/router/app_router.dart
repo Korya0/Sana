@@ -8,6 +8,7 @@ import 'package:sana/core/widgets/navigation/main_view.dart';
 import 'package:sana/core/widgets/views/app_error_view.dart';
 import 'package:sana/core/widgets/views/settings_view.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
+import 'package:sana/features/quran/presentation/views/quran_home_view.dart';
 import 'package:sana/features/quran/presentation/views/quran_view.dart';
 
 abstract final class AppRouter {
@@ -45,7 +46,10 @@ abstract final class AppRouter {
       // Main shell
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
-            MainView(navigationShell: navigationShell),
+            MainView(
+              navigationShell: navigationShell,
+              isQuranReader: state.uri.path == AppRoutes.quranReaderView,
+            ),
         branches: [
           // Home tab
           StatefulShellBranch(
@@ -67,7 +71,14 @@ abstract final class AppRouter {
               GoRoute(
                 path: AppRoutes.quranView,
                 name: AppRoutes.quranView,
-                builder: (context, state) => const QuranView(),
+                builder: (context, state) => const QuranHomeView(),
+                routes: [
+                  GoRoute(
+                    path: 'reader',
+                    name: AppRoutes.quranReaderView,
+                    builder: (context, state) => const QuranView(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -87,4 +98,3 @@ abstract final class AppRouter {
     ],
   );
 }
-

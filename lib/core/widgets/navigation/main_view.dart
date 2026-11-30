@@ -13,15 +13,20 @@ const List<BottomNavTabConfig> mainBottomNavTabs = [
 ];
 
 class MainView extends StatelessWidget {
-  const MainView({super.key, required this.navigationShell});
+  const MainView({
+    super.key,
+    required this.navigationShell,
+    required this.isQuranReader,
+  });
 
   final StatefulNavigationShell navigationShell;
+  final bool isQuranReader;
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: navigationShell.currentIndex == 0,
+    canPop: navigationShell.currentIndex == 0 || isQuranReader,
     onPopInvokedWithResult: (didPop, _) {
-      if (didPop) return;
+      if (didPop || isQuranReader) return;
       navigationShell.goBranch(0, initialLocation: true);
     },
     child: Scaffold(
@@ -29,14 +34,16 @@ class MainView extends StatelessWidget {
       body: navigationShell,
 
       // Bottom navigation
-      bottomNavigationBar: AppBottomNavBar(
-        tabs: mainBottomNavTabs,
-        currentIndex: navigationShell.currentIndex,
-        onTabSelected: (index) => navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
-        ),
-      ),
+      bottomNavigationBar: isQuranReader
+          ? null
+          : AppBottomNavBar(
+              tabs: mainBottomNavTabs,
+              currentIndex: navigationShell.currentIndex,
+              onTabSelected: (index) => navigationShell.goBranch(
+                index,
+                initialLocation: index == navigationShell.currentIndex,
+              ),
+            ),
     ),
   );
 }

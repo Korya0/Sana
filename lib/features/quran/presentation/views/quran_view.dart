@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran_library/quran_library.dart' hide QuranState;
+import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -55,10 +56,15 @@ class _QuranViewContent extends StatelessWidget {
         isShowTabBar: false,
         isShowDisplayModeBar: false,
         isShowAudioSlider: false,
-        topBarStyle: QuranTopBarStyle.defaults(
-          isDark: context.isDark,
-          context: context,
-        ).copyWith(showAudioButton: false),
+        topBarStyle:
+            QuranTopBarStyle.defaults(
+              isDark: context.isDark,
+              context: context,
+            ).copyWith(
+              showAudioButton: false,
+              showBackButton: true,
+              backIconPath: AppAssets.quranBackArrow,
+            ),
         ayahMenuStyle: AyahMenuStyle.defaults(
           isDark: context.isDark,
           context: context,
