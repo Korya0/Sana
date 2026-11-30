@@ -53,6 +53,7 @@ class QuranLibraryScreen extends StatelessWidget {
     this.ayahStyle,
     this.surahStyle,
     this.isShowAudioSlider = true,
+    this.isShowAudioSliderOnlyAfterAyahPlayback = false,
     this.appIconPathForPlayAudioInBackground,
     this.topBarStyle,
     this.menuController,
@@ -247,6 +248,9 @@ class QuranLibraryScreen extends StatelessWidget {
   ///
   /// [isShowAudioSlider] Show or hide the bottom audio control slider
   final bool? isShowAudioSlider;
+
+  /// Only show the audio slider after the user requests ayah playback.
+  final bool isShowAudioSliderOnlyAfterAyahPlayback;
 
   /// مسار أيقونة التطبيق للمشغل الصوتي / App icon path for audio player
   /// [appIconPathForPlayAudioInBackground] يمكن تمرير مسار مخصص لأيقونة التطبيق في المشغل الصوتي
@@ -669,6 +673,8 @@ class QuranLibraryScreen extends StatelessWidget {
                         ),
                         _ControlWidget(
                           isShowAudioSlider: isShowAudioSlider,
+                          isShowAudioSliderOnlyAfterAyahPlayback:
+                              isShowAudioSliderOnlyAfterAyahPlayback,
                           ayahStyle: ayahStyle,
                           isDark: isDark,
                           languageCode: languageCode,
@@ -813,6 +819,7 @@ class QuranLibraryScreen extends StatelessWidget {
 class _ControlWidget extends StatelessWidget {
   const _ControlWidget({
     required this.isShowAudioSlider,
+    required this.isShowAudioSliderOnlyAfterAyahPlayback,
     required this.ayahStyle,
     required this.isDark,
     required this.languageCode,
@@ -833,6 +840,7 @@ class _ControlWidget extends StatelessWidget {
   });
 
   final bool? isShowAudioSlider;
+  final bool isShowAudioSliderOnlyAfterAyahPlayback;
   final AyahAudioStyle? ayahStyle;
   final bool isDark;
   final String languageCode;
@@ -858,6 +866,13 @@ class _ControlWidget extends StatelessWidget {
       builder: (quranCtrl) {
         return Obx(() {
           final visible = quranCtrl.isShowControl.value;
+          final audioState = AudioCtrl.instance.state;
+          final hasAyahAudioSession =
+              audioState.isAyahAudioControlsRequested.value ||
+                  audioState.isAudioPreparing.value;
+          final shouldShowAudioSlider = isShowAudioSlider! &&
+              (!isShowAudioSliderOnlyAfterAyahPlayback ||
+                  hasAyahAudioSession);
           // وضع التسميع: يُستبدل شريط الصوت بشريط التسميع وتُخفى بقية
           // عناصر التحكم (زر الدخول/الخروج في الشريط العلوي يبقى).
           final isTasmee = TasmeeCtrl.instance.state.isTasmeeMode.value;
@@ -885,7 +900,7 @@ class _ControlWidget extends StatelessWidget {
                             isDark: isDark,
                             languageCode: languageCode,
                           )
-                        : isShowAudioSlider!
+                        : shouldShowAudioSlider
                             ? AyahsAudioWidget(
                                 style: ayahStyle ??
                                     AyahAudioStyle.defaults(

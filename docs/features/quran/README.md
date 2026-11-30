@@ -47,6 +47,7 @@ The reader remains the existing `QuranView`; the landing page is the Quran branc
 - **Index number contrast:** The surah-number SVG uses the app's primary color, while its numeral uses the app's matching on-primary color in both light and dark themes.
 - **Bookmarks:** Only bookmark colors containing saved items are listed. Each non-empty color group opens expanded, and its navigation chevron is kept left-facing in RTL.
 - **Ayah actions:** The compact selection overlay labels audio, tafsir, copy, and the shared bookmark-color group without changing the icon actions.
+- **Ayah audio:** The selection overlay offers single-ayah playback. The library's bottom audio controls appear only after ayah playback is requested, and include reciter selection, seeking, previous/next ayah, and play/pause. Ordinary Quran-page taps do not reveal the audio controls; clearing the ayah selection ends the audio-control session.
 - **Shared toolbar:** `AppActionToolbar` accepts a non-empty list, inserts separators automatically, supports horizontal and vertical layouts, and can spread horizontal items across the available width.
 - **Toolbar layout:** The Quran toolbar is fixed and does not scroll. Its four actions retain their minimum widths, while available horizontal space is distributed between them.
 - **Quran landing layout:** The quick-actions section is aligned to the top of the safe area. Its icons use the app's primary icon color (green in light mode and gold in dark mode).

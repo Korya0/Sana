@@ -28,6 +28,7 @@ Let users open the existing Quran library from the Quran tab using a continue-re
 - [ ] The index surah-number SVG uses the app primary color and its number remains readable in both themes.
 - [ ] Bookmark groups with saved items open expanded, and their navigation chevron points left in RTL.
 - [ ] The ayah selection overlay labels audio, tafsir, copy, and the bookmark-color group with compact captions that do not increase its horizontal width.
+- [ ] Ayah audio offers single-ayah playback; the library audio controls appear only after ayah playback is requested, not on ordinary Quran-page taps, and clearing the ayah selection ends that audio-control session.
 - [ ] Tasmee mode checks microphone permission first, requests it through the app permission flow, and directs denied users to settings with a recheck on return.
 - [ ] Tasmee settings expose only the local offline model; a saved server selection is migrated to local mode, and a successful download opened from the microphone action starts recording automatically.
 - [ ] Tasmee toolbar actions have compact captions under their icons without widening the control bar.
@@ -45,5 +46,5 @@ Let users open the existing Quran library from the Quran tab using a continue-re
 
 ## Out of Scope
 - The app does not display or manage last-read information; the Quran library retains its existing behavior.
-- Changes to other Quran reader controls or the library's existing initialization and error flow.
+- Changes to Quran reader controls beyond the specified ayah audio behavior, including an ayah-specific repeat control, and changes to the library's existing initialization and error flow.
 - Automated tests during this implementation phase; testing is deferred until developer approval.

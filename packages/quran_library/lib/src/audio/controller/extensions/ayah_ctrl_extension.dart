@@ -40,6 +40,7 @@ extension AyahCtrlExtension on AudioCtrl {
           ),
         );
       }
+      state.isAyahAudioControlsRequested.value = true;
       state.isAudioPreparing.value = false;
       state.isPlaying.value = true;
       await state.audioPlayer.play();
@@ -55,6 +56,7 @@ extension AyahCtrlExtension on AudioCtrl {
     } catch (e) {
       state.isAudioPreparing.value = false;
       state.isPlaying.value = false;
+      state.isAyahAudioControlsRequested.value = false;
       await state.audioPlayer.stop();
       log('Error in playFile: $e', name: 'AudioController');
     }
@@ -270,6 +272,7 @@ extension AyahCtrlExtension on AudioCtrl {
       state.isPlaying.value = true;
       // انتهت مرحلة تجهيز القائمة قبل البدء الفعلي
       state.isAudioPreparing.value = false;
+      state.isAyahAudioControlsRequested.value = true;
       await state.audioPlayer.play();
 
       log('TIMER: after play() for surah $currentSurahNumber: ${sw.elapsedMilliseconds} ms',
@@ -289,6 +292,7 @@ extension AyahCtrlExtension on AudioCtrl {
     } catch (e) {
       state.isAudioPreparing.value = false;
       state.isPlaying.value = false;
+      state.isAyahAudioControlsRequested.value = false;
       await state.audioPlayer.stop();
       log('Error in ayahs playFile: $e', name: 'AudioController');
 
@@ -335,6 +339,7 @@ extension AyahCtrlExtension on AudioCtrl {
       // التحقق من إمكانية التشغيل / Check if playback is allowed
       if (!await canPlayAudio()) {
         state.isAudioPreparing.value = false;
+        state.isAyahAudioControlsRequested.value = false;
         return;
       }
       log('Playing single ayah: $currentAyahUniqueNumber',
@@ -342,6 +347,7 @@ extension AyahCtrlExtension on AudioCtrl {
 
       // فعّل حالة التحضير هنا ليعمل المؤشر مع أي مصدر استدعاء (زر القائمة أو زر الآية)
       state.isAudioPreparing.value = true;
+      state.isAyahAudioControlsRequested.value = false;
 
       log('isDarkMode: $isDarkMode', name: 'AudioController');
 

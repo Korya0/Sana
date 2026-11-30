@@ -109,10 +109,12 @@ class SurahState {
   Future<void> stopAllAudio() async {
     await audioPlayer.stop();
     isPlaying.value = false;
+    isAyahAudioControlsRequested.value = false;
     cancelAllSubscriptions();
   }
 
   RxDouble ayahDownloadProgress = 0.0.obs;
   RxBool isAudioPreparing = false.obs;
+  RxBool isAyahAudioControlsRequested = false.obs;
   // final QuranRepository _quranRepository = QuranRepository();
 }

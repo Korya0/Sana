@@ -28,6 +28,14 @@ Keep these app-specific changes when merging an upstream release:
 - `lib/src/quran/presentation/widgets/tabs/bookmark_tab_widget.dart` expands
   bookmark groups that contain saved items when opened and keeps the row
   chevron pointing left in the app's RTL layout.
+- `lib/src/audio/controller/surah_state.dart` tracks whether the user has
+  requested ayah playback. `lib/src/pages/quran_library_screen.dart` exposes
+  `isShowAudioSliderOnlyAfterAyahPlayback` so the host can keep the bottom
+  player hidden during ordinary page taps; the app enables this option.
+  `lib/src/audio/controller/extensions/ayah_ctrl_extension.dart` activates
+  and clears the request state as ayah playback starts or fails.
+  `lib/src/quran/presentation/controllers/quran/quran_getters.dart` clears
+  the request when the user deselects the ayah.
 - `lib/src/tasmee/controller/tasmee_ctrl.dart` migrates a saved online engine
   selection to the local engine and refreshes the control after checking model
   availability.

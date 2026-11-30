@@ -475,6 +475,7 @@ extension QuranGetters on QuranCtrl {
           'selection_page_${state.currentPageNumber.value}'
         ]);
       } else if (selectedAyahsByUnequeNumber.isNotEmpty) {
+        AudioCtrl.instance.state.isAyahAudioControlsRequested.value = false;
         clearSelection();
       } else {
         clearSelection();

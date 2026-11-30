@@ -98,6 +98,7 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
   @override
   void initState() {
     super.initState();
+    AudioCtrl.instance.state.isAyahAudioControlsRequested.value = false;
     if (widget.initialShortcut != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openShortcut());
     }
@@ -123,11 +124,12 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
           surahNumberDecorationColor: context.color.primary,
           surahNumberTextColor: context.color.textOnPrimary,
         ),
-    // Show the Mushaf only — hide the Quran/Ten-Recitations switch,
-    // the side display-mode (Quran/Tafsir) switch and the audio bar.
+    // Hide the Quran/Ten-Recitations switch and the side display-mode
+    // (Quran/Tafsir) switch. The audio bar appears when ayah playback starts.
     isShowTabBar: false,
     isShowDisplayModeBar: false,
-    isShowAudioSlider: false,
+    isShowAudioSlider: true,
+    isShowAudioSliderOnlyAfterAyahPlayback: true,
     downloadFontsDialogStyle: DownloadFontsDialogStyle.defaults(
       context.isDark,
       context,
