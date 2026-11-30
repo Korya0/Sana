@@ -28,8 +28,8 @@ upgrading it, follow the required [local library maintenance guide](local_librar
 
 ```mermaid
 flowchart LR
-  Tab[Quran tab] --> Landing[Quran quick actions]
-  Landing -->|Continue reading| Reader[Quran library screen]
+  Tab[Quran tab] --> Landing[Quran reading section]
+  Landing -->|Start reading| Reader[Quran library screen]
   Reader -->|Back button| Landing
   Reader -->|Tasmee action| Permission[App microphone permission flow]
   Permission -->|Granted| Tasmee[Tasmee mode]
@@ -50,11 +50,11 @@ The reader remains the existing `QuranView`; the landing page is the Quran branc
 - **Ayah audio:** The selection overlay offers single-ayah playback. The library's bottom audio controls appear only after ayah playback is requested, and include reciter selection, seeking, previous/next ayah, and play/pause. Ordinary Quran-page taps do not reveal the audio controls; clearing the ayah selection ends the audio-control session.
 - **Shared toolbar:** `AppActionToolbar` accepts a non-empty list, inserts separators automatically, supports horizontal and vertical layouts, and can spread horizontal items across the available width.
 - **Toolbar layout:** The Quran toolbar is fixed and does not scroll. Its four actions retain their minimum widths, while available horizontal space is distributed between them.
-- **Quran landing layout:** The quick-actions section is aligned to the top of the safe area. Its icons use the app's primary icon color (green in light mode and gold in dark mode).
-- **Landing actions:** Each Quran quick action uses a transparent, centered `AppIconLabelButton` with a single-line marquee label; the «أكمل» action opens the reader directly, while the other actions request their matching library tabs.
+- **Quran landing layout:** The «قراءة القرآن» section is aligned to the top of the safe area. Its icons use the app's primary icon color (green in light mode and gold in dark mode).
+- **Landing actions:** Each Quran reading action uses a transparent, centered `AppIconLabelButton` with a single-line marquee label. The «ابدأ قراءة» action opens the reader directly and uses a wider fixed item (`AppSize.w88`) so its longer label fits without marquee; the other actions request their matching library tabs at the standard width.
 - **Last-read position:** The app does not show or manage last-read details. Existing library behavior remains unchanged.
 
 ## Screenshots
 Pending developer capture after reviewing the updated screens:
-- Quran tab landing: `screenshots/quran/quran_tab_landing_light.png` and `screenshots/quran/quran_tab_landing_dark.png`
+- Quran tab landing (re-capture needed after the section title, label, and width change): `screenshots/quran/quran_tab_landing_light.png` and `screenshots/quran/quran_tab_landing_dark.png`
 - Quran reader app bar: `screenshots/quran/quran_reader_back_button_light.png` and `screenshots/quran/quran_reader_back_button_dark.png`

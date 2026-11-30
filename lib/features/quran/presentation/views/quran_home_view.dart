@@ -32,7 +32,7 @@ class QuranHomeView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const AppSectionHeader(
-                  title: AppStrings.quranQuickActions,
+                  title: AppStrings.quranReadingTitle,
                 ),
                 AppGap.h(AppSize.p8),
                 AppActionToolbar(
@@ -56,9 +56,9 @@ class QuranHomeView extends StatelessWidget {
     final iconColor = context.color.iconPrimary;
     return [
       _quickActionItem(
-        width: AppSize.w52,
+        width: AppSize.w88,
         icon: AppIcons.play,
-        label: AppStrings.quranContinueShort,
+        label: AppStrings.quranStartReading,
         iconColor: iconColor,
         onPressed: () => context.push(AppRoutes.quranReaderView),
       ),

@@ -12,8 +12,10 @@ Let users open the existing Quran library from the Quran tab using a continue-re
 ## Requirements
 
 ### Quran tab
-- [ ] The Quran tab shows an «أدوات سريعة» section with four icon actions labeled «أكمل», «الفهرس», «بحث», and «الفواصل».
-- [ ] Tapping «أكمل» opens the existing Quran library screen.
+> **Change 2026-11-30 (developer):** The section title changed from «أدوات سريعة» to «قراءة القرآن» and the first action label from «أكمل» to «ابدأ قراءة»; that action now uses a wider fixed item so its label fits. The requirements below reflect the updated copy.
+
+- [ ] The Quran tab shows a «قراءة القرآن» section with four icon actions labeled «ابدأ قراءة», «الفهرس», «بحث», and «الفواصل».
+- [ ] Tapping «ابدأ قراءة» opens the existing Quran library screen.
 - [ ] The Quran tab presents the four actions in a bordered toolbar with separators between adjacent actions.
 - [ ] The fixed toolbar does not scroll; its four actions keep their minimum width and share available spacing.
 - [ ] Quran quick-action icons and labels remain consistently centered, use no filled action background, and keep each label on one moving line when it exceeds its available width.

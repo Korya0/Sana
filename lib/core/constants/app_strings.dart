@@ -13,20 +13,16 @@ class AppStrings {
 
   // Quran
   static const String quranInitError = 'تعذّر تجهيز المصحف';
-  static const String quranContinueReading = 'أكمل قراءة';
-  static const String quranContinueShort = 'أكمل';
-  static const String quranQuickActions = 'أدوات سريعة';
+  static const String quranStartReading = 'ابدأ قراءة';
+  static const String quranReadingTitle = 'قراءة القرآن';
   static const String quranIndex = 'الفهرس';
   static const String quranSearch = 'البحث';
   static const String quranBookmarks = 'الفواصل';
   static const String quranAudio = 'صوت';
   static const String quranTafsir = 'تفسير';
   static const String quranCopy = 'نسخ';
-  static const String quranShortcutError = 'تعذّر فتح القسم المطلوب';
-  static const String quranTasmeeMode = 'وضع التسميع';
   static const String quranTasmeeEnabled = 'تسميع مفعل';
   static const String quranTasmeeDisabled = 'تسميع معطل';
-  static const String quranAutoScroll = 'تمرير تلقائي';
   static const String quranAutoScrollEnabled = 'التمرير مفعل';
   static const String quranAutoScrollDisabled = 'التمرير معطل';
   static const String quranFonts = 'الخطوط';
@@ -92,7 +88,6 @@ class AppStrings {
   static const String customZikr = 'ذكر مخصص';
   static const String customAzkar = 'الأذكار المخصصة';
   static const String noCustomAzkarYet = 'لا توجد أذكار مخصصة بعد';
-  static const String startFirstZikr = 'ابدأ بإنشاء أول ذكر لإدارته';
   static const String addCustomAzkar = 'إنشاء أذكار';
   static const String manageCustomAzkar = 'إدارة الأذكار';
   static const String editAzkar = 'تعديل الأذكار';
@@ -109,9 +104,7 @@ class AppStrings {
   static const String addZikr = 'إضافة ذكر';
   static const String reorderZikrHint = 'اضغط مطولاً لإعادة الترتيب';
   static const String editZikr = 'تعديل الذكر';
-  static const String editCustomZikr = 'تعديل ذكر مخصص';
   static const String deleteZikr = 'حذف الذكر';
-  static const String deleteCustomZikrDialogTitle = 'حذف الذكر المخصص';
   static const String deleteCustomAzkarDialogTitle = 'حذف الأذكار';
   static const String deleteCustomAzkarDialogMessage =
       'هل تريد حذف هذه الأذكار نهائيًا؟';
@@ -168,23 +161,14 @@ class AppStrings {
 
   // Tasbeeh
   static const String tasbeehTitle = 'السبحة';
-  static const String chooseTasbeehToStart = 'اختر سبحة للبدء';
   static const String chooseOrAddCustomTasbeeh = 'السبحة المخصصة';
-  static const String tasbeehPresetSubhan =
-      'سبحان الله وبحمده، سبحان الله العظيم';
   static const String tasbeehPresetIstighfar = 'أستغفر الله';
   static const String tasbeehPresetAlhamdulillah = 'الحمد للّه';
   static const String tasbeehPresetSubhanAllah = 'سبحان الله';
-  static const List<String> tasbeehPresets = [
-    tasbeehPresetSubhan,
-    tasbeehPresetIstighfar,
-  ];
   static const String allTasbeeh = 'كل السبح';
   static const String tasbeehListTitle = 'قائمة السبح';
   static const String chooseTasbeeh = 'اضغط لاختيار السبحة';
-  static const String continueTasbeeh = 'متابعة';
   static const String continueCounting = 'متابعة التسبيح';
-  static const String customTasbeeh = 'سبحة مخصصة';
   static const String addTasbeeh = 'إنشاء سبحة';
   static const String editTasbeeh = 'تعديل السبحة';
   static const String deleteTasbeeh = 'حذف السبحة';
@@ -200,7 +184,6 @@ class AppStrings {
   static const String tasbeehLoadError = 'تعذّر تحميل السبح';
   static const String tasbeehSaveError = 'تعذّر حفظ السبحة';
   static const String tasbeehDeleteError = 'تعذّر حذف السبحة';
-  static const String tasbeehOptions = 'خيارات السبحة';
 
   // Counters
   static String counterValue(int value) => '$value';
@@ -312,7 +295,6 @@ class AppStrings {
   static const String qiblaPlaceFlat = 'ضع الهاتف على سطح مستوٍ';
   static const String qiblaFlatSurfaceGuidance =
       'ضع الهاتف على سطح مستوٍ وأبعده عن المعادن لتكون القراءة دقيقة.';
-  static const String qiblaDeterminingLocation = 'جارٍ تحديد موقعك';
   static String qiblaRemainingDegrees(int degrees) =>
       'متبقي $degrees° تقريبًا. واصل الدوران ببطء حتى تواجه القبلة.';
 }
