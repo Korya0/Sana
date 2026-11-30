@@ -61,6 +61,16 @@
   <table>
     <tr>
       <td align="center" width="50%" valign="top">
+        <b>📖 القرآن الكريم</b>
+        <table>
+          <tr>
+            <td align="center"><img src="screenshots/quran/reader/reader_light.jpeg" width="180"></td>
+            <td align="center"><img src="screenshots/quran/reader/reader_dark.jpeg" width="180"></td>
+          </tr>
+        </table>
+        <a href="docs/features/quran/README.md#screenshots"><kbd>المعرض الكامل</kbd></a>
+      </td>
+      <td align="center" width="50%" valign="top">
         <b>🧭 القبلة</b>
         <table>
           <tr>
@@ -70,6 +80,8 @@
         </table>
         <a href="docs/features/qibla/README.md#screenshots"><kbd>المعرض الكامل</kbd></a>
       </td>
+    </tr>
+    <tr>
       <td align="center" width="50%" valign="top">
         <b>📿 الأذكار والتسبيح</b>
         <table>
@@ -80,6 +92,7 @@
         </table>
         <a href="docs/features/azkar/README.md#screenshots"><kbd>المعرض الكامل</kbd></a>
       </td>
+      <td align="center" width="50%" valign="top"></td>
     </tr>
   </table>
 </div>
@@ -92,9 +105,16 @@
 <summary><b>📖 Quran</b></summary>
 <br>
 
-> **Status:** In development · **Docs:** [`docs/features/quran/README.md`](docs/features/quran/README.md) · **Local library maintenance:** [`docs/features/quran/local_library_maintenance.md`](docs/features/quran/local_library_maintenance.md)
+> **Status:** Stable · **Docs:** [`docs/features/quran/README.md`](docs/features/quran/README.md) · **Spec:** [`docs/features/quran/spec.md`](docs/features/quran/spec.md) · **Screenshots:** [`docs/features/quran/README.md#screenshots`](docs/features/quran/README.md#screenshots) · **Local library maintenance:** [`docs/features/quran/local_library_maintenance.md`](docs/features/quran/local_library_maintenance.md)
 
-The Home screen opens the Quran reader and provides app-owned reader controls. Its `quran_library` dependency is maintained locally; follow the maintenance guide when merging upstream changes.
+**ببساطة:** افتح المصحف من الهوم، اقرأ من القارئ، ووصل للفهرس والتسميع بسرعة — مع أدوات تحكم مدمجة جوّه القارئ.
+
+**اللي تقدر تعمله**
+- فتح القارئ من قسم «قراءة القرآن» في الهوم، مع اختصارات للفهرس/البحث/الفواصل.
+- استخدام أدوات القارئ: الرجوع، الفهرس، الخطوط، التسميع، والتمرير التلقائي.
+- التعامل مع إجراءات الآية (صوت/تفسير/نسخ/فواصل) من نافذة الآية.
+
+**التفاصيل الكاملة** في [`docs/features/quran/`](docs/features/quran/).
 </details>
 
 <details>

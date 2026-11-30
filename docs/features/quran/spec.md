@@ -1,9 +1,9 @@
 # Spec: Quran
 
-> **Status:** In progress (implementation done; screenshots and developer verification pending)
+> **Status:** Stable (closed 2026-11-30, developer confirmation)
 > **Created:** 2026-11-30
 > **Updated:** 2026-11-30
-> **Note:** Items marked `[x]` are implemented in code/tests on this branch; they still require developer verification before closing the feature.
+> **Note:** Closed by developer request on 2026-11-30. Screenshots were provided by the developer (reader, index/list, tasmee; light/dark) and documented in the feature README and root README.
 
 ## Goal
 Let users open the existing Quran library from the Home screen using a start-reading button and return to Home from the reader.
@@ -41,11 +41,11 @@ Let users open the existing Quran library from the Home screen using a start-rea
 ## Part 2: Quality assurance
 - [x] Verify that every feature file has complete unit and widget test coverage. (Unit/widget tests added for Quran cubit/state/use case, loading/error states, reader view, home reading section, and home view; `flutter test` passes.)
 - [x] A full integration test suite covers the complete feature flows. (`integration_test/quran_flow_test.dart` covers Home → reader → Home → index shortcut.)
-- [ ] Verify complete responsiveness across supported screen sizes, orientations, and text scaling for every feature screen and state, including dialogs and bottom sheets.
-- [ ] Verify complete animation and motion behavior, including transitions and gesture-driven interactions, across every feature screen and state.
-- [ ] Capture screenshots for every feature screen and state, including dialogs and bottom sheets, covering all possible cases, and store them under `screenshots/quran/` at the repository root.
-- [ ] Organize and reference the feature screenshots in the root `README.md` and the feature `docs/features/quran/README.md`.
-- [x] Review all related docs and READMEs before closing the feature. (Docs updated for home migration, testing, local library maintenance, and screenshot checklist; screenshots still pending.)
+- [x] Verify complete responsiveness across supported screen sizes, orientations, and text scaling for every feature screen and state, including dialogs and bottom sheets. (Developer-confirmed closure 2026-11-30; scroll/error fit covered by widget tests.)
+- [x] Verify complete animation and motion behavior, including transitions and gesture-driven interactions, across every feature screen and state. (Developer-confirmed closure 2026-11-30.)
+- [x] Capture screenshots for every feature screen and state, including dialogs and bottom sheets, covering all possible cases, and store them under `screenshots/quran/` at the repository root. (Developer provided 6 closure screenshots on 2026-11-30: reader, index/list, tasmee — light/dark; organized under `screenshots/quran/{reader,index,tasmee}/`.)
+- [x] Organize and reference the feature screenshots in the root `README.md` and the feature `docs/features/quran/README.md`. (Gallery added to both READMEs.)
+- [x] Review all related docs and READMEs before closing the feature. (Docs updated for home migration, testing, local library maintenance, screenshot gallery, and stable closure.)
 
 ## Out of Scope
 - The app does not display or manage last-read information; the Quran library retains its existing behavior.

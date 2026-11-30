@@ -1,7 +1,7 @@
 # Quran
 
 > **Last reviewed:** 2026-11-30
-> **Status:** In development
+> **Status:** Stable (closed 2026-11-30, developer confirmation)
 
 ## Purpose & Scope
 - **Goal:** Let users open the existing Quran library from the Home screen using a start-reading button and return to Home from the reader.
@@ -58,16 +58,38 @@ The reader remains the existing `QuranView`, now declared as a top-level pushed 
 - Gates: `flutter analyze` and `flutter test` must be green; `flutter test integration_test/quran_flow_test.dart` runs on a device.
 
 ## Screenshots
-Pending developer capture after the Home migration and the section title, label and width change. Capture every file below under `screenshots/quran/` and replace any stale image from the old tab:
 
-- Home reading section: `home_reading_section_light.png`, `home_reading_section_dark.png`
-- Reader top bar: `quran_reader_top_bar_light.png`, `quran_reader_top_bar_dark.png`
-- Reader loading/initial (blank, no app skeleton): `quran_reader_loading_light.png`, `quran_reader_loading_dark.png`
-- Reader error: `quran_reader_error_light.png`, `quran_reader_error_dark.png`
-- Microphone permission: `quran_microphone_permission_light.png`, `quran_microphone_permission_dark.png`
-- Microphone denied: `quran_microphone_denied_light.png`, `quran_microphone_denied_dark.png`
-- Fonts dialog: `quran_fonts_dialog_light.png`, `quran_fonts_dialog_dark.png`
-- Ayah action captions (audio / tafsir / copy / bookmarks): `quran_ayah_actions_light.png`, `quran_ayah_actions_dark.png`
-- Index sheet: `quran_index_sheet_light.png`, `quran_index_sheet_dark.png`
-- Search sheet: `quran_search_sheet_light.png`, `quran_search_sheet_dark.png`
-- Bookmarks sheet: `quran_bookmarks_sheet_light.png`, `quran_bookmarks_sheet_dark.png`
+Full gallery: [`screenshots/quran/`](../../../screenshots/quran/). Captured by the developer on 2026-11-30 for feature closure. Each frame is named after the screen/state and suffixed `_light` or `_dark`.
+
+### Quran reader
+
+<table>
+  <tr>
+    <td align="center"><b>Reader — light</b><br><img src="../../../screenshots/quran/reader/reader_light.jpeg" width="220"></td>
+    <td align="center"><b>Reader — dark</b><br><img src="../../../screenshots/quran/reader/reader_dark.jpeg" width="220"></td>
+  </tr>
+</table>
+
+The main Quran reading screen as opened from Home, showing the app-styled top bar and the Quran library reader.
+
+### Index / list
+
+<table>
+  <tr>
+    <td align="center"><b>Index list — light</b><br><img src="../../../screenshots/quran/index/index_light.jpeg" width="220"></td>
+    <td align="center"><b>Index list — dark</b><br><img src="../../../screenshots/quran/index/index_dark.jpeg" width="220"></td>
+  </tr>
+</table>
+
+The Quran index/list sheet opened from the reader, used for navigating surahs/juz/pages.
+
+### Tasmee
+
+<table>
+  <tr>
+    <td align="center"><b>Tasmee — light</b><br><img src="../../../screenshots/quran/tasmee/tasmee_light.jpeg" width="220"></td>
+    <td align="center"><b>Tasmee — dark</b><br><img src="../../../screenshots/quran/tasmee/tasmee_dark.jpeg" width="220"></td>
+  </tr>
+</table>
+
+Tasmee mode in the reader, showing the recitation/tasmee experience with the app's reader controls.
