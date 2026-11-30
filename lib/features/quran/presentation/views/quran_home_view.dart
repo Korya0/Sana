@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:quran_library/quran_library.dart'
+    show QuranLibraryIcon, QuranLibraryIconType;
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_icon_label_button.dart';
 import 'package:sana/core/widgets/headers/app_section_header.dart';
@@ -16,7 +19,8 @@ class QuranHomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
-      child: Center(
+      child: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             maxWidth: AppSize.contentMaxWidth,
@@ -48,44 +52,59 @@ class QuranHomeView extends StatelessWidget {
     context.push(AppRoutes.quranReaderView, extra: shortcut);
   }
 
-  List<Widget> _quickActionItems(BuildContext context) => [
-    _quickActionItem(
-      width: AppSize.w52,
-      icon: AppIcons.play,
-      label: AppStrings.quranContinueShort,
-      onPressed: () => context.push(AppRoutes.quranReaderView),
-    ),
-    _quickActionItem(
-      width: AppSize.w52,
-      icon: AppIcons.list,
-      label: AppStrings.quranIndex,
-      onPressed: () => _openReader(context, QuranLibraryShortcut.quranIndex),
-    ),
-    _quickActionItem(
-      width: AppSize.w52,
-      icon: AppIcons.search,
-      label: AppStrings.quranSearch,
-      onPressed: () => _openReader(context, QuranLibraryShortcut.quranSearch),
-    ),
-    _quickActionItem(
-      width: AppSize.w52,
-      icon: AppIcons.bookmark,
-      label: AppStrings.quranBookmarks,
-      onPressed: () =>
-          _openReader(context, QuranLibraryShortcut.quranBookmarks),
-    ),
-  ];
+  List<Widget> _quickActionItems(BuildContext context) {
+    final iconColor = context.color.iconPrimary;
+    return [
+      _quickActionItem(
+        width: AppSize.w52,
+        icon: AppIcons.play,
+        label: AppStrings.quranContinueShort,
+        iconColor: iconColor,
+        onPressed: () => context.push(AppRoutes.quranReaderView),
+      ),
+      _quickActionItem(
+        width: AppSize.w52,
+        iconWidget: QuranLibraryIcon(
+          type: QuranLibraryIconType.menu,
+          size: AppSize.icon20,
+          color: iconColor,
+        ),
+        label: AppStrings.quranIndex,
+        iconColor: iconColor,
+        onPressed: () => _openReader(context, QuranLibraryShortcut.quranIndex),
+      ),
+      _quickActionItem(
+        width: AppSize.w52,
+        icon: AppIcons.search,
+        label: AppStrings.quranSearch,
+        iconColor: iconColor,
+        onPressed: () => _openReader(context, QuranLibraryShortcut.quranSearch),
+      ),
+      _quickActionItem(
+        width: AppSize.w52,
+        icon: AppIcons.bookmark,
+        label: AppStrings.quranBookmarks,
+        iconColor: iconColor,
+        onPressed: () =>
+            _openReader(context, QuranLibraryShortcut.quranBookmarks),
+      ),
+    ];
+  }
 
   Widget _quickActionItem({
     required double width,
-    required IconData icon,
+    IconData? icon,
+    Widget? iconWidget,
     required String label,
+    required Color iconColor,
     required VoidCallback onPressed,
   }) => SizedBox(
     width: width,
     child: AppIconLabelButton(
       icon: icon,
+      iconWidget: iconWidget,
       label: label,
+      iconColor: iconColor,
       minWidth: 0,
       isFilled: false,
       onPressed: onPressed,

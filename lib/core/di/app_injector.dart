@@ -6,6 +6,8 @@ import 'package:sana/core/services/local_storage/app_local_storage.dart';
 import 'package:sana/core/services/location/default_location_service.dart';
 import 'package:sana/core/services/location/geolocator_location_platform.dart';
 import 'package:sana/core/services/location/location_service.dart';
+import 'package:sana/core/services/microphone/microphone_permission_service.dart';
+import 'package:sana/core/services/microphone/permission_handler_microphone_permission_service.dart';
 import 'package:sana/core/services/notifications/key_value_notification_store.dart';
 import 'package:sana/core/services/notifications/local_notification_platform.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
@@ -49,6 +51,11 @@ Future<void> setupCoreDependencies(GetIt sl) async {
       logger: sl<AppLogger>(),
       platform: const GeolocatorLocationPlatform(),
     ),
+  );
+
+  // Microphone permission
+  sl.registerLazySingleton<MicrophonePermissionService>(
+    () => PermissionHandlerMicrophonePermissionService(sl<AppLogger>()),
   );
 
   // Volume buttons

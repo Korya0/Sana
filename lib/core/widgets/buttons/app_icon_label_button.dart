@@ -8,27 +8,63 @@ import 'package:sana/core/widgets/text/app_marquee_text.dart';
 
 class AppIconLabelButton extends StatelessWidget {
   const AppIconLabelButton({
-    required this.icon,
+    this.icon,
+    this.iconWidget,
     required this.label,
     required this.onPressed,
     super.key,
     this.onLongPress,
     this.semanticLabel,
+    this.iconColor,
+    this.labelColor,
+    this.labelFontSize,
+    this.iconSize,
     this.minWidth,
     this.isFilled = true,
-  }) : assert(minWidth == null || minWidth >= 0);
+  }) : assert((icon == null) != (iconWidget == null)),
+       assert(iconSize == null || iconSize >= 0),
+       assert(labelFontSize == null || labelFontSize >= 0),
+       assert(minWidth == null || minWidth >= 0);
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
   final String label;
   final VoidCallback? onPressed;
   final VoidCallback? onLongPress;
   final String? semanticLabel;
+  final Color? iconColor;
+  final Color? labelColor;
+  final double? labelFontSize;
+  final double? iconSize;
   final double? minWidth;
   final bool isFilled;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
+    if ((icon == null) == (iconWidget == null)) {
+      throw ArgumentError('Provide exactly one of icon or iconWidget.');
+    }
+
+    final resolvedIconColor = enabled
+        ? iconColor ??
+              (isFilled
+                  ? context.color.iconOnPrimary
+                  : context.color.iconNeutral)
+        : context.color.iconDisabled;
+    final defaultLabelStyle = enabled
+        ? isFilled
+              ? AppTextStyles.font11W700OnPrimary(context)
+              : AppTextStyles.font11W700Primary(context)
+        : AppTextStyles.font11W500Disabled(context);
+    final iconData = icon;
+    final leadingIcon =
+        iconWidget ??
+        Icon(
+          iconData,
+          size: iconSize ?? AppSize.icon16,
+          color: resolvedIconColor,
+        );
 
     return AppPressable(
       onPressed: onPressed,
@@ -51,25 +87,16 @@ class AppIconLabelButton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: AppSize.icon16,
-              color: enabled
-                  ? isFilled
-                        ? context.color.iconOnPrimary
-                        : context.color.iconNeutral
-                  : context.color.iconDisabled,
-            ),
+            leadingIcon,
             AppGap.h(AppSize.p4),
             SizedBox(
               height: AppSize.h18,
               child: AppMarqueeText(
                 text: label,
-                style: enabled
-                    ? isFilled
-                          ? AppTextStyles.font11W700OnPrimary(context)
-                          : AppTextStyles.font11W700Primary(context)
-                    : AppTextStyles.font11W500Disabled(context),
+                style: defaultLabelStyle.copyWith(
+                  color: labelColor,
+                  fontSize: labelFontSize,
+                ),
               ),
             ),
           ],

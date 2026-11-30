@@ -58,6 +58,36 @@ class AppPermissionState extends StatelessWidget {
         isEmbedded: isEmbedded,
       );
 
+  factory AppPermissionState.microphonePermission({
+    required VoidCallback onAllow,
+    bool isEmbedded = true,
+  }) => AppPermissionState(
+    icon: AppIcons.info,
+    title: AppStrings.microphonePermissionTitle,
+    points: const [AppStrings.microphonePermissionStep],
+    buttonLabel: AppStrings.microphoneAllow,
+    onPressed: onAllow,
+    isEmbedded: isEmbedded,
+  );
+
+  factory AppPermissionState.microphoneDenied({
+    required VoidCallback onOpenSettings,
+    bool isEmbedded = true,
+  }) => AppPermissionState(
+    icon: AppIcons.error,
+    tone: AppPermissionTone.error,
+    title: AppStrings.microphoneDeniedTitle,
+    points: const [
+      AppStrings.microphoneDeniedStep1,
+      AppStrings.microphoneDeniedStep2,
+      AppStrings.microphoneDeniedStep3,
+      AppStrings.microphoneDeniedStep4,
+    ],
+    buttonLabel: AppStrings.microphoneOpenSettings,
+    onPressed: onOpenSettings,
+    isEmbedded: isEmbedded,
+  );
+
   // Battery optimization guidance
   factory AppPermissionState.batteryOptimization({
     required VoidCallback onOpenSettings,

@@ -21,6 +21,16 @@ Let users open the existing Quran library from the Quran tab using a continue-re
 
 ### Reader navigation
 - [ ] The Quran library app bar shows a back button that returns to the Quran tab.
+- [ ] The Quran library back button displays «رجوع» below its icon.
+- [ ] The reader provides app-styled tasmee, auto-scroll, and font controls; its index action opens the library's existing menu at the selected tab.
+- [ ] The fonts control sits beside the index, with tasmee and auto-scroll grouped on the left; their labels and colors reflect active state.
+- [ ] The reader reuses the library's original menu, auto-scroll, and fonts icons; the built-in Tajweed action is hidden.
+- [ ] The index surah-number SVG uses the app primary color and its number remains readable in both themes.
+- [ ] Bookmark groups with saved items open expanded, and their navigation chevron points left in RTL.
+- [ ] The ayah selection overlay labels audio, tafsir, copy, and the bookmark-color group with compact captions that do not increase its horizontal width.
+- [ ] Tasmee mode checks microphone permission first, requests it through the app permission flow, and directs denied users to settings with a recheck on return.
+- [ ] Tasmee settings expose only the local offline model; a saved server selection is migrated to local mode, and a successful download opened from the microphone action starts recording automatically.
+- [ ] Tasmee toolbar actions have compact captions under their icons without widening the control bar.
 - [ ] The Quran reader hides the app's bottom navigation bar while open.
 - [ ] The Quran library screen keeps its existing content, initialization, and error behavior.
 

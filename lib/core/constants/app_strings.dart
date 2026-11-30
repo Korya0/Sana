@@ -19,7 +19,34 @@ class AppStrings {
   static const String quranIndex = 'الفهرس';
   static const String quranSearch = 'البحث';
   static const String quranBookmarks = 'الفواصل';
+  static const String quranAudio = 'صوت';
+  static const String quranTafsir = 'تفسير';
+  static const String quranCopy = 'نسخ';
   static const String quranShortcutError = 'تعذّر فتح القسم المطلوب';
+  static const String quranTasmeeMode = 'وضع التسميع';
+  static const String quranTasmeeEnabled = 'التسميع مفعل';
+  static const String quranTasmeeDisabled = 'التسميع معطل';
+  static const String quranAutoScroll = 'تمرير تلقائي';
+  static const String quranAutoScrollEnabled = 'التمرير التلقائي مفعل';
+  static const String quranAutoScrollDisabled = 'التمرير التلقائي معطل';
+  static const String quranFonts = 'الخطوط';
+  static const String microphonePermissionTitle = 'نحتاج إلى إذن الميكروفون';
+  static const String microphonePermissionStep =
+      'اسمح باستخدام الميكروفون لتشغيل وضع التسميع وتقييم التلاوة.';
+  static const String microphoneAllow = 'السماح بالميكروفون';
+  static const String microphoneDeniedTitle = 'تم رفض إذن الميكروفون';
+  static const String microphoneDeniedStep1 = 'اضغط «فتح الإعدادات» أولًا.';
+  static const String microphoneDeniedStep2 =
+      'اختر «الأذونات» من صفحة التطبيق.';
+  static const String microphoneDeniedStep3 =
+      'ابحث عن «الميكروفون» واضغط عليه.';
+  static const String microphoneDeniedStep4 =
+      'اختر «السماح» ثم ارجع إلى التطبيق.';
+  static const String microphoneOpenSettings = 'فتح إعدادات الميكروفون';
+  static const String microphonePermissionError =
+      'تعذّر التحقق من إذن الميكروفون أو طلبه';
+  static const String microphoneSettingsError =
+      'تعذّر فتح إعدادات إذن الميكروفون';
   static const String generalAppearance = 'المظهر العام';
   static const String themeSystem = 'نظام';
   static const String themeLight = 'فاتح';

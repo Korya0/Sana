@@ -90,7 +90,7 @@ class _ToolbarItemsWidget extends StatelessWidget {
     final children = <Widget>[];
     for (var index = 0; index < items.length; index++) {
       if (index > 0) {
-        children.add(_ToolbarDivider(direction: direction));
+        children.add(AppActionToolbarDivider(direction: direction));
       }
       children.add(items[index]);
     }
@@ -109,8 +109,11 @@ class _ToolbarItemsWidget extends StatelessWidget {
   }
 }
 
-class _ToolbarDivider extends StatelessWidget {
-  const _ToolbarDivider({required this.direction});
+class AppActionToolbarDivider extends StatelessWidget {
+  const AppActionToolbarDivider({
+    required this.direction,
+    super.key,
+  });
 
   final Axis direction;
 
