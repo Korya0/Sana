@@ -21,7 +21,7 @@ Let users open the existing Quran library from the Quran tab using a continue-re
 
 ### Reader navigation
 - [ ] The Quran library app bar shows a back button that returns to the Quran tab.
-- [ ] The Quran library back button displays «رجوع» below its icon.
+- [ ] The Quran library back button displays «رجوع» below an icon matching the index and fonts controls' size, with a matching compact bold label and theme-aware text color.
 - [ ] The reader provides app-styled tasmee, auto-scroll, and font controls; its index action opens the library's existing menu at the selected tab.
 - [ ] The fonts control sits beside the index, with tasmee and auto-scroll grouped on the left; their labels and colors reflect active state.
 - [ ] The reader reuses the library's original menu, auto-scroll, and fonts icons; the built-in Tajweed action is hidden.

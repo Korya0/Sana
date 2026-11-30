@@ -101,35 +101,40 @@ class _QuranTopBar extends StatelessWidget {
             if (hasBackButton)
               IconButton(
                 tooltip: defaults.backButtonLabel,
-                icon: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SvgPicture.asset(
-                      defaults.backIconPath ?? AssetsPath.assets.backArrow,
-                      height: defaults.iconSize,
-                      colorFilter: ColorFilter.mode(
-                        defaults.iconColor ??
-                            Theme.of(context).colorScheme.primary,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                    if (defaults.backButtonLabel?.isNotEmpty ?? false) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        defaults.backButtonLabel!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: defaults.iconColor ??
+                icon: Transform.translate(
+                  offset: Offset(0, defaults.backButtonVerticalOffset ?? 0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SvgPicture.asset(
+                        defaults.backIconPath ?? AssetsPath.assets.backArrow,
+                        height:
+                            defaults.backButtonIconSize ?? defaults.iconSize,
+                        colorFilter: ColorFilter.mode(
+                          defaults.iconColor ??
                               Theme.of(context).colorScheme.primary,
-                          fontSize: 10,
-                          height: 1,
-                          fontWeight: FontWeight.w500,
-                          fontFamily: 'cairo',
-                          package: 'quran_library',
+                          BlendMode.srcIn,
                         ),
                       ),
+                      if (defaults.backButtonLabel?.isNotEmpty ?? false) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          defaults.backButtonLabel!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: defaults.backButtonLabelColor ??
+                                defaults.iconColor ??
+                                Theme.of(context).colorScheme.primary,
+                            fontSize: defaults.backButtonLabelFontSize ?? 10,
+                            height: 1,
+                            fontWeight: FontWeight.w700,
+                            fontFamily: 'cairo',
+                            package: 'quran_library',
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
                 onPressed: () {
                   Navigator.pop(context);

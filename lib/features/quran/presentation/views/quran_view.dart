@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
 import 'package:quran_library/quran_library.dart' hide QuranState;
 import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/constants/app_constants.dart';
@@ -148,6 +149,10 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
           showTajweedButton: false,
           backIconPath: AppAssets.quranBackArrow,
           backButtonLabel: AppStrings.back,
+          backButtonIconSize: AppSize.icon16,
+          backButtonLabelFontSize: AppSize.f11 * .9,
+          backButtonLabelColor: context.color.textPrimary,
+          backButtonVerticalOffset: -AppSize.p4,
           iconColor: context.color.iconPrimary,
           iconSize: AppSize.icon24,
           height: AppSize.h64,
@@ -177,51 +182,43 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
               onPressed: () => _showFontsDialog(context),
             ),
             const Spacer(),
-            StreamBuilder<bool>(
-              stream: TasmeeCtrl.instance.state.isTasmeeMode.stream,
-              initialData: TasmeeCtrl.instance.state.isTasmeeMode.value,
-              builder: (context, snapshot) {
-                final isActive = snapshot.data ?? false;
-                return _QuranTopBarAction(
-                  icon: AppIcons.microphone,
-                  label: isActive
-                      ? AppStrings.quranTasmeeEnabled
-                      : AppStrings.quranTasmeeDisabled,
-                  width: AppSize.w88,
-                  iconSize: AppSize.icon20,
-                  labelFontSize: AppSize.f11 * .9,
-                  iconColor: isActive
+            Obx(() {
+              final isActive = TasmeeCtrl.instance.state.isTasmeeMode.value;
+              return _QuranTopBarAction(
+                icon: AppIcons.microphone,
+                label: isActive
+                    ? AppStrings.quranTasmeeEnabled
+                    : AppStrings.quranTasmeeDisabled,
+                width: AppSize.w88,
+                iconSize: AppSize.icon16,
+                labelFontSize: AppSize.f11 * .9,
+                iconColor: isActive
+                    ? context.color.iconPrimary
+                    : context.color.iconDisabled,
+                labelColor: isActive ? null : context.color.textDisabled,
+                onPressed: () => unawaited(_toggleTasmee()),
+              );
+            }),
+            const AppActionToolbarDivider(direction: Axis.horizontal),
+            Obx(() {
+              final isActive = AutoScrollCtrl.instance.state.isActive.value;
+              return _QuranTopBarAction(
+                iconWidget: QuranLibraryIcon(
+                  type: QuranLibraryIconType.autoScroll,
+                  size: AppSize.icon16,
+                  color: isActive
                       ? context.color.iconPrimary
                       : context.color.iconDisabled,
-                  labelColor: isActive ? null : context.color.textDisabled,
-                  onPressed: () => unawaited(_toggleTasmee()),
-                );
-              },
-            ),
-            const AppActionToolbarDivider(direction: Axis.horizontal),
-            StreamBuilder<bool>(
-              stream: AutoScrollCtrl.instance.state.isActive.stream,
-              initialData: AutoScrollCtrl.instance.state.isActive.value,
-              builder: (context, snapshot) {
-                final isActive = snapshot.data ?? false;
-                return _QuranTopBarAction(
-                  iconWidget: QuranLibraryIcon(
-                    type: QuranLibraryIconType.autoScroll,
-                    size: AppSize.icon16,
-                    color: isActive
-                        ? context.color.iconPrimary
-                        : context.color.iconDisabled,
-                  ),
-                  label: isActive
-                      ? AppStrings.quranAutoScrollEnabled
-                      : AppStrings.quranAutoScrollDisabled,
-                  width: AppSize.w88,
-                  labelFontSize: AppSize.f11 * .9,
-                  labelColor: isActive ? null : context.color.textDisabled,
-                  onPressed: _toggleAutoScroll,
-                );
-              },
-            ),
+                ),
+                label: isActive
+                    ? AppStrings.quranAutoScrollEnabled
+                    : AppStrings.quranAutoScrollDisabled,
+                width: AppSize.w88,
+                labelFontSize: AppSize.f11 * .9,
+                labelColor: isActive ? null : context.color.textDisabled,
+                onPressed: _toggleAutoScroll,
+              );
+            }),
           ],
         ),
     ayahMenuStyle:

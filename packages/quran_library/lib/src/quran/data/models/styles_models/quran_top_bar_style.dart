@@ -22,6 +22,10 @@ class QuranTopBarStyle {
   final String? menuIconPath;
   final String? backIconPath;
   final String? backButtonLabel;
+  final double? backButtonIconSize;
+  final double? backButtonLabelFontSize;
+  final Color? backButtonLabelColor;
+  final double? backButtonVerticalOffset;
   final String? audioIconPath;
   final String? optionsIconPath;
   final String? tajweedIconPath;
@@ -69,6 +73,10 @@ class QuranTopBarStyle {
     this.showBackButton,
     this.backIconPath,
     this.backButtonLabel,
+    this.backButtonIconSize,
+    this.backButtonLabelFontSize,
+    this.backButtonLabelColor,
+    this.backButtonVerticalOffset,
     this.backgroundColor,
     this.textColor,
     this.accentColor,
@@ -110,6 +118,10 @@ class QuranTopBarStyle {
   QuranTopBarStyle copyWith({
     String? backIconPath,
     String? backButtonLabel,
+    double? backButtonIconSize,
+    double? backButtonLabelFontSize,
+    Color? backButtonLabelColor,
+    double? backButtonVerticalOffset,
     Color? backgroundColor,
     Color? textColor,
     Color? accentColor,
@@ -151,6 +163,12 @@ class QuranTopBarStyle {
       QuranTopBarStyle(
         backIconPath: backIconPath ?? this.backIconPath,
         backButtonLabel: backButtonLabel ?? this.backButtonLabel,
+        backButtonIconSize: backButtonIconSize ?? this.backButtonIconSize,
+        backButtonLabelFontSize:
+            backButtonLabelFontSize ?? this.backButtonLabelFontSize,
+        backButtonLabelColor: backButtonLabelColor ?? this.backButtonLabelColor,
+        backButtonVerticalOffset:
+            backButtonVerticalOffset ?? this.backButtonVerticalOffset,
         backgroundColor: backgroundColor ?? this.backgroundColor,
         textColor: textColor ?? this.textColor,
         accentColor: accentColor ?? this.accentColor,

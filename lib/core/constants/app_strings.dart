@@ -24,11 +24,11 @@ class AppStrings {
   static const String quranCopy = 'نسخ';
   static const String quranShortcutError = 'تعذّر فتح القسم المطلوب';
   static const String quranTasmeeMode = 'وضع التسميع';
-  static const String quranTasmeeEnabled = 'التسميع مفعل';
-  static const String quranTasmeeDisabled = 'التسميع معطل';
+  static const String quranTasmeeEnabled = 'تسميع مفعل';
+  static const String quranTasmeeDisabled = 'تسميع معطل';
   static const String quranAutoScroll = 'تمرير تلقائي';
-  static const String quranAutoScrollEnabled = 'التمرير التلقائي مفعل';
-  static const String quranAutoScrollDisabled = 'التمرير التلقائي معطل';
+  static const String quranAutoScrollEnabled = 'التمرير مفعل';
+  static const String quranAutoScrollDisabled = 'التمرير معطل';
   static const String quranFonts = 'الخطوط';
   static const String microphonePermissionTitle = 'نحتاج إلى إذن الميكروفون';
   static const String microphonePermissionStep =

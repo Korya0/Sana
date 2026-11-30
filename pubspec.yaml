@@ -21,6 +21,7 @@ dependencies:
 
   # Injection
   get_it: ^9.2.1
+  get: ^4.7.3
 
   # Motion
   flutter_animate: ^4.5.2

@@ -18,9 +18,10 @@ Keep these app-specific changes when merging an upstream release:
   to the top bar.
 - `lib/src/quran/presentation/widgets/tabs/quran_top_bar.dart` exposes
   `QuranLibraryIcon` and `QuranLibraryIconType` for reusing the package's menu,
-  auto-scroll, and fonts SVG assets. It also supports a label below the back
-  button. The menu-opening method accepts an initial tab, and the Tajweed
-  action respects `showTajweedButton`.
+  auto-scroll, and fonts SVG assets. It also supports a separately sized back
+  icon, a compact bold label with an independent color, and a vertical content
+  offset below it. The menu-opening method accepts an initial tab, and the
+  Tajweed action respects `showTajweedButton`.
 - `lib/src/quran/data/models/styles_models/index_tab_style.dart` and
   `lib/src/quran/presentation/widgets/tabs/index_tab_widget.dart` allow the
   host app to tint the surah-number SVG with its primary color while choosing
