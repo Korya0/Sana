@@ -5,7 +5,7 @@ import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 void setupQuranDependencies(GetIt sl) {
   sl
     // Use cases
-    ..registerLazySingleton(() => const InitializeQuranUseCase())
+    ..registerLazySingleton(() => InitializeQuranUseCase())
     // Cubit
     ..registerFactory(
       () => QuranCubit(initializeQuran: sl()),

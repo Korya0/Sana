@@ -85,6 +85,7 @@ class AppSize {
   static double get sbp => p12;
 
   // Fonts
+  static double get f10 => _scaled(10);
   static double get f11 => _scaled(11);
   static double get f12 => _scaled(12);
   static double get f13 => _scaled(13);

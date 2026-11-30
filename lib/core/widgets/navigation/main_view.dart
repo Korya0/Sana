@@ -8,7 +8,6 @@ import 'package:sana/core/widgets/navigation/bottom_nav_tab_config.dart';
 const List<BottomNavTabConfig> mainBottomNavTabs = [
   BottomNavTabConfig(label: AppStrings.homeTab, icon: AppIcons.home),
   BottomNavTabConfig(label: AppStrings.adhkarTab, icon: AppIcons.adhkar),
-  BottomNavTabConfig(label: AppStrings.quranTab, icon: AppIcons.quran),
   BottomNavTabConfig(label: AppStrings.settingsTab, icon: AppIcons.settings),
 ];
 
@@ -16,17 +15,15 @@ class MainView extends StatelessWidget {
   const MainView({
     super.key,
     required this.navigationShell,
-    required this.isQuranReader,
   });
 
   final StatefulNavigationShell navigationShell;
-  final bool isQuranReader;
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: navigationShell.currentIndex == 0 || isQuranReader,
+    canPop: navigationShell.currentIndex == 0,
     onPopInvokedWithResult: (didPop, _) {
-      if (didPop || isQuranReader) return;
+      if (didPop) return;
       navigationShell.goBranch(0, initialLocation: true);
     },
     child: Scaffold(
@@ -34,16 +31,14 @@ class MainView extends StatelessWidget {
       body: navigationShell,
 
       // Bottom navigation
-      bottomNavigationBar: isQuranReader
-          ? null
-          : AppBottomNavBar(
-              tabs: mainBottomNavTabs,
-              currentIndex: navigationShell.currentIndex,
-              onTabSelected: (index) => navigationShell.goBranch(
-                index,
-                initialLocation: index == navigationShell.currentIndex,
-              ),
-            ),
+      bottomNavigationBar: AppBottomNavBar(
+        tabs: mainBottomNavTabs,
+        currentIndex: navigationShell.currentIndex,
+        onTabSelected: (index) => navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
+        ),
+      ),
     ),
   );
 }

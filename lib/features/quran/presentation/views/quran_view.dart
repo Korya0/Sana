@@ -15,12 +15,13 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/buttons/app_icon_label_button.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
+import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/toolbars/app_action_toolbar.dart';
-import 'package:sana/core/widgets/views/app_error_view.dart';
 import 'package:sana/core/widgets/views/app_permission_state.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
 import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
+import 'package:sana/features/quran/presentation/widgets/quran_error_widget.dart';
 
 class QuranView extends StatelessWidget {
   const QuranView({super.key, this.initialShortcut});
@@ -46,21 +47,8 @@ class _QuranViewContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocBuilder<QuranCubit, QuranState>(
     builder: (context, state) => switch (state) {
-      QuranInitial() || QuranLoading() => Scaffold(
-        body: CustomScrollView(
-          slivers: [
-            SliverSafeArea(
-              sliver: SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: CircularProgressIndicator(
-                    color: context.color.primary,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+      QuranInitial() || QuranLoading() => const Scaffold(
+        body: SizedBox.shrink(),
       ),
       QuranReady() => _QuranLibraryReader(
         initialShortcut: initialShortcut,
@@ -69,11 +57,14 @@ class _QuranViewContent extends StatelessWidget {
         body: CustomScrollView(
           slivers: [
             SliverSafeArea(
-              sliver: SliverFillRemaining(
-                hasScrollBody: false,
-                child: AppErrorView(
-                  message: message,
-                  onRetry: () => context.read<QuranCubit>().retry(),
+              sliver: SliverLayoutBuilder(
+                builder: (context, constraints) => SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: QuranErrorWidget(
+                    message: message,
+                    fillHeight: constraints.remainingPaintExtent,
+                    onRetry: () => context.read<QuranCubit>().retry(),
+                  ),
                 ),
               ),
             ),
@@ -125,8 +116,7 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
           surahNumberDecorationColor: context.color.primary,
           surahNumberTextColor: context.color.textOnPrimary,
         ),
-    // Hide the Quran/Ten-Recitations switch and the side display-mode
-    // (Quran/Tafsir) switch. The audio bar appears when ayah playback starts.
+    // Library controls hidden
     isShowTabBar: false,
     isShowDisplayModeBar: false,
     isShowAudioSlider: true,
@@ -150,7 +140,7 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
           backIconPath: AppAssets.quranBackArrow,
           backButtonLabel: AppStrings.back,
           backButtonIconSize: AppSize.icon16,
-          backButtonLabelFontSize: AppSize.f11 * .9,
+          backButtonLabelFontSize: AppSize.f11,
           backButtonLabelColor: context.color.textPrimary,
           backButtonVerticalOffset: -AppSize.p4,
           iconColor: context.color.iconPrimary,
@@ -166,7 +156,7 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
               ),
               label: AppStrings.quranIndex,
               width: AppSize.w52,
-              labelFontSize: AppSize.f11 * .9,
+              labelFontSize: AppSize.f11,
               onPressed: () => _menuController.openMenu(),
             ),
             const AppActionToolbarDivider(direction: Axis.horizontal),
@@ -178,7 +168,7 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
               ),
               label: AppStrings.quranFonts,
               width: AppSize.w52,
-              labelFontSize: AppSize.f11 * .9,
+              labelFontSize: AppSize.f11,
               onPressed: () => _showFontsDialog(context),
             ),
             const Spacer(),
@@ -191,7 +181,7 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
                     : AppStrings.quranTasmeeDisabled,
                 width: AppSize.w88,
                 iconSize: AppSize.icon16,
-                labelFontSize: AppSize.f11 * .9,
+                labelFontSize: AppSize.f11,
                 iconColor: isActive
                     ? context.color.iconPrimary
                     : context.color.iconDisabled,
@@ -214,7 +204,7 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
                     ? AppStrings.quranAutoScrollEnabled
                     : AppStrings.quranAutoScrollDisabled,
                 width: AppSize.w88,
-                labelFontSize: AppSize.f11 * .9,
+                labelFontSize: AppSize.f11,
                 labelColor: isActive ? null : context.color.textDisabled,
                 onPressed: _toggleAutoScroll,
               );
@@ -227,11 +217,12 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
           context: context,
         ).copyWith(
           showPlayAllButton: false,
+          iconSize: AppSize.icon20,
           playButtonLabel: AppStrings.quranAudio,
           tafsirButtonLabel: AppStrings.quranTafsir,
           copyButtonLabel: AppStrings.quranCopy,
           bookmarksGroupLabel: AppStrings.quranBookmarks,
-          actionLabelFontSize: 9,
+          actionLabelFontSize: AppSize.f10,
           actionLabelColor: context.color.textPrimary,
         ),
   );
@@ -280,34 +271,34 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
   }
 
   void _showFontsDialog(BuildContext context) {
-    final style = DownloadFontsDialogStyle.defaults(
-      context.isDark,
-      context,
-    );
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSize.r8),
-        ),
-        elevation: AppSize.p4,
-        backgroundColor: style.backgroundColor,
-        child: FontsDownloadWidget(
-          downloadFontsDialogStyle: style,
-          languageCode: AppConstants.arLocaleCode,
-          isDark: context.isDark,
-          isFontsLocal: false,
-          ctrl: QuranCtrl.instance,
-        ),
-      ),
+      builder: (dialogContext) {
+        final style = DownloadFontsDialogStyle.defaults(
+          dialogContext.isDark,
+          dialogContext,
+        );
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSize.r8),
+          ),
+          elevation: AppSize.p4,
+          backgroundColor: dialogContext.color.secondaryScaffoldBackgroundColor,
+          child: FontsDownloadWidget(
+            downloadFontsDialogStyle: style,
+            languageCode: AppConstants.arLocaleCode,
+            isDark: dialogContext.isDark,
+            isFontsLocal: false,
+            ctrl: QuranCtrl.instance,
+          ),
+        );
+      },
     );
   }
 
   void _showPermissionError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    AppToast.show(context, message, type: AppToastType.error);
   }
 
   void _openShortcut() {
@@ -342,21 +333,27 @@ class _QuranTopBarAction extends StatelessWidget {
   final double? labelFontSize;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width ?? AppSize.w52,
-    child: AppIconLabelButton(
-      icon: icon,
-      iconWidget: iconWidget,
-      label: label,
-      iconColor: iconColor ?? context.color.iconPrimary,
-      labelColor: labelColor,
-      labelFontSize: labelFontSize,
-      iconSize: iconSize,
-      minWidth: 0,
-      isFilled: false,
-      onPressed: onPressed,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final desiredWidth = width ?? AppSize.w52;
+    final resolvedWidth = desiredWidth < AppConstants.minTapTarget
+        ? AppConstants.minTapTarget
+        : desiredWidth;
+    return ConstrainedBox(
+      constraints: BoxConstraints.tightFor(width: resolvedWidth),
+      child: AppIconLabelButton(
+        icon: icon,
+        iconWidget: iconWidget,
+        label: label,
+        iconColor: iconColor ?? context.color.iconPrimary,
+        labelColor: labelColor,
+        labelFontSize: labelFontSize,
+        iconSize: iconSize,
+        minWidth: resolvedWidth,
+        isFilled: false,
+        onPressed: onPressed,
+      ),
+    );
+  }
 }
 
 class _MicrophonePermissionSheet extends StatefulWidget {
@@ -464,8 +461,6 @@ class _MicrophonePermissionSheetState extends State<_MicrophonePermissionSheet>
 
   void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    AppToast.show(context, message, type: AppToastType.error);
   }
 }

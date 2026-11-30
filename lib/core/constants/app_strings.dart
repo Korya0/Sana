@@ -8,7 +8,6 @@ class AppStrings {
   // Navigation
   static const String homeTab = 'الرئيسية';
   static const String adhkarTab = 'الأذكار';
-  static const String quranTab = 'القرآن';
   static const String settingsTab = 'الإعدادات';
 
   // Quran

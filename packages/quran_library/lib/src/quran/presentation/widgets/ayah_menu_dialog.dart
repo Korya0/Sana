@@ -297,6 +297,7 @@ class AyahMenuDialog extends StatelessWidget {
                               0xAA00CD00,
                             ];
                         if (colors.isNotEmpty) {
+                          addDividerIfNeeded();
                           widgets.add(
                             Column(
                               mainAxisSize: MainAxisSize.min,
@@ -392,13 +393,11 @@ class _AyahMenuAction extends StatelessWidget {
             Icon(icon, color: iconColor, size: iconSize),
             if (label != null) ...[
               const SizedBox(height: 2),
-              SizedBox(
-                width: iconSize,
+              ConstrainedBox(
+                constraints: BoxConstraints(minWidth: iconSize),
                 child: Text(
                   label!,
                   textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.clip,
                   style: QuranLibrary().cairoStyle.copyWith(
                         fontSize: labelFontSize ?? 9,
                         color: labelColor ??

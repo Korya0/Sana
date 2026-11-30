@@ -4,13 +4,12 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/router/app_route_observer.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/router/features/azkar_tasbeeh_router.dart';
+import 'package:sana/core/router/features/quran_router.dart';
 import 'package:sana/core/widgets/navigation/main_view.dart';
 import 'package:sana/core/widgets/views/app_error_view.dart';
+import 'package:sana/core/widgets/views/home_view.dart';
 import 'package:sana/core/widgets/views/settings_view.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
-import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
-import 'package:sana/features/quran/presentation/views/quran_home_view.dart';
-import 'package:sana/features/quran/presentation/views/quran_view.dart';
 
 abstract final class AppRouter {
   static final GoRouter router = GoRouter(
@@ -37,6 +36,9 @@ abstract final class AppRouter {
       // Azkar tasbeeh feature
       ...azkarTasbeehRoutes,
 
+      // Quran reader
+      ...quranRoutes,
+
       // Qibla routes
       GoRoute(
         path: AppRoutes.qiblaView,
@@ -48,7 +50,6 @@ abstract final class AppRouter {
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => MainView(
           navigationShell: navigationShell,
-          isQuranReader: state.uri.path == AppRoutes.quranReaderView,
         ),
         branches: [
           // Home tab
@@ -57,38 +58,13 @@ abstract final class AppRouter {
               GoRoute(
                 path: AppRoutes.homeView,
                 name: AppRoutes.homeView,
-                builder: (context, state) => const Scaffold(),
+                builder: (context, state) => const HomeView(),
               ),
             ],
           ),
 
           // Azkar tasbeeh tab
           StatefulShellBranch(routes: [azkarTasbeehTabRoute]),
-
-          // Quran tab
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.quranView,
-                name: AppRoutes.quranView,
-                builder: (context, state) => const QuranHomeView(),
-                routes: [
-                  GoRoute(
-                    path: 'reader',
-                    name: AppRoutes.quranReaderView,
-                    builder: (context, state) {
-                      final shortcut = state.extra;
-                      return QuranView(
-                        initialShortcut: shortcut is QuranLibraryShortcut
-                            ? shortcut
-                            : null,
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
 
           // Settings tab
           StatefulShellBranch(

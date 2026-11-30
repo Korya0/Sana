@@ -4,12 +4,15 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 
 class InitializeQuranUseCase {
-  const InitializeQuranUseCase();
+  InitializeQuranUseCase({Future<void> Function()? init})
+    : _init = init ?? QuranLibrary.init;
 
-  // Initialize once for the app session
+  final Future<void> Function() _init;
+
+  // Initialize once
   Future<Result<void>> call() async {
     try {
-      await QuranLibrary.init();
+      await _init();
       return const Success<void>(null);
     } catch (_) {
       return const FailureResult<void>(

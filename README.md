@@ -94,7 +94,7 @@
 
 > **Status:** In development · **Docs:** [`docs/features/quran/README.md`](docs/features/quran/README.md) · **Local library maintenance:** [`docs/features/quran/local_library_maintenance.md`](docs/features/quran/local_library_maintenance.md)
 
-The Quran tab opens the Quran reader and provides app-owned reader controls. Its `quran_library` dependency is maintained locally; follow the maintenance guide when merging upstream changes.
+The Home screen opens the Quran reader and provides app-owned reader controls. Its `quran_library` dependency is maintained locally; follow the maintenance guide when merging upstream changes.
 </details>
 
 <details>

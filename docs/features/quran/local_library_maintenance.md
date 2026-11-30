@@ -51,8 +51,11 @@ Keep these app-specific changes when merging an upstream release:
   `lib/src/quran/presentation/widgets/ayah_menu_dialog.dart` support compact
   captions for audio, tafsir, copy, and the bookmark-color group. The app
   supplies its Arabic labels through `AyahMenuStyle.copyWith`. Action captions
-  are constrained to the existing icon width, and the bookmark caption shares
-  the existing three-icon group width so labels do not widen the overlay.
+  have the icon size as a minimum width but are no longer clipped to it, so
+  labels such as «صوت» and «تفسير» render in full. The app sets a smaller
+  `iconSize` and `actionLabelFontSize` for this overlay. A divider is also
+  shown between the copy action and the bookmark-color group, matching the
+  other action separators.
 - The host app hides the built-in menu and Tajweed buttons and uses its own
   labeled controls. The app-owned index control opens the package's existing
   bottom sheet through `QuranMenuController`; it does not search the widget
