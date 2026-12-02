@@ -37,8 +37,16 @@
       OpenITI books.
 - [ ] The app bar has a search action that opens the global book search.
 - [ ] The app bar has a settings action that opens the library settings.
-- [ ] The category counts hide Shia-tagged books when the hide-Shia setting is
-      on.
+---
+
+### My books
+
+- [ ] The home shows a "كتبي" card that opens the downloaded books.
+- [ ] The screen lists every downloaded book as a cover card, newest first.
+- [ ] The list shows the number of downloaded books.
+- [ ] With no download, the screen explains how a book gets here.
+- [ ] Opening a book from the list and returning refreshes the list.
+- [ ] Deleting a download or clearing the cache removes the book from the list.
 
 ---
 
@@ -47,11 +55,12 @@
 ### Books list
 
 - [ ] The books list shows the category title and the number of matching books.
-- [ ] Each book appears as a colored cover card showing the category name and
-      icon at the top, the book title and author in the middle, and the author's
-      death year or the file size at the bottom.
-- [ ] Every category has its own cover color from a dedicated palette, with a
-      subtle geometric pattern over the color.
+- [ ] Each book appears as a leather-bound cover card with a gold double
+      frame: the category name in a rounded chip and the category icon in a gold
+      badge along the top, then a centred title, a gold hairline, the author and
+      the author's death year (or the file size) at the bottom.
+- [ ] Every category tints the shared leather base with its own cover color
+      from a dedicated palette, over a subtle gold geometric pattern.
 - [ ] The books appear in a three-column grid.
 - [ ] The user can filter the list live by book title or author.
 - [ ] The user can sort the list by title or by author death year.
@@ -131,7 +140,7 @@
 
 - [ ] The search screen has a field for a book title or author.
 - [ ] Results appear for the whole index, capped at the first 200 matches.
-- [ ] Each result shows the category and the book subtitle.
+- [ ] Each result appears as the same cover card used in the category grid.
 - [ ] Opening an OpenITI result opens its details page; opening a hadith
       result opens the reader.
 - [ ] The screen shows an empty state when nothing matches.
@@ -144,12 +153,10 @@
 - [ ] The settings screen shows the downloaded-text size on the device.
 - [ ] The user can clear all downloaded texts after a confirmation.
 - [ ] The size returns to zero after clearing.
-- [ ] The user can switch downloads to the jsDelivr mirror.
-- [ ] With the mirror on, new downloads use jsDelivr and cached texts stay
-      readable.
-- [ ] The user can hide Shia-tagged books.
-- [ ] Hiding or showing Shia-tagged books updates the category counts on the
-      next visit.
+- [ ] The settings screen shows a reader font-size slider with a live preview.
+- [ ] Moving the slider saves the size and reports a failed save.
+- [ ] The reader uses the saved size for the book text.
+- [ ] A size outside the bounds is clamped to the nearest bound.
 - [ ] The screen explains that texts come from open sources, download on first
       use, and work offline afterwards.
 
@@ -181,8 +188,10 @@ Confirmed by the developer; not part of this spec for now.
 - Bookmarks (manually saved places). Automatic reading-position persistence was
   moved back into scope on 2026-12-01.
 - Cloud sync of downloaded books or settings.
-- Separate reader settings for font size or night mode (the app theme and
-  reading settings already cover the rest of the app).
+- A separate night-mode setting for the library reader (the app theme covers
+  it).
+- The mirror and hide-Shia switches in the library settings: the stored values
+  still apply, but the settings screen no longer exposes them.
 - A Quran reader or Quran text search inside the library (the Quran already
   exists in Sana). Quran text is fetched only as supporting data for the
   ayah-by-ayah tafsir views.
@@ -192,8 +201,8 @@ Confirmed by the developer; not part of this spec for now.
 - Book covers fetched from the internet such as Google Books or Open Library
   (those sources cover almost none of this index, and covers must work offline;
   the developer chose covers drawn locally inside the app).
-- Cover cards in search results and in the reader info sheet (the developer
-  confirmed covers only for the category list and the home recent row).
+- Cover cards in the reader info sheet (covers are used in the category list,
+  the search results and the home recent row).
 - A horizontally scrolling cover carousel (the app allows one scroll container
   per screen).
 
