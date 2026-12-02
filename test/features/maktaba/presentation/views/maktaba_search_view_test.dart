@@ -8,7 +8,7 @@ import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
 import 'package:sana/features/maktaba/domain/use_cases/search_maktaba_books_use_case.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_search/maktaba_search_cubit.dart';
 import 'package:sana/features/maktaba/presentation/views/maktaba_search_view.dart';
-import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_book_tile.dart';
+import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_cover_card.dart';
 
 import '../../helpers/fake_maktaba_repository.dart';
 import '../../../../helpers/scroll_assertions.dart';
@@ -44,7 +44,7 @@ void main() {
     await tester.enterText(find.byType(AppTextField), 'ابن كثير');
     await _settle(tester);
 
-    expect(find.byType(MaktabaBookTile), findsOneWidget);
+    expect(find.byType(MaktabaCoverCard), findsOneWidget);
     expect(find.text('تفسير ابن كثير'), findsOneWidget);
     expect(find.text(AppStrings.maktabaSearchResults(1)), findsOneWidget);
     expect(find.byTooltip(AppStrings.maktabaClear), findsOneWidget);
@@ -91,13 +91,13 @@ void main() {
 
     await tester.enterText(find.byType(AppTextField), 'كتاب');
     await _settle(tester);
-    expect(find.byType(MaktabaBookTile), findsOneWidget);
+    expect(find.byType(MaktabaCoverCard), findsOneWidget);
 
     await tester.tap(find.byTooltip(AppStrings.maktabaClear));
     await _settle(tester);
 
     expect(find.text(AppStrings.maktabaSearchIntro), findsOneWidget);
-    expect(find.byType(MaktabaBookTile), findsNothing);
+    expect(find.byType(MaktabaCoverCard), findsNothing);
   });
 }
 

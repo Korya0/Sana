@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
@@ -12,14 +13,14 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/inputs/app_text_field.dart';
-import 'package:sana/core/widgets/slivers/app_sliver_list.dart';
+import 'package:sana/core/widgets/slivers/app_sliver_grid.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/views/app_error_view.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_search/maktaba_search_cubit.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_search/maktaba_search_state.dart';
 import 'package:sana/features/maktaba/presentation/utils/maktaba_navigation.dart';
-import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_book_tile.dart';
+import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_cover_card.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_loading_view.dart';
 
 class MaktabaSearchView extends StatelessWidget {
@@ -120,20 +121,22 @@ class _MaktabaSearchContentState extends State<_MaktabaSearchContent> {
                       ),
                     ),
 
-                    // Results
-                    AppSliverList(
+                    // Results — the same cover cards as a category list
+                    AppSliverGrid.count(
+                      crossAxisCount: 3,
+                      childAspectRatio: AppConstants.maktabaCoverAspectRatio,
+                      mainAxisSpacing: AppSize.p8,
+                      crossAxisSpacing: AppSize.p8,
                       padding: EdgeInsets.only(
                         left: AppSize.p16,
                         right: AppSize.p16,
                         top: AppSize.p12,
                       ),
                       itemCount: results.length,
-                      separatorBuilder: (_, _) => AppGap.h(AppSize.p8),
                       itemBuilder: (context, index) {
                         final book = results[index];
-                        return MaktabaBookTile(
+                        return MaktabaCoverCard(
                           book: book,
-                          includeCategory: true,
                           onPressed: () => unawaited(
                             MaktabaNavigation.openBook(context, book),
                           ),
