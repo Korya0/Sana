@@ -43,13 +43,9 @@ class MaktabaSettingsCubit extends Cubit<MaktabaSettingsState> {
     }
   }
 
-  // Switches the download mirror
-  Future<bool> setUseJsDelivr(bool value) async =>
-      _save((current) => current.copyWith(useJsDelivr: value));
-
-  // Shows or hides the Shia-tagged books
-  Future<bool> setHideShia(bool value) async =>
-      _save((current) => current.copyWith(hideShia: value));
+  // Sets the reader font size
+  Future<bool> setReaderFontSize(double value) async =>
+      _save((current) => current.copyWith(readerFontSize: value));
 
   // Persists a changed setting, reverting it if the write fails
   Future<bool> _save(

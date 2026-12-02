@@ -13,12 +13,12 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/cards/app_section_card.dart';
-import 'package:sana/core/widgets/dividers/app_divider.dart';
 import 'package:sana/core/widgets/headers/app_section_header.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/overlays/custom_confirmation_dialog.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/views/app_error_view.dart';
+import 'package:sana/features/maktaba/domain/entities/maktaba_settings_entity.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_settings/maktaba_settings_cubit.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_settings/maktaba_settings_state.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_loading_view.dart';
@@ -62,12 +62,11 @@ class _MaktabaSettingsContent extends StatelessWidget {
     );
   }
 
-  // Persists a toggle and reports failure
-  Future<void> _toggle(
-    BuildContext context,
-    Future<bool> Function(MaktabaSettingsCubit cubit) action,
-  ) async {
-    final success = await action(context.read<MaktabaSettingsCubit>());
+  // Persists the reader font size and reports failure
+  Future<void> _saveFontSize(BuildContext context, double value) async {
+    final success = await context
+        .read<MaktabaSettingsCubit>()
+        .setReaderFontSize(value);
     if (!context.mounted || success) return;
     AppToast.show(
       context,
@@ -131,7 +130,7 @@ class _MaktabaSettingsContent extends StatelessWidget {
                         ),
                       ),
 
-                      // Toggles
+                      // Reader font size
                       SliverPadding(
                         padding: EdgeInsets.only(
                           left: AppSize.p16,
@@ -140,7 +139,7 @@ class _MaktabaSettingsContent extends StatelessWidget {
                         ),
                         sliver: const SliverToBoxAdapter(
                           child: AppSectionHeader(
-                            title: AppStrings.maktabaSettings,
+                            title: AppStrings.fontSize,
                           ),
                         ),
                       ),
@@ -154,36 +153,22 @@ class _MaktabaSettingsContent extends StatelessWidget {
                           child: AppSectionCard(
                             padding: EdgeInsets.symmetric(
                               horizontal: AppSize.p12,
-                              vertical: AppSize.p4,
+                              vertical: AppSize.p8,
                             ),
                             child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                _ToggleTile(
-                                  icon: AppIcons.maktabaMirror,
-                                  title: AppStrings.maktabaUseJsDelivr,
-                                  subtitle:
-                                      AppStrings.maktabaUseJsDelivrSubtitle,
-                                  value: settings.useJsDelivr,
-                                  isEnabled: !isBusy,
-                                  onChanged: (value) => unawaited(
-                                    _toggle(
-                                      context,
-                                      (cubit) => cubit.setUseJsDelivr(value),
-                                    ),
+                                Text(
+                                  AppStrings.maktabaFontSizeSubtitle,
+                                  style: AppTextStyles.font12W500Secondary(
+                                    context,
                                   ),
                                 ),
-                                const AppDivider(),
-                                _ToggleTile(
-                                  icon: AppIcons.maktabaFilter,
-                                  title: AppStrings.maktabaHideShia,
-                                  subtitle: AppStrings.maktabaHideShiaSubtitle,
-                                  value: settings.hideShia,
+                                _FontSizeSection(
+                                  fontSize: settings.readerFontSize,
                                   isEnabled: !isBusy,
-                                  onChanged: (value) => unawaited(
-                                    _toggle(
-                                      context,
-                                      (cubit) => cubit.setHideShia(value),
-                                    ),
+                                  onChangeEnd: (value) => unawaited(
+                                    _saveFontSize(context, value),
                                   ),
                                 ),
                               ],
@@ -251,6 +236,112 @@ class _MaktabaSettingsContent extends StatelessWidget {
   );
 }
 
+// Slider over the reader font bounds: the preview follows the thumb live and
+// the value is saved once, when the drag ends.
+class _FontSizeSection extends StatefulWidget {
+  const _FontSizeSection({
+    required this.fontSize,
+    required this.isEnabled,
+    required this.onChangeEnd,
+  });
+
+  final double fontSize;
+  final bool isEnabled;
+  final ValueChanged<double> onChangeEnd;
+
+  @override
+  State<_FontSizeSection> createState() => _FontSizeSectionState();
+}
+
+class _FontSizeSectionState extends State<_FontSizeSection> {
+  double? _pendingFontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = _pendingFontSize ?? widget.fontSize;
+    const minSize = MaktabaSettingsEntity.minReaderFontSize;
+    const maxSize = MaktabaSettingsEntity.maxReaderFontSize;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppGap.h(AppSize.p8),
+
+        // Preview at the selected size
+        Container(
+          width: double.infinity,
+          alignment: Alignment.center,
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSize.p8,
+            vertical: AppSize.p8,
+          ),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: context.color.dividerColor,
+              width: AppSize.borderWidth,
+            ),
+            borderRadius: BorderRadius.circular(AppSize.r12),
+          ),
+          child: Text(
+            AppStrings.maktabaFontSizePreview,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: AppTextStyles.font16W500Primary(
+              context,
+            ).copyWith(fontSize: current),
+          ),
+        ),
+        AppGap.h(AppSize.p8),
+
+        // Slider
+        Slider(
+          value: current.clamp(minSize, maxSize),
+          min: minSize,
+          max: maxSize,
+          divisions: AppConstants.fontSizeSliderDivisions,
+          activeColor: context.color.iconNeutral,
+          inactiveColor: context.color.surfaceDisabled,
+          onChangeEnd: widget.isEnabled
+              ? (value) {
+                  setState(() => _pendingFontSize = null);
+                  widget.onChangeEnd(value);
+                }
+              : null,
+          onChanged: widget.isEnabled
+              ? (value) => setState(() => _pendingFontSize = value)
+              : null,
+        ),
+
+        // Range labels
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                AppStrings.fontSmall,
+                maxLines: AppConstants.maxOneLine,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.font12W500Secondary(context),
+              ),
+            ),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Text(
+                  AppStrings.fontLarge,
+                  maxLines: AppConstants.maxOneLine,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.font12W500Secondary(context),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _CacheCard extends StatelessWidget {
   const _CacheCard({
     required this.megabytes,
@@ -311,77 +402,8 @@ class _CacheCard extends StatelessWidget {
         AppGap.w(AppSize.p8),
 
         // Clear
-        AppTextButton(
-          label: AppStrings.maktabaClear,
-          onPressed: onClear,
-        ),
+        AppTextButton(label: AppStrings.maktabaClear, onPressed: onClear),
       ],
-    ),
-  );
-}
-
-class _ToggleTile extends StatelessWidget {
-  const _ToggleTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.isEnabled,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final bool isEnabled;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    toggled: value,
-    child: Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSize.p8),
-      child: Row(
-        children: [
-          // Icon
-          Icon(icon, size: AppSize.icon20, color: context.color.iconNeutral),
-          AppGap.w(AppSize.p8),
-
-          // Title and subtitle
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: AppConstants.maxOneLine,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.font13W700Primary(context),
-                ),
-                AppGap.h(AppSize.p2),
-                Text(
-                  subtitle,
-                  maxLines: AppConstants.maxTwoLines,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.font12W500Secondary(context),
-                ),
-              ],
-            ),
-          ),
-          AppGap.w(AppSize.p8),
-
-          // Toggle
-          Transform.scale(
-            scale: 0.85,
-            child: Switch(
-              value: value,
-              activeThumbColor: context.color.primary,
-              onChanged: isEnabled ? onChanged : null,
-            ),
-          ),
-        ],
-      ),
     ),
   );
 }

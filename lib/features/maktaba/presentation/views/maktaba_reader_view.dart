@@ -7,6 +7,7 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
+import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -22,6 +23,7 @@ import 'package:sana/core/widgets/views/app_error_view.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
 import 'package:sana/features/maktaba/domain/entities/hadith_section_entity.dart';
+import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_settings_use_case.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_reader/maktaba_reader_cubit.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_reader/maktaba_reader_state.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_book_info_sheet.dart';
@@ -66,10 +68,26 @@ class _MaktabaReaderContentState extends State<_MaktabaReaderContent>
   Object? _lastSectionKey;
   bool _handledSection = false;
 
+  // Reader font size from the library settings; null keeps the default
+  double? _fontSize;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_loadFontSize());
+  }
+
+  // Reads the saved font size once; a failure leaves the default in place
+  Future<void> _loadFontSize() async {
+    final result = await sl<GetMaktabaSettingsUseCase>()();
+    if (!mounted) return;
+    final settings = switch (result) {
+      Success(data: final settings) => settings,
+      FailureResult() => null,
+    };
+    if (settings == null) return;
+    setState(() => _fontSize = settings.readerFontSize);
   }
 
   @override
@@ -361,6 +379,7 @@ class _MaktabaReaderContentState extends State<_MaktabaReaderContent>
                                     MaktabaPassageCard(
                                       passage: passages[index],
                                       showSection: section == null,
+                                      fontSize: _fontSize,
                                     ),
                               ),
                             SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),
@@ -412,6 +431,7 @@ class _MaktabaReaderContentState extends State<_MaktabaReaderContent>
                                       passage: passages[index],
                                       isHadith: true,
                                       showSection: false,
+                                      fontSize: _fontSize,
                                     ),
                               ),
                             SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),

@@ -68,41 +68,52 @@ void main() {
     expect((cubit.state as MaktabaSettingsError).message, 'offline');
   });
 
-  test('setHideShia persists the new value', () async {
+  test('setReaderFontSize persists the new value', () async {
     await cubit.load();
 
-    final saved = await cubit.setHideShia(true);
+    final saved = await cubit.setReaderFontSize(22);
 
     expect(saved, isTrue);
-    expect((cubit.state as MaktabaSettingsLoaded).settings.hideShia, isTrue);
-    expect(repository.settings.hideShia, isTrue);
+    expect((cubit.state as MaktabaSettingsLoaded).settings.readerFontSize, 22);
+    expect(repository.settings.readerFontSize, 22);
   });
 
-  test('setUseJsDelivr reverts when the write fails', () async {
+  test('setReaderFontSize clamps a value above the maximum', () async {
+    await cubit.load();
+
+    await cubit.setReaderFontSize(90);
+
+    expect(
+      (cubit.state as MaktabaSettingsLoaded).settings.readerFontSize,
+      MaktabaSettingsEntity.maxReaderFontSize,
+    );
+  });
+
+  test('setReaderFontSize reverts when the write fails', () async {
     await cubit.load();
     repository.settingsWriteFails = true;
 
-    final saved = await cubit.setUseJsDelivr(true);
+    final saved = await cubit.setReaderFontSize(22);
 
     final loaded = cubit.state as MaktabaSettingsLoaded;
     expect(saved, isFalse);
-    expect(loaded.settings.useJsDelivr, isFalse);
+    expect(loaded.settings.readerFontSize, 16);
     expect(loaded.isBusy, isFalse);
   });
 
-  test('the busy guard rejects a second toggle', () async {
+  test('the busy guard rejects a second change', () async {
     await cubit.load();
     repository.settingsWriteFails = true;
 
-    final first = cubit.setHideShia(true);
-    final second = cubit.setUseJsDelivr(true);
+    final first = cubit.setReaderFontSize(20);
+    final second = cubit.setReaderFontSize(24);
 
     expect(await second, isFalse);
     expect(await first, isFalse);
   });
 
-  test('a toggle before the load is ignored', () async {
-    expect(await cubit.setHideShia(true), isFalse);
+  test('a change before the load is ignored', () async {
+    expect(await cubit.setReaderFontSize(20), isFalse);
     expect(cubit.state, isA<MaktabaSettingsLoading>());
   });
 

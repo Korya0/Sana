@@ -34,28 +34,40 @@ void main() {
 
   tearDown(() async => sl.reset());
 
-  testWidgets('shows the cache size and the saved toggles', (tester) async {
+  testWidgets('shows the cache size and the reader font size', (
+    tester,
+  ) async {
     await pumpMaktabaView(tester, const MaktabaSettingsView());
 
     expect(find.text(AppStrings.maktabaCacheSize('4.5')), findsOneWidget);
-    expect(find.byType(Switch), findsNWidgets(2));
-    expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
-    expect(tester.widget<Switch>(find.byType(Switch).last).value, isFalse);
+    expect(find.text(AppStrings.fontSize), findsOneWidget);
+    expect(find.text(AppStrings.maktabaFontSizePreview), findsOneWidget);
+    expect(find.byType(Slider), findsOneWidget);
+    expect(
+      tester.widget<Slider>(find.byType(Slider)).value,
+      MaktabaSettingsEntity.defaultReaderFontSize,
+    );
     expectNoExtraScroll(
       tester,
       reason: 'settings must not scroll when they fit',
     );
   });
 
-  testWidgets('toggling the mirror persists the setting', (tester) async {
+  testWidgets('moving the slider persists the font size', (tester) async {
     await pumpMaktabaView(tester, const MaktabaSettingsView());
 
-    await tester.tap(find.byType(Switch).first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    final slider = find.byType(Slider);
+    await tester.tapAt(tester.getCenter(slider));
+    await tester.pumpAndSettle();
 
-    expect(repository.settings.useJsDelivr, isFalse);
-    expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+    expect(
+      repository.settings.readerFontSize,
+      greaterThan(MaktabaSettingsEntity.defaultReaderFontSize),
+    );
+    expect(
+      tester.widget<Slider>(slider).value,
+      greaterThan(MaktabaSettingsEntity.defaultReaderFontSize),
+    );
   });
 
   testWidgets('clearing the cache asks first and resets the size', (
@@ -77,15 +89,19 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('a failed toggle shows the save error', (tester) async {
+  testWidgets('a failed font size save shows the error', (tester) async {
     repository.settingsWriteFails = true;
     await pumpMaktabaView(tester, const MaktabaSettingsView());
 
-    await tester.tap(find.byType(Switch).last);
+    final slider = find.byType(Slider);
+    await tester.tapAt(tester.getCenter(slider));
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.maktabaSettingsSaveError), findsOneWidget);
-    expect(tester.widget<Switch>(find.byType(Switch).last).value, isFalse);
+    expect(
+      tester.widget<Slider>(slider).value,
+      MaktabaSettingsEntity.defaultReaderFontSize,
+    );
     await tester.pump(const Duration(seconds: 3));
   });
 }

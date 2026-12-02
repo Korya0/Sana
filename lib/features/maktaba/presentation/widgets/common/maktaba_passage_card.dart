@@ -13,10 +13,14 @@ class MaktabaPassageCard extends StatelessWidget {
     super.key,
     this.isHadith = false,
     this.showSection = true,
+    this.fontSize,
   });
 
   final PassageEntity passage;
   final bool isHadith;
+
+  /// Reader font size from the library settings; null keeps the default.
+  final double? fontSize;
 
   /// OpenITI pages repeat their chapter; the reader may show it once instead.
   final bool showSection;
@@ -49,9 +53,10 @@ class MaktabaPassageCard extends StatelessWidget {
           SelectableText(
             passage.text,
             textDirection: TextDirection.rtl,
-            style: AppTextStyles.font16W500Primary(
-              context,
-            ).copyWith(height: AppConstants.lineHeightZikr),
+            style: AppTextStyles.font16W500Primary(context).copyWith(
+              height: AppConstants.lineHeightZikr,
+              fontSize: fontSize,
+            ),
           ),
 
           // Source note, such as a hadith grade

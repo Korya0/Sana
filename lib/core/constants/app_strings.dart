@@ -408,6 +408,9 @@ class AppStrings {
       'المصادر: fawazahmed0 (الحديث والقرآن)، spa5k (التفاسير)، OpenITI (آلاف الكتب، ترخيص غير تجاري).';
   static const String maktabaSettingsLoadError = 'تعذّر تحميل إعدادات المكتبة';
   static const String maktabaSettingsSaveError = 'تعذّر حفظ إعدادات المكتبة';
+  static const String maktabaFontSizeSubtitle =
+      'يُطبَّق على نص الكتب والحديث في القارئ.';
+  static const String maktabaFontSizePreview = 'الحمد لله رب العالمين';
   static const String maktabaSortOriginal = 'الترتيب الأصلي';
   static const String maktabaSectionsSheetTitle = 'أقسام الكتاب';
   static const String maktabaSectionsSheetSubtitle =

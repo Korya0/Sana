@@ -17,6 +17,7 @@ import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_book_content_
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_hadith_section_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_hadith_sections_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_reading_position_use_case.dart';
+import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_settings_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/save_maktaba_reading_position_use_case.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_reader/maktaba_reader_cubit.dart';
 import 'package:sana/features/maktaba/presentation/views/maktaba_reader_view.dart';
@@ -59,6 +60,9 @@ void main() {
           BookSectionEntity(name: 'باب الصلاة', count: 1),
         ],
       );
+    sl.registerLazySingleton<GetMaktabaSettingsUseCase>(
+      () => GetMaktabaSettingsUseCase(repository),
+    );
     sl.registerFactory<MaktabaReaderCubit>(
       () => MaktabaReaderCubit(
         FindMaktabaBookUseCase(repository),
