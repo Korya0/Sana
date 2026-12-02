@@ -1,0 +1,15 @@
+import 'package:sana/core/error/result.dart';
+import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
+import 'package:sana/features/maktaba/domain/entities/passage_entity.dart';
+import 'package:sana/features/maktaba/domain/repositories/maktaba_repository.dart';
+
+class GetMaktabaHadithSectionUseCase {
+  // Creates use case
+  GetMaktabaHadithSectionUseCase(this._repository);
+
+  final MaktabaRepository _repository;
+
+  // Downloads and parses one hadith section
+  Future<Result<List<PassageEntity>>> call(BookEntity book, int number) =>
+      _repository.getHadithSection(book, number);
+}

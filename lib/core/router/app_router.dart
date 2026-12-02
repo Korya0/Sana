@@ -4,6 +4,7 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/router/app_route_observer.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/router/features/azkar_tasbeeh_router.dart';
+import 'package:sana/core/router/features/maktaba_router.dart';
 import 'package:sana/core/router/features/quran_router.dart';
 import 'package:sana/core/widgets/navigation/main_view.dart';
 import 'package:sana/core/widgets/views/app_error_view.dart';
@@ -45,6 +46,9 @@ abstract final class AppRouter {
         name: AppRoutes.qiblaView,
         builder: (context, state) => const QiblaView(),
       ),
+
+      // Maktaba routes
+      ...maktabaRoutes,
 
       // Main shell
       StatefulShellRoute.indexedStack(

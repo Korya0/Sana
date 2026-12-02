@@ -49,6 +49,26 @@ class AppIcons {
   static const IconData gpsNotFixed = SolarIconsBold.gps;
   static const IconData kaaba = FlutterIslamicIcons.solidKaaba;
 
+  // Maktaba
+  static const IconData maktaba = SolarIconsBold.library;
+  static const IconData maktabaTafsir = SolarIconsBold.notebook;
+  static const IconData maktabaHadith = SolarIconsBold.documentText;
+  static const IconData maktabaFiqh = SolarIconsBold.scale;
+  static const IconData maktabaAqeedah = SolarIconsBold.lightbulb;
+  static const IconData maktabaSeerah = FlutterIslamicIcons.solidMosque;
+  static const IconData maktabaTarajim = SolarIconsBold.usersGroupRounded;
+  static const IconData maktabaHistory = SolarIconsBold.history;
+  static const IconData maktabaLanguage = SolarIconsBold.translation;
+  static const IconData maktabaAdab = SolarIconsBold.penNewSquare;
+  static const IconData maktabaAkhlaq = SolarIconsBold.heart;
+  static const IconData maktabaTurath = SolarIconsBold.archive;
+  static const IconData maktabaCache = SolarIconsBold.database;
+  static const IconData maktabaMirror = SolarIconsBold.cloudDownload;
+  static const IconData maktabaDownload = SolarIconsBold.download;
+  static const IconData maktabaFilter = SolarIconsBold.filter;
+  static const IconData maktabaSort = SolarIconsBold.sortFromTopToBottom;
+  static const IconData maktabaSection = SolarIconsBold.notebookBookmark;
+
   // Azkar categories
   static const IconData afterPrayer = FlutterIslamicIcons.solidTasbihHand;
   static const IconData morning = SolarIconsBold.sunrise;

@@ -9,6 +9,12 @@ class AppStorageKeys {
   static const String readingHapticFeedback = 'reading_haptic_feedback';
   static const String readingVolumeButtonCount = 'reading_volume_button_count';
 
+  // Maktaba
+  static const String maktabaUseJsDelivr = 'maktaba_use_jsdelivr';
+  static const String maktabaHideShia = 'maktaba_hide_shia';
+  static const String maktabaRecentBookIds = 'maktaba_recent_book_ids';
+  static const String maktabaReadingPositions = 'maktaba_reading_positions';
+
   // Azkar
   static const String customAzkar = 'custom_azkar';
   static const String customAzkarUnreadable = 'custom_azkar_unreadable';

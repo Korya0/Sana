@@ -122,6 +122,18 @@ class AppTextStyles {
   );
 
   // Fixed white foreground
+  static TextStyle font11W700White(BuildContext context) => _app.copyWith(
+    fontSize: AppSize.f11,
+    fontWeight: CairoFontWeight.w700.weight,
+    color: AppColorsCommon.white,
+  );
+
+  static TextStyle font12W500White(BuildContext context) => _app.copyWith(
+    fontSize: AppSize.f12,
+    fontWeight: CairoFontWeight.w500.weight,
+    color: AppColorsCommon.white,
+  );
+
   static TextStyle font14W700White(BuildContext context) => _app.copyWith(
     fontSize: AppSize.f14,
     fontWeight: CairoFontWeight.w700.weight,

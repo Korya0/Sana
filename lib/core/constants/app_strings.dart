@@ -296,4 +296,126 @@ class AppStrings {
       'ضع الهاتف على سطح مستوٍ وأبعده عن المعادن لتكون القراءة دقيقة.';
   static String qiblaRemainingDegrees(int degrees) =>
       'متبقي $degrees° تقريبًا. واصل الدوران ببطء حتى تواجه القبلة.';
+
+  // Maktaba
+  static const String maktabaHeader = 'المكتبة';
+  static const String maktabaFullTitle = 'المكتبة الإسلامية';
+  static const String maktabaSearch = 'بحث';
+  static const String maktabaSettings = 'إعدادات المكتبة';
+  static const String maktabaHomeIntro =
+      'تصفّح آلاف الكتب الإسلامية. اقرأ عبر الإنترنت مباشرة، أو حمّل النصوص لقراءتها دون إنترنت.';
+  static const String maktabaLoadError = 'تعذّر تحميل المكتبة';
+  static const String maktabaBooksLoadError = 'تعذّر تحميل الكتب';
+  static String maktabaTotalBooks(int count) => '$count كتابًا';
+  static String maktabaBooksCount(int count) => '$count كتاب';
+  static String maktabaCategorySemantics(String title, int count) =>
+      '$title، $count كتاب';
+
+  static const String maktabaCategoryTafsir = 'التفسير وعلوم القرآن';
+  static const String maktabaCategoryHadith = 'الحديث';
+  static const String maktabaCategoryFiqh = 'الفقه وأصوله';
+  static const String maktabaCategoryAqeedah = 'العقيدة والملل';
+  static const String maktabaCategorySeerah = 'السيرة النبوية';
+  static const String maktabaCategoryTarajim = 'التراجم والطبقات';
+  static const String maktabaCategoryHistory = 'التاريخ';
+  static const String maktabaCategoryLanguage = 'اللغة والنحو والمعاجم';
+  static const String maktabaCategoryAdab = 'الأدب والشعر';
+  static const String maktabaCategoryAkhlaq = 'الأخلاق والتصوف';
+  static const String maktabaCategoryTurath = 'تراث عام';
+
+  static const String maktabaSearchHint = 'ابحث بعنوان الكتاب أو المؤلف';
+  static const String maktabaSearchIntro =
+      'ابحث في آلاف الكتب بالعنوان أو المؤلف.';
+  static String maktabaSearchResults(int count) => '$count نتيجة';
+  static const String maktabaNoBooks = 'لا توجد كتب مطابقة';
+  static const String maktabaNoResults = 'لا توجد نتائج';
+  static const String maktabaNoContent = 'لا يوجد محتوى';
+  static const String maktabaSort = 'ترتيب';
+  static const String maktabaSortByTitle = 'حسب الاسم';
+  static const String maktabaSortByDeath = 'حسب وفاة المؤلف';
+  static String maktabaAuthorDeath(int year) => 'ت $yearهـ';
+  static String maktabaSizeKb(int kb) => '$kb ك.ب';
+  static String maktabaSizeMb(String value) => '$value ميجا';
+
+  static const String maktabaLargeBookTitle = 'كتاب كبير';
+  static String maktabaLargeBookMessage(String title, String size) =>
+      'حجم «$title» حوالي $size. التحميل أول مرة قد يستغرق وقتًا، ثم يُحفظ على جهازك. هل تريد المتابعة؟';
+  static const String maktabaTafsirDownloadTitle = 'تحميل التفسير كاملًا';
+  static String maktabaTafsirDownloadMessage(String title) =>
+      'سيُحمَّل تفسير «$title» كاملًا (كل السور) مرة واحدة. قد يستغرق وقتًا في المرة الأولى ثم يعمل دون إنترنت. هل تريد المتابعة؟';
+  static const String maktabaDownload = 'تحميل';
+  static const String maktabaBookDetails = 'تفاصيل الكتاب';
+  static const String maktabaRead = 'قراءة';
+  static const String maktabaDeleteDownload = 'حذف التحميل';
+  static const String maktabaDeleteDownloadTitle = 'حذف النص المحمّل؟';
+  static String maktabaDeleteDownloadMessage(String title) =>
+      'سيُحذف نص «$title» من جهازك، ويمكنك تحميله مجددًا في أي وقت. هل تريد المتابعة؟';
+  static const String maktabaSavedOnDevice = 'محفوظ على جهازك';
+  static const String maktabaNotSaved = 'غير محمّل — يُقرأ عبر الإنترنت';
+  static const String maktabaDownloading = 'جارٍ التحميل…';
+  static const String maktabaInfo = 'عن الكتاب';
+  static String maktabaInfoAuthor(String author) => 'المؤلف: $author';
+  static String maktabaInfoSource(String source) => 'المصدر: $source';
+  static String maktabaInfoLicense(String license) => 'الترخيص: $license';
+  static String maktabaInfoDeath(int year) => 'سنة الوفاة: $yearهـ';
+  static String maktabaInfoSize(String size) => 'الحجم: $size';
+  static String maktabaInfoCategory(String category) => 'التصنيف: $category';
+  static const String maktabaDone = 'حسنًا';
+  static const String maktabaLoadingBook =
+      'جارٍ جلب نص الكتاب. قد يستغرق لحظات حسب سرعة الإنترنت.';
+  static const String maktabaSections = 'الأقسام';
+  static const String maktabaContinueReading = 'متابعة القراءة';
+  static const String maktabaSectionAll = 'الكتاب كله';
+  static const String maktabaReaderSearch = 'بحث في الكتاب';
+  static const String maktabaReaderSearchHint = 'ابحث في الكتاب';
+  static const String maktabaCloseSearch = 'إغلاق البحث';
+  static const String maktabaDownloadError =
+      'تعذّر التحميل. تأكد من الاتصال بالإنترنت ثم حاول مجددًا.';
+
+  static const String maktabaTafsirBooks = 'كتب التفسير';
+  static const String maktabaTafsirAyahByAyah = 'تفاسير آية بآية';
+  static const String maktabaTafsirNoText =
+      'لا يوجد تفسير لهذه الآية في هذا المصدر.';
+  static String maktabaSurahTitle(String name) => 'سورة $name';
+  static String maktabaAyahNumber(int number) => 'الآية $number';
+  static String maktabaSurahAyahs(int count) => '$count آية';
+
+  static const String maktabaDownloadedTitle = 'النصوص المحمّلة على الجهاز';
+  static String maktabaCacheSize(String value) => '$value ميجا';
+  static const String maktabaCalculating = '…';
+  static const String maktabaClear = 'مسح';
+  static const String maktabaClearCacheTitle = 'مسح النصوص المحمّلة';
+  static const String maktabaClearCacheMessage =
+      'هل تريد حذف النصوص المحمّلة؟ ستُعاد عند فتح الكتاب مرة أخرى.';
+  static const String maktabaCacheCleared = 'تم مسح النصوص المحمّلة';
+  static const String maktabaClearCacheError = 'تعذّر مسح النصوص المحمّلة';
+  static const String maktabaUseJsDelivr = 'استخدام jsDelivr بدل GitHub';
+  static const String maktabaUseJsDelivrSubtitle =
+      'فعّله إذا كان التحميل من GitHub بطيئًا أو يفشل.';
+  static const String maktabaHideShia = 'إخفاء الكتب الموسومة شيعية';
+  static const String maktabaHideShiaSubtitle = 'حسب تصنيف OpenITI نفسه.';
+  static const String maktabaSourcesNote =
+      'يُحمَّل المحتوى عند أول استخدام، ثم يعمل دون إنترنت.\n\n'
+      'المصادر: fawazahmed0 (الحديث والقرآن)، spa5k (التفاسير)، OpenITI (آلاف الكتب، ترخيص غير تجاري).';
+  static const String maktabaSettingsLoadError = 'تعذّر تحميل إعدادات المكتبة';
+  static const String maktabaSettingsSaveError = 'تعذّر حفظ إعدادات المكتبة';
+  static const String maktabaSortOriginal = 'الترتيب الأصلي';
+  static const String maktabaSectionsSheetTitle = 'أقسام الكتاب';
+  static const String maktabaSectionsSheetSubtitle =
+      'اختر قسمًا لعرض أحاديثه، أو اعرض الكتاب كله.';
+  static String maktabaSectionHadiths(int count) => '$count حديث';
+  static const String maktabaReaderEmpty = 'لا توجد نتائج داخل الكتاب';
+  static const String maktabaBookTextNote =
+      'النص من مصدر مفتوح، وقد يحتوي على اختلافات إملائية أو ترقيم من النسخة الأصلية.';
+  static const String maktabaAyahByAyah = 'تفسير آية بآية';
+  static const String maktabaNoSections = 'لا توجد أقسام لهذا الكتاب';
+  static String maktabaOpenBookTitle(String title) => 'فتح «$title»';
+  static String maktabaHadithNumber(String reference) => 'حديث $reference';
+  static const String maktabaTafsirLabel = 'التفسير';
+  static const String maktabaChooseSurah = 'اختر سورة لقراءة تفسيرها آية بآية.';
+  static const String maktabaLoading = 'جارٍ تحميل المكتبة…';
+  static const String maktabaLoadingBooks = 'جارٍ تحميل الكتب…';
+  static const String maktabaLoadingTafsir = 'جارٍ تحميل التفسير…';
+  static const String maktabaSearching = 'جارٍ البحث…';
+  static const String maktabaLoadingSettings = 'جارٍ تحميل الإعدادات…';
 }

@@ -31,6 +31,15 @@ class AppConstants {
   );
   static const int fontSizeSliderDivisions = 6;
 
+  // Maktaba
+  // Cover card width/height ratio — أغلفة الكتب: نسبة العرض إلى الارتفاع.
+  static const double maktabaCoverAspectRatio = 0.72;
+  // Recently opened books shown on the library home — عدد الكتب الأخيرة في
+  // الصفحة الرئيسية.
+  static const int maktabaRecentBooksLimit = 3;
+  // Stored recent book ids, capped so the list never grows unbounded.
+  static const int maktabaRecentBooksStoredLimit = 8;
+
   // Tasbeeh
   static const int tasbeehMaxCount = 9999;
   static const int tasbeehTextMaxLength = 500;

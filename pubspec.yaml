@@ -35,6 +35,9 @@ dependencies:
   # Storage
   hive_flutter: ^1.1.0
 
+  # Network
+  http: ^1.6.0
+
   # Graphics
   flutter_svg: ^2.0.17
 
@@ -87,6 +90,7 @@ flutter:
   # Assets
   assets:
     - assets/json/azkar/
+    - assets/json/maktaba/
     - assets/svgs/
     - shorebird.yaml
 

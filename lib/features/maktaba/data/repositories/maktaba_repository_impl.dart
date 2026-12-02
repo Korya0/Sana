@@ -1,0 +1,664 @@
+import 'package:flutter/foundation.dart';
+import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/error/failure.dart';
+import 'package:sana/core/error/result.dart';
+import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/features/maktaba/data/constants/maktaba_constants.dart';
+import 'package:sana/features/maktaba/data/constants/maktaba_source_data.dart';
+import 'package:sana/features/maktaba/data/constants/maktaba_sources.dart';
+import 'package:sana/features/maktaba/data/data_sources/maktaba_cache_data_source.dart';
+import 'package:sana/features/maktaba/data/data_sources/maktaba_catalog_data_source.dart';
+import 'package:sana/features/maktaba/data/data_sources/maktaba_reading_position_data_source.dart';
+import 'package:sana/features/maktaba/data/data_sources/maktaba_recent_data_source.dart';
+import 'package:sana/features/maktaba/data/data_sources/maktaba_remote_data_source.dart';
+import 'package:sana/features/maktaba/data/data_sources/maktaba_settings_data_source.dart';
+import 'package:sana/features/maktaba/data/parsers/maktaba_parsers.dart';
+import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
+import 'package:sana/features/maktaba/domain/entities/hadith_section_entity.dart';
+import 'package:sana/features/maktaba/domain/entities/maktaba_category_entity.dart';
+import 'package:sana/features/maktaba/domain/entities/maktaba_reading_position_entity.dart';
+import 'package:sana/features/maktaba/domain/entities/maktaba_settings_entity.dart';
+import 'package:sana/features/maktaba/domain/entities/parsed_book_entity.dart';
+import 'package:sana/features/maktaba/domain/entities/passage_entity.dart';
+import 'package:sana/features/maktaba/domain/enums/book_kind.dart';
+import 'package:sana/features/maktaba/domain/repositories/maktaba_repository.dart';
+import 'package:sana/features/maktaba/domain/utils/maktaba_text_normalizer.dart';
+
+class MaktabaRepositoryImpl implements MaktabaRepository {
+  // Creates repository
+  MaktabaRepositoryImpl({
+    required MaktabaCatalogDataSource catalogDataSource,
+    required MaktabaRemoteDataSource remoteDataSource,
+    required MaktabaCacheDataSource cacheDataSource,
+    required MaktabaSettingsDataSource settingsDataSource,
+    required MaktabaRecentDataSource recentDataSource,
+    required MaktabaReadingPositionDataSource readingPositionDataSource,
+    AppLogger logger = const AppLogger(),
+  }) : _catalogDataSource = catalogDataSource,
+       _remoteDataSource = remoteDataSource,
+       _cacheDataSource = cacheDataSource,
+       _settingsDataSource = settingsDataSource,
+       _recentDataSource = recentDataSource,
+       _readingPositionDataSource = readingPositionDataSource,
+       _logger = logger;
+
+  final MaktabaCatalogDataSource _catalogDataSource;
+  final MaktabaRemoteDataSource _remoteDataSource;
+  final MaktabaCacheDataSource _cacheDataSource;
+  final MaktabaSettingsDataSource _settingsDataSource;
+  final MaktabaRecentDataSource _recentDataSource;
+  final MaktabaReadingPositionDataSource _readingPositionDataSource;
+  final AppLogger _logger;
+
+  // Index and parsed content stay in memory for the session
+  Future<List<BookEntity>>? _catalogFuture;
+  Future<List<List<PassageEntity>>>? _quranFuture;
+  final Map<String, ParsedBookEntity> _parsedBooks = {};
+  final Map<String, Map<int, String>> _tafsirCache = {};
+  final Map<String, List<PassageEntity>> _hadithCache = {};
+
+  // Loads the bundled index once per session
+  Future<List<BookEntity>> _catalog() async {
+    try {
+      return await (_catalogFuture ??= _catalogDataSource.loadCatalog());
+    } on Object {
+      _catalogFuture = null;
+      rethrow;
+    }
+  }
+
+  // Loads categories with live counts
+  @override
+  Future<Result<List<MaktabaCategoryEntity>>> getCategories() async {
+    try {
+      final catalog = await _catalog();
+      final settings = _settingsDataSource.read();
+      final counts = <String, int>{};
+      for (final book in catalog) {
+        if (settings.hideShia && book.isShia) continue;
+        counts[book.categoryKey] = (counts[book.categoryKey] ?? 0) + 1;
+      }
+      counts['hadith'] = (counts['hadith'] ?? 0) + maktabaHadithSources.length;
+      counts['tafsir'] = (counts['tafsir'] ?? 0) + maktabaTafsirSources.length;
+      return Result.success(<MaktabaCategoryEntity>[
+        for (final key in maktabaCategoryOrder)
+          MaktabaCategoryEntity(category: key, count: counts[key] ?? 0),
+      ]);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: getCategories failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaLoadError),
+      );
+    }
+  }
+
+  // Loads the books of one category
+  @override
+  Future<Result<List<BookEntity>>> getBooks(String categoryKey) async {
+    try {
+      final catalog = await _catalog();
+      final settings = _settingsDataSource.read();
+      final books = <BookEntity>[
+        if (categoryKey == 'hadith')
+          for (final source in maktabaHadithSources) _hadithBook(source),
+        if (categoryKey == 'tafsir')
+          for (final source in maktabaTafsirSources) _tafsirBook(source),
+        for (final book in catalog)
+          if (book.categoryKey == categoryKey &&
+              !(settings.hideShia && book.isShia))
+            book,
+      ];
+      return Result.success(books);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: getBooks failed for $categoryKey',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaBooksLoadError),
+      );
+    }
+  }
+
+  // Searches the whole index by title or author
+  @override
+  Future<Result<List<BookEntity>>> searchBooks(String query) async {
+    try {
+      final tokens = maktabaSearchTokens(query);
+      if (tokens.isEmpty) return const Result.success(<BookEntity>[]);
+
+      final catalog = await _catalog();
+      final settings = _settingsDataSource.read();
+      final results = <BookEntity>[];
+      final pool = <BookEntity>[
+        for (final source in maktabaHadithSources) _hadithBook(source),
+        for (final source in maktabaTafsirSources) _tafsirBook(source),
+        for (final book in catalog)
+          if (!(settings.hideShia && book.isShia)) book,
+      ];
+
+      for (final book in pool) {
+        if (!tokens.every(book.normalized.contains)) continue;
+        results.add(book);
+        if (results.length >= MaktabaConstants.searchLimit) break;
+      }
+      return Result.success(results);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: searchBooks failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaBooksLoadError),
+      );
+    }
+  }
+
+  // Resolves one book by its stable id
+  @override
+  Future<Result<BookEntity>> findBook(String id) async {
+    try {
+      final book = await _bookById(id);
+      if (book != null) return Result.success(book);
+      return const Result.failure(
+        GeneralFailure(message: AppStrings.maktabaNoBooks),
+      );
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: findBook failed for $id',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaLoadError),
+      );
+    }
+  }
+
+  // Most recently opened books, newest first
+  @override
+  Future<Result<List<BookEntity>>> getRecentBooks() async {
+    try {
+      final ids = _recentDataSource.readIds();
+      if (ids.isEmpty) return const Result.success(<BookEntity>[]);
+      final settings = _settingsDataSource.read();
+      final books = <BookEntity>[];
+      for (final id in ids) {
+        final book = await _bookById(id);
+        if (book == null) continue;
+        if (settings.hideShia && book.isShia) continue;
+        books.add(book);
+      }
+      return Result.success(books);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: getRecentBooks failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaLoadError),
+      );
+    }
+  }
+
+  // Records a book as opened, moving it to the front of the recent list
+  @override
+  Future<Result<void>> markBookOpened(String id) async {
+    try {
+      final ids = _recentDataSource.readIds()..remove(id);
+      ids.insert(0, id);
+      if (ids.length > AppConstants.maktabaRecentBooksStoredLimit) {
+        ids.removeRange(
+          AppConstants.maktabaRecentBooksStoredLimit,
+          ids.length,
+        );
+      }
+      await _recentDataSource.writeIds(ids);
+      return const Result.success(null);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: markBookOpened failed for $id',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaLoadError),
+      );
+    }
+  }
+
+  // Shared lookup for findBook and the recent list: sources first, then the
+  // bundled index; null when the id no longer resolves.
+  Future<BookEntity?> _bookById(String id) async {
+    for (final source in maktabaHadithSources) {
+      if (source.edition == id) return _hadithBook(source);
+    }
+    for (final source in maktabaTafsirSources) {
+      if (source.id == id) return _tafsirBook(source);
+    }
+    final catalog = await _catalog();
+    for (final book in catalog) {
+      if (book.id == id) return book;
+    }
+    return null;
+  }
+
+  // Reads and parses a full OpenITI book: the saved text when it exists,
+  // otherwise a fresh online fetch that is not stored on the device
+  @override
+  Future<Result<ParsedBookEntity>> getBookContent(BookEntity book) async {
+    try {
+      final cached = _parsedBooks[book.id];
+      if (cached != null) return Result.success(cached);
+
+      if (book.kind != BookKind.openiti) {
+        return const Result.failure(
+          GeneralFailure(message: AppStrings.maktabaNoContent),
+        );
+      }
+      final text = await _loadText(
+        MaktabaConstants.openitiUrl(book.reference),
+        persist: false,
+      );
+      final parsed = await compute(parseMaktabaOpeniti, text);
+      _parsedBooks[book.id] = parsed;
+      return Result.success(parsed);
+    } on Object catch (error, stackTrace) {
+      return _downloadFailure(
+        'MaktabaRepository: getBookContent failed for ${book.id}',
+        error,
+        stackTrace,
+      );
+    }
+  }
+
+  // Downloads and saves a book for offline reading. OpenITI is one file;
+  // hadith collections and tafsirs are made of one file per section/surah.
+  @override
+  Future<Result<void>> downloadBook(BookEntity book) async {
+    try {
+      await _downloadAll(_bookUrls(book));
+      return const Result.success(null);
+    } on Object catch (error, stackTrace) {
+      return _downloadFailure(
+        'MaktabaRepository: downloadBook failed for ${book.id}',
+        error,
+        stackTrace,
+      );
+    }
+  }
+
+  // Whether every file of a book is saved on the device
+  @override
+  Future<Result<bool>> isBookDownloaded(BookEntity book) async {
+    try {
+      final urls = _bookUrls(book).toList();
+      if (urls.isEmpty) return const Result.success(false);
+      for (final url in urls) {
+        if (!await _cacheDataSource.hasText(url)) {
+          return const Result.success(false);
+        }
+      }
+      return const Result.success(true);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: isBookDownloaded failed for ${book.id}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.success(false);
+    }
+  }
+
+  // Removes the saved files of one book; the session copies go with them so
+  // the next read fetches online again
+  @override
+  Future<Result<void>> deleteBookDownload(BookEntity book) async {
+    try {
+      for (final url in _bookUrls(book)) {
+        await _cacheDataSource.deleteText(url);
+      }
+      _parsedBooks.remove(book.id);
+      _hadithCache.removeWhere(
+        (key, _) => key.startsWith('${book.reference}/'),
+      );
+      _tafsirCache.removeWhere(
+        (key, _) => key.startsWith('${book.reference}/'),
+      );
+      return const Result.success(null);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: deleteBookDownload failed for ${book.id}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaDownloadError),
+      );
+    }
+  }
+
+  // Source URLs that make up a book
+  Iterable<String> _bookUrls(BookEntity book) sync* {
+    switch (book.kind) {
+      case BookKind.openiti:
+        yield MaktabaConstants.openitiUrl(book.reference);
+      case BookKind.hadith:
+        final sections = maktabaHadithSections[book.reference] ?? const {};
+        final numbers = sections.keys.toList()..sort();
+        for (final number in numbers) {
+          yield MaktabaConstants.hadithSectionUrl(book.reference, number);
+        }
+      case BookKind.tafsir:
+        for (var surah = 1; surah <= maktabaSurahNames.length; surah++) {
+          yield MaktabaConstants.tafsirUrl(book.reference, surah);
+        }
+    }
+  }
+
+  // Downloads files in small batches so a whole tafsir stays reasonably quick
+  Future<void> _downloadAll(Iterable<String> urls) async {
+    const batchSize = 4;
+    final pending = urls.toList();
+    while (pending.isNotEmpty) {
+      final batch = pending.take(batchSize).toList();
+      pending.removeRange(0, batch.length);
+      await Future.wait(
+        batch.map((url) => _loadText(url, persist: true)),
+      );
+    }
+  }
+
+  // Last reading position of a book, or null when it was never opened
+  @override
+  Future<Result<MaktabaReadingPositionEntity?>> getReadingPosition(
+    String key,
+  ) async {
+    try {
+      return Result.success(_readingPositionDataSource.read(key));
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: getReadingPosition failed for $key',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaLoadError),
+      );
+    }
+  }
+
+  // Persists the reading position of one book
+  @override
+  Future<Result<void>> saveReadingPosition(
+    String key,
+    MaktabaReadingPositionEntity position,
+  ) async {
+    try {
+      await _readingPositionDataSource.write(key, position);
+      return const Result.success(null);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: saveReadingPosition failed for $key',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaLoadError),
+      );
+    }
+  }
+
+  // Lists the sections of a hadith collection
+  @override
+  Future<Result<List<HadithSectionEntity>>> getHadithSections(
+    BookEntity book,
+  ) async {
+    try {
+      final sections = maktabaHadithSections[book.reference] ?? const {};
+      final numbers = sections.keys.toList()..sort();
+      return Result.success(<HadithSectionEntity>[
+        for (final number in numbers)
+          HadithSectionEntity(number: number, title: sections[number] ?? ''),
+      ]);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: getHadithSections failed for ${book.id}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaBooksLoadError),
+      );
+    }
+  }
+
+  // Downloads and parses one hadith section
+  @override
+  Future<Result<List<PassageEntity>>> getHadithSection(
+    BookEntity book,
+    int number,
+  ) async {
+    final cacheKey = '${book.reference}/$number';
+    try {
+      final cached = _hadithCache[cacheKey];
+      if (cached != null) return Result.success(cached);
+
+      final text = await _loadText(
+        MaktabaConstants.hadithSectionUrl(book.reference, number),
+        persist: true,
+      );
+      final name = maktabaHadithSections[book.reference]?[number] ?? '';
+      final passages = parseMaktabaHadithSection(text, name);
+      _hadithCache[cacheKey] = passages;
+      return Result.success(passages);
+    } on Object catch (error, stackTrace) {
+      return _downloadFailure(
+        'MaktabaRepository: getHadithSection failed for $cacheKey',
+        error,
+        stackTrace,
+      );
+    }
+  }
+
+  // Downloads and parses one tafsir surah
+  @override
+  Future<Result<Map<int, String>>> getTafsirSurah(
+    String slug,
+    int surah,
+  ) async {
+    final cacheKey = '$slug/$surah';
+    try {
+      final cached = _tafsirCache[cacheKey];
+      if (cached != null) return Result.success(cached);
+
+      final text = await _loadText(
+        MaktabaConstants.tafsirUrl(slug, surah),
+        persist: true,
+      );
+      final tafsir = parseMaktabaTafsirSurah(text);
+      _tafsirCache[cacheKey] = tafsir;
+      return Result.success(tafsir);
+    } on Object catch (error, stackTrace) {
+      return _downloadFailure(
+        'MaktabaRepository: getTafsirSurah failed for $cacheKey',
+        error,
+        stackTrace,
+      );
+    }
+  }
+
+  // Loads one Quran surah as supporting data for a tafsir
+  @override
+  Future<Result<List<PassageEntity>>> getQuranSurah(int number) async {
+    try {
+      final quran = await _quran();
+      if (number < 1 || number > quran.length) {
+        return const Result.failure(
+          GeneralFailure(message: AppStrings.maktabaNoContent),
+        );
+      }
+      return Result.success(quran[number - 1]);
+    } on Object catch (error, stackTrace) {
+      return _downloadFailure(
+        'MaktabaRepository: getQuranSurah failed for $number',
+        error,
+        stackTrace,
+      );
+    }
+  }
+
+  // Reads the saved library settings
+  @override
+  Future<Result<MaktabaSettingsEntity>> getSettings() async {
+    try {
+      return Result.success(_settingsDataSource.read());
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: getSettings failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaSettingsLoadError),
+      );
+    }
+  }
+
+  // Persists the library settings
+  @override
+  Future<Result<void>> updateSettings(MaktabaSettingsEntity settings) async {
+    try {
+      await _settingsDataSource.write(settings);
+      return const Result.success(null);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: updateSettings failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaSettingsSaveError),
+      );
+    }
+  }
+
+  // Total size of the downloaded texts in megabytes
+  @override
+  Future<Result<double>> getCacheSizeMegabytes() async {
+    try {
+      return Result.success(await _cacheDataSource.sizeMegabytes());
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: getCacheSizeMegabytes failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaLoadError),
+      );
+    }
+  }
+
+  // Deletes every downloaded text
+  @override
+  Future<Result<void>> clearCache() async {
+    try {
+      await _cacheDataSource.clear();
+      _parsedBooks.clear();
+      _tafsirCache.clear();
+      _hadithCache.clear();
+      _quranFuture = null;
+      return const Result.success(null);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: clearCache failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaClearCacheError),
+      );
+    }
+  }
+
+  // Loads the Quran once, then reuses it for every tafsir
+  Future<List<List<PassageEntity>>> _quran() async {
+    try {
+      return await (_quranFuture ??= _loadQuran());
+    } on Object {
+      _quranFuture = null;
+      rethrow;
+    }
+  }
+
+  Future<List<List<PassageEntity>>> _loadQuran() async {
+    final text = await _loadText(MaktabaConstants.quranUrl, persist: true);
+    return compute(parseMaktabaQuran, text);
+  }
+
+  // Reads from the device cache, otherwise downloads the text; only an
+  // explicit download stores it on the device (persist: true)
+  Future<String> _loadText(String url, {required bool persist}) async {
+    final cached = await _cacheDataSource.readText(url);
+    if (cached != null) return cached;
+    final settings = _settingsDataSource.read();
+    final text = await _remoteDataSource.fetchText(
+      url,
+      useJsDelivr: settings.useJsDelivr,
+    );
+    if (persist) await _cacheDataSource.writeText(url, text);
+    return text;
+  }
+
+  // Converts a download failure into a user-facing failure
+  Result<T> _downloadFailure<T>(
+    String message,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    _logger.error(message, error: error, stackTrace: stackTrace);
+    if (error is MaktabaDownloadException) {
+      return const Result.failure(
+        NetworkFailure(message: AppStrings.maktabaDownloadError),
+      );
+    }
+    return const Result.failure(
+      CacheFailure(message: AppStrings.maktabaDownloadError),
+    );
+  }
+
+  // Maps an open hadith source to a book
+  BookEntity _hadithBook(MaktabaHadithSource source) => BookEntity(
+    id: source.edition,
+    title: source.title,
+    author: source.author,
+    categoryKey: 'hadith',
+    kind: BookKind.hadith,
+    reference: source.edition,
+    source: 'fawazahmed0/hadith-api',
+    license: 'مفتوح المصدر (Unlicense)',
+    normalized: normalizeMaktabaText('${source.title} ${source.author}'),
+  );
+
+  // Maps an open tafsir source to a book
+  BookEntity _tafsirBook(MaktabaTafsirSource source) => BookEntity(
+    id: source.id,
+    title: source.title,
+    author: '',
+    categoryKey: 'tafsir',
+    kind: BookKind.tafsir,
+    reference: source.slug,
+    source: 'spa5k/tafsir_api',
+    license: 'مفتوح المصدر (MIT)',
+    normalized: normalizeMaktabaText(source.title),
+  );
+}

@@ -14,9 +14,10 @@ import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/core/widgets/views/settings_view.dart';
 
 const _destinationKey = Key('qibla-destination');
+const _maktabaKey = Key('maktaba-destination');
 
 void main() {
-  testWidgets('the qibla shortcut is one pressable that pushes qibla', (
+  testWidgets('the qibla and maktaba shortcuts push their screens', (
     tester,
   ) async {
     final cubit = ThemeCubit(_FakeStorage());
@@ -24,8 +25,9 @@ void main() {
 
     await _pump(tester, cubit: cubit);
 
-    expect(find.byType(AppPressable), findsOneWidget);
+    expect(find.byType(AppPressable), findsNWidgets(2));
     expect(find.bySemanticsLabel(AppStrings.qiblaHeader), findsOneWidget);
+    expect(find.bySemanticsLabel(AppStrings.maktabaHeader), findsOneWidget);
     expect(find.widgetWithText(ListTile, AppStrings.qiblaHeader), findsNothing);
 
     final handle = tester.ensureSemantics();
@@ -41,7 +43,21 @@ void main() {
     expect(find.byKey(_destinationKey), findsOneWidget);
   });
 
-  testWidgets('the theme dropdown changes the mode and saves it', (tester) async {
+  testWidgets('the maktaba shortcut pushes the library', (tester) async {
+    final cubit = ThemeCubit(_FakeStorage());
+    addTearDown(cubit.close);
+
+    await _pump(tester, cubit: cubit);
+
+    await tester.tap(find.bySemanticsLabel(AppStrings.maktabaHeader));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(_maktabaKey), findsOneWidget);
+  });
+
+  testWidgets('the theme dropdown changes the mode and saves it', (
+    tester,
+  ) async {
     final storage = _FakeStorage();
     final cubit = ThemeCubit(storage);
     addTearDown(cubit.close);
@@ -78,6 +94,12 @@ Future<void> _pump(WidgetTester tester, {required ThemeCubit cubit}) async {
         path: AppRoutes.qiblaView,
         builder: (context, state) => const Scaffold(
           body: Center(child: Text('destination', key: _destinationKey)),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.maktabaView,
+        builder: (context, state) => const Scaffold(
+          body: Center(child: Text('maktaba', key: _maktabaKey)),
         ),
       ),
     ],

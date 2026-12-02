@@ -143,6 +143,15 @@ These values are approved. Keep them unchanged unless explicitly instructed othe
 
 Define each shared value once. Do not duplicate it in `ColorsLight` and `ColorsDark`.
 
+### Feature palettes
+
+Some surfaces need one fixed color per item rather than a light/dark pair.
+These live in `AppColorsCommon` (theme-independent) with a usage comment:
+
+| Token | Usage |
+|---|---|
+| `maktabaCoverColors` | Background of a drawn Maktaba book cover, keyed by category key. Covers stay identical in light and dark, and every value keeps white text readable. Access through `maktabaCoverColor(key)` in `maktaba_category_display.dart`; unknown keys fall back to `turath`. |
+
 ## 5. Typography — AppTextStyles
 
 - File location: `core/theme/fonts/`
