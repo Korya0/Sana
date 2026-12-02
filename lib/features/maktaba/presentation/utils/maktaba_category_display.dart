@@ -36,11 +36,19 @@ IconData maktabaCategoryIcon(String key) => switch (key) {
   _ => AppIcons.maktaba,
 };
 
+// Leather the drawn covers are bound in; the category color tints it lightly
+// so the shelf keeps one printed-cover look while still hinting at a category.
+const Color maktabaCoverLeather = Color(0xFF4A3527);
+
 // Cover background color of a category key; unknown keys fall back to the
 // turath color so a cover is never transparent.
 Color maktabaCoverColor(String key) =>
-    AppColorsCommon.maktabaCoverColors[key] ??
-    AppColorsCommon.maktabaCoverColors['turath']!;
+    Color.lerp(
+      maktabaCoverLeather,
+      AppColorsCommon.maktabaCoverColors[key] ??
+          AppColorsCommon.maktabaCoverColors['turath']!,
+      0.22,
+    )!;
 
 // Display title of a tafsir slug
 String maktabaTafsirTitle(String slug) {

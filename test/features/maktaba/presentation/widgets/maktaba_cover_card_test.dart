@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
-import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
 import 'package:sana/features/maktaba/presentation/utils/maktaba_category_display.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_cover_card.dart';
@@ -56,10 +55,7 @@ void main() {
 
     await pumpMaktabaView(tester, _host(book, () {}));
 
-    expect(
-      _coverDecoration(tester).color,
-      AppColorsCommon.maktabaCoverColors['turath'],
-    );
+    expect(_coverDecoration(tester).color, maktabaCoverColor('turath'));
   });
 
   testWidgets('fits a grid cell at text scale 1.5 without overflow', (
