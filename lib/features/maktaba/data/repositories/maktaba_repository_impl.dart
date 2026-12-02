@@ -9,6 +9,7 @@ import 'package:sana/features/maktaba/data/constants/maktaba_source_data.dart';
 import 'package:sana/features/maktaba/data/constants/maktaba_sources.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_cache_data_source.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_catalog_data_source.dart';
+import 'package:sana/features/maktaba/data/data_sources/maktaba_downloaded_data_source.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_reading_position_data_source.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_recent_data_source.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_remote_data_source.dart';
@@ -31,6 +32,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     required MaktabaCatalogDataSource catalogDataSource,
     required MaktabaRemoteDataSource remoteDataSource,
     required MaktabaCacheDataSource cacheDataSource,
+    required MaktabaDownloadedDataSource downloadedDataSource,
     required MaktabaSettingsDataSource settingsDataSource,
     required MaktabaRecentDataSource recentDataSource,
     required MaktabaReadingPositionDataSource readingPositionDataSource,
@@ -38,6 +40,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
   }) : _catalogDataSource = catalogDataSource,
        _remoteDataSource = remoteDataSource,
        _cacheDataSource = cacheDataSource,
+       _downloadedDataSource = downloadedDataSource,
        _settingsDataSource = settingsDataSource,
        _recentDataSource = recentDataSource,
        _readingPositionDataSource = readingPositionDataSource,
@@ -46,6 +49,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
   final MaktabaCatalogDataSource _catalogDataSource;
   final MaktabaRemoteDataSource _remoteDataSource;
   final MaktabaCacheDataSource _cacheDataSource;
+  final MaktabaDownloadedDataSource _downloadedDataSource;
   final MaktabaSettingsDataSource _settingsDataSource;
   final MaktabaRecentDataSource _recentDataSource;
   final MaktabaReadingPositionDataSource _readingPositionDataSource;
@@ -209,6 +213,31 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     }
   }
 
+  // Books whose text is saved on the device, newest download first; ids that
+  // no longer resolve (an old index) are skipped.
+  @override
+  Future<Result<List<BookEntity>>> getDownloadedBooks() async {
+    try {
+      final ids = _downloadedDataSource.readIds();
+      if (ids.isEmpty) return const Result.success(<BookEntity>[]);
+      final books = <BookEntity>[];
+      for (final id in ids) {
+        final book = await _bookById(id);
+        if (book != null) books.add(book);
+      }
+      return Result.success(books);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: getDownloadedBooks failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const Result.failure(
+        CacheFailure(message: AppStrings.maktabaLoadError),
+      );
+    }
+  }
+
   // Records a book as opened, moving it to the front of the recent list
   @override
   Future<Result<void>> markBookOpened(String id) async {
@@ -286,6 +315,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
   Future<Result<void>> downloadBook(BookEntity book) async {
     try {
       await _downloadAll(_bookUrls(book));
+      await _rememberDownload(book.id);
       return const Result.success(null);
     } on Object catch (error, stackTrace) {
       return _downloadFailure(
@@ -326,6 +356,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
       for (final url in _bookUrls(book)) {
         await _cacheDataSource.deleteText(url);
       }
+      await _forgetDownload(book.id);
       _parsedBooks.remove(book.id);
       _hadithCache.removeWhere(
         (key, _) => key.startsWith('${book.reference}/'),
@@ -344,6 +375,21 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
         CacheFailure(message: AppStrings.maktabaDownloadError),
       );
     }
+  }
+
+  // Records a finished download so «كتبي» can list it, newest first
+  Future<void> _rememberDownload(String id) async {
+    final ids = _downloadedDataSource.readIds()..remove(id);
+    ids.insert(0, id);
+    await _downloadedDataSource.writeIds(ids);
+  }
+
+  // Drops a book from «كتبي» once its saved text is gone
+  Future<void> _forgetDownload(String id) async {
+    final ids = _downloadedDataSource.readIds();
+    if (!ids.contains(id)) return;
+    ids.remove(id);
+    await _downloadedDataSource.writeIds(ids);
   }
 
   // Source URLs that make up a book
@@ -573,6 +619,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
   Future<Result<void>> clearCache() async {
     try {
       await _cacheDataSource.clear();
+      await _downloadedDataSource.writeIds(<String>[]);
       _parsedBooks.clear();
       _tafsirCache.clear();
       _hadithCache.clear();

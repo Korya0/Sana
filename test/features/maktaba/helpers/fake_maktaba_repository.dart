@@ -27,6 +27,7 @@ class FakeMaktabaRepository implements MaktabaRepository {
   MaktabaSettingsEntity settings = const MaktabaSettingsEntity();
   double cacheSize = 0;
   List<BookEntity> recentBooks = <BookEntity>[];
+  List<BookEntity> downloadedBooks = <BookEntity>[];
   List<String> markedOpenedIds = <String>[];
 
   /// Downloaded book ids, backing `isBookDownloaded` and the delete action.
@@ -90,6 +91,10 @@ class FakeMaktabaRepository implements MaktabaRepository {
     }
     return Success(recentBooks);
   }
+
+  @override
+  Future<Result<List<BookEntity>>> getDownloadedBooks() async =>
+      _ok(downloadedBooks);
 
   @override
   Future<Result<void>> markBookOpened(String id) async {
@@ -163,6 +168,8 @@ class FakeMaktabaRepository implements MaktabaRepository {
       return const FailureResult(CacheFailure(message: 'clear failed'));
     }
     cacheSize = 0;
+    downloadedIds.clear();
+    downloadedBooks = <BookEntity>[];
     return const Success(null);
   }
 
@@ -173,6 +180,10 @@ class FakeMaktabaRepository implements MaktabaRepository {
       return const FailureResult(NetworkFailure(message: 'download failed'));
     }
     downloadedIds.add(book.id);
+    downloadedBooks = <BookEntity>[
+      book,
+      ...downloadedBooks.where((item) => item.id != book.id),
+    ];
     return const Success(null);
   }
 
@@ -186,6 +197,9 @@ class FakeMaktabaRepository implements MaktabaRepository {
       return const FailureResult(CacheFailure(message: 'delete failed'));
     }
     downloadedIds.remove(book.id);
+    downloadedBooks = <BookEntity>[
+      ...downloadedBooks.where((item) => item.id != book.id),
+    ];
     return const Success(null);
   }
 

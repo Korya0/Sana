@@ -17,6 +17,7 @@ import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_books_use_cas
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_book_content_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_cache_size_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_categories_use_case.dart';
+import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_downloaded_books_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_hadith_sections_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_hadith_section_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_quran_surah_use_case.dart';
@@ -111,6 +112,12 @@ void main() {
     expect(repository.recentBooksCalls, 1);
   });
 
+  test('GetMaktabaDownloadedBooksUseCase delegates', () async {
+    final result = await GetMaktabaDownloadedBooksUseCase(repository)();
+    expect(result, isA<Success<List<BookEntity>>>());
+    expect(repository.downloadedBooksCalls, 1);
+  });
+
   test('MarkMaktabaBookOpenedUseCase passes the id', () async {
     final result = await MarkMaktabaBookOpenedUseCase(repository)('fiqh.one');
     expect(result, isA<Success<void>>());
@@ -171,6 +178,7 @@ class _SpyRepository implements MaktabaRepository {
   int hadithSectionsCalls = 0;
   int clearCalls = 0;
   int recentBooksCalls = 0;
+  int downloadedBooksCalls = 0;
   String? lastCategory;
   String? lastQuery;
   String? lastId;
@@ -280,6 +288,12 @@ class _SpyRepository implements MaktabaRepository {
   @override
   Future<Result<List<BookEntity>>> getRecentBooks() async {
     recentBooksCalls++;
+    return const Success(<BookEntity>[]);
+  }
+
+  @override
+  Future<Result<List<BookEntity>>> getDownloadedBooks() async {
+    downloadedBooksCalls++;
     return const Success(<BookEntity>[]);
   }
 

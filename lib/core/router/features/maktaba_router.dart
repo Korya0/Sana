@@ -3,6 +3,7 @@ import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/features/maktaba/presentation/views/maktaba_book_details_view.dart';
 import 'package:sana/features/maktaba/presentation/views/maktaba_books_view.dart';
 import 'package:sana/features/maktaba/presentation/views/maktaba_home_view.dart';
+import 'package:sana/features/maktaba/presentation/views/maktaba_my_books_view.dart';
 import 'package:sana/features/maktaba/presentation/views/maktaba_reader_view.dart';
 import 'package:sana/features/maktaba/presentation/views/maktaba_search_view.dart';
 import 'package:sana/features/maktaba/presentation/views/maktaba_settings_view.dart';
@@ -41,6 +42,13 @@ final List<RouteBase> maktabaRoutes = [
     path: AppRoutes.maktabaSearchView,
     name: AppRoutes.maktabaSearchView,
     builder: (context, state) => const MaktabaSearchView(),
+  ),
+
+  // Downloaded books
+  GoRoute(
+    path: AppRoutes.maktabaMyBooksView,
+    name: AppRoutes.maktabaMyBooksView,
+    builder: (context, state) => const MaktabaMyBooksView(),
   ),
 
   // Library settings

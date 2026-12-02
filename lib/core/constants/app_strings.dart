@@ -365,6 +365,15 @@ class AppStrings {
       'جارٍ جلب نص الكتاب. قد يستغرق لحظات حسب سرعة الإنترنت.';
   static const String maktabaSections = 'الأقسام';
   static const String maktabaContinueReading = 'متابعة القراءة';
+  static const String maktabaMyBooks = 'كتبي';
+  static const String maktabaMyBooksSubtitle =
+      'كل الكتب التي حمّلتها على جهازك، جاهزة للقراءة دون إنترنت.';
+  static const String maktabaMyBooksIntro =
+      'الكتب المحمّلة تُحفظ على جهازك وتظهر هنا.';
+  static const String maktabaMyBooksEmpty = 'لم تحمّل أي كتاب بعد';
+  static const String maktabaMyBooksEmptyHint =
+      'افتح أي كتاب واختر «تحميل» ليظهر هنا.';
+  static const String maktabaMyBooksLoadError = 'تعذّر تحميل كتبك';
   static const String maktabaSectionAll = 'الكتاب كله';
   static const String maktabaReaderSearch = 'بحث في الكتاب';
   static const String maktabaReaderSearchHint = 'ابحث في الكتاب';

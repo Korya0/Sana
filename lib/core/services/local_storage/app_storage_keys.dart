@@ -13,6 +13,7 @@ class AppStorageKeys {
   static const String maktabaUseJsDelivr = 'maktaba_use_jsdelivr';
   static const String maktabaHideShia = 'maktaba_hide_shia';
   static const String maktabaRecentBookIds = 'maktaba_recent_book_ids';
+  static const String maktabaDownloadedBookIds = 'maktaba_downloaded_book_ids';
   static const String maktabaReadingPositions = 'maktaba_reading_positions';
 
   // Azkar

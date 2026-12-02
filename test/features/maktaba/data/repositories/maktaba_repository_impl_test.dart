@@ -9,6 +9,7 @@ import 'package:sana/features/maktaba/data/constants/maktaba_constants.dart';
 import 'package:sana/features/maktaba/data/constants/maktaba_source_data.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_cache_data_source.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_catalog_data_source.dart';
+import 'package:sana/features/maktaba/data/data_sources/maktaba_downloaded_data_source.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_reading_position_data_source.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_recent_data_source.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_remote_data_source.dart';
@@ -30,12 +31,14 @@ void main() {
     late _FakeCache cache;
     late _FakeSettings settings;
     late _FakeRecent recent;
+    late _FakeDownloaded downloaded;
     late _FakePositions positions;
 
     MaktabaRepositoryImpl build() => MaktabaRepositoryImpl(
       catalogDataSource: catalog,
       remoteDataSource: remote,
       cacheDataSource: cache,
+      downloadedDataSource: downloaded,
       settingsDataSource: settings,
       recentDataSource: recent,
       readingPositionDataSource: positions,
@@ -67,6 +70,7 @@ void main() {
       cache = _FakeCache();
       settings = _FakeSettings();
       recent = _FakeRecent();
+      downloaded = _FakeDownloaded();
       positions = _FakePositions();
     });
 
@@ -231,6 +235,41 @@ void main() {
       expect(recent.ids, hasLength(AppConstants.maktabaRecentBooksStoredLimit));
       expect(recent.ids.first, 'fiqh.11');
     });
+
+    test(
+      'lists downloaded books newest first and drops deleted ones',
+      () async {
+        final repository = build();
+        final first = catalog.books.first;
+        final second = catalog.books.last;
+        remote.texts[MaktabaConstants.openitiUrl(first.reference)] =
+            _openitiText;
+        remote.texts[MaktabaConstants.openitiUrl(second.reference)] =
+            _openitiText;
+
+        await repository.downloadBook(first);
+        await repository.downloadBook(second);
+
+        final listed = await repository.getDownloadedBooks();
+        expect(
+          (listed as Success<List<BookEntity>>).data.map((book) => book.id),
+          <String>[second.id, first.id],
+        );
+
+        await repository.deleteBookDownload(first);
+        final afterDelete = await repository.getDownloadedBooks();
+        expect(
+          (afterDelete as Success<List<BookEntity>>).data.map(
+            (book) => book.id,
+          ),
+          <String>[second.id],
+        );
+
+        await repository.clearCache();
+        final afterClear = await repository.getDownloadedBooks();
+        expect((afterClear as Success<List<BookEntity>>).data, isEmpty);
+      },
+    );
 
     test(
       'reads an open book online without saving it, then serves it from memory',
@@ -640,6 +679,20 @@ class _FakeSettings implements MaktabaSettingsDataSource {
   @override
   Future<void> write(MaktabaSettingsEntity settings) async {
     value = settings;
+  }
+}
+
+class _FakeDownloaded implements MaktabaDownloadedDataSource {
+  final List<String> ids = <String>[];
+
+  @override
+  List<String> readIds() => List<String>.of(ids);
+
+  @override
+  Future<void> writeIds(List<String> ids) async {
+    this.ids
+      ..clear()
+      ..addAll(ids);
   }
 }
 

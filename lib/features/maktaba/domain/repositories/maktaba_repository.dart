@@ -23,6 +23,9 @@ abstract interface class MaktabaRepository {
   // Most recently opened books, newest first
   Future<Result<List<BookEntity>>> getRecentBooks();
 
+  // Books whose text is saved on the device, newest download first
+  Future<Result<List<BookEntity>>> getDownloadedBooks();
+
   // Records a book as opened, moving it to the front of the recent list
   Future<Result<void>> markBookOpened(String id);
 

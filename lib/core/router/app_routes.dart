@@ -24,6 +24,7 @@ abstract final class AppRoutes {
   static const String maktabaTafsirView =
       '/maktaba/tafsir/:tafsirSlug/:surahNumber';
   static const String maktabaSearchView = '/maktaba/search';
+  static const String maktabaMyBooksView = '/maktaba/my-books';
   static const String maktabaSettingsView = '/maktaba/settings';
   static const String bookIdParam = 'bookId';
   static const String tafsirSlugParam = 'tafsirSlug';

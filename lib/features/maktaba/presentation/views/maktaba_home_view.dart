@@ -15,6 +15,7 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/cards/app_section_card.dart';
 import 'package:sana/core/widgets/headers/app_section_header.dart';
+import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/core/widgets/slivers/app_sliver_list.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/views/app_error_view.dart';
@@ -95,6 +96,18 @@ class _MaktabaHomeContent extends StatelessWidget {
                         ),
                         sliver: SliverToBoxAdapter(
                           child: _MaktabaHeroCard(totalBooks: totalBooks),
+                        ),
+                      ),
+
+                      // My books — every downloaded text
+                      SliverPadding(
+                        padding: EdgeInsets.only(
+                          left: AppSize.p16,
+                          right: AppSize.p16,
+                          top: AppSize.p12,
+                        ),
+                        sliver: const SliverToBoxAdapter(
+                          child: _MaktabaMyBooksCard(),
                         ),
                       ),
 
@@ -224,6 +237,71 @@ class _MaktabaHeroCard extends StatelessWidget {
           ),
         ),
       ],
+    ),
+  );
+}
+
+// Entry to «كتبي», the list of every downloaded book
+class _MaktabaMyBooksCard extends StatelessWidget {
+  const _MaktabaMyBooksCard();
+
+  @override
+  Widget build(BuildContext context) => AppSectionCard(
+    padding: EdgeInsets.zero,
+    child: AppPressable(
+      onPressed: () => context.push(AppRoutes.maktabaMyBooksView),
+      semanticLabel: AppStrings.maktabaMyBooks,
+      excludeChildSemantics: true,
+      child: Padding(
+        padding: EdgeInsets.all(AppSize.p12),
+        child: Row(
+          children: [
+            // Download mark
+            Container(
+              width: AppSize.w40,
+              height: AppSize.w40,
+              decoration: BoxDecoration(
+                color: context.color.surfaceBrand,
+                borderRadius: BorderRadius.circular(AppSize.r12),
+              ),
+              child: Icon(
+                AppIcons.maktabaDownload,
+                size: AppSize.icon20,
+                color: context.color.iconBrand,
+              ),
+            ),
+            AppGap.w(AppSize.p12),
+
+            // Title and explanation
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.maktabaMyBooks,
+                    maxLines: AppConstants.maxOneLine,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.font14W700Primary(context),
+                  ),
+                  AppGap.h(AppSize.p2),
+                  Text(
+                    AppStrings.maktabaMyBooksSubtitle,
+                    maxLines: AppConstants.maxTwoLines,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.font12W500Secondary(context),
+                  ),
+                ],
+              ),
+            ),
+            AppGap.w(AppSize.p8),
+            Icon(
+              AppIcons.arrowForward,
+              size: AppSize.icon20,
+              color: context.color.iconNeutral,
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }

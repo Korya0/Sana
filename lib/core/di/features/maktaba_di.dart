@@ -5,6 +5,8 @@ import 'package:sana/features/maktaba/data/data_sources/maktaba_cache_data_sourc
 import 'package:sana/features/maktaba/data/data_sources/maktaba_cache_data_source_impl.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_catalog_data_source.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_catalog_data_source_impl.dart';
+import 'package:sana/features/maktaba/data/data_sources/maktaba_downloaded_data_source.dart';
+import 'package:sana/features/maktaba/data/data_sources/maktaba_downloaded_data_source_impl.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_reading_position_data_source.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_reading_position_data_source_impl.dart';
 import 'package:sana/features/maktaba/data/data_sources/maktaba_recent_data_source.dart';
@@ -23,6 +25,7 @@ import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_books_use_cas
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_book_content_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_cache_size_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_categories_use_case.dart';
+import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_downloaded_books_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_hadith_sections_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_hadith_section_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_quran_surah_use_case.dart';
@@ -38,6 +41,7 @@ import 'package:sana/features/maktaba/domain/use_cases/update_maktaba_settings_u
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_book_details/maktaba_book_details_cubit.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_books/maktaba_books_cubit.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_home/maktaba_home_cubit.dart';
+import 'package:sana/features/maktaba/presentation/cubits/maktaba_my_books/maktaba_my_books_cubit.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_reader/maktaba_reader_cubit.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_search/maktaba_search_cubit.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_settings/maktaba_settings_cubit.dart';
@@ -58,6 +62,9 @@ void setupMaktabaDependencies(GetIt sl) {
     ..registerLazySingleton<MaktabaSettingsDataSource>(
       () => MaktabaSettingsDataSourceImpl(sl<AppKeyValueStore>()),
     )
+    ..registerLazySingleton<MaktabaDownloadedDataSource>(
+      () => MaktabaDownloadedDataSourceImpl(sl<AppKeyValueStore>()),
+    )
     ..registerLazySingleton<MaktabaRecentDataSource>(
       () => MaktabaRecentDataSourceImpl(sl<AppKeyValueStore>()),
     )
@@ -70,6 +77,7 @@ void setupMaktabaDependencies(GetIt sl) {
         catalogDataSource: sl(),
         remoteDataSource: sl(),
         cacheDataSource: sl(),
+        downloadedDataSource: sl(),
         settingsDataSource: sl(),
         recentDataSource: sl(),
         readingPositionDataSource: sl(),
@@ -91,6 +99,7 @@ void setupMaktabaDependencies(GetIt sl) {
     ..registerLazySingleton(() => GetMaktabaCacheSizeUseCase(sl()))
     ..registerLazySingleton(() => ClearMaktabaCacheUseCase(sl()))
     ..registerLazySingleton(() => GetMaktabaRecentBooksUseCase(sl()))
+    ..registerLazySingleton(() => GetMaktabaDownloadedBooksUseCase(sl()))
     ..registerLazySingleton(() => MarkMaktabaBookOpenedUseCase(sl()))
     ..registerLazySingleton(() => DownloadMaktabaBookUseCase(sl()))
     ..registerLazySingleton(() => DeleteMaktabaBookDownloadUseCase(sl()))
@@ -99,6 +108,7 @@ void setupMaktabaDependencies(GetIt sl) {
     ..registerLazySingleton(() => SaveMaktabaReadingPositionUseCase(sl()))
     // Cubits
     ..registerFactory(() => MaktabaHomeCubit(sl(), sl()))
+    ..registerFactory(() => MaktabaMyBooksCubit(sl()))
     ..registerFactory(() => MaktabaBooksCubit(sl()))
     ..registerFactory(
       () => MaktabaReaderCubit(sl(), sl(), sl(), sl(), sl(), sl()),
