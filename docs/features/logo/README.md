@@ -54,7 +54,7 @@ flowchart LR
 ## Edge Cases & Limitations
 - **Launcher delay:** the launcher decides when to redraw; a short delay is accepted. Some launchers keep a cached icon until they restart.
 - **Closed app:** a device theme change while the app is closed does not update the icon until the next time the app leaves the screen.
-- **Splash:** follows the device theme only; the Android 12+ icon is a static resource and the system masks one third of it.
+- **Splash:** follows the device theme only; the Android 12+ icon is a static resource and the system shows it inside a circle of two thirds of the icon canvas. `splash_light.png` and `splash_dark.png` keep the logo inside that circle: every opaque pixel is within 65.8% of the half-width against the 66.7% the mask shows, so a regenerated or replaced image must keep that padding.
 - **Shared resource:** `ic_notification` is also the Android 13+ monochrome launcher layer; keep its silhouette shape and padding.
 - **Large icon resource:** the notification large icon must not reuse the launcher foreground, because the launcher foreground changes with the app mode and the large icon follows the device theme. It must also be a PNG, because the plugin loads it as a bitmap.
 - **Audio notification:** `audio_service` defaults its notification icon to `mipmap/ic_launcher`, which is the static light icon. Renaming or deleting `ic_launcher` breaks the Quran playback notification, so it stays in the build and the audio config points at `drawable/ic_notification` instead.

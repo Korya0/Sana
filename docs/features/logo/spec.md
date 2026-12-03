@@ -141,7 +141,7 @@ Rule: only the surfaces resolved through the enabled launcher alias follow the a
 - [ ] The small icon keeps one fixed white silhouette shape in both device themes; only the accent circle color differs by theme.
 - [ ] In a light device theme, the accent circle is green `#2E7D32` in the expanded notification.
 - [ ] In a dark device theme, the accent circle is gold `#D4AF37` in the expanded notification.
-- [ ] The accent comes from a color resource with a `values-night` override, not from `ColorsLight.primary` alone.
+- [ ] The accent is picked in Dart from the device brightness when the notification is scheduled (`ColorsLight.primary` green in a light device theme, `ColorsDark.primary` gold in a dark one), because the plugin takes a `Color` and cannot read a color resource; the `notification_accent` resource with its `values-night` override stays in `res/` for native use.
 - [ ] The small icon looks correct on Android 12+ notification styles and on older versions.
 
 ### Large icon
