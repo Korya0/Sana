@@ -1,0 +1,1 @@
+enum NisabBasis { gold, silver }

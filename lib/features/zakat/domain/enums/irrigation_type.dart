@@ -1,0 +1,1 @@
+enum IrrigationType { rain, paid }

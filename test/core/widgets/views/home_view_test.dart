@@ -5,6 +5,7 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/widgets/cards/home_category_card.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/core/widgets/views/home_view.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_reading_section.dart';
@@ -17,6 +18,11 @@ GoRouter _router() => GoRouter(
       path: AppRoutes.quranReaderView,
       name: AppRoutes.quranReaderView,
       builder: (context, state) => const Text('reader'),
+    ),
+    GoRoute(
+      path: AppRoutes.zakatView,
+      name: AppRoutes.zakatView,
+      builder: (context, state) => const Text('zakat'),
     ),
   ],
 );
@@ -79,6 +85,25 @@ void main() {
     expect(find.text(AppStrings.quranReadingTitle), findsOneWidget);
   });
 
+  testWidgets('home renders islamic tools section with zakat card', (
+    tester,
+  ) async {
+    await _pumpHome(tester, size: const Size(400, 900), topInset: 0);
+
+    expect(find.text(AppStrings.islamicToolsSection), findsOneWidget);
+    expect(find.byType(HomeCategoryCard), findsOneWidget);
+    expect(find.text(AppStrings.zakatTitle), findsOneWidget);
+    expect(find.text(AppStrings.zakatHomeSubtitle), findsOneWidget);
+
+    final readingOffset = tester
+        .getTopLeft(find.byType(QuranReadingSection))
+        .dy;
+    final toolsOffset = tester
+        .getTopLeft(find.text(AppStrings.islamicToolsSection))
+        .dy;
+    expect(toolsOffset, greaterThan(readingOffset));
+  });
+
   for (final size in [const Size(320, 640), const Size(400, 900)]) {
     for (final inset in [0.0, 47.0]) {
       testWidgets(
@@ -132,5 +157,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('reader'), findsOneWidget);
+  });
+
+  testWidgets('tapping zakat card pushes the zakat route', (tester) async {
+    await _pumpHome(tester, size: const Size(400, 900), topInset: 0);
+
+    await tester.tap(find.text(AppStrings.zakatTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.text('zakat'), findsOneWidget);
   });
 }

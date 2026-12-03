@@ -35,6 +35,9 @@ dependencies:
   # Storage
   hive_flutter: ^1.1.0
 
+  # Networking
+  dio: ^5.11.1
+
   # Graphics
   flutter_svg: ^2.0.17
 

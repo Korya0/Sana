@@ -92,4 +92,19 @@ void main() {
     expect(saveButton(tester).onPressed, isNotNull);
     expect(find.byType(AppIconButton), findsOneWidget);
   });
+
+  testWidgets('shows a custom save label when provided', (tester) async {
+    await pumpHeader(
+      tester,
+      AppSheetHeader(
+        title: 'إضافة ذكر',
+        onDismiss: () {},
+        onSave: () {},
+        saveLabel: 'DONE',
+      ),
+    );
+
+    expect(find.text('DONE'), findsOneWidget);
+    expect(find.text(AppStrings.save), findsNothing);
+  });
 }

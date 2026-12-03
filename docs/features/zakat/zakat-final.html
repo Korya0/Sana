@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة الزكاة - النسخة النهائية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0b7a5a;--g2:#e7f4ef;--ink:#1d2b27;--mut:#6b7a75;--bg:#e6ebe8;--line:#dfe6e3;--red:#c0392b;--warn:#fff3d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo',Tahoma,sans-serif;background:var(--bg);color:var(--ink);display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:24px;flex-wrap:wrap}
+.phone{width:390px;height:800px;background:#111;border-radius:48px;padding:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);position:relative;flex:none}
+.phone:before{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);width:110px;height:24px;background:#111;border-radius:14px;z-index:20}
+.screen{background:#f6f8f7;border-radius:38px;height:100%;overflow:hidden;display:flex;flex-direction:column;position:relative}
+
+/* الهيدر: شريط التطبيق + نتيجة الزكاة */
+.hdr{background:linear-gradient(160deg,#0b8a67,#07614a);color:#fff;padding:40px 14px 12px;border-radius:0 0 22px 22px;flex:none}
+.bar{display:flex;align-items:center;gap:8px}.bar b{flex:1;font-size:17px}
+.ic{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.18);cursor:pointer;font-size:15px;border:0;color:#fff;font-family:inherit}
+.res{margin-top:10px}
+.res small{display:block;opacity:.85;font-size:11.5px}.res.tp small,.res.tp .nv{cursor:pointer}
+.nrow{display:flex;align-items:center;gap:4px}
+.nv{font-size:32px;font-weight:700;line-height:1.25}
+.cp{border:0;background:none;color:#fff;opacity:.85;padding:8px;cursor:pointer;display:flex;align-items:center}
+.cp.hide{visibility:hidden}
+.stl{margin-top:8px;font-size:11.5px;line-height:1.6;border-radius:9px;padding:6px 9px;white-space:pre-line}
+.stl.warn{background:var(--warn);color:#6b4f00}.stl.ok,.stl.idle{background:rgba(255,255,255,.16)}
+
+/* المحتوى القابل للتمرير */
+.body{flex:1;overflow-y:auto;padding-bottom:18px}
+.pc{background:#fff;margin:10px 12px 0;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.ch b{font-size:13px}.ch .st{font-size:11px;color:var(--g)}
+.ii{width:32px;height:32px;border-radius:50%;border:0;background:rgba(11,122,90,.1);color:var(--g);font:inherit;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+.pg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);background:#f8faf9;border-radius:10px;padding:7px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;font:inherit;cursor:pointer;color:var(--ink);position:relative}
+.chip small{font-size:10.5px;color:var(--mut)}.chip b{font-size:15px;line-height:1.3}
+.chip i{position:absolute;top:3px;inset-inline-start:5px;font-style:normal;font-size:10px;color:var(--g)}
+.seg{display:flex;background:#eef2f0;border-radius:10px;padding:3px;margin-top:6px}
+.seg button{flex:1;border:0;background:none;padding:7px 8px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;color:var(--mut)}
+.seg button.on{background:var(--g);color:#fff;font-weight:700}
+.nvr{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:9px}
+.nvr b{font-size:20px;color:var(--g)}.nvr small{font-size:11.5px;color:var(--mut)}
+
+/* المربعات */
+.sec{font-size:12px;font-weight:700;color:var(--mut);margin:14px 14px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 12px 0}
+.tile{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:8px 8px 10px 12px;cursor:pointer;min-height:96px;display:flex;flex-direction:column;gap:3px}
+.tile .top{display:flex;align-items:center;justify-content:space-between}
+.tile .e{font-size:24px;line-height:1}
+.tile b{font-size:14px}.tile .v{font-size:12.5px;color:var(--mut)}
+.tile.on{border-color:var(--g);background:var(--g2)}.tile.on .v{color:var(--g);font-weight:700}
+
+/* النوافذ السفلية */
+.hd{display:flex;align-items:center;justify-content:space-between}.hd b{font-size:16px}
+.f{margin-top:10px}.f label{display:block;font-size:12.5px;font-weight:600;margin-bottom:3px}
+.f .h{font-size:11px;color:var(--mut);margin-bottom:4px;line-height:1.5}
+.row{display:flex;align-items:center;background:#f3f6f5;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row input,.row select{flex:1;border:0;background:transparent;padding:10px;font:inherit;font-size:15px;min-width:0;outline:none;color:var(--ink);width:100%}
+.row .u{padding:0 10px;font-size:12px;color:var(--mut);background:#e9efed;align-self:stretch;display:flex;align-items:center;white-space:nowrap}
+.f.chk label{display:flex;gap:9px;align-items:center;font-weight:400;font-size:13px}
+.est{font-size:11.5px;color:var(--g);margin-top:4px}
+.note{font-size:11.5px;line-height:1.7;color:#6b4f00;background:var(--warn);border-radius:9px;padding:6px 9px;margin-top:8px}
+.need{background:var(--warn);color:#6b4f00;border-radius:9px;padding:7px 10px;font-size:12px;margin:8px 0;line-height:1.7}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line);gap:8px}
+.kv:last-child{border:0}.kv.t{font-weight:700;color:var(--g)}.neg{color:var(--red)}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:30}.modal.show{display:flex}
+.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:16px 16px 26px;max-height:88%;overflow:auto}
+.sheet .x{margin-top:14px;width:100%;border:0;padding:12px;border-radius:12px;background:var(--g);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.sheet.help{background:#f6f8f7}
+.hc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.hc.warn{background:var(--warn);border-color:#f0dfb0;color:#6b4f00}
+.hc h4{margin:0 0 8px;font-size:13.5px}
+.stp{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin-top:6px}
+.stp i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--g);color:#fff;font-style:normal;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cmpc{border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;line-height:1.5}
+.cmpc.g{border-color:var(--g);background:var(--g2)}
+.cmpc small{display:block;font-size:11px;color:var(--mut)}.cmpc b{display:block;font-size:15px}.cmpc span{font-size:11px;color:var(--mut)}
+details.acc{border-bottom:1px dashed var(--line)}details.acc:last-child{border:0}
+details.acc summary{list-style:none;cursor:pointer;padding:9px 0;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:after{content:"▾";margin-inline-start:auto;color:var(--mut);transition:.2s}
+details.acc[open] summary:after{transform:rotate(180deg)}
+.ab{padding:8px 10px;background:#f1f7f4;border-radius:10px;margin-bottom:9px}
+.hc>.ab{background:none;padding:0;margin:0}
+.ab p.in{margin:0 0 4px;font-size:12.5px;line-height:1.8;font-weight:600}
+.rl{margin:0;padding-inline-start:18px;font-size:12.5px;line-height:1.8;color:#345}
+.rl li{margin-top:4px}.rl li::marker{color:var(--g)}
+.src{font-size:10.5px;color:var(--mut);margin-top:8px;line-height:1.6}
+.hc .kv b{font-weight:600;max-width:64%;text-align:left}
+.sheet .sec2{font-size:12.5px;font-weight:700;color:var(--g);margin:14px 0 4px}
+.sheet p{font-size:12.5px;line-height:1.8;margin:4px 0}
+.panel{width:230px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.1);font-size:12.5px}
+.panel h3{margin:0 0 8px;font-size:14px}
+.panel button{display:block;width:100%;margin-top:6px;border:1px solid var(--g);background:#fff;color:var(--g);padding:7px;border-radius:9px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.panel button.f1{background:var(--g);color:#fff}.panel button.off{background:#fdecea;border-color:var(--red);color:var(--red)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:99}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" id="app">
+  <div class="hdr">
+    <div class="bar"><button class="ic" title="رجوع">→</button><b>الزكاة</b><button class="ic" data-help title="كيف تُحسب؟">ⓘ</button><button class="ic" data-clear title="تفريغ">🗑</button></div>
+    <div class="res" id="res"><small data-brk data-bind="resLbl"></small><div class="nrow"><div class="nv" data-brk data-bind="total"></div><button class="cp" id="cpBtn" data-copy title="نسخ الرقم"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div></div>
+    <div data-status class="stl idle"></div>
+  </div>
+
+  <div class="body">
+    <!-- بطاقة الأسعار: كل سعر قابل للتعديل -->
+    <div class="pc">
+      <div class="ch"><b>أسعار الجرام اليوم · تقديرية</b><small class="st" data-bind="priceStatus"></small></div>
+      <div class="pg4">
+        <button class="chip" data-pc="p24"><i>✎</i><small>ذهب 24</small><b data-bind="p24v"></b></button>
+        <button class="chip" data-pc="p21"><i>✎</i><small>ذهب 21</small><b data-bind="p21v"></b></button>
+        <button class="chip" data-pc="p18"><i>✎</i><small>ذهب 18</small><b data-bind="p18v"></b></button>
+        <button class="chip" data-pc="pS"><i>✎</i><small>فضة</small><b data-bind="pSv"></b></button>
+      </div>
+    </div>
+
+    <!-- بطاقة النصاب: التبديل بين الذهب والفضة + شرح الفرق -->
+    <div class="pc">
+      <div class="ch"><b>النصاب</b><button class="ii" data-nbinfo title="الفرق بين نصاب الذهب والفضة" aria-label="الفرق بين نصاب الذهب والفضة">ⓘ</button></div>
+      <div class="seg"><button data-nb="gold">نصاب الذهب</button><button data-nb="silver">نصاب الفضة</button></div>
+      <div class="nvr"><b data-bind="nisabV"></b><small data-bind="nisabB"></small></div>
+    </div>
+
+    <div class="sec">زكاة المال</div>
+    <div class="grid" id="gridA"></div>
+    <div class="sec">الزروع وزكاة الفطر</div>
+    <div class="grid" id="gridB"></div>
+  </div>
+  <div class="modal"><div class="sheet"></div></div>
+</div></div>
+
+<div class="panel"><h3>اختبار فقط</h3>
+  <button class="f1" data-pre="family">مثال أسرة</button><button class="f1" data-pre="trader">مثال تاجر</button><button class="f1" data-pre="farmer">مثال مزارع</button><button data-pre="clear">تفريغ</button>
+  <button id="netBtn">الإنترنت: متصل</button><button id="refBtn">تحديث السعر</button><button id="clrP">مسح الأسعار المحفوظة</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const fp=n=>n.toLocaleString('en-US',{maximumFractionDigits:n<100?2:0});
+const fk=n=>(Math.round(n*100)/100).toLocaleString('en-US');
+const money=n=>fmt(n)+' ج.م';
+const E='أضِف';
+
+const DEF={cash:'',gW:'',gK:'p21',gT:'save',gZ:false,sW:'',trade:'',dIn:'',dOut:'',aKg:'',aT:'0.10',aP:'',fN:'',fV:'',nb:'gold',pr:{},last:0};
+const S=Object.assign({},DEF);
+/* ثوابت: النصاب، النسبة، نصاب الزروع (612 كجم كما في فتاوى دار الإفتاء)، وقيمة الفطرة (الحد الأدنى المعلن لعام 1447هـ) */
+const K={nG:85,nS:595,rate:.025,nKg:612,fitr:35,fitrYear:'1447هـ'};
+const KEY='zakat_state_v3';
+let NET=true,ST='idle';
+const num=k=>parseFloat(S[k])||0;
+const isP=k=>/^p(24|21|18|S)$/.test(k);
+const pv=k=>parseFloat(S.pr[k])||0;
+const hasP=()=>['p24','p21','p18','pS'].some(k=>pv(k)>0);
+
+/* ---- حفظ على الجهاز (آمن لو التخزين غير متاح) ---- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)Object.assign(S,o)}catch(e){}
+  if(!S.pr||typeof S.pr!=='object')S.pr={};
+  if(!['0.10','0.05'].includes(S.aT))S.aT='0.10'}
+
+const ITEMS=[
+{id:'cash',e:'💵',t:'النقود والودائع',f:[{k:'cash',l:'إجمالي النقود والودائع',u:'ج.م'}]},
+{id:'gold',e:'🪙',t:'الذهب',f:[{k:'gW',l:'وزن الذهب',u:'جرام'},{k:'gK',l:'العيار',t:'sel',o:[['p21','عيار 21'],['p24','عيار 24'],['p18','عيار 18']]},{k:'gT',l:'نوع الذهب',t:'sel',o:[['save','سبائك / عملات / ادخار / استثمار'],['zina','حلي زينة معتادة']]},{t:'note',if:'gT=zina',x:'حلي الزينة المعتادة غير محسوب افتراضيًا، لأن جمهور الفقهاء ومنهم دار الإفتاء المصرية لا يوجبون فيه زكاة.'},{k:'gZ',l:'احسب حلي الزينة ضمن الزكاة',t:'chk',if:'gT=zina'},{t:'est',b:'est_gold'}]},
+{id:'silver',e:'🥈',t:'الفضة',f:[{k:'sW',l:'وزن الفضة',u:'جرام'},{t:'est',b:'est_silver'}]},
+{id:'trade',e:'🏪',t:'عروض التجارة',f:[{k:'trade',l:'قيمة البضائع والأصول التجارية',h:'بسعر السوق. سكنك الخاص لا يُحسب هنا.',u:'ج.م'}]},
+{id:'dIn',e:'🤝',t:'ديون لك',f:[{k:'dIn',l:'قيمة الديون المرجوّة',u:'ج.م'}]},
+{id:'dOut',e:'📉',t:'ديون عليك',f:[{k:'dOut',l:'قيمة الديون الحالّة',u:'ج.م'}]},
+{id:'agri',e:'🌾',t:'الزروع والثمار',f:[{k:'aKg',l:'وزن المحصول',u:'كجم'},{k:'aT',l:'طريقة الري',t:'sel',o:[['0.10','ماء المطر أو الأنهار (10٪)'],['0.05','آلات وري مُكلِف (5٪)']]},{k:'aP',l:'سعر الكيلو (اختياري)',h:'اتركه فارغًا لتظهر الزكاة بالكيلو فقط.',u:'ج.م'},{t:'est',b:'est_agri'}]},
+{id:'fitr',e:'🌙',t:'زكاة الفطر',f:[{k:'fN',l:'عدد الأفراد',h:'نفسك ومن تعولهم.',u:'فرد'},{k:'fV',l:'قيمة الفطرة عن الفرد',h:'الحد الأدنى المعلن من دار الإفتاء لعام '+K.fitrYear+': '+K.fitr+' ج.م. يمكنك الزيادة.',u:'ج.م',ph:String(K.fitr)},{t:'est',b:'est_fitr'}]}
+];
+const ITEM=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const WEALTH=['cash','gold','silver','trade','dIn','dOut'],OTHER=['agri','fitr'];
+const hasVal=id=>ITEM[id].f.some(f=>f.k&&!f.t&&f.k!=='aP'&&f.k!=='fV'&&num(f.k)>0);
+
+/* ---- الشروح الشرعية: مصدر واحد يغذّي أيقونة ⓘ على كل مربع وشاشة الشرح العامة ---- */
+const INFO={
+cash:{in:'النقود في يدك أو في البنك، والحسابات الجارية، والودائع، وشهادات الاستثمار، وما ادخرته من راتب أو إيجار.',
+ rules:['تجب الزكاة إذا بلغ مالك النصاب ومرّ عليه عام هجري كامل، وكان فائضًا عن حاجتك الأساسية وحاجة من تنفق عليهم.','المقدار 2.5٪ (ربع العشر) من صافي مالك.','يجمع التطبيق نقودك مع ذهبك وفضتك وتجارتك لتقدير النصاب.','يجوز تعجيل الزكاة قبل تمام العام بنية التعجيل.'],
+ src:'المصدر: دار الإفتاء المصرية، «نصاب زكاة المال بالعملة المصرية» و«زكاة عروض التجارة لمستلزمات طب الأسنان».'},
+gold:{in:'السبائك والعملات الذهبية، وما اشتريته للادخار أو الاستثمار، وحلي الزينة إن أردت احتسابه.',
+ rules:['الذهب المدّخر أو المستثمر تجب فيه الزكاة إذا بلغ النصاب (ما يعادل 85 جرامًا عيار 21) ومرّ عليه عام هجري.','حلي المرأة المتخذ للزينة لا زكاة فيه وإن بلغ النصاب، ولو باعت منه عند الحاجة. وهذا ما تفتي به دار الإفتاء، وهو قول جمهور الفقهاء.','الحنفية وبعض العلماء يوجبون الزكاة فيه. ومن أراد الخروج من الخلاف فله ذلك وليس واجبًا، وتجده خيارًا تحت حقل الذهب.','إن اشتريت الذهب أو احتفظت به لمجرد الادخار أو الاستثمار وجبت زكاته.','الألماس واللؤلؤ والأحجار الكريمة لا زكاة فيها، إلا إن كانت للتجارة فتدخل في «عروض التجارة».'],
+ src:'المصدر: دار الإفتاء المصرية، «حكم زكاة الذهب الذي تتخذه المرأة للزينة» (2025م) و«حكم إخراج الزكاة على ذهب المرأة المستعمل للزينة».'},
+silver:{in:'الفضة بالجرام: سبائك أو مدّخرات أو فضة للاستثمار.',
+ rules:['نصاب الفضة 595 جرامًا من الفضة الخالصة. تجب الزكاة إذا بلغتها ومرّ عليها عام هجري.','يضيف التطبيق قيمة فضتك إلى بقية مالك، ثم يقارن المجموع بالنصاب الذي اخترته.','الفضة المخلوطة (كعيار 925) تُحسب بما فيها من فضة خالصة عند الجمهور.','حلي الفضة المتخذ للزينة حكمه حكم حلي الذهب، فلا تُدخله هنا إن كان للزينة.'],
+ src:'المصدر: ما نُشر عن دار الإفتاء المصرية، وفتاوى ابن عثيمين، وبيان مجلس الإمارات للإفتاء الشرعي.'},
+trade:{in:'بضائع المحل المعدّة للبيع، والعقار أو الأرض المشتراة بنية إعادة البيع.',
+ rules:['الزكاة في عروض التجارة محل إجماع الفقهاء إذا بلغت النصاب ومرّ عليها عام هجري، بواقع 2.5٪.','تُقوَّم البضاعة بسعر السوق آخر العام، أي بالسعر الذي تُباع به في ذلك اليوم.','لا زكاة في سكنك الخاص، ولا في أدوات العمل والآلات والأثاث ورفوف العرض، لأنها تُستعمل ولا تُباع.'],
+ src:'المصدر: دار الإفتاء المصرية، «زكاة عروض التجارة لمستلزمات طب الأسنان» و«كيفية حساب الزكاة لشركة تعمل في التطوير العقاري».'},
+dIn:{in:'أموال أقرضتها لغيرك، أو مستحقات لك عند الناس.',
+ rules:['الحنفية والحنابلة: الدين المرجو السداد يُزكّى عن السنوات الماضية، ولا يلزمك الإخراج إلا عند قبضه.','ودار الإفتاء تأخذ بالرأي الوسط: يزكّي صاحب الدين دينه حين يقبضه لسنة واحدة فقط.','يضيفه التطبيق إلى مالك احتياطًا. إن أردت رأي الدار فاترك الخانة فارغة وزكِّه عند قبضه.','الدين على معسر أو مماطل لا تُدخله هنا، وزكِّه عند قبضه.'],
+ src:'المصدر: دار الإفتاء المصرية، «كيفية حساب زكاة القرض» و«حكم زكاة المال المقترض».'},
+dOut:{in:'الأقساط والقروض والديون التي حلّ سدادها الآن.',
+ rules:['من شروط وجوب الزكاة خلوّ المال من الدين، فتُخصم الديون الحالّة من مالك قبل حساب الزكاة.','إن استغرقت الديون مالك، أو بقي منه أقل من النصاب، فلا زكاة عليك.','اكتب ما حلّ سداده فقط. الأقساط التي لم يحن موعدها فيها خلاف بين الفقهاء، فلم يُدخلها التطبيق.'],
+ src:'المصدر: دار الإفتاء المصرية، «كيفية حساب زكاة القرض» و«مذاهب الفقهاء في خصم الدين عند حساب الزكاة».'},
+agri:{in:'القمح والشعير والتمر والزبيب باتفاق العلماء. وتأخذ دار الإفتاء بمذهب أبي حنيفة: كل ما يُزرع لاستنماء الأرض من حبوب وثمار وخضروات، لا الحطب والحشيش.',
+ rules:['تجب عند الحصاد، ولا يُشترط مرور عام.','النصاب خمسة أوسق، وتساوي '+K.nKg+' كجم عند دار الإفتاء.','10٪ فيما سُقي بماء المطر أو النهر أو المصارف بلا تكلفة، و5٪ فيما سُقي بآلة ومنها مضخات الطاقة الشمسية.','لا تُخصم تكاليف الزراعة ولا أجرة الأرض من المحصول قبل الحساب. فقد خُفّفت النسبة إلى 5٪ مراعاةً للكلفة.','زكاة الأرض المستأجرة على المستأجر، والديون لا تمنع زكاة الزروع.','تُخرج من جنس المحصول، ويجوز إخراجها نقدًا بسعر يوم الحصاد.'],
+ src:'المصدر: دار الإفتاء المصرية، «زكاة الزروع والثمار وصورة إخراجها» و«زكاة الأرض المؤجرة على صاحبها أم على مستأجرها» و«مدى مشروعية خصم تكاليف الإنتاج الزراعي من الزكاة» و«مقدار زكاة الزرع المسقي بالطاقة الشمسية».'},
+fitr:{in:'عدد من تُخرج عنهم: نفسك ومن تنفق عليهم من زوجة وأولاد.',
+ rules:['فرض على كل مسلم صغيرًا كان أو كبيرًا، ذكرًا أو أنثى. يخرجها المسلم عن نفسه وعمن تلزمه نفقتهم.','تجب بغروب شمس آخر يوم من رمضان على من ملك قوته وقوت عياله يوم العيد وليلته.','المقدار صاع من القمح ونحوه (2.04 كجم عند دار الإفتاء)، ويجوز إخراج قيمته نقدًا. والحد الأدنى المعلن لعام '+K.fitrYear+' هو '+K.fitr+' جنيهًا للفرد، والزيادة أفضل.','الجنين لا تجب عنه إن لم يولد قبل غروب آخر يوم من رمضان، ويُستحب إخراجها عنه. ومن مات قبل الغروب لا تجب عنه.','يجوز إخراجها من أول رمضان، والأفضل قبل صلاة العيد. ويمتد وقتها إلى مغرب يوم العيد، ويحرم تأخيرها عنه وتبقى دَينًا يجب قضاؤه.','تُعطى للفقراء والمساكين. وهي منفصلة عن زكاة المال ولا تدخل في الرقم الإجمالي.'],
+ src:'المصدر: دار الإفتاء المصرية، «حكم إخراج زكاة الفطر عن الجنين» و«حكم إخراج الزوج زكاة الفطر عن زوجته» وإعلان قيمة زكاة الفطر لعام '+K.fitrYear+'.'}
+};
+const infoHTML=id=>{const i=INFO[id];return `<div class="ab"><p class="in">${i.in}</p><ul class="rl">${i.rules.map(r=>`<li>${r}</li>`).join('')}</ul><div class="src">${i.src}</div></div>`};
+
+/* ---- حالة الأسعار ---- */
+function pstat(){
+  if(ST==='loading')return 'جارٍ التحديث...';
+  if(!hasP())return 'أدخل السعر يدويًا';
+  if(S.pr.src==='manual')return 'سعر يدوي';
+  const d=new Date(S.pr.t),today=new Date().toDateString()===d.toDateString();
+  return today?'محدَّث اليوم ✓':'آخر تحديث: '+d.toLocaleDateString('en-GB');
+}
+
+/* ---- الحساب ---- */
+let R={};
+function calc(){
+  const gV=num('gW')*pv(S.gK),zinaOff=S.gT==='zina'&&!S.gZ,gC=zinaOff?0:gV,sV=num('sW')*pv('pS');
+  const assets=num('cash')+gC+sV+num('trade')+num('dIn');
+  const net=Math.max(0,assets-num('dOut'));
+  const nisab=S.nb==='gold'?K.nG*pv('p21'):K.nS*pv('pS');
+  const known=nisab>0,below=known&&net<nisab;
+  const poolDue=Math.max(0,Math.ceil(net*K.rate-1e-9));                 // تقريب للأعلى
+  const kg=num('aKg'),rate=parseFloat(S.aT),aKgDue=kg*rate,price=num('aP');
+  const aDue=price>0?Math.max(0,Math.ceil(kg*price*rate-1e-9)):0,aBelow=kg>0&&kg<K.nKg;
+  const fN=num('fN'),fVal=num('fV')>0?num('fV'):K.fitr,fitrDue=Math.ceil(fN*fVal-1e-9);
+  const total=poolDue+aDue;                                              // الفطر منفصلة ولا تدخل في الإجمالي
+  R={gV,gC,sV,assets,net,nisab,known,below,poolDue,aDue,aKgDue,aBelow,total,kg,price,fN,fVal,fitrDue};
+  const kgTxt=fk(aKgDue)+' كجم'+(price>0?' (≈ '+money(aDue)+')':'');
+  const detail=total>0||fitrDue>0;R.detail=detail;
+  $('res').classList.toggle('tp',detail);$('cpBtn').classList.toggle('hide',total<=0);
+  const B={total:money(total),resLbl:detail?'زكاتك المستحقة · اضغط للتفصيل':'زكاتك المستحقة',
+    p24v:pv('p24')?fp(pv('p24')):'—',p21v:pv('p21')?fp(pv('p21')):'—',p18v:pv('p18')?fp(pv('p18')):'—',pSv:pv('pS')?fp(pv('pS')):'—',
+    priceStatus:pstat(),
+    nisabV:known?money(nisab):'—',nisabB:S.nb==='gold'?K.nG+' جرام ذهب عيار 21':K.nS+' جرام فضة',
+    v_cash:num('cash')?money(num('cash')):E,
+    v_gold:num('gW')?(zinaOff?'غير محسوب':gV?money(gV):fmt(num('gW'))+' جرام'):E,
+    v_silver:num('sW')?(sV?money(sV):fmt(num('sW'))+' جرام'):E,
+    v_trade:num('trade')?money(num('trade')):E,v_dIn:num('dIn')?money(num('dIn')):E,v_dOut:num('dOut')?'- '+money(num('dOut')):E,
+    v_agri:kg?fmt(kg)+' كجم':E,v_fitr:fN?fmt(fN)+' فرد · '+money(fitrDue):E,
+    est_gold:gV?'القيمة التقديرية: '+money(gV)+(zinaOff?' — حلي زينة، غير محسوب':''):(num('gW')?'سعر هذا العيار غير مُدخل':''),
+    est_silver:sV?'القيمة التقديرية: '+money(sV):(num('sW')?'سعر الفضة غير مُدخل':''),
+    est_agri:kg?(kg>=K.nKg?'بلغ النصاب ✓ الزكاة: '+kgTxt:'دون النصاب ('+fmt(kg)+' من '+K.nKg+' كجم). الزكاة غير واجبة والمقدار تطوعي: '+kgTxt):'',
+    est_fitr:fN?'زكاة الفطر: '+fmt(fN)+' × '+money(fVal)+' = '+money(fitrDue):''};
+  document.querySelectorAll('[data-bind]').forEach(e=>{const v=B[e.dataset.bind];if(v!==undefined&&e.textContent!==v)e.textContent=v});
+
+  /* رسالة الحالة: المال، ثم الزروع، ثم الفطر */
+  const m=[];let warn=false;
+  if(!hasP()){m.push('⚠ أدخل أسعار الذهب والفضة (اضغط على السعر) لتحديد النصاب.');warn=true}
+  else if(net>0&&below){m.push('⚠ مالك دون النصاب فلا تجب الزكاة. المبلغ المعروض لمن أراد إخراجها تطوعًا.');warn=true}
+  else if(net>0){m.push('✓ بلغ مالك النصاب. تجب الزكاة بعد مرور عام هجري كامل.')}
+  else if(assets>0||num('dOut')>0){m.push('⚠ ديونك الحالّة تساوي مالك أو تزيد عليه، فلا تجب الزكاة.');warn=true}
+  if(kg){
+    if(aBelow){m.push('⚠ المحصول دون النصاب فلا تجب الزكاة. المقدار تطوعي: '+kgTxt);warn=true}
+    else m.push('✓ المحصول بلغ النصاب. زكاته: '+kgTxt);
+    if(!price)m.push('أدخل سعر الكيلو لتظهر زكاة الزروع بالجنيه ضمن الإجمالي.');
+  }
+  if(fN)m.push('🌙 زكاة الفطر: '+money(fitrDue)+' (منفصلة عن الإجمالي).');
+  const cls=!m.length?'idle':warn?'warn':'ok',txt=m.length?m.join('\n'):'أدخل أموالك لحساب الزكاة';
+  document.querySelectorAll('[data-status]').forEach(e=>{e.className='stl '+cls;e.textContent=txt});
+  document.querySelectorAll('[data-fill]').forEach(e=>e.classList.toggle('on',hasVal(e.dataset.fill)));
+  document.querySelectorAll('[data-nb]').forEach(e=>e.classList.toggle('on',e.dataset.nb===S.nb));
+  document.querySelectorAll('[data-if]').forEach(e=>{const[k,v]=e.dataset.if.split('=');e.style.display=S[k]===v?'block':'none'});
+  save();
+}
+function sync(skip){document.querySelectorAll('[data-k]').forEach(e=>{if(e===skip)return;const k=e.dataset.k;
+  if(e.type==='checkbox')e.checked=!!S[k];
+  else{const v=isP(k)?(S.pr[k]||''):S[k];if(String(e.value)!==String(v))e.value=v}})}
+
+/* ---- إدخال: يقبل الأرقام العربية ---- */
+const AR='٠١٢٣٤٥٦٧٨٩',FA='۰۱۲۳۴۵۶۷۸۹';
+// ٫ فاصلة عشرية عربية. الفاصلة , و٬ و، والمسافة تُعامل كفاصل آلاف وتُحذف.
+function clean(s){return s.replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/٫/g,'.').replace(/[٬،,\s]/g,'').replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1')}
+function onChange(e){const t=e.target;if(!t.dataset||!t.dataset.k)return;
+  if(e.type==='input'&&t.tagName==='SELECT')return;
+  const k=t.dataset.k;
+  if(isP(k)&&t.tagName==='INPUT'){                       // تعديل سعر يدويًا
+    const c=clean(t.value);if(c!==t.value)t.value=c;
+    S.pr[k]=parseFloat(c)||0;S.pr.src='manual';S.pr.t=Date.now();calc();return}
+  if(t.type==='checkbox')S[k]=t.checked;
+  else if(t.tagName==='INPUT'){const c=clean(t.value);if(c!==t.value)t.value=c;S[k]=c}
+  else S[k]=t.value;
+  calc();sync(t);
+}
+document.addEventListener('input',onChange);document.addEventListener('change',onChange);
+
+/* ---- واجهة ---- */
+function fieldHTML(f){
+  if(f.t==='est')return `<div class="est" data-bind="${f.b}"></div>`;
+  const cond=f.if?`data-if="${f.if}" style="display:none"`:'';
+  if(f.t==='note')return `<div class="note" ${cond}>${f.x}</div>`;
+  if(f.t==='sel')return `<div class="f" ${cond}><label>${f.l}</label><div class="row"><select data-k="${f.k}">${f.o.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div></div>`;
+  if(f.t==='chk')return `<div class="f chk" ${cond}><label><input type="checkbox" data-k="${f.k}"> ${f.l}</label></div>`;
+  const H=f.h?`<div class="h">${f.h}</div>`:'';
+  return `<div class="f"><label>${f.l}</label>${H}<div class="row"><input type="text" inputmode="decimal" placeholder="${f.ph||'0'}" autocomplete="off" data-k="${f.k}"><span class="u">${f.u}</span></div></div>`;
+}
+const tile=i=>`<div class="tile" data-fill="${i.id}" data-item="${i.id}" role="button" tabindex="0"><div class="top"><span class="e">${i.e}</span><button class="ii" data-info="${i.id}" title="شرح ${i.t}" aria-label="شرح ${i.t}">ⓘ</button></div><b>${i.t}</b><span class="v" data-bind="v_${i.id}">${E}</span></div>`;
+$('gridA').innerHTML=WEALTH.map(id=>tile(ITEM[id])).join('');
+$('gridB').innerHTML=OTHER.map(id=>tile(ITEM[id])).join('');
+
+function sheet(html,cls,focus){const m=document.querySelector('.modal');m.querySelector('.sheet').className='sheet'+(cls?' '+cls:'');m.querySelector('.sheet').innerHTML=html+'<button class="x" data-close>تم</button>';m.classList.add('show');sync();calc();
+  if(focus){const f=m.querySelector('[data-k="'+focus+'"]');if(f)setTimeout(()=>f.focus(),60)}}
+function closeSheet(){document.querySelector('.modal').classList.remove('show')}
+function breakdown(){
+  const kv=(a,b,c)=>`<div class="kv ${c||''}"><span>${a}</span><span>${b}</span></div>`;
+  let h='';
+  if(num('cash'))h+=kv('النقود والودائع',money(num('cash')));
+  if(R.gV)h+=kv('الذهب',R.gC?money(R.gC):'غير محسوب (حلي زينة)');
+  if(R.sV)h+=kv('الفضة',money(R.sV));
+  if(num('trade'))h+=kv('عروض التجارة',money(num('trade')));
+  if(num('dIn'))h+=kv('ديون لك',money(num('dIn')));
+  if(num('dOut'))h+=kv('ديون عليك','<span class="neg">- '+money(num('dOut'))+'</span>');
+  if(!h&&!R.kg&&!R.fN)return '<p style="color:var(--mut)">لم تُدخل أي بند بعد.</p>';
+  if(h){h+=kv('الوعاء الصافي',money(R.net))+kv('النصاب',R.known?money(R.nisab):'—')+kv('زكاة المال (2.5٪)'+(R.below?' — تطوعية':''),money(R.poolDue),'t')}
+  if(R.kg)h+=kv('زكاة الزروع'+(R.aBelow?' — تطوعية':''),R.price>0?money(R.aDue)+' ('+fk(R.aKgDue)+' كجم)':fk(R.aKgDue)+' كجم','t');
+  if(h)h+=kv('الإجمالي (مقرَّب للأعلى)',money(R.total),'t');
+  if(R.kg&&!(R.price>0))h+='<p style="font-size:11.5px;color:var(--mut)">زكاة الزروع بالكيلو لا تدخل في الإجمالي إلا بعد إدخال سعر الكيلو.</p>';
+  if(R.fN)h+='<div class="sec2">زكاة الفطر (منفصلة عن الإجمالي)</div>'+kv(fmt(R.fN)+' فرد × '+money(R.fVal),money(R.fitrDue),'t');
+  h+='<p style="font-size:11.5px;color:var(--mut)">يشترط مرور عام هجري كامل على زكاة المال وهو في ملكك بقدر النصاب.</p>';
+  return h;
+}
+
+/* ---- شروحات النصاب ---- */
+function nisabCmp(){
+  const gN=pv('p21')?money(K.nG*pv('p21')):'—',sN=pv('pS')?money(K.nS*pv('pS')):'—';
+  return `<div class="cmp"><div class="cmpc ${S.nb==='gold'?'g':''}"><small>نصاب الذهب · الافتراضي</small><b>${gN}</b><span>85 جرام ذهب عيار 21</span></div><div class="cmpc ${S.nb==='silver'?'g':''}"><small>نصاب الفضة</small><b>${sN}</b><span>595 جرام فضة</span></div></div>`;
+}
+function nisabHelp(){
+  const row=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
+  return `<div class="hd"><b>⚖️ النصاب: ذهب أم فضة؟</b></div>
+<div class="hc"><h4>ما النصاب؟</h4><p style="margin:0">أقل مقدار من المال تجب فيه الزكاة. إن نقص مالك عنه فلا زكاة واجبة، وإن بلغه لزم أن يمرّ عليه عام هجري كامل.</p></div>
+<div class="hc"><h4>الفرق بين النصابين</h4>${nisabCmp()}<p style="margin:8px 0 0">الذهب أغلى من الفضة بكثير، فنصاب الفضة أقل ويدخل تحته عدد أكبر من الناس. الأرقام بأسعار اليوم.</p></div>
+<div class="hc"><h4>ماذا يقول العلماء؟</h4>
+${row('دار الإفتاء المصرية','تعتمد الذهب: 85 جرامًا عيار 21. استقرت الفتوى على ذلك منذ عهد الشيخ عبد اللطيف حمزة (1984م) مراعاةً لعرف الناس وللتوازن بين الغني والفقير.')}
+${row('الشافعية والحنابلة والمالكية','يعتبرون الذهب الخالص فقط: 85 جرامًا عيار 24، أي نحو 97 جرامًا من عيار 21.')}
+${row('بعض المعاصرين','يقيسون النقود الورقية بالفضة (595 جرامًا). نصابها أقل، فيدخل تحته عدد أكبر ويزداد نفع الفقراء.')}
+${row('في التطبيق','الافتراضي نصاب الذهب، وهو قول دار الإفتاء. بدّل إلى الفضة من الزر إن أردت الاحتياط.')}</div>
+<div class="hc warn"><h4>لو كان مالك بين النصابين؟</h4><p style="margin:0">لا تجب عليك الزكاة بقول دار الإفتاء، وتجب بقول من يعتمد الفضة. يبقى المبلغ ظاهرًا لمن أراد إخراجه احتياطًا.</p></div>
+<p style="font-size:11.5px;color:var(--mut)">المصدر: دار الإفتاء المصرية، «السبب في تقدير النصاب في زكاة المال على اعتبار عيار 21 وليس 18 أو 24».</p>`;
+}
+
+/* كل الشروحات العامة في أيقونة ⓘ بالشريط العلوي، على شكل كروت */
+function help(){
+  const step=(n,t)=>`<div class="stp"><i>${n}</i><span>${t}</span></div>`;
+  const row=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
+  return `<div class="hd"><b>كيف تُحسب الزكاة؟</b></div>
+<div class="hc"><h4>🧮 الخطوات</h4>${step(1,'اكتب ما تملكه في كل بند، واترك ما لا تملكه فارغًا.')}${step(2,'يجمع التطبيق أموالك ويخصم ديونك الحالّة.')}${step(3,'إن بلغ الناتج النصاب ومرّ عليه عام هجري كامل وجبت 2.5٪.')}${step(4,'الزروع تُحسب منفصلة عند الحصاد: 10٪ أو 5٪ حسب الري. وزكاة الفطر منفصلة أيضًا.')}</div>
+<div class="hc"><h4>⚖️ النصاب: ذهب أم فضة؟</h4><p style="margin:0">النصاب أقل مقدار من المال تجب فيه الزكاة. تختار بينهما من الزر في بطاقة النصاب.</p>${nisabCmp()}<p style="margin:8px 0 0">الفضة أرخص من الذهب، فنصابها أقل. الأرقام بأسعار اليوم.</p></div>
+<div class="hc"><h4>📋 ماذا يدخل في كل بند؟</h4>${ITEMS.map(i=>`<details class="acc"><summary><span>${i.e}</span>${i.t}</summary>${infoHTML(i.id)}</details>`).join('')}</div>
+<div class="hc warn"><h4>⚠ لو لم أبلغ النصاب؟</h4><p style="margin:0">تُنبَّه بأن الزكاة غير واجبة، ويظل المبلغ ظاهرًا إن أردت إخراجه تطوعًا.</p></div>
+<div class="hc"><h4>📌 الحول والأسعار والتقريب</h4>${row('الحول','عام هجري كامل والمال في ملكك بقدر النصاب. ويجوز التعجيل قبله بنية التعجيل.')}${row('الأسعار','تقديرية وقد تختلف عن سعر الصاغة، ويمكنك تعديلها')}${row('التقريب','لأعلى جنيه احتياطًا')}</div>
+<p style="font-size:11.5px;color:var(--mut)">للحالات الخاصة راجع جهة إفتاء موثوقة.</p>`;
+}
+function prices(need){
+  const p=(k,l)=>`<div class="f"><label>${l}</label><div class="row"><input type="text" inputmode="decimal" data-k="${k}"><span class="u">ج.م</span></div></div>`;
+  return `<div class="hd"><b>أسعار الجرام اليوم</b></div>${need?'<div class="need">لا توجد أسعار محفوظة ولا يوجد إنترنت. أدخل الأسعار بيدك.</div>':''}<p style="color:var(--g);font-size:12px" data-bind="priceStatus"></p>${p('p24','ذهب عيار 24')}${p('p21','ذهب عيار 21')}${p('p18','ذهب عيار 18')}${p('pS','فضة')}<p style="color:var(--mut);font-size:11.5px">الأسعار تقديرية وقد تختلف عن سعر الصاغة. تُحدَّث تلقائيًا عند توفر الإنترنت، ويمكنك كتابتها بيدك.</p><button class="x" style="background:var(--g2);color:var(--g)" data-refresh>تحديث من الإنترنت</button>`;
+}
+document.addEventListener('click',e=>{
+  const t=e.target;let el;
+  if(el=t.closest('[data-info]')){const i=ITEM[el.dataset.info];sheet(`<div class="hd"><b>${i.e} ${i.t}</b></div><div class="hc">${infoHTML(i.id)}</div>`,'help');return}
+  if(t.closest('[data-nbinfo]')){sheet(nisabHelp(),'help');return}
+  if(el=t.closest('[data-item]')){const i=ITEM[el.dataset.item];sheet(`<div class="hd"><b>${i.e} ${i.t}</b></div>${i.f.map(fieldHTML).join('')}`);return}
+  if(el=t.closest('[data-pc]')){sheet(prices(false),'',el.dataset.pc);return}
+  if(t.closest('[data-help]')){sheet(help(),'help');return}
+  if(t.closest('[data-brk]')){if(R.detail)sheet(`<div class="hd"><b>تفصيل الزكاة</b></div>${breakdown()}`);return}
+  if(t.closest('[data-copy]')){if(R.total>0)copyNum();return}
+  if(t.closest('[data-clear]')){clearAll();return}
+  if(el=t.closest('[data-nb]')){S.nb=el.dataset.nb;calc();return}
+  if(t.closest('[data-close]')){closeSheet();return}
+  if(t.closest('[data-refresh]')){fetchPrice();return}
+  if(t.classList&&t.classList.contains('modal'))closeSheet();
+});
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1900)}
+function copyNum(){const t=String(R.total);const d=()=>toast('تم نسخ الرقم: '+fmt(R.total));
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(d).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();d()})}
+const FK=['cash','gW','sW','trade','dIn','dOut','aKg','aP','fN','fV'];
+function clearAll(){FK.forEach(k=>S[k]='');Object.assign(S,{gK:'p21',gT:'save',gZ:false,aT:'0.10'});sync();calc()}   // يفرّغ الإدخالات فقط ويُبقي الأسعار
+function preset(n){clearAll();
+  if(n==='family')Object.assign(S,{cash:300000,gW:120,sW:100,dIn:20000,dOut:30000,fN:4});
+  if(n==='trader')Object.assign(S,{cash:450000,gW:50,gK:'p24',trade:1500000,dIn:200000,dOut:300000});
+  if(n==='farmer')Object.assign(S,{cash:60000,aKg:800,aT:'0.05',aP:15});
+  sync();calc();if(n!=='clear')toast('تم تحميل المثال')}
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>preset(b.dataset.pre));
+
+/* ---- جلب الأسعار (محاكاة) ----
+   الحقيقي: التطبيق يقرأ سعر الجنيه الجاهز من جدول Supabase. هنا أرقام تقديرية للتجربة فقط. */
+function fetchPrice(){
+  if(!NET){toast('لا يوجد إنترنت. يمكنك إدخال السعر بيدك');return}
+  ST='loading';calc();
+  setTimeout(()=>{
+    if(NET){S.pr={p24:7860,p21:6880,p18:5900,pS:95,t:Date.now(),src:'live'};S.last=Date.now();toast('تم تحديث الأسعار')}
+    ST='idle';sync();calc();
+  },700);
+}
+// تلقائيًا: مرة في الأسبوع كحد أقصى، أو عند عدم وجود سعر محفوظ
+function autoPrices(){
+  if(!NET){if(!hasP())sheet(prices(true));return}
+  if(!hasP()||Date.now()-S.last>7*864e5)fetchPrice();
+}
+$('netBtn').onclick=function(){NET=!NET;this.textContent='الإنترنت: '+(NET?'متصل':'مقطوع');this.classList.toggle('off',!NET)};
+$('refBtn').onclick=fetchPrice;
+$('clrP').onclick=()=>{S.pr={};S.last=0;sync();calc();toast('تم مسح الأسعار المحفوظة')};
+load();sync();calc();autoPrices();
+</script>
+</body>
+</html>

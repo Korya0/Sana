@@ -49,6 +49,16 @@ class AppIcons {
   static const IconData gpsNotFixed = SolarIconsBold.gps;
   static const IconData kaaba = FlutterIslamicIcons.solidKaaba;
 
+  // Zakat
+  static const IconData zakat = FlutterIslamicIcons.solidZakat;
+  static const IconData cash = SolarIconsBold.walletMoney;
+  static const IconData gold = SolarIconsBold.medalStar;
+  static const IconData silver = SolarIconsBold.medalRibbon;
+  static const IconData tradeGoods = SolarIconsBold.shop2;
+  static const IconData debtsOwedToMe = SolarIconsBold.cardReceive;
+  static const IconData debtsIOwe = SolarIconsBold.cardSend;
+  static const IconData crops = SolarIconsBold.leaf;
+
   // Azkar categories
   static const IconData afterPrayer = FlutterIslamicIcons.solidTasbihHand;
   static const IconData morning = SolarIconsBold.sunrise;

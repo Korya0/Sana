@@ -27,3 +27,7 @@ class GeneralFailure extends Failure {
 class UnknownFailure extends Failure {
   const UnknownFailure({required super.message});
 }
+
+class NetworkFailure extends Failure {
+  const NetworkFailure({required super.message});
+}

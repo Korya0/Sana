@@ -124,4 +124,20 @@ class AppConstants {
   static const double qiblaMagStrengthMax95uT = 95.0;
   static const double qiblaHeadingSmoothing025 = 0.25;
   static const Duration compassRotation150ms = Duration(milliseconds: 150);
+
+  // Zakat
+  static const double zakatWealthRate = 0.025;
+  static const double zakatGoldNisabGrams = 85;
+  static const int zakatGoldNisabKarat = 21;
+  static const double zakatSilverNisabGrams = 595;
+  static const double zakatCropNisabKg = 612;
+  static const double zakatCropRainRate = 0.10;
+  static const double zakatCropPaidRate = 0.05;
+  static const int zakatAmountMaxDigits = 12;
+  static const int zakatWeightMaxDigits = 7;
+  static const int zakatPriceMaxDigits = 9;
+  static const int zakatDecimalPlaces = 2;
+  static const double zakatRoundingEpsilon = 1e-9;
+  static const Duration zakatPriceMaxAge7d = Duration(days: 7);
+  static const Duration zakatSaveDebounce400ms = Duration(milliseconds: 400);
 }

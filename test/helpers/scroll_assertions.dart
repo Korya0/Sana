@@ -8,7 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 void expectNoExtraScroll(WidgetTester tester, {String reason = ''}) {
   var checked = 0;
   for (final element in find.byType(Scrollable).evaluate()) {
-    final position = (element.widget as Scrollable).controller?.position;
+    final widget = element.widget as Scrollable;
+    final position =
+        widget.controller?.position ??
+        (element is StatefulElement && element.state is ScrollableState
+            ? (element.state as ScrollableState).position
+            : null);
     if (position == null) continue;
     checked++;
     expect(

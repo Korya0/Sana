@@ -14,4 +14,7 @@ abstract final class AppRoutes {
 
   // Qibla
   static const String qiblaView = '/qibla';
+
+  // Zakat
+  static const String zakatView = '/zakat';
 }

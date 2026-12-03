@@ -5,6 +5,7 @@ import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/di/features/azkar_di.dart';
 import 'package:sana/core/di/features/qibla_di.dart';
 import 'package:sana/core/di/features/quran_di.dart';
+import 'package:sana/core/di/features/zakat_di.dart';
 import 'package:sana/core/services/notifications/notification_navigation.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/utils/app_bloc_observer.dart';
@@ -32,6 +33,7 @@ final class AppInitializer {
     setupAzkarDependencies(sl);
     setupQiblaDependencies(sl);
     setupQuranDependencies(sl);
+    setupZakatDependencies(sl);
 
     // Notification opened while the app was not running
     NotificationNavigation.consumePending();

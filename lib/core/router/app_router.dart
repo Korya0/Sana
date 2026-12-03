@@ -10,6 +10,7 @@ import 'package:sana/core/widgets/views/app_error_view.dart';
 import 'package:sana/core/widgets/views/home_view.dart';
 import 'package:sana/core/widgets/views/settings_view.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
+import 'package:sana/features/zakat/presentation/views/zakat_view.dart';
 
 abstract final class AppRouter {
   static final GoRouter router = GoRouter(
@@ -44,6 +45,13 @@ abstract final class AppRouter {
         path: AppRoutes.qiblaView,
         name: AppRoutes.qiblaView,
         builder: (context, state) => const QiblaView(),
+      ),
+
+      // Zakat route
+      GoRoute(
+        path: AppRoutes.zakatView,
+        name: AppRoutes.zakatView,
+        builder: (context, state) => const ZakatView(),
       ),
 
       // Main shell

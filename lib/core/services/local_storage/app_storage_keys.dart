@@ -14,4 +14,8 @@ class AppStorageKeys {
   static const String customAzkarUnreadable = 'custom_azkar_unreadable';
   static const String tasbeehItems = 'tasbeeh_items';
   static const String tasbeehItemsUnreadable = 'tasbeeh_items_unreadable';
+
+  // Zakat
+  static const String zakatState = 'zakat_state';
+  static const String zakatStateUnreadable = 'zakat_state_unreadable';
 }

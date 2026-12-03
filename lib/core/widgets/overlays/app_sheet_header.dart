@@ -19,6 +19,7 @@ class AppSheetHeader extends StatelessWidget {
     this.onDelete,
     this.isDeleteEnabled = true,
     this.isSaving = false,
+    this.saveLabel = AppStrings.save,
   });
 
   final String title;
@@ -29,6 +30,7 @@ class AppSheetHeader extends StatelessWidget {
   final VoidCallback? onDelete;
   final bool isDeleteEnabled;
   final bool isSaving;
+  final String saveLabel;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -55,7 +57,7 @@ class AppSheetHeader extends StatelessWidget {
       // Save
       if (onSave != null)
         AppTextButton(
-          label: AppStrings.save,
+          label: saveLabel,
           onPressed: isSaving || !isSaveEnabled ? null : onSave,
         ),
 

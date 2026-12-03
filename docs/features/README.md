@@ -7,3 +7,4 @@
 | Notifications | Stable | [README](notifications/README.md) | [Spec](notifications/spec.md) |
 | Location | Stable | [README](location/README.md) | [Spec](location/spec.md) |
 | Quran | Stable | [README](quran/README.md) | [Spec](quran/spec.md) |
+| Zakat | In development | [README](zakat/README.md) | [Spec](zakat/spec.md) |

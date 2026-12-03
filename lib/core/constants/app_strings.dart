@@ -14,6 +14,7 @@ class AppStrings {
   static const String quranInitError = 'تعذّر تجهيز المصحف';
   static const String quranStartReading = 'ابدأ قراءة';
   static const String quranReadingTitle = 'قراءة القرآن';
+  static const String islamicToolsSection = 'الأدوات الإسلامية';
   static const String quranIndex = 'الفهرس';
   static const String quranSearch = 'البحث';
   static const String quranBookmarks = 'الفواصل';
@@ -296,4 +297,189 @@ class AppStrings {
       'ضع الهاتف على سطح مستوٍ وأبعده عن المعادن لتكون القراءة دقيقة.';
   static String qiblaRemainingDegrees(int degrees) =>
       'متبقي $degrees° تقريبًا. واصل الدوران ببطء حتى تواجه القبلة.';
+
+  // Zakat
+  static const String zakatLoadError = 'تعذّر تحميل بيانات الزكاة';
+  static const String zakatSaveError = 'تعذّر حفظ بيانات الزكاة';
+  static const String zakatPriceFetchError = 'تعذّر تحديث أسعار المعادن';
+  static const String zakatTitle = 'الزكاة';
+  static const String zakatHomeSubtitle = 'احسب زكاة مالك ومحاصيلك';
+  static const String zakatOpenCalculator = 'احسب زكاتك';
+  static const String zakatTotalLabel = 'زكاتك المستحقة';
+  static const String zakatTotalTapHint = 'اضغط للتفصيل';
+  static const String zakatCurrency = 'ج.م';
+  static const String zakatGrams = 'جرام';
+  static const String zakatKg = 'كجم';
+  static const String zakatAdd = 'اضغط للملء';
+  static const String zakatCopyTotal = 'نسخ الرقم';
+  static String zakatCopySuccess(String amount) => 'تم نسخ الرقم: $amount';
+  static const String zakatCopyError = 'تعذّر نسخ الرقم';
+  static const String zakatClearTitle = 'تفريغ الحقول';
+  static const String zakatClearMessage =
+      'هل تريد تفريغ جميع الحقول؟ ستبقى أسعار المعادن المحفوظة.';
+  static const String zakatClearConfirm = 'تفريغ';
+  static const String zakatClearCancel = 'إلغاء';
+  static const String zakatPricesTitle = 'أسعار الجرام اليوم';
+  static const String zakatPricesHint = 'أسعار الجرام اليوم · تقديرية';
+  static const String zakatPricesUpdating = 'جارٍ التحديث...';
+  static const String zakatPricesUpdatedToday = 'محدَّث اليوم';
+  static String zakatPricesUpdatedAt(String date) => 'آخر تحديث: $date';
+  static const String zakatPricesManual = 'سعر يدوي';
+  static String zakatPricesManualAt(String date) => 'سعر يدوي · $date';
+  static const String zakatPricesMissing = 'أدخل السعر يدويًا';
+  static const String zakatPricesFetchFailed = 'تعذّر تحديث الأسعار';
+  static const String zakatPricesEstimateNotice =
+      'الأسعار تقديرية وقد تختلف عن سعر الصائغ. يمكنك تعديلها يدويًا.';
+  static const String zakatEdit = 'تعديل';
+  static const String zakatPriceGold24 = 'ذهب 24';
+  static const String zakatPriceGold21 = 'ذهب 21';
+  static const String zakatPriceGold18 = 'ذهب 18';
+  static const String zakatPriceSilver = 'فضة';
+  static const String zakatPricePerGram = 'ج.م/جرام';
+  static const String zakatPriceGoldMissing = 'سعر هذا العيار غير مُدخل';
+  static const String zakatPriceSilverMissing = 'سعر الفضة غير مُدخل';
+  static const String zakatNisabTitle = 'النصاب';
+  static const String zakatNisabGold = 'نصاب الذهب';
+  static const String zakatNisabSilver = 'نصاب الفضة';
+  static const String zakatNisabGoldBasis = '85 جرام ذهب عيار 21';
+  static const String zakatNisabSilverBasis = '595 جرام فضة';
+  static const String zakatNisabMissing = 'أدخل أسعار المعادن لتحديد النصاب';
+  static const String zakatNisabInfo = 'الفرق بين نصاب الذهب والفضة';
+  static const String zakatWealthSection = 'زكاة المال';
+  static const String zakatCropsSection = 'الزروع والثمار';
+  static const String zakatItemsSection = 'أنواع الزكاة';
+  static const String zakatCash = 'النقود والودائع';
+  static const String zakatGold = 'الذهب';
+  static const String zakatSilver = 'الفضة';
+  static const String zakatTradeGoods = 'عروض التجارة';
+  static const String zakatDebtsOwedToMe = 'ديون لك';
+  static const String zakatDebtsIOwe = 'ديون عليك';
+  static const String zakatDebts = 'ديون لك وعليك';
+  static const String zakatCrops = 'الزروع والثمار';
+  static const String zakatJewelry = 'حلي زينة معتادة';
+  static const String zakatJewelryHint =
+      'حلي الزينة المعتادة غير محسوبة افتراضيًا، لأن جمهور الفقهاء ومنهم دار الإفتاء المصرية لا يوجبون فيها زكاة.';
+  static const String zakatIncludeJewelry = 'احسب حلي الزينة ضمن الزكاة';
+  static const String zakatGoldWeight = 'وزن الذهب';
+  static const String zakatSilverWeight = 'وزن الفضة';
+  static const String zakatKarat = 'العيار';
+  static String zakatGoldEstimate(String amount) => 'القيمة التقديرية: $amount';
+  static String zakatSilverEstimate(String amount) =>
+      'القيمة التقديرية: $amount';
+  static const String zakatJewelryNotCounted = 'غير محسوب';
+  static const String zakatCropWeight = 'وزن المحصول';
+  static const String zakatCropIrrigation = 'طريقة الري';
+  static const String zakatIrrigationRain = 'ماء المطر أو الأنهار (10٪)';
+  static const String zakatIrrigationPaid = 'آلات وري مُكلِف (5٪)';
+  static const String zakatCropPrice = 'سعر الكيلو (اختياري)';
+  static String zakatCropEstimate(String kg, String amount) =>
+      'بلغ النصاب · الزكاة: $kg (≈ $amount)';
+  static String zakatCropEstimateKg(String kg) => 'بلغ النصاب · الزكاة: $kg';
+  static const String zakatCropBelowNisab = 'دون نصاب الزروع';
+  static const String zakatStatusMissingPrices =
+      'أدخل أسعار الذهب والفضة لتحديد النصاب.';
+  static const String zakatStatusBelowNisab =
+      'مالك دون النصاب، فلا تجب الزكاة. المبلغ المعروض لمن أراد إخراجها تطوعًا.';
+  static const String zakatStatusDue =
+      'بلغ مالك النصاب. تجب الزكاة بعد مرور عام هجري كامل.';
+  static const String zakatStatusDebtExceeds =
+      'ديونك الحالّة تساوي مالك أو تزيد عليه، فلا تجب الزكاة.';
+  static const String zakatStatusCropBelowNisab =
+      'المحصول دون النصاب، فلا تجب الزكاة. المقدار المعروض تطوعي.';
+  static const String zakatStatusCropPriceMissing =
+      'أدخل سعر الكيلو لتظهر زكاة الزروع بالجنيه ضمن الإجمالي.';
+  static const String zakatStatusCropDue = 'المحصول بلغ النصاب.';
+  static const String zakatStatusIdle = 'أدخل أموالك لحساب الزكاة';
+  static const String zakatBreakdownTitle = 'تفصيل الزكاة';
+  static const String zakatBreakdownAssets = 'الوعاء';
+  static const String zakatBreakdownDebts = 'الديون';
+  static const String zakatBreakdownNet = 'الوعاء الصافي';
+  static const String zakatBreakdownNisab = 'النصاب';
+  static const String zakatBreakdownWealthDue = 'زكاة المال (2.5٪)';
+  static const String zakatBreakdownCropDue = 'زكاة الزروع';
+  static const String zakatBreakdownTotal = 'الإجمالي (مقرَّب للأعلى)';
+  static const String zakatInfoCashTitle = 'النقود والودائع';
+  static const String zakatInfoCashBody =
+      'النقود في يدك أو في البنك، والحسابات الجارية، والودائع، وشهادات الاستثمار، وما ادخرته من راتب أو إيجار.\n\n'
+      '• تجب الزكاة إذا بلغ مالك النصاب ومرّ عليه عام هجري كامل، وكان فائضًا عن حاجتك الأساسية وحاجة من تنفق عليهم.\n'
+      '• المقدار 2.5٪ (ربع العشر) من صافي مالك.\n'
+      '• يجمع التطبيق نقودك مع ذهبك وفضتك وتجارتك لتقدير النصاب.\n\n'
+      'المصدر: دار الإفتاء المصرية، «نصاب زكاة المال بالعملة المصرية» و«زكاة عروض التجارة لمستلزمات طب الأسنان».';
+  static const String zakatInfoGoldTitle = 'الذهب';
+  static const String zakatInfoGoldBody =
+      'السبائك والعملات الذهبية، وما اشتريته للادخار أو الاستثمار، وحلي الزينة إن أردت احتسابه.\n\n'
+      '• الذهب المدّخر أو المستثمر تجب فيه الزكاة إذا بلغ النصاب (ما يعادل 85 جرامًا عيار 21) ومرّ عليه عام هجري.\n'
+      '• حلي المرأة المتخذ للزينة لا زكاة فيه وإن بلغ النصاب، ولو باعت منه عند الحاجة. وهذا ما تفتي به دار الإفتاء، وهو قول جمهور الفقهاء.\n'
+      '• الحنفية وبعض العلماء يوجبون الزكاة فيه. ومن أراد الخروج من الخلاف فله ذلك وليس واجبًا، وتجده خيارًا تحت حقل الذهب.\n'
+      '• إن اشتريت الذهب أو احتفظت به لمجرد الادخار أو الاستثمار وجبت زكاته.\n'
+      '• الألماس واللؤلؤ والأحجار الكريمة لا زكاة فيها، إلا إن كانت للتجارة فتدخل في «عروض التجارة».\n\n'
+      'المصدر: دار الإفتاء المصرية، «حكم زكاة الذهب الذي تتخذه المرأة للزينة» و«حكم إخراج الزكاة على ذهب المرأة المستعمل للزينة».';
+  static const String zakatInfoSilverTitle = 'الفضة';
+  static const String zakatInfoSilverBody =
+      'الفضة بالجرام: سبائك أو مدخرات أو فضة للاستثمار.\n\n'
+      '• نصاب الفضة 595 جرامًا من الفضة الخالصة. تجب الزكاة إذا بلغتها ومرّ عليها عام هجري.\n'
+      '• يضيف التطبيق قيمة فضتك إلى بقية مالك، ثم يقارن المجموع بالنصاب الذي اخترته.\n'
+      '• الفضة المخلوطة (كعيار 925) تُحسب بما فيها من فضة خالصة عند الجمهور.\n'
+      '• حلي الفضة المتخذ للزينة حكمه حكم حلي الذهب، فلا تُدخله هنا إن كان للزينة.\n\n'
+      'المصدر: ما نُشر عن دار الإفتاء المصرية، وفتاوى ابن عثيمين، وبيان مجلس الإمارات للإفتاء الشرعي.';
+  static const String zakatInfoTradeTitle = 'عروض التجارة';
+  static const String zakatInfoTradeBody =
+      'بضائع المحل المعدّة للبيع، والعقار أو الأرض المشتراة بنية إعادة البيع.\n\n'
+      '• الزكاة في عروض التجارة محل إجماع الفقهاء إذا بلغت النصاب ومرّ عليها عام هجري، بواقع 2.5٪.\n'
+      '• تُقوَّم البضاعة بسعر السوق آخر العام، أي بالسعر الذي تُباع به في ذلك اليوم.\n'
+      '• لا زكاة في سكنك الخاص، ولا في أدوات العمل والآلات والأثاث ورفوف العرض، لأنها تُستعمل ولا تُباع.\n\n'
+      'المصدر: دار الإفتاء المصرية، «زكاة عروض التجارة لمستلزمات طب الأسنان» و«كيفية حساب الزكاة لشركة تعمل في التطوير العقاري».';
+  static const String zakatInfoDebtsOwedTitle = 'ديون لك';
+  static const String zakatInfoDebtsOwedBody =
+      'أموال أقرضتها لغيرك، أو مستحقات لك عند الناس.\n\n'
+      '• الحنفية والحنابلة: الدين المرجو السداد يُزكّى عن السنوات الماضية، ولا يلزمك الإخراج إلا عند قبضه.\n'
+      '• دار الإفتاء تأخذ بالرأي الوسط: يزكّي صاحب الدين دينه حين يقبضه لسنة واحدة فقط.\n'
+      '• يضيفه التطبيق إلى مالك احتياطًا. إن أردت رأي الدار فاترك الخانة فارغة وزكِّه عند قبضه.\n'
+      '• الدين على معسر أو مماطل لا تُدخله هنا، وزكِّه عند قبضه.\n\n'
+      'المصدر: دار الإفتاء المصرية، «كيفية حساب زكاة القرض» و«حكم زكاة المال المقترض».';
+  static const String zakatInfoDebtsIOweTitle = 'ديون عليك';
+  static const String zakatInfoDebtsIOweBody =
+      'الأقساط والقروض والديون التي حلّ سدادها الآن.\n\n'
+      '• من شروط وجوب الزكاة خلوّ المال من الدين، فتُخصم الديون الحالّة من مالك قبل حساب الزكاة.\n'
+      '• إن استغرقت الديون مالك، أو بقي منه أقل من النصاب، فلا زكاة عليك.\n'
+      '• اكتب ما حلّ سداده فقط. الأقساط التي لم يحن موعدها فيها خلاف بين الفقهاء، فلم يُدخلها التطبيق.\n\n'
+      'المصدر: دار الإفتاء المصرية، «كيفية حساب زكاة القرض» و«مذاهب الفقهاء في خصم الدين عند حساب الزكاة».';
+  static const String zakatInfoCropsTitle = 'الزروع والثمار';
+  static const String zakatInfoCropsBody =
+      'القمح والشعير والتمر والزبيب باتفاق العلماء. وتأخذ دار الإفتاء بمذهب أبي حنيفة: كل ما يُزرع لاستنماء الأرض من حبوب وثمار وخضروات، لا الحطب والحشيش.\n\n'
+      '• تجب عند الحصاد، ولا يُشترط مرور عام.\n'
+      '• النصاب خمسة أوسق، وتساوي 612 كجم عند دار الإفتاء.\n'
+      '• 10٪ فيما سُقي بماء المطر أو النهر أو المصارف بلا تكلفة، و5٪ فيما سُقي بآلة ومنها مضخات الطاقة الشمسية.\n'
+      '• لا تُخصم تكاليف الزراعة ولا أجرة الأرض من المحصول قبل الحساب. فقد خُفّفت النسبة إلى 5٪ مراعاةً للكلفة.\n'
+      '• زكاة الأرض المستأجرة على المستأجر، والديون لا تمنع زكاة الزروع.\n'
+      '• تُخرج من جنس المحصول، ويجوز إخراجها نقدًا بسعر يوم الحصاد.\n\n'
+      'المصدر: دار الإفتاء المصرية، «زكاة الزروع والثمار وصورة إخراجها» و«زكاة الأرض المؤجرة على صاحبها أم على مستأجرها» و«مدى مشروعية خصم تكاليف الإنتاج الزراعي من الزكاة» و«مقدار زكاة الزرع المسقي بالطاقة الشمسية».';
+  static const String zakatHelpTitle = 'كيف تُحسب الزكاة؟';
+  static const String zakatHelpWealthTitle = 'زكاة المال';
+  static const String zakatHelpWealthBody =
+      'اكتب ما تملكه في كل بند، واترك ما لا تملكه فارغًا. يجمع التطبيق أموالك ويخصم ديونك الحالّة، ثم يحسب 2.5٪ إذا بلغ الناتج النصاب ومرّ عليه عام هجري كامل.';
+  static const String zakatHelpCropsTitle = 'زكاة الزروع';
+  static const String zakatHelpCropsBody =
+      'تُحسب الزروع منفصلة عند الحصاد: 10٪ إن سُقيت بمطر أو نهر، و5٪ إن سُقيت بآلة ذات كلفة. ولا يُشترط عليها الحول.';
+  static const String zakatHelpHawlTitle = 'الحول';
+  static const String zakatHelpHawlBody =
+      'يشترط لزكاة المال مرور عام هجري كامل والمال في ملكك بقدر النصاب. ويجوز التعجيل قبل تمام العام بنية التعجيل.';
+  static const String zakatHelpRoundingBody =
+      'تُقرَّب الزكاة إلى أعلى جنيه احتياطًا. وللحالات الخاصة راجع جهة إفتاء موثوقة.';
+  static const String zakatNisabSheetTitle = 'النصاب: ذهب أم فضة؟';
+  static const String zakatNisabSheetGoldSilver =
+      'الذهب أغلى من الفضة بكثير، فنصاب الفضة أقل ويدخل تحته عدد أكبر من الناس.';
+  static const String zakatNisabSheetViews =
+      'تعتمد دار الإفتاء المصرية نصاب الذهب: 85 جرامًا عيار 21. ويرى بعض المعاصرين قياس النقود الورقية بالفضة (595 جرامًا) لأن نصابها أقل. الافتراضي في التطبيق نصاب الذهب، ويمكنك التبديل إلى الفضة.';
+  static const String zakatInfoHawl =
+      'يشترط مرور عام هجري كامل على زكاة المال وهو في ملكك بقدر النصاب.';
+  static const String zakatInfoConsult =
+      'للحالات الخاصة راجع جهة إفتاء موثوقة.';
+  static const String zakatAmountHint = 'أدخل المبلغ';
+  static const String zakatWeightHint = 'أدخل الوزن';
+  static const String zakatPriceHint = 'أدخل السعر';
+  static const String zakatOptional = 'اختياري';
+  static const String zakatInvalidAmount = 'مبلغ غير صحيح';
+  static const String zakatInvalidWeight = 'وزن غير صحيح';
+  static String zakatPriceFocusHint(String field) => 'أدخل سعر $field';
 }
