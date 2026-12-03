@@ -60,6 +60,21 @@ void main() {
     expectNoExtraScroll(tester, reason: 'tafsir must not scroll when it fits');
   });
 
+  testWidgets('renders a cached surah without an async read', (tester) async {
+    repository
+      ..quranSnapshots[1] = repository.quran
+      ..tafsirSnapshots['ar-tafsir-muyassar/1'] = repository.tafsir;
+
+    await pumpMaktabaView(
+      tester,
+      const MaktabaTafsirView(slug: 'ar-tafsir-muyassar', surah: 1),
+    );
+
+    expect(find.text('بسم الله'), findsOneWidget);
+    expect(find.text('تفسير الآية الأولى'), findsOneWidget);
+    expect(repository.quranCalls, 0);
+  });
+
   testWidgets('an ayah without tafsir shows the empty note', (tester) async {
     await pumpMaktabaView(
       tester,

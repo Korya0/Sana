@@ -21,7 +21,7 @@ import 'package:sana/features/maktaba/presentation/cubits/maktaba_tafsir/maktaba
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_tafsir/maktaba_tafsir_state.dart';
 import 'package:sana/features/maktaba/presentation/utils/maktaba_category_display.dart';
 import 'package:sana/features/maktaba/presentation/utils/maktaba_scroll_restorer.dart';
-import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_loading_view.dart';
+import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_skeletons.dart';
 
 class MaktabaTafsirView extends StatelessWidget {
   const MaktabaTafsirView({required this.slug, required this.surah, super.key});
@@ -199,12 +199,7 @@ class _MaktabaTafsirContentState extends State<_MaktabaTafsirContent>
                             ),
                           ),
                         MaktabaTafsirInitial() ||
-                        MaktabaTafsirLoading() => const SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: MaktabaLoadingView(
-                            message: AppStrings.maktabaLoadingTafsir,
-                          ),
-                        ),
+                        MaktabaTafsirLoading() => const MaktabaTafsirSkeleton(),
                       };
                     },
                   );

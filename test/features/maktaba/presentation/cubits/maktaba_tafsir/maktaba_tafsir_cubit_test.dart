@@ -42,10 +42,7 @@ void main() {
 
     final states = expectLater(
       cubit.stream,
-      emitsInOrder(<Matcher>[
-        isA<MaktabaTafsirLoading>(),
-        isA<MaktabaTafsirLoaded>(),
-      ]),
+      emitsInOrder(<Matcher>[isA<MaktabaTafsirLoaded>()]),
     );
 
     await cubit.load('ar-tafsir-muyassar', 1);
@@ -60,6 +57,31 @@ void main() {
     expect(loaded.ayahs[1].number, 2);
     expect(loaded.ayahs[1].tafsir, 'تفسير الثانية');
     expect(repository.quranCalls, 1);
+  });
+
+  test('restores a cached surah synchronously', () {
+    repository
+      ..quranSnapshots[1] = [
+        testMaktabaPassage(section: '1', reference: '1:1', text: 'بسم الله'),
+      ]
+      ..tafsirSnapshots['slug/1'] = <int, String>{1: 'تفسير'}
+      ..positions['tafsir:slug'] = const MaktabaReadingPositionEntity(
+        surah: 1,
+        offset: 88,
+      );
+
+    // No await: the merged surah must be ready for the very first frame.
+    final loading = cubit.load('slug', 1);
+
+    final state = cubit.state;
+    expect(state, isA<MaktabaTafsirLoaded>());
+    final loaded = state as MaktabaTafsirLoaded;
+    expect(loaded.ayahs.single.text, 'بسم الله');
+    expect(loaded.ayahs.single.tafsir, 'تفسير');
+    expect(loaded.restoreOffset, 88);
+    expect(repository.quranCalls, 0);
+
+    return loading;
   });
 
   test('load leaves a missing tafsir entry empty', () async {
