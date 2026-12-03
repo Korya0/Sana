@@ -1,6 +1,8 @@
 # Spec: Logo
 
 > **Status:** Draft
+>
+> **Closing rule:** this feature is never closed or checked off by an agent. Only the developer, after he personally runs and ticks every scenario in `plans/05_close_out.md` and gives explicit permission, closes it. Unchecked scenarios keep the README status `In development`.
 > **Created:** 2026-12-03
 > **Reviewed:** 2026-12-04 against the code and against Android behavior. The Behavior matrix, the new requirements and the open questions below are the result of that review.
 > **Note:** All requirements start unchecked and are compared against the code later. Goal, Out of Scope and the decisions below were approved by the developer on 2026-12-03. Android only. One feature that covers the logo SVG files, the launcher icon and its switching, the native splash and the notification icons.

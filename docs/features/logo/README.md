@@ -2,6 +2,8 @@
 
 > **Last reviewed:** 2026-12-04
 > **Status:** In development
+>
+> **Closing rule:** only the developer closes this feature, after he personally runs and ticks every scenario in `plans/05_close_out.md` (54 scenarios) and gives explicit permission. Agents never close it or tick a scenario. Any unchecked scenario keeps this status.
 
 ## Purpose & Scope
 - **Goal:** One approved logo for the SVG assets, launcher icon, native splash and notification icons; the launcher icon follows the app theme mode and switches only when the app leaves the screen. See `spec.md`.
