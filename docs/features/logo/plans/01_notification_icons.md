@@ -26,15 +26,15 @@ Feature: `docs/features/logo/spec.md` (one spec, one README). Branch `feature/dy
 
 ### N1: Notification icon resources
 - **Serves:** Part 4.
-- **Files:** `android/app/src/main/res/drawable-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_notification.png` (replace, same sizes), `res/drawable-*/ic_notification_large.png` and `res/drawable-night-*/ic_notification_large.png` (add).
-- **Work:** Small icon: white silhouette on transparent at the current dimensions, so it still works as the Android 13 monochrome layer. Large icon: light logo by default, dark logo in night resources, PNG only (the plugin loads a bitmap and cannot draw a vector or an adaptive icon), transparent background, same padding as today.
+- **Files:** `android/app/src/main/res/drawable-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_notification.png` (replace, same sizes), `res/drawable-*/ic_notification_large.png` and `res/drawable-night-*/ic_notification_large.png` (add), `android/app/src/main/res/values/colors.xml` and `res/values-night/colors.xml` (notification accent color).
+- **Work:** Add a notification accent color resource: green `#2E7D32` in `values`, gold `#D4AF37` in the `values-night` override. Small icon: white silhouette on transparent at the current dimensions, so it still works as the Android 13 monochrome layer. Large icon: light logo by default, dark logo in night resources, PNG only (the plugin loads a bitmap and cannot draw a vector or an adaptive icon), transparent background, same padding as today.
 - **Verify:** `flutter build apk --debug` compiles resources; Android 13 themed icon still shows a silhouette (Plan 3 shares the file); the large icon is not cropped in the expanded view.
 
 ### N2: Use the new large icon in the notification platform
 - **Serves:** Part 4.
 - **Files:** `lib/core/services/notifications/local_notification_platform.dart`, `lib/core/services/notifications/notification_constants.dart` (drawable names as constants), `test/core/services/notifications/`.
-- **Work:** Large icon uses `ic_notification_large`; small icon and the accent `ColorsLight.primary` (`#2E7D32`) stay. Do not delete `@drawable/ic_launcher_foreground` in this plan.
-- **Verify:** Unit tests updated and green; existing reminder tests pass; the channel id, name, importance and sound are untouched.
+- **Work:** Large icon uses `ic_notification_large`; the small icon stays; the accent comes from the new color resource (green in light, gold in dark device theme) instead of `ColorsLight.primary` only, so it follows the device theme when the notification is posted. Do not delete `@drawable/ic_launcher_foreground` in this plan.
+- **Verify:** Unit tests updated and green; existing reminder tests pass; the accent resolves to green in a light device theme and gold in a dark one; the channel id, name, importance and sound are untouched.
 
 ### N3: Audio playback notification icon
 - **Serves:** Part 4.
@@ -45,5 +45,5 @@ Feature: `docs/features/logo/spec.md` (one spec, one README). Branch `feature/dy
 ### N4: Device check
 - **Serves:** Part 4.
 - **Files:** none (verification only); screenshots are collected in Plan 5.
-- **Work:** Fire a reminder in light and dark device theme on Android 12+ and on an older version if available; check the status bar, the expanded view, the audio notification, and a reminder that was scheduled before the update. Open Settings > Notifications > Notification history and confirm that a notification posted before the update keeps its old large icon while a new one shows the new icons.
+- **Work:** Fire a reminder in light and dark device theme on Android 12+ and on an older version if available; check the accent circle color per theme (green light, gold dark), the status bar, the expanded view, the audio notification, and a reminder that was scheduled before the update. Open Settings > Notifications > Notification history and confirm that a notification posted before the update keeps its old large icon while a new one shows the new icons.
 - **Verify:** Developer confirms each requirement of Part 4 before it is checked.

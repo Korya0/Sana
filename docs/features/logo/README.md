@@ -7,7 +7,7 @@
 
 ## Purpose & Scope
 - **Goal:** One approved logo for the SVG assets, launcher icon, native splash and notification icons; the launcher icon follows the app theme mode and switches only when the app leaves the screen. See `spec.md`.
-- **Out of scope:** iOS and web, updating the icon while the app is closed or on screen, a new Android 13 themed layer, manual icon picking, app-mode splash, app-mode notification large icon, accent color per mode, a new logo design, and changing the icon in Settings, app info, recents, the share sheet or the Play Store listing.
+- **Out of scope:** iOS and web, updating the icon while the app is closed or on screen, a new Android 13 themed layer, manual icon picking, app-mode splash, app-mode notification large icon, an app-mode notification accent (the accent follows the device theme), a new logo design, and changing the icon in Settings, app info, recents, the share sheet or the Play Store listing.
 
 ## Sources of Truth
 - `assets/svgs/logo_light.svg` and `assets/svgs/logo_dark.svg`
@@ -61,7 +61,7 @@ flowchart LR
 - **Old scheduled notifications:** a notification scheduled before the update stores the drawable name it was created with. `@drawable/ic_launcher_foreground` stays in the build until every device has opened the new version at least once, because `rescheduleAll` runs on startup and re-registers every reminder with the new icons.
 - **Posted notifications:** a notification already in the shade or in notification history keeps the icons it was posted with.
 - **Update over the current build:** the launcher entry moves from `MainActivity` to an alias, so the launcher may drop the existing home-screen shortcut. Component enabled state survives an update, but not clearing app data or a restore to a new device.
-- **Faint accent:** green `#2E7D32` is faint on a dark notification shade. Known limitation.
+- **Accent per device theme:** green `#2E7D32` in a light device theme, gold `#D4AF37` in a dark one, from a color resource with a `values-night` override. The small icon shape stays one fixed white silhouette.
 - **Shorebird:** native changes need a full store release, not a code-push patch. Patches work again after that release.
 - **Generated files:** files under `res/` come from `flutter_launcher_icons` and `flutter_native_splash`; change the source images and config, then regenerate. The generator writes one `ic_launcher_background` color for both variants, so the two adaptive XMLs are patched to per-variant colors after generation.
 - **No deep links, shortcuts or widgets today:** the manifest has no `VIEW` filter outside `<queries>`, and `res/xml/` does not exist. If any is added later, it must be declared on both aliases or on `MainActivity`.
@@ -88,11 +88,11 @@ flowchart LR
 - **Date:** 2026-12-03
 - **Status:** Active
 
-### D-004: Keep the green notification accent in both modes
-- **Decision:** The accent stays `#2E7D32`.
+### D-004: Notification accent green in light, gold in dark device theme
+- **Decision:** The accent is `#2E7D32` in a light device theme and `#D4AF37` in a dark one. The small icon keeps one fixed white silhouette; only the accent circle color differs. The large icon stays the light or dark logo by device theme.
 - **Reason:** The developer chose it. [Confirmed]
-- **Rejected alternatives:** Gold accent in dark mode.
-- **Date:** 2026-12-03
+- **Rejected alternatives:** Green in both themes (faint on a dark shade), black accent in dark.
+- **Date:** 2026-12-04
 - **Status:** Active
 
 ### D-005: Keep `@mipmap/ic_launcher` as the static application icon

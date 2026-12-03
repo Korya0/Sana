@@ -168,16 +168,16 @@ Only the developer ticks a box, after he runs the scenario himself. An agent nev
 
 - [ ] **G1. Small icon, light device**
   - Steps: Trigger a reminder with the device in light theme.
-  - Expected: Status bar shows the white silhouette; no square or blank icon.
+  - Expected: Status bar shows the white silhouette; no square or blank icon. Expanded view accent circle is green `#2E7D32`.
 - [ ] **G2. Small icon, dark device**
   - Steps: Same with the device in dark theme.
-  - Expected: Same silhouette, readable on dark.
+  - Expected: Same silhouette shape, readable on dark. Expanded view accent circle is gold `#D4AF37`.
 - [ ] **G3. Large icon, light and dark**
   - Steps: Trigger a notification with a large icon in both themes.
   - Expected: New logo, correct in both.
 - [ ] **G4. Collapsed and expanded**
   - Steps: Expand and collapse the notification.
-  - Expected: Icon correct in both states.
+  - Expected: Icon correct in both states, with the accent for the current theme (green light, gold dark).
 - [ ] **G5. Audio playback notification**
   - Steps: Start Quran audio; open the shade and the lock screen.
   - Expected: Media notification shows the new small icon and large icon, controls work.

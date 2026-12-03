@@ -27,8 +27,8 @@ Where the logo appears, what it shows in each mode, what decides it, and whether
 | Settings > Apps > Sana, app info, permissions, battery, storage | light icon | light icon | `android:icon` (`@mipmap/ic_launcher`) | No, static |
 | Recents (overview) card icon | light icon | light icon | the task root is `MainActivity`, so `android:icon` | No, static |
 | Share sheet header when the app shares content | light icon | light icon | `android:icon` | No, static |
-| Status bar small icon | white silhouette | white silhouette | `@drawable/ic_notification` | No, static |
-| Notification collapsed and expanded, small icon | white silhouette, tinted green `#2E7D32` | same | `@drawable/ic_notification` | No, static |
+| Status bar small icon | white silhouette | white silhouette | `@drawable/ic_notification` | No, static; the shape is fixed in both themes |
+| Notification collapsed and expanded, small icon | white silhouette, accent circle green `#2E7D32` | same silhouette, accent circle gold `#D4AF37` | `@drawable/ic_notification` and a color resource with a `values-night` override | Only through the device theme at the moment the notification is posted, never the app mode |
 | Notification large icon | light logo | dark logo | night-qualified resources, so the device theme at the moment the notification is posted | Only through the device theme, never the app mode |
 | Settings > Notifications > Notification history | as posted | as posted | the notification as it was posted | No, a posted notification keeps its icons |
 | Settings > Notifications > Sana header, channel screen | light icon | light icon | `android:icon` | No, static |
@@ -138,7 +138,10 @@ Rule: only the surfaces resolved through the enabled launcher alias follow the a
 - [ ] The status bar and the top of the notification show a single-color silhouette of the new logo on a transparent background.
 - [ ] The small icon is a white silhouette on transparent (Android tints it), with no colored background square.
 - [ ] The small icon keeps the current dimensions and padding, so it is not cropped or blurred on any screen density.
-- [ ] The small icon is tinted green `#2E7D32` in the expanded notification in both light and dark mode.
+- [ ] The small icon keeps one fixed white silhouette shape in both device themes; only the accent circle color differs by theme.
+- [ ] In a light device theme, the accent circle is green `#2E7D32` in the expanded notification.
+- [ ] In a dark device theme, the accent circle is gold `#D4AF37` in the expanded notification.
+- [ ] The accent comes from a color resource with a `values-night` override, not from `ColorsLight.primary` alone.
 - [ ] The small icon looks correct on Android 12+ notification styles and on older versions.
 
 ### Large icon
@@ -183,7 +186,7 @@ Decided by the developer; not part of this spec for now.
 - Changing the Android 12+ splash icon at runtime (it is a static resource).
 - A branding image under the splash, or an animated splash.
 - Following the app theme mode for the notification large icon (it follows the device theme).
-- A different notification accent color per mode (it stays green `#2E7D32` in both).
+- A notification accent that follows the app theme mode (it follows the device theme: green `#2E7D32` in light, gold `#D4AF37` in dark).
 - Per-feature notification icons and remote push icons.
 - A new logo design or new colors (only the approved recolor).
 - New screens that show the logo (none shows it today).
@@ -191,7 +194,7 @@ Decided by the developer; not part of this spec for now.
 ## Open Questions
 - **Launcher side effects (risk, verify on device):** switching aliases can remove a home-screen shortcut or briefly close the app on some launchers, and an update that moves the launcher entry from `MainActivity` to an alias can make the launcher drop the existing home-screen icon. The developer verifies this on `SM A226B` and on a second launcher, both for a fresh install and for an update over the current Play build. If the icon is lost on update, the options are: accept it, offer a one-time re-add prompt with `requestPinShortcut` (Android 8+), or ship the alias switch in a later release.
 - **Release path:** the feature changes native Android files, so it cannot ship as a Shorebird code-push patch; it needs a full store release. After that release, Shorebird patches keep working normally.
-- **Faint accent on a dark shade (known limitation):** green `#2E7D32` is faint on a dark notification shade. The developer accepted it.
+- **Accent per device theme (decided):** green `#2E7D32` was faint on a dark notification shade, so the developer chose gold `#D4AF37` for the accent in a dark device theme. The small icon shape stays fixed; only the accent circle color changes. Notifications are scheduled ahead, so the accent follows the device theme when the notification is posted. Verify it is readable on the dark shade on device.
 - **Large icon theme:** notifications are scheduled ahead, so the large icon uses the device theme instead of the app theme mode. Confirmed as a requirement.
 - **Splash mismatch:** when the app mode differs from the device theme, the user sees one splash color and then the other. Accepted.
 - **Logo usage:** `AppAssets.logo` is declared but not used by any screen today, so only the asset and constant names change.
