@@ -10,6 +10,7 @@ import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/router/app_router.dart';
 import 'package:sana/core/theme/app_scroll_behavior.dart';
 import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/widgets/app_icon_binding.dart';
 import 'package:sana/core/utils/context_extension.dart';
 
 class SanaApp extends StatelessWidget {
@@ -22,50 +23,52 @@ class SanaApp extends StatelessWidget {
 
     // App shell (theme state)
     child: BlocBuilder<ThemeCubit, ThemeState>(
-      builder: (context, state) => MaterialApp.router(
-        title: AppStrings.appName,
-        debugShowCheckedModeBanner: false,
+      builder: (context, state) => AppIconBinding(
+        child: MaterialApp.router(
+          title: AppStrings.appName,
+          debugShowCheckedModeBanner: false,
 
-        // Theme
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: switch (state) {
-          ThemeInitial() => ThemeMode.system,
-          ThemeChanged(:final mode) => mode,
-        },
+          // Theme
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: switch (state) {
+            ThemeInitial() => ThemeMode.system,
+            ThemeChanged(:final mode) => mode,
+          },
 
-        // Locale
-        locale: const Locale(AppConstants.arLocaleCode),
-        supportedLocales: const [Locale(AppConstants.arLocaleCode)],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+          // Locale
+          locale: const Locale(AppConstants.arLocaleCode),
+          supportedLocales: const [Locale(AppConstants.arLocaleCode)],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
 
-        // Router
-        routerConfig: AppRouter.router,
+          // Router
+          routerConfig: AppRouter.router,
 
-        // Scroll
-        scrollBehavior: const AppScrollBehavior(),
+          // Scroll
+          scrollBehavior: const AppScrollBehavior(),
 
-        // App wrapper
-        builder: (context, child) {
-          // Init sizes
-          AppSize.init(context);
+          // App wrapper
+          builder: (context, child) {
+            // Init sizes
+            AppSize.init(context);
 
-          // Dismiss keyboard
-          return GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () => context.unfocus(),
+            // Dismiss keyboard
+            return GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => context.unfocus(),
 
-            // System bar color
-            child: context.systemUiOverlay(
-              // Fixed text scale
-              context.preventTextScaling(child ?? const SizedBox.shrink()),
-            ),
-          );
-        },
+              // System bar color
+              child: context.systemUiOverlay(
+                // Fixed text scale
+                context.preventTextScaling(child ?? const SizedBox.shrink()),
+              ),
+            );
+          },
+        ),
       ),
     ),
   );

@@ -1,6 +1,10 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sana/core/app_cubit/theme/theme_cubit.dart';
+import 'package:sana/core/services/app_icon/app_icon_platform.dart';
+import 'package:sana/core/services/app_icon/app_icon_service.dart';
+import 'package:sana/core/services/app_icon/default_app_icon_service.dart';
+import 'package:sana/core/services/app_icon/method_channel_app_icon_platform.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/services/local_storage/app_local_storage.dart';
 import 'package:sana/core/services/location/default_location_service.dart';
@@ -62,6 +66,16 @@ Future<void> setupCoreDependencies(GetIt sl) async {
   sl.registerLazySingleton<VolumeButtonsService>(
     () => DefaultVolumeButtonsService(sl<AppLogger>()),
   );
+
+  // App icon
+  sl
+    ..registerLazySingleton<AppIconPlatform>(MethodChannelAppIconPlatform.new)
+    ..registerLazySingleton<AppIconService>(
+      () => DefaultAppIconService(
+        platform: sl<AppIconPlatform>(),
+        logger: sl<AppLogger>(),
+      ),
+    );
 
   // Cubits
   sl.registerLazySingleton<ThemeCubit>(

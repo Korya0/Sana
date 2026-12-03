@@ -64,7 +64,11 @@ flowchart LR
 - **Accent per device theme:** green `#2E7D32` in a light device theme, gold `#D4AF37` in a dark one. `flutter_local_notifications` takes a `Color` value, not a resource, so `LocalNotificationPlatform` picks `ColorsLight.primary` or `ColorsDark.primary` from the device brightness when the reminder is scheduled (see D-009). The `notification_accent` color resource with its `values-night` override is also in `res/` for native use. The small icon shape stays one fixed white silhouette.
 - **Accent timing:** the accent is fixed when a reminder is scheduled; a device theme change while the app is closed shows the new accent only after the next `rescheduleAll` (app start).
 - **Shorebird:** native changes need a full store release, not a code-push patch. Patches work again after that release.
-- **Generated files:** files under `res/` come from `flutter_launcher_icons` and `flutter_native_splash`; change the source images and config, then regenerate. The generator writes one `ic_launcher_background` color for both variants, so the two adaptive XMLs are patched to per-variant colors after generation.
+- **Generated files:** files under `res/` come from `flutter_launcher_icons` and `flutter_native_splash`; change the source images and the config, then regenerate.
+  - Launcher icons: `dart run flutter_launcher_icons -f flutter_launcher_icons_dark.yaml`, then the same with `flutter_launcher_icons_light.yaml` (dark first, light last).
+  - The tool writes one shared `ic_launcher_background` color and one shared `ic_launcher_foreground` drawable per run, and it writes a `<monochrome>` layer into the `mipmap-anydpi-v26` files. After both runs: patch the two `mipmap-anydpi-v26/ic_launcher_{light,dark}.xml` files to `@color/ic_launcher_background_light` / `@color/ic_launcher_background_dark` and to `@drawable/ic_launcher_foreground` / `@drawable/ic_launcher_foreground_dark`, delete the `<monochrome>` layer from them, and keep the two `mipmap-anydpi-v33/ic_launcher_{light,dark}.xml` files with the shared `@drawable/ic_notification` layer.
+  - The light run is last on purpose: it leaves `ic_launcher_background` and `ic_launcher_foreground` on the light values, which is what the static `ic_launcher` uses.
+  - Splash: `dart run flutter_native_splash:create`. It also rewrites `AndroidManifest.xml` (it reformats it and drops `android:screenOrientation`), so check that file after a run and revert it when it changed.
 - **No deep links, shortcuts or widgets today:** the manifest has no `VIEW` filter outside `<queries>`, and `res/xml/` does not exist. If any is added later, it must be declared on both aliases or on `MainActivity`.
 
 ## Decisions
@@ -128,6 +132,13 @@ flowchart LR
 - **Decision:** `LocalNotificationPlatform` sets `color` from the device brightness at schedule time (`ColorsLight.primary` green, `ColorsDark.primary` gold). The `notification_accent` color resource (`values`, `values-night`) exists but the plugin cannot read it.
 - **Reason:** `AndroidNotificationDetails.color` accepts a `Color` only. [Confirmed]
 - **Rejected alternatives:** A native color resource only (not reachable from the plugin), patching the plugin.
+- **Date:** 2026-12-04
+- **Status:** Active
+
+### D-010: One foreground drawable per launcher variant
+- **Decision:** `ic_launcher_light` uses `@drawable/ic_launcher_foreground` and `ic_launcher_dark` uses `@drawable/ic_launcher_foreground_dark`, a per-density copy of the dark foreground the generator produced.
+- **Reason:** `flutter_launcher_icons` writes one shared `ic_launcher_foreground` per run, so without the copy both aliases would show the variant of the last run. [Inferred]
+- **Rejected alternatives:** Two Gradle flavors (the project has none), hand-writing every density (loses the generator resizing).
 - **Date:** 2026-12-04
 - **Status:** Active
 

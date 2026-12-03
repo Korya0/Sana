@@ -1,0 +1,9 @@
+# Dark launcher icon. Run: dart run flutter_launcher_icons -f flutter_launcher_icons_dark.yaml
+flutter_launcher_icons:
+  android: "ic_launcher_dark"
+  image_path: "assets/native/app_icon_dark.png"
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/native/icon_foreground_dark.png"
+  adaptive_icon_foreground_inset: 16
+  adaptive_icon_monochrome: "assets/native/notification_small.png"
+  min_sdk_android: 21

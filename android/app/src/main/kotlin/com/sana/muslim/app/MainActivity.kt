@@ -8,6 +8,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : AudioServiceActivity() {
     private var volumeButtonsEnabled = false
     private var volumeButtonsChannel: MethodChannel? = null
+    private var appIconChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -26,6 +27,14 @@ class MainActivity : AudioServiceActivity() {
                         else -> result.notImplemented()
                     }
                 }
+            }
+
+        appIconChannel =
+            MethodChannel(
+                flutterEngine.dartExecutor.binaryMessenger,
+                AppIconChannel.CHANNEL_NAME,
+            ).also { channel ->
+                channel.setMethodCallHandler(AppIconChannel(this))
             }
     }
 
@@ -57,6 +66,8 @@ class MainActivity : AudioServiceActivity() {
         volumeButtonsEnabled = false
         volumeButtonsChannel?.setMethodCallHandler(null)
         volumeButtonsChannel = null
+        appIconChannel?.setMethodCallHandler(null)
+        appIconChannel = null
         super.onDestroy()
     }
 }
