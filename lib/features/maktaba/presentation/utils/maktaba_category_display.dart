@@ -42,13 +42,12 @@ const Color maktabaCoverLeather = Color(0xFF4A3527);
 
 // Cover background color of a category key; unknown keys fall back to the
 // turath color so a cover is never transparent.
-Color maktabaCoverColor(String key) =>
-    Color.lerp(
-      maktabaCoverLeather,
-      AppColorsCommon.maktabaCoverColors[key] ??
-          AppColorsCommon.maktabaCoverColors['turath']!,
-      0.22,
-    )!;
+Color maktabaCoverColor(String key) => Color.lerp(
+  maktabaCoverLeather,
+  AppColorsCommon.maktabaCoverColors[key] ??
+      AppColorsCommon.maktabaCoverColors['turath']!,
+  0.22,
+)!;
 
 // Display title of a tafsir slug
 String maktabaTafsirTitle(String slug) {
