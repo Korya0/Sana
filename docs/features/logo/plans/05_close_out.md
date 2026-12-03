@@ -49,6 +49,26 @@ Feature: `docs/features/logo/spec.md` (one spec, one README). Branch `feature/dy
 - **Work:** `flutter analyze`, `flutter test`, the integration tests, `flutter build appbundle`, and a manifest check that exactly one launcher entry is enabled by default and that `@mipmap/ic_launcher` and `@drawable/ic_launcher_foreground` still exist in the build.
 - **Verify:** All commands pass; the release bundle contains the two aliases and the static icons.
 
+#### Build checks run by the agent (2026-12-04)
+Recorded for the developer. Nothing here is a ticked scenario: every scenario below stays unchecked and the feature stays `In development` until the developer runs them.
+
+| Check | Result |
+|---|---|
+| `flutter analyze` | No errors and no warnings. 252 `info` findings, all the pre-existing `deprecated_member_use` for `package:flutter/material.dart` under Flutter 3.50.1. |
+| `flutter test test/core` | 166 passed. |
+| `flutter test test/features/qibla` | 153 passed. |
+| `flutter test test/features/quran` | 18 passed. |
+| `flutter test test/features/azkar/domain test/features/azkar/data` | 175 passed. |
+| `flutter test test/features/azkar/presentation` | Did not finish: killed at 110 s on 1 CPU / 1 GB with no test failure before that. Run it on a normal machine. |
+| Integration tests | Not run: `integration_test/logo_flow_test.dart` needs a device or an emulator. |
+| `flutter build appbundle` | Not run, see the environment note below. |
+| `aapt2 compile` + `aapt2 link` (build-tools 35, android.jar 35) | Passed with 0 errors: every resource and the manifest link into an APK. |
+| Manifest check | `IconLight` `enabled=true`, `IconDark` `enabled=false`, both with `MAIN`/`LAUNCHER`, both `targetActivity=".MainActivity"`; `MainActivity` has no launcher filter; `android:icon="@mipmap/ic_launcher"`. |
+| Resource check | `@mipmap/ic_launcher` (0x7f030000), `@mipmap/ic_launcher_light` (0x7f030002, the enabled alias) and `@mipmap/ic_launcher_dark` (0x7f030001) exist in the linked APK, and so do `@drawable/ic_launcher_foreground`, `@drawable/ic_launcher_foreground_dark`, `@drawable/ic_notification` and `@drawable/ic_notification_large`; 0 unresolved references, every XML parses, 0 unreferenced `res/` files. |
+| `aapt dump badging` | Lists `other-activities` instead of `launchable-activity`, because badging does not report `activity-alias` entries. The launcher entries were checked in the compiled manifest (`aapt2 dump xmltree`) instead. |
+
+Environment note: `flutter build apk --debug` and `flutter build appbundle` need an Android SDK, which this environment does not have, and only JDK 11 is installed while AGP 8.11.1 needs JDK 17; it also has 1 CPU and 1 GB RAM against the 4 GB Gradle heap in `android/gradle.properties`, and `ndkVersion 28.2.13676358` would have to be downloaded. The resources and the manifest were validated with `aapt2` from build-tools 35 against `android.jar` 35 instead.
+
 ## Scenario checklist (developer runs every one)
 
 Only the developer ticks a box, after he runs the scenario himself. An agent never checks one. Record the device, Android version and launcher next to each result. A failed scenario goes into the spec's Open Questions with what the user sees.
