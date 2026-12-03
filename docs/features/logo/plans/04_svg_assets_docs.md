@@ -2,7 +2,7 @@
 
 Serves spec Part 1 and Part 5 (and supplies the assets for Parts 2, 3, 4). **This plan goes first:** the other three plans depend on tasks A1-A3.
 
-Feature: `docs/features/logo/spec.md` (one spec, one README). Branch `feature/dynamic-app-icon`. Android only. Each task is one commit. No code before the developer approves the spec and plans. Execution order across plans: Plan 4 (tasks A1-A3) first, then Plans 1, 2 and 3 (independent of each other), then Plan 4 task A4 last.
+Feature: `docs/features/logo/spec.md` (one spec, one README). Branch `feature/dynamic-app-icon`. Android only. Tasks are small steps inside the plan; the whole plan is executed and lands as a single commit. No code before the developer approves the spec and plans. Execution order across plans: Plan 4 (tasks A1-A3) first, then Plans 1, 2 and 3 (independent of each other), then Plan 4 task A4 last.
 
 ## Docs rules that apply
 - Naming (`docs/architecture/01_naming.md`): `snake_case.dart` files; services without `I` prefix, `Service` / `Impl`; constants and variables `lowerCamelCase`; booleans read as conditions; tests `<file>_test.dart`; DI `setup<Name>Dependencies(sl)`.
@@ -17,7 +17,7 @@ Feature: `docs/features/logo/spec.md` (one spec, one README). Branch `feature/dy
 
 ## Tasks
 
-### A1: Add the feature docs (docs-only commit)
+### A1: Add the feature docs (docs only)
 - **Serves:** all Parts (docs).
 - **Files:** `docs/features/logo/spec.md`, `docs/features/logo/README.md`, `docs/features/README.md` (add the Logo line).
 - **Verify:** Links in the index work; README status `In development`; spec matches the template.
