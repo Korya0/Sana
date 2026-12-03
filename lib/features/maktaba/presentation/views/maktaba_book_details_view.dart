@@ -26,7 +26,7 @@ import 'package:sana/features/maktaba/presentation/utils/maktaba_category_displa
 import 'package:sana/features/maktaba/presentation/utils/maktaba_formatters.dart';
 import 'package:sana/features/maktaba/presentation/utils/maktaba_navigation.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_cover_card.dart';
-import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_loading_view.dart';
+import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_skeletons.dart';
 
 /// One book's page: what it is, whether its text is saved on the device, and
 /// the explicit read/download/delete actions. Nothing is downloaded until the
@@ -141,13 +141,14 @@ class _MaktabaBookDetailsContent extends StatelessWidget {
                     fillHeight: fillHeight,
                   ),
                 ),
-                MaktabaBookDetailsInitial() ||
-                MaktabaBookDetailsLoading() => const SliverFillRemaining(
+                // Details are resolved from the local index; the pushed route
+                // animation covers the read, so no loading view flashes.
+                MaktabaBookDetailsInitial() => const SliverFillRemaining(
                   hasScrollBody: false,
-                  child: MaktabaLoadingView(
-                    message: AppStrings.maktabaLoadingBooks,
-                  ),
+                  child: SizedBox.shrink(),
                 ),
+                MaktabaBookDetailsLoading() =>
+                  const MaktabaBookDetailsSkeleton(),
               },
             );
           },

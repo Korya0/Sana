@@ -119,6 +119,6 @@ void setupMaktabaDependencies(GetIt sl) {
     )
     ..registerFactory(() => MaktabaTafsirCubit(sl(), sl(), sl(), sl()))
     ..registerFactory(
-      () => MaktabaBookDetailsCubit(sl(), sl(), sl(), sl(), sl()),
+      () => MaktabaBookDetailsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
     );
 }

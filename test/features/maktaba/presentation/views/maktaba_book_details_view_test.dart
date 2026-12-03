@@ -10,6 +10,7 @@ import 'package:sana/features/maktaba/domain/enums/book_kind.dart';
 import 'package:sana/features/maktaba/domain/use_cases/delete_maktaba_book_download_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/download_maktaba_book_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/find_maktaba_book_use_case.dart';
+import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_book_content_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_reading_position_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/is_maktaba_book_downloaded_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/mark_maktaba_book_opened_use_case.dart';
@@ -36,6 +37,7 @@ void main() {
         DownloadMaktabaBookUseCase(repository),
         DeleteMaktabaBookDownloadUseCase(repository),
         GetMaktabaReadingPositionUseCase(repository),
+        GetMaktabaBookContentUseCase(repository),
       ),
     );
     sl.registerFactory<MarkMaktabaBookOpenedUseCase>(
@@ -47,6 +49,21 @@ void main() {
   });
 
   tearDown(() async => sl.reset());
+
+  testWidgets('renders a resolved local book without an async lookup', (
+    tester,
+  ) async {
+    final book = testMaktabaBook(id: 'b', title: 'كتاب محفوظ');
+    repository
+      ..book = null
+      ..snapshotBook = book
+      ..downloadedIds.add('b');
+
+    await pumpMaktabaRouter(tester, _router());
+
+    expect(find.text('كتاب محفوظ'), findsWidgets);
+    expect(find.text(AppStrings.maktabaSavedOnDevice), findsOneWidget);
+  });
 
   testWidgets('reading an OpenITI book opens the reader', (tester) async {
     await pumpMaktabaRouter(tester, _router());

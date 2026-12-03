@@ -1,14 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/utils/delayed_loading_mixin.dart';
 import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
+import 'package:sana/features/maktaba/domain/enums/book_kind.dart';
 import 'package:sana/features/maktaba/domain/use_cases/delete_maktaba_book_download_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/download_maktaba_book_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/find_maktaba_book_use_case.dart';
+import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_book_content_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_reading_position_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/is_maktaba_book_downloaded_use_case.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_book_details/maktaba_book_details_state.dart';
 
-class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState> {
+class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState>
+    with DelayedLoadingMixin<MaktabaBookDetailsState> {
   // Creates cubit
   MaktabaBookDetailsCubit(
     this._findBookUseCase,
@@ -16,6 +22,7 @@ class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState> {
     this._downloadUseCase,
     this._deleteDownloadUseCase,
     this._getReadingPositionUseCase,
+    this._getBookContentUseCase,
   ) : super(MaktabaBookDetailsInitial());
 
   final FindMaktabaBookUseCase _findBookUseCase;
@@ -23,14 +30,31 @@ class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState> {
   final DownloadMaktabaBookUseCase _downloadUseCase;
   final DeleteMaktabaBookDownloadUseCase _deleteDownloadUseCase;
   final GetMaktabaReadingPositionUseCase _getReadingPositionUseCase;
+  final GetMaktabaBookContentUseCase _getBookContentUseCase;
 
   BookEntity? _book;
   String? _bookId;
 
-  // Loads the book and its download state
+  // Loads the book and its download state. A book already in the local index
+  // is shown synchronously, so its first frame is complete, not blank.
   Future<void> load(String id) async {
     _bookId = id;
-    emit(MaktabaBookDetailsLoading());
+    final snapshot = _findBookUseCase.snapshot(id);
+    if (snapshot != null) {
+      _book = snapshot;
+      _emitLoaded(
+        snapshot,
+        isDownloaded: _isDownloadedUseCase.snapshot(snapshot),
+        hasReadingPosition:
+            _getReadingPositionUseCase.snapshot(snapshot.readingPositionKey) !=
+            null,
+      );
+      return;
+    }
+
+    if (state is! MaktabaBookDetailsLoaded) {
+      scheduleLoading(MaktabaBookDetailsLoading());
+    }
     final result = await _findBookUseCase(id);
     if (isClosed) return;
     switch (result) {
@@ -47,24 +71,20 @@ class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState> {
         };
         switch (saved) {
           case Success(data: final isDownloaded):
-            emit(
-              MaktabaBookDetailsLoaded(
-                book: book,
-                isDownloaded: isDownloaded,
-                hasReadingPosition: hasReadingPosition,
-              ),
+            _emitLoaded(
+              book,
+              isDownloaded: isDownloaded,
+              hasReadingPosition: hasReadingPosition,
             );
           case FailureResult():
-            emit(
-              MaktabaBookDetailsLoaded(
-                book: book,
-                isDownloaded: false,
-                hasReadingPosition: hasReadingPosition,
-              ),
+            _emitLoaded(
+              book,
+              isDownloaded: false,
+              hasReadingPosition: hasReadingPosition,
             );
         }
       case FailureResult(:final failure):
-        emit(MaktabaBookDetailsError(failure.message));
+        _emit(MaktabaBookDetailsError(failure.message));
     }
   }
 
@@ -90,7 +110,7 @@ class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState> {
       FailureResult() => false,
     };
     if (hasReadingPosition == current.hasReadingPosition) return;
-    emit(
+    _emit(
       MaktabaBookDetailsLoaded(
         book: current.book,
         isDownloaded: current.isDownloaded,
@@ -110,7 +130,7 @@ class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState> {
         current.isBusy) {
       return;
     }
-    emit(
+    _emit(
       MaktabaBookDetailsLoaded(
         book: book,
         isDownloaded: current.isDownloaded,
@@ -122,15 +142,13 @@ class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState> {
     if (isClosed) return;
     switch (result) {
       case Success():
-        emit(
-          MaktabaBookDetailsLoaded(
-            book: book,
-            isDownloaded: true,
-            hasReadingPosition: current.hasReadingPosition,
-          ),
+        _emitLoaded(
+          book,
+          isDownloaded: true,
+          hasReadingPosition: current.hasReadingPosition,
         );
       case FailureResult(:final failure):
-        emit(
+        _emit(
           MaktabaBookDetailsLoaded(
             book: book,
             isDownloaded: false,
@@ -151,7 +169,7 @@ class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState> {
         !current.isDownloaded) {
       return;
     }
-    emit(
+    _emit(
       MaktabaBookDetailsLoaded(
         book: book,
         isDownloaded: true,
@@ -163,7 +181,7 @@ class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState> {
     if (isClosed) return;
     switch (result) {
       case Success():
-        emit(
+        _emit(
           MaktabaBookDetailsLoaded(
             book: book,
             isDownloaded: false,
@@ -171,7 +189,7 @@ class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState> {
           ),
         );
       case FailureResult(:final failure):
-        emit(
+        _emit(
           MaktabaBookDetailsLoaded(
             book: book,
             isDownloaded: true,
@@ -180,5 +198,34 @@ class MaktabaBookDetailsCubit extends Cubit<MaktabaBookDetailsState> {
           ),
         );
     }
+  }
+
+  // Emits a settled state and drops any pending loading timer.
+  void _emit(MaktabaBookDetailsState next) {
+    cancelLoading();
+    if (!isClosed) emit(next);
+  }
+
+  // Shows the loaded page, then warms the parsed text of a saved book so the
+  // reader can restore it on its first frame.
+  void _emitLoaded(
+    BookEntity book, {
+    required bool isDownloaded,
+    required bool hasReadingPosition,
+    bool isBusy = false,
+    String? actionError,
+  }) {
+    _emit(
+      MaktabaBookDetailsLoaded(
+        book: book,
+        isDownloaded: isDownloaded,
+        hasReadingPosition: hasReadingPosition,
+        isBusy: isBusy,
+        actionError: actionError,
+      ),
+    );
+    if (!isDownloaded || book.kind != BookKind.openiti) return;
+    if (_getBookContentUseCase.snapshot(book) != null) return;
+    unawaited(_getBookContentUseCase(book));
   }
 }
