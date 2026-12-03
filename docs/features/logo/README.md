@@ -1,17 +1,20 @@
 # Logo
 
-> **Last reviewed:** 2026-12-03
+> **Last reviewed:** 2026-12-04
 > **Status:** In development
 
 ## Purpose & Scope
 - **Goal:** One approved logo for the SVG assets, launcher icon, native splash and notification icons; the launcher icon follows the app theme mode and switches only when the app leaves the screen. See `spec.md`.
-- **Out of scope:** iOS and web, updating the icon while the app is closed or on screen, a new Android 13 themed layer, manual icon picking, app-mode splash, app-mode notification large icon, accent color per mode, a new logo design.
+- **Out of scope:** iOS and web, updating the icon while the app is closed or on screen, a new Android 13 themed layer, manual icon picking, app-mode splash, app-mode notification large icon, accent color per mode, a new logo design, and changing the icon in Settings, app info, recents, the share sheet or the Play Store listing.
 
 ## Sources of Truth
 - `assets/svgs/logo_light.svg` and `assets/svgs/logo_dark.svg`
-- `android/app/src/main/AndroidManifest.xml`
+- `android/app/src/main/AndroidManifest.xml` (the application icon and the two launcher aliases)
+- `android/app/src/main/res/mipmap-anydpi-v26/` and `mipmap-anydpi-v33/` (adaptive and monochrome layers)
+- `android/app/src/main/res/values*/styles.xml` and `drawable*/launch_background.xml` (splash)
 - `lib/core/services/app_icon/app_icon_service.dart`
 - `lib/core/services/notifications/local_notification_platform.dart`
+- `packages/quran_library/lib/src/audio/controller/audio_ctrl.dart` (the audio playback notification icon)
 - `pubspec.yaml` (`flutter_launcher_icons`, `flutter_native_splash`)
 
 ## Glossary
@@ -20,8 +23,10 @@
 | Light / dark logo | Light: crescent `#2E7D32`, dome and wordmark `#D4AF37`, on white. Dark: whole logo `#D4AF37`, on black. SVGs are transparent. |
 | Launcher entry | One `activity-alias` per icon variant; exactly one is enabled. |
 | Resolved mode | App theme mode turned into light or dark; `System` uses the device theme when the app leaves the screen. |
+| Application icon | `android:icon` on `<application>`. Static; Settings, app info, recents and the share sheet read it. |
 | Small icon | Status-bar silhouette, white on transparent, tinted by Android. |
 | Large icon | Full-color logo on the notification, chosen by the device theme. |
+| Notification history | The system screen that lists posted notifications as they were posted. |
 
 ## Architecture & Flow
 ```mermaid
@@ -30,20 +35,34 @@ flowchart LR
   PNG --> LI[Launcher icons light/dark]
   PNG --> SP[Splash light/dark]
   PNG --> NI[Notification small + large]
-  L[App leaves screen] --> S[AppIconService]
-  T[ThemeCubit mode] --> S
-  S -->|Result of void, method channel| M[MainActivity: enable one alias]
+  T[ThemeCubit mode] --> S[AppIconService]
+  L[App leaves screen] --> B[Lifecycle binding]
+  B -->|Resolve System from the device theme| S
+  S -->|Result of void, method channel| M[MainActivity: enable one alias, then disable the other]
 ```
 
+## Where each surface gets its icon
+- **Launcher, app drawer, taskbar, long-press menu:** the enabled alias, so they follow the app mode.
+- **Settings, app info, recents, share sheet, Play Store:** `android:icon` or the store asset, so they stay light. No API changes them at runtime.
+- **Notification small icon, notification history:** `@drawable/ic_notification`, fixed at build time.
+- **Notification large icon and splash:** night-qualified resources, so they follow the device theme, not the app mode.
+- **Android 13+ themed icon:** the monochrome layer of the enabled alias; both aliases share one layer, so the result is identical in both modes.
+- The full surface-by-surface table is the Behavior matrix in `spec.md`.
+
 ## Edge Cases & Limitations
-- **Launcher delay:** The launcher decides when to redraw; a short delay is accepted.
-- **Closed app:** A device theme change while the app is closed does not update the icon until the next time the app leaves the screen.
-- **Splash:** Follows the device theme only; the Android 12+ icon is a static resource.
+- **Launcher delay:** the launcher decides when to redraw; a short delay is accepted. Some launchers keep a cached icon until they restart.
+- **Closed app:** a device theme change while the app is closed does not update the icon until the next time the app leaves the screen.
+- **Splash:** follows the device theme only; the Android 12+ icon is a static resource and the system masks one third of it.
 - **Shared resource:** `ic_notification` is also the Android 13+ monochrome launcher layer; keep its silhouette shape and padding.
-- **Large icon resource:** The notification large icon must not reuse the launcher foreground, because the launcher foreground changes with the app mode and the large icon follows the device theme.
-- **Faint accent:** Green `#2E7D32` is faint on a dark notification shade. Known limitation.
-- **Shorebird:** Native changes need a full store release, not a code-push patch.
-- **Generated files:** Files under `res/` come from `flutter_launcher_icons` and `flutter_native_splash`; change the source images and config, then regenerate.
+- **Large icon resource:** the notification large icon must not reuse the launcher foreground, because the launcher foreground changes with the app mode and the large icon follows the device theme. It must also be a PNG, because the plugin loads it as a bitmap.
+- **Audio notification:** `audio_service` defaults its notification icon to `mipmap/ic_launcher`, which is the static light icon. Renaming or deleting `ic_launcher` breaks the Quran playback notification, so it stays in the build and the audio config points at `drawable/ic_notification` instead.
+- **Old scheduled notifications:** a notification scheduled before the update stores the drawable name it was created with. `@drawable/ic_launcher_foreground` stays in the build until every device has opened the new version at least once, because `rescheduleAll` runs on startup and re-registers every reminder with the new icons.
+- **Posted notifications:** a notification already in the shade or in notification history keeps the icons it was posted with.
+- **Update over the current build:** the launcher entry moves from `MainActivity` to an alias, so the launcher may drop the existing home-screen shortcut. Component enabled state survives an update, but not clearing app data or a restore to a new device.
+- **Faint accent:** green `#2E7D32` is faint on a dark notification shade. Known limitation.
+- **Shorebird:** native changes need a full store release, not a code-push patch. Patches work again after that release.
+- **Generated files:** files under `res/` come from `flutter_launcher_icons` and `flutter_native_splash`; change the source images and config, then regenerate. The generator writes one `ic_launcher_background` color for both variants, so the two adaptive XMLs are patched to per-variant colors after generation.
+- **No deep links, shortcuts or widgets today:** the manifest has no `VIEW` filter outside `<queries>`, and `res/xml/` does not exist. If any is added later, it must be declared on both aliases or on `MainActivity`.
 
 ## Decisions
 ### D-001: Switch icons with launcher aliases
@@ -51,14 +70,14 @@ flowchart LR
 - **Reason:** Android has no runtime API to change the image of one launcher entry. [Inferred]
 - **Rejected alternatives:** Pinned shortcuts, one static icon.
 - **Date:** 2026-12-03
-- **Status:** Unconfirmed
+- **Status:** Active
 
 ### D-002: Switch only when the app leaves the screen
-- **Decision:** The switch runs on background or close.
+- **Decision:** The switch runs on pause, hide or detach.
 - **Reason:** Switching in the foreground can restart or close the app on some launchers. [Inferred]
 - **Rejected alternatives:** Switch immediately on theme change.
 - **Date:** 2026-12-03
-- **Status:** Unconfirmed
+- **Status:** Active
 
 ### D-003: Splash follows the device theme
 - **Decision:** Light and dark splash follow the system theme at launch.
@@ -74,12 +93,41 @@ flowchart LR
 - **Date:** 2026-12-03
 - **Status:** Active
 
+### D-005: Keep `@mipmap/ic_launcher` as the static application icon
+- **Decision:** `android:icon` keeps pointing at `@mipmap/ic_launcher`, which holds the light icon. The aliases get their own `ic_launcher_light` and `ic_launcher_dark` resources.
+- **Reason:** `android:icon` cannot change at runtime, Settings and recents read it, and `audio_service` falls back to `mipmap/ic_launcher` for the playback notification. [Confirmed]
+- **Rejected alternatives:** Pointing `android:icon` at the light alias icon and deleting `ic_launcher` (breaks the audio notification and leaves Settings with no stable icon).
+- **Date:** 2026-12-04
+- **Status:** Active
+
+### D-006: Notification and splash icons follow the device theme
+- **Decision:** The large icon and the splash use night-qualified resources, so they follow the device theme and never the app mode.
+- **Reason:** Reminders are scheduled ahead of time and the splash is drawn before app code runs. [Confirmed]
+- **Rejected alternatives:** Building the large icon at post time from the app mode (only helps notifications posted while the app runs).
+- **Date:** 2026-12-04
+- **Status:** Active
+
+### D-007: Enable the target alias before disabling the other
+- **Decision:** The native handler enables the target alias, then disables the current one, both with `DONT_KILL_APP`.
+- **Reason:** Disabling first leaves the app with no launcher entry for a moment, which some launchers treat as an uninstall. [Inferred]
+- **Rejected alternatives:** Disable first (cleaner single icon, higher risk of losing the shortcut).
+- **Date:** 2026-12-04
+- **Status:** Active
+
+### D-008: Split the assets plan from the close-out plan
+- **Decision:** Plan 4 holds only the SVG and PNG exports (A1-A3) and runs first. Screenshots, verification and the feature lock become Plan 5 and run last.
+- **Reason:** Every other plan depends on the exported assets, while the close-out depends on all of them. One commit per plan is kept. [Confirmed]
+- **Rejected alternatives:** One plan with two commits (breaks the one-commit-per-plan rule).
+- **Date:** 2026-12-04
+- **Status:** Active
+
 ## Implementation Plans
-Task plans, one per sub-feature, kept in `plans/` (the rules file has no plans file, so they are linked here):
+Task plans, one per sub-feature, kept in `plans/` (the rules file has no plans file, so they are linked here). One commit per plan. Order: Plan 4, then Plans 1, 2 and 3 in any order, then Plan 5.
 - [01 Notification icons](plans/01_notification_icons.md)
 - [02 Native splash](plans/02_native_splash.md)
 - [03 Launcher icon](plans/03_launcher_icon.md)
-- [04 SVG assets and docs](plans/04_svg_assets_docs.md)
+- [04 SVG logo and native asset exports](plans/04_svg_assets_docs.md)
+- [05 Screenshots, verification and lock](plans/05_close_out.md)
 
 ## Screenshots
-Taken by the developer under `screenshots/logo/` after implementation: launcher light and dark, splash light and dark (Android 12+ and older), notification light and dark, SVG logos.
+Taken by the developer under `screenshots/logo/` after implementation: launcher light and dark, splash light and dark (Android 12+ and older), notification light and dark, the Settings app icon, SVG logos.
