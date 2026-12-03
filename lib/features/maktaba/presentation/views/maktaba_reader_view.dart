@@ -28,7 +28,7 @@ import 'package:sana/features/maktaba/presentation/cubits/maktaba_reader/maktaba
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_reader/maktaba_reader_state.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_book_info_sheet.dart';
 import 'package:sana/features/maktaba/presentation/utils/maktaba_scroll_restorer.dart';
-import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_loading_view.dart';
+import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_skeletons.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_passage_card.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_section_sheet.dart';
 
@@ -447,13 +447,14 @@ class _MaktabaReaderContentState extends State<_MaktabaReaderContent>
                           fillHeight: fillHeight,
                         ),
                       ),
-                      MaktabaReaderInitial() ||
-                      MaktabaReaderLoading() => const SliverFillRemaining(
+                      // A saved book often resolves before the route animation
+                      // ends, so the initial frame stays blank and the loading
+                      // view only appears for a genuinely slow read.
+                      MaktabaReaderInitial() => const SliverFillRemaining(
                         hasScrollBody: false,
-                        child: MaktabaLoadingView(
-                          message: AppStrings.maktabaLoadingBook,
-                        ),
+                        child: SizedBox.shrink(),
                       ),
+                      MaktabaReaderLoading() => const MaktabaReaderSkeleton(),
                     };
                   },
                 ),

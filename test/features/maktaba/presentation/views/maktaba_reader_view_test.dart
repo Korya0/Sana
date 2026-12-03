@@ -87,6 +87,23 @@ void main() {
     expect(find.byType(AppTextField), findsNothing);
   });
 
+  testWidgets('renders cached text without an async content read', (
+    tester,
+  ) async {
+    final cachedBook = repository.book!;
+    final cachedContent = repository.content!;
+    repository
+      ..book = null
+      ..snapshotBook = cachedBook
+      ..snapshotContent = cachedContent;
+
+    await pumpMaktabaRouter(tester, _router('fiqh.one'));
+
+    expect(find.byType(MaktabaPassageCard), findsNWidgets(3));
+    expect(find.text('الطهارة واجبة'), findsOneWidget);
+    expect(repository.loadContentCalls, 0);
+  });
+
   testWidgets('reopens at the saved scroll offset', (tester) async {
     repository
       ..content = ParsedBookEntity(

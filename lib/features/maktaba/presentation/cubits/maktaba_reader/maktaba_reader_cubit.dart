@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/utils/delayed_loading_mixin.dart';
 import 'package:sana/features/maktaba/data/constants/maktaba_constants.dart';
 import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
 import 'package:sana/features/maktaba/domain/entities/hadith_section_entity.dart';
@@ -18,7 +19,8 @@ import 'package:sana/features/maktaba/domain/use_cases/save_maktaba_reading_posi
 import 'package:sana/features/maktaba/domain/utils/maktaba_text_normalizer.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_reader/maktaba_reader_state.dart';
 
-class MaktabaReaderCubit extends Cubit<MaktabaReaderState> {
+class MaktabaReaderCubit extends Cubit<MaktabaReaderState>
+    with DelayedLoadingMixin<MaktabaReaderState> {
   // Creates cubit
   MaktabaReaderCubit(
     this._findBookUseCase,
@@ -44,33 +46,98 @@ class MaktabaReaderCubit extends Cubit<MaktabaReaderState> {
   String _query = '';
   int? _hadithSection;
 
-  // Loads a book by its stable id
+  // Loads a book by its stable id. When the book and its parsed content are
+  // already in memory, the reader shows the text synchronously, so a saved
+  // book never opens on a blank or loading frame.
   Future<void> load(String id) async {
     _bookId = id;
-    emit(const MaktabaReaderLoading());
+    final snapshot = _findBookUseCase.snapshot(id);
+    if (snapshot != null) {
+      _book = snapshot;
+      if (snapshot.kind == BookKind.tafsir) {
+        _emit(const MaktabaReaderError(AppStrings.maktabaTafsirBooks));
+        return;
+      }
+      if (snapshot.kind == BookKind.openiti) {
+        final content = _getBookContentUseCase.snapshot(snapshot);
+        if (content != null) {
+          _showCachedOpeniti(snapshot, content);
+          return;
+        }
+      }
+      if (snapshot.kind == BookKind.hadith && _showCachedHadith(snapshot)) {
+        return;
+      }
+    }
+
+    scheduleLoading(const MaktabaReaderLoading());
     final result = await _findBookUseCase(id);
     if (isClosed) return;
     switch (result) {
       case Success(data: final book):
         _book = book;
+        scheduleLoading(MaktabaReaderLoading(title: book.title));
         switch (book.kind) {
           case BookKind.openiti:
             await _loadOpeniti(book);
           case BookKind.hadith:
             await _loadHadith(book);
           case BookKind.tafsir:
-            emit(
+            _emit(
               const MaktabaReaderError(AppStrings.maktabaTafsirBooks),
             );
         }
       case FailureResult(:final failure):
-        emit(MaktabaReaderError(failure.message));
+        _emit(MaktabaReaderError(failure.message));
     }
+  }
+
+  // Shows parsed content that is already in memory with its saved position
+  void _showCachedOpeniti(BookEntity book, ParsedBookEntity content) {
+    _content = content;
+    _query = '';
+    final position = _getReadingPositionUseCase.snapshot(
+      book.readingPositionKey,
+    );
+    final savedSection = position?.section;
+    _section =
+        savedSection != null &&
+            content.sections.any((item) => item.name == savedSection)
+        ? savedSection
+        : null;
+    _emitOpeniti(restoreOffset: position?.offset ?? 0);
+  }
+
+  // Shows the saved (or first) hadith section when its parsed text is cached
+  bool _showCachedHadith(BookEntity book) {
+    final sections = _getHadithSectionsUseCase.snapshot(book);
+    if (sections == null || sections.isEmpty) return false;
+    final position = _getReadingPositionUseCase.snapshot(
+      book.readingPositionKey,
+    );
+    final saved = position?.sectionNumber;
+    final resume =
+        saved != null && sections.any((item) => item.number == saved);
+    final number = resume ? saved : sections.first.number;
+    final passages = _getHadithSectionUseCase.snapshot(book, number);
+    if (passages == null) return false;
+    _sections = sections;
+    _hadithSection = number;
+    _emit(
+      MaktabaReaderHadithLoaded(
+        book: book,
+        sections: sections,
+        sectionNumber: number,
+        passages: passages,
+        restoreOffset: resume ? position?.offset ?? 0 : 0,
+      ),
+    );
+    return true;
   }
 
   // Loads the full OpenITI text
   Future<void> _loadOpeniti(BookEntity book) async {
-    emit(MaktabaReaderLoading(title: book.title));
+    scheduleLoading(MaktabaReaderLoading(title: book.title));
     final result = await _getBookContentUseCase(book);
     if (isClosed) return;
     switch (result) {
@@ -88,20 +155,20 @@ class MaktabaReaderCubit extends Cubit<MaktabaReaderState> {
             : null;
         _emitOpeniti(restoreOffset: position?.offset ?? 0);
       case FailureResult(:final failure):
-        emit(MaktabaReaderError(failure.message));
+        _emit(MaktabaReaderError(failure.message));
     }
   }
 
   // Loads the section list, then the last read section or the first one
   Future<void> _loadHadith(BookEntity book) async {
-    emit(MaktabaReaderLoading(title: book.title));
+    scheduleLoading(MaktabaReaderLoading(title: book.title));
     final result = await _getHadithSectionsUseCase(book);
     if (isClosed) return;
     switch (result) {
       case Success(data: final sections):
         _sections = sections;
         if (sections.isEmpty) {
-          emit(const MaktabaReaderError(AppStrings.maktabaNoContent));
+          _emit(const MaktabaReaderError(AppStrings.maktabaNoContent));
           return;
         }
         final position = await _position(book.readingPositionKey);
@@ -115,26 +182,31 @@ class MaktabaReaderCubit extends Cubit<MaktabaReaderState> {
         await _loadHadithSection(
           resume ? saved : sections.first.number,
           restoreOffset: resume ? position?.offset ?? 0 : 0,
+          showLoading: false,
         );
       case FailureResult(:final failure):
-        emit(MaktabaReaderError(failure.message));
+        _emit(MaktabaReaderError(failure.message));
     }
   }
 
-  // Loads one hadith section
+  // Loads one hadith section. Switching between sections keeps the current
+  // text on screen instead of replacing it with a loading view.
   Future<void> _loadHadithSection(
     int number, {
     double restoreOffset = 0,
+    bool showLoading = true,
   }) async {
     final book = _book;
     if (book == null) return;
-    emit(MaktabaReaderLoading(title: book.title));
+    if (showLoading) {
+      scheduleLoading(MaktabaReaderLoading(title: book.title));
+    }
     final result = await _getHadithSectionUseCase(book, number);
     if (isClosed) return;
     switch (result) {
       case Success(data: final passages):
         _hadithSection = number;
-        emit(
+        _emit(
           MaktabaReaderHadithLoaded(
             book: book,
             sections: _sections,
@@ -144,14 +216,14 @@ class MaktabaReaderCubit extends Cubit<MaktabaReaderState> {
           ),
         );
       case FailureResult(:final failure):
-        emit(MaktabaReaderError(failure.message));
+        _emit(MaktabaReaderError(failure.message));
     }
   }
 
   // Selects a hadith section, starting it at the top
   Future<void> selectHadithSection(int number) async {
     if (state is! MaktabaReaderHadithLoaded) return;
-    await _loadHadithSection(number);
+    await _loadHadithSection(number, showLoading: false);
     if (!isClosed) await savePosition(0);
   }
 
@@ -195,7 +267,7 @@ class MaktabaReaderCubit extends Cubit<MaktabaReaderState> {
           await _loadHadithSection(_hadithSection ?? _sections.first.number);
         }
       case BookKind.tafsir:
-        emit(const MaktabaReaderError(AppStrings.maktabaTafsirBooks));
+        _emit(const MaktabaReaderError(AppStrings.maktabaTafsirBooks));
     }
   }
 
@@ -218,7 +290,7 @@ class MaktabaReaderCubit extends Cubit<MaktabaReaderState> {
           .toList();
     }
     if (isClosed) return;
-    emit(
+    _emit(
       MaktabaReaderOpenitiLoaded(
         book: book,
         content: content,
@@ -228,6 +300,12 @@ class MaktabaReaderCubit extends Cubit<MaktabaReaderState> {
         restoreOffset: restoreOffset,
       ),
     );
+  }
+
+  // Emits a settled state and drops any pending loading timer.
+  void _emit(MaktabaReaderState next) {
+    cancelLoading();
+    if (!isClosed) emit(next);
   }
 
   // Saved reading position of a book, or null when it was never opened;

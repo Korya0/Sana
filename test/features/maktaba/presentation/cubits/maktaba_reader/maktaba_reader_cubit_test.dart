@@ -75,13 +75,10 @@ void main() {
     });
 
     test('load emits the whole book', () async {
+      // A fast, device-local read goes straight to the content.
       final states = expectLater(
         cubit.stream,
-        emitsInOrder(<Matcher>[
-          isA<MaktabaReaderLoading>(),
-          isA<MaktabaReaderLoading>(),
-          isA<MaktabaReaderOpenitiLoaded>(),
-        ]),
+        emitsInOrder(<Matcher>[isA<MaktabaReaderOpenitiLoaded>()]),
       );
 
       await cubit.load('fiqh.one');
@@ -93,6 +90,29 @@ void main() {
       expect(loaded.section, isNull);
       expect(loaded.query, '');
       expect(repository.loadContentCalls, 1);
+    });
+
+    test('restores cached content synchronously with its position', () {
+      repository
+        ..snapshotBook = repository.book
+        ..snapshotContent = repository.content
+        ..positions['fiqh.one'] = const MaktabaReadingPositionEntity(
+          section: 'باب الصلاة',
+          offset: 240,
+        );
+
+      // No await: the reader must be complete for its very first frame.
+      final loading = cubit.load('fiqh.one');
+
+      final state = cubit.state;
+      expect(state, isA<MaktabaReaderOpenitiLoaded>());
+      final loaded = state as MaktabaReaderOpenitiLoaded;
+      expect(loaded.book.id, 'fiqh.one');
+      expect(loaded.passages.single.reference, '2:1');
+      expect(loaded.restoreOffset, 240);
+      expect(repository.loadContentCalls, 0);
+
+      return loading;
     });
 
     test('load resumes the saved section and offset', () async {
@@ -197,14 +217,10 @@ void main() {
     });
 
     test('load downloads the first section', () async {
+      // A fast, device-local read goes straight to the content.
       final states = expectLater(
         cubit.stream,
-        emitsInOrder(<Matcher>[
-          isA<MaktabaReaderLoading>(),
-          isA<MaktabaReaderLoading>(),
-          isA<MaktabaReaderLoading>(),
-          isA<MaktabaReaderHadithLoaded>(),
-        ]),
+        emitsInOrder(<Matcher>[isA<MaktabaReaderHadithLoaded>()]),
       );
 
       await cubit.load('ara-nawawi');
@@ -231,6 +247,32 @@ void main() {
       expect(loaded.restoreOffset, 90);
     });
 
+    test('restores a cached section synchronously', () {
+      repository
+        ..snapshotBook = repository.book
+        ..snapshotHadithSections = repository.hadithSections
+        ..snapshotHadithPassages = <int, List<PassageEntity>>{
+          1: repository.sectionPassages,
+        }
+        ..positions['ara-nawawi'] = const MaktabaReadingPositionEntity(
+          sectionNumber: 1,
+          offset: 90,
+        );
+
+      // No await: the cached section must be ready for the first frame.
+      final loading = cubit.load('ara-nawawi');
+
+      final state = cubit.state;
+      expect(state, isA<MaktabaReaderHadithLoaded>());
+      final loaded = state as MaktabaReaderHadithLoaded;
+      expect(loaded.sectionNumber, 1);
+      expect(loaded.passages.single.text, 'حديث أول');
+      expect(loaded.restoreOffset, 90);
+      expect(repository.hadithSectionCalls, 0);
+
+      return loading;
+    });
+
     test('selectHadithSection loads another section', () async {
       await cubit.load('ara-nawawi');
 
@@ -238,6 +280,19 @@ void main() {
 
       expect((cubit.state as MaktabaReaderHadithLoaded).sectionNumber, 2);
       expect(repository.hadithSectionCalls, 2);
+    });
+
+    test('switching sections never shows the loading state', () async {
+      await cubit.load('ara-nawawi');
+
+      final states = <MaktabaReaderState>[];
+      final subscription = cubit.stream.listen(states.add);
+      addTearDown(subscription.cancel);
+
+      await cubit.selectHadithSection(2);
+
+      expect(states.whereType<MaktabaReaderLoading>(), isEmpty);
+      expect(states.whereType<MaktabaReaderHadithLoaded>(), isNotEmpty);
     });
 
     test('selectHadithSection is ignored before a load', () async {
