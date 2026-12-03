@@ -68,8 +68,11 @@ flowchart LR
   - Launcher icons: `dart run flutter_launcher_icons -f flutter_launcher_icons_dark.yaml`, then the same with `flutter_launcher_icons_light.yaml` (dark first, light last).
   - The tool writes one shared `ic_launcher_background` color and one shared `ic_launcher_foreground` drawable per run, and it writes a `<monochrome>` layer into the `mipmap-anydpi-v26` files. After both runs: patch the two `mipmap-anydpi-v26/ic_launcher_{light,dark}.xml` files to `@color/ic_launcher_background_light` / `@color/ic_launcher_background_dark` and to `@drawable/ic_launcher_foreground` / `@drawable/ic_launcher_foreground_dark`, delete the `<monochrome>` layer from them, and keep the two `mipmap-anydpi-v33/ic_launcher_{light,dark}.xml` files with the shared `@drawable/ic_notification` layer.
   - The light run is last on purpose: it leaves `ic_launcher_background` and `ic_launcher_foreground` on the light values, which is what the static `ic_launcher` uses.
+  - The tool also writes unreferenced leftovers: `drawable-*/ic_launcher_monochrome.png` and, from older versions, `mipmap-*/ic_launcher_background.png` and `mipmap-*/ic_launcher_foreground.png`. Nothing reads them (the background is a color, the monochrome layer is `ic_notification`), so delete them after a run.
   - Splash: `dart run flutter_native_splash:create`. It also rewrites `AndroidManifest.xml` (it reformats it and drops `android:screenOrientation`), so check that file after a run and revert it when it changed.
 - **No deep links, shortcuts or widgets today:** the manifest has no `VIEW` filter outside `<queries>`, and `res/xml/` does not exist. If any is added later, it must be declared on both aliases or on `MainActivity`.
+
+- **Source assets:** `assets/native/` holds master PNGs only and never ships in the app (`pubspec.yaml` bundles `assets/json/azkar/` and `assets/svgs/`). `app_icon.png` is still the source of the static `ic_launcher` and of the iOS and web icons; `app_icon_{light,dark}.png`, `icon_foreground_{light,dark}.png` and `notification_small.png` feed the two launcher configs; `splash_{light,dark}.png` feed the splash config; `notification_large_{light,dark}.png` are the masters the notification large drawables were exported from.
 
 ## Decisions
 ### D-001: Switch icons with launcher aliases
