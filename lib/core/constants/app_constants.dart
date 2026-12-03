@@ -39,6 +39,11 @@ class AppConstants {
   static const int maktabaRecentBooksLimit = 3;
   // Stored recent book ids, capped so the list never grows unbounded.
   static const int maktabaRecentBooksStoredLimit = 8;
+  // Loading skeletons mirror the real layouts without measuring the device.
+  static const int maktabaSkeletonCoverCount = 9;
+  static const int maktabaSkeletonCategoryCount = 6;
+  static const int maktabaSkeletonPassageCount = 4;
+  static const int maktabaSkeletonLines = 4;
 
   // Tasbeeh
   static const int tasbeehMaxCount = 9999;
