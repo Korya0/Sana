@@ -2,7 +2,8 @@ class AppAssets {
   AppAssets._();
 
   // Svgs
-  static const String logo = 'assets/svgs/logo.svg';
+  static const String logoLight = 'assets/svgs/logo_light.svg';
+  static const String logoDark = 'assets/svgs/logo_dark.svg';
   static const String quranBackArrow = 'assets/svgs/quran_back_arrow.svg';
 
   // Azkar
