@@ -361,8 +361,6 @@ class AppStrings {
   static String maktabaInfoSize(String size) => 'الحجم: $size';
   static String maktabaInfoCategory(String category) => 'التصنيف: $category';
   static const String maktabaDone = 'حسنًا';
-  static const String maktabaLoadingBook =
-      'جارٍ جلب نص الكتاب. قد يستغرق لحظات حسب سرعة الإنترنت.';
   static const String maktabaSections = 'الأقسام';
   static const String maktabaContinueReading = 'متابعة القراءة';
   static const String maktabaMyBooks = 'كتبي';
@@ -425,9 +423,4 @@ class AppStrings {
   static String maktabaHadithNumber(String reference) => 'حديث $reference';
   static const String maktabaTafsirLabel = 'التفسير';
   static const String maktabaChooseSurah = 'اختر سورة لقراءة تفسيرها آية بآية.';
-  static const String maktabaLoading = 'جارٍ تحميل المكتبة…';
-  static const String maktabaLoadingBooks = 'جارٍ تحميل الكتب…';
-  static const String maktabaLoadingTafsir = 'جارٍ تحميل التفسير…';
-  static const String maktabaSearching = 'جارٍ البحث…';
-  static const String maktabaLoadingSettings = 'جارٍ تحميل الإعدادات…';
 }
