@@ -28,7 +28,7 @@ Where the logo appears, what it shows in each mode, what decides it, and whether
 | Recents (overview) card icon | light icon | light icon | the task root is `MainActivity`, so `android:icon` | No, static |
 | Share sheet header when the app shares content | light icon | light icon | `android:icon` | No, static |
 | Status bar small icon | white silhouette | white silhouette | `@drawable/ic_notification` | No, static; the shape is fixed in both themes |
-| Notification collapsed and expanded, small icon | white silhouette, accent circle green `#2E7D32` | same silhouette, accent circle gold `#D4AF37` | `@drawable/ic_notification` and a color resource with a `values-night` override | Only through the device theme at the moment the notification is posted, never the app mode |
+| Notification collapsed and expanded, small icon | white silhouette, accent circle green `#2E7D32` | same silhouette, accent circle gold `#D4AF37` | `@drawable/ic_notification` and an accent chosen in Dart from the device theme (a `values-night` color resource also exists) | Only through the device theme at the moment the notification is posted, never the app mode |
 | Notification large icon | light logo | dark logo | night-qualified resources, so the device theme at the moment the notification is posted | Only through the device theme, never the app mode |
 | Settings > Notifications > Notification history | as posted | as posted | the notification as it was posted | No, a posted notification keeps its icons |
 | Settings > Notifications > Sana header, channel screen | light icon | light icon | `android:icon` | No, static |

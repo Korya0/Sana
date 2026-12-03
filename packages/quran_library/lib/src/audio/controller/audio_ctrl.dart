@@ -140,6 +140,7 @@ class AudioCtrl extends GetxController {
         config: const AudioServiceConfig(
           androidNotificationChannelId: 'com.alheekmah.quranPackage.audio',
           androidNotificationChannelName: 'Audio playback',
+          androidNotificationIcon: 'drawable/ic_notification',
           androidNotificationOngoing: true,
           androidStopForegroundOnPause: true,
         ),

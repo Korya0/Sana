@@ -3,6 +3,9 @@ abstract final class NotificationConstants {
   static const String storageKey = 'active_notifications';
   static const String payloadSeparator = ':';
 
+  static const String smallIcon = '@drawable/ic_notification';
+  static const String largeIcon = '@drawable/ic_notification_large';
+
   static const String keyId = 'id';
   static const String keyOwner = 'owner';
   static const String keyTitle = 'title';

@@ -1,7 +1,10 @@
+import 'dart:ui' show Brightness, Color, PlatformDispatcher;
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/theme/colors/colors_dark.dart';
 import 'package:sana/core/theme/colors/colors_light.dart';
 import 'package:sana/core/services/notifications/app_notification.dart'
     show AppNotification, notificationPlatformId;
@@ -12,9 +15,15 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 class LocalNotificationPlatform implements NotificationPlatform {
-  LocalNotificationPlatform(this._plugin);
+  LocalNotificationPlatform(
+    this._plugin, {
+    Brightness Function()? deviceBrightness,
+  }) : _deviceBrightness =
+           deviceBrightness ??
+           (() => PlatformDispatcher.instance.platformBrightness);
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final Brightness Function() _deviceBrightness;
 
   // Initialize
   @override
@@ -24,7 +33,7 @@ class LocalNotificationPlatform implements NotificationPlatform {
     tz.setLocalLocation(tz.getLocation(timezone.identifier));
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@drawable/ic_notification'),
+        android: AndroidInitializationSettings(NotificationConstants.smallIcon),
       ),
       onDidReceiveNotificationResponse: (response) =>
           NotificationNavigation.handle(response.payload),
@@ -72,16 +81,16 @@ class LocalNotificationPlatform implements NotificationPlatform {
         title: notification.title,
         body: notification.body,
         scheduledDate: tz.TZDateTime.from(scheduledAt, tz.local),
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             NotificationConstants.channelId,
             AppStrings.notificationChannelName,
             channelDescription: AppStrings.notificationChannelDescription,
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
-            color: ColorsLight.primary,
-            largeIcon: DrawableResourceAndroidBitmap(
-              '@drawable/ic_launcher_foreground',
+            color: _accent,
+            largeIcon: const DrawableResourceAndroidBitmap(
+              NotificationConstants.largeIcon,
             ),
           ),
         ),
@@ -99,6 +108,11 @@ class LocalNotificationPlatform implements NotificationPlatform {
   @override
   Future<void> cancel(String id) =>
       _plugin.cancel(id: notificationPlatformId(id));
+
+  // Accent by device theme
+  Color get _accent => _deviceBrightness() == Brightness.dark
+      ? ColorsDark.primary
+      : ColorsLight.primary;
 
   // Android plugin
   AndroidFlutterLocalNotificationsPlugin get _android =>
