@@ -46,6 +46,10 @@
 - [ ] The list shows the number of downloaded books.
 - [ ] With no download, the screen explains how a book gets here.
 - [ ] Opening a book from the list and returning refreshes the list.
+- [ ] The screen never shows a loading view, and a refresh keeps the current
+      list on screen until the new one arrives.
+- [ ] The list is in place on the first frame when the local index is already
+      loaded this session, so entering «كتبي» never flashes an empty screen.
 - [ ] Deleting a download or clearing the cache removes the book from the list.
 
 ---
@@ -79,6 +83,9 @@
 - [ ] Opening an OpenITI book shows a details page with its title, author,
       death year, category, file size, source, and license.
 - [ ] The details page shows whether the book is saved on the device.
+- [ ] A book already in the local index renders its title, author, saved state,
+      and reading progress on the first frame, so the page opens without a
+      loading flash, even for a saved book.
 - [ ] When the book is not saved, the page offers "تحميل" and "قراءة".
 - [ ] Tapping "قراءة" opens the reader immediately and reads the text online
       without saving it to the device.
@@ -111,6 +118,12 @@
 - [ ] Clearing the search restores the previous section view.
 - [ ] The reader shows an info action with the book author, source, and
       license.
+- [ ] Opening a saved book does not flash a loading view; opening it again in
+      the same session restores the parsed text and saved position on the first
+      frame, so the text is present immediately.
+- [ ] A loading state only appears when the read genuinely takes time.
+- [ ] Loading states use shimmering skeletons that mirror the page layout, not
+      a spinner.
 - [ ] The reader shows loading and error states, and retrying a failed download
       works.
 
@@ -119,7 +132,10 @@
 - [ ] A hadith book opens on its first section, or on the last read section
       when one was saved.
 - [ ] The reader shows a section picker with every section of the collection.
-- [ ] Selecting a section loads and shows that section's hadiths.
+- [ ] Selecting a section shows that section's hadiths while keeping the
+      current section on screen, without a loading view.
+- [ ] Re-opening a hadith collection in the same session restores the last
+      section's hadiths on the first frame, so the text is present immediately.
 - [ ] Each hadith shows its number and, when present, its grade note.
 
 ---
@@ -131,6 +147,8 @@
 - [ ] Opening a surah shows every ayah with its tafsir text.
 - [ ] Re-entering a tafsir opens the last read surah at its saved scroll
       position.
+- [ ] Re-entering a surah in the same session restores its ayah and tafsir
+      text on the first frame; a skeleton only appears when it genuinely loads.
 - [ ] An ayah without tafsir in the selected source shows a clear placeholder.
 - [ ] The tafsir view shows loading and error states with retry.
 
@@ -154,6 +172,8 @@
 - [ ] The user can clear all downloaded texts after a confirmation.
 - [ ] The size returns to zero after clearing.
 - [ ] The settings screen shows a reader font-size slider with a live preview.
+- [ ] The screen opens straight into the form with the defaults and never shows
+      a loading view or a loading skeleton.
 - [ ] Moving the slider saves the size and reports a failed save.
 - [ ] The reader uses the saved size for the book text.
 - [ ] A size outside the bounds is clamped to the nearest bound.
