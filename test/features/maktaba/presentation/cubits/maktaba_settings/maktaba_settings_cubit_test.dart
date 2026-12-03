@@ -28,8 +28,8 @@ void main() {
     if (!cubit.isClosed) await cubit.close();
   });
 
-  test('starts in the loading state', () {
-    expect(cubit.state, isA<MaktabaSettingsLoading>());
+  test('starts in the initial state', () {
+    expect(cubit.state, isA<MaktabaSettingsInitial>());
   });
 
   test('load emits the settings and the cache size', () async {
@@ -114,7 +114,7 @@ void main() {
 
   test('a change before the load is ignored', () async {
     expect(await cubit.setReaderFontSize(20), isFalse);
-    expect(cubit.state, isA<MaktabaSettingsLoading>());
+    expect(cubit.state, isA<MaktabaSettingsInitial>());
   });
 
   test('clearCache resets the size to zero', () async {
@@ -141,6 +141,6 @@ void main() {
 
   test('clearCache before the load is ignored', () async {
     expect(await cubit.clearCache(), isFalse);
-    expect(cubit.state, isA<MaktabaSettingsLoading>());
+    expect(cubit.state, isA<MaktabaSettingsInitial>());
   });
 }

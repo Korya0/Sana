@@ -21,7 +21,6 @@ import 'package:sana/core/widgets/views/app_error_view.dart';
 import 'package:sana/features/maktaba/domain/entities/maktaba_settings_entity.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_settings/maktaba_settings_cubit.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_settings/maktaba_settings_state.dart';
-import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_loading_view.dart';
 
 class MaktabaSettingsView extends StatelessWidget {
   const MaktabaSettingsView({super.key});
@@ -93,123 +92,26 @@ class _MaktabaSettingsContent extends StatelessWidget {
             final fillHeight = sliverConstraints.remainingPaintExtent;
             return BlocBuilder<MaktabaSettingsCubit, MaktabaSettingsState>(
               builder: (context, state) => switch (state) {
+                // The stored values are still arriving: show the form with the
+                // defaults instead of a loading screen.
+                MaktabaSettingsInitial() => _contentSlivers(
+                  context,
+                  settings: const MaktabaSettingsEntity(),
+                  cacheMegabytes: 0,
+                  isBusy: false,
+                  enabled: false,
+                ),
                 MaktabaSettingsLoaded(
                   :final settings,
                   :final cacheMegabytes,
                   :final isBusy,
                 ) =>
-                  SliverMainAxisGroup(
-                    slivers: [
-                      // Downloaded texts
-                      SliverPadding(
-                        padding: EdgeInsets.only(
-                          left: AppSize.p16,
-                          right: AppSize.p16,
-                          top: AppSize.p8,
-                        ),
-                        sliver: const SliverToBoxAdapter(
-                          child: AppSectionHeader(
-                            title: AppStrings.maktabaDownloadedTitle,
-                          ),
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: EdgeInsets.only(
-                          left: AppSize.p16,
-                          right: AppSize.p16,
-                          top: AppSize.p12,
-                        ),
-                        sliver: SliverToBoxAdapter(
-                          child: _CacheCard(
-                            megabytes: cacheMegabytes,
-                            isBusy: isBusy,
-                            onClear: cacheMegabytes <= 0 || isBusy
-                                ? null
-                                : () => unawaited(_clearCache(context)),
-                          ),
-                        ),
-                      ),
-
-                      // Reader font size
-                      SliverPadding(
-                        padding: EdgeInsets.only(
-                          left: AppSize.p16,
-                          right: AppSize.p16,
-                          top: AppSize.p24,
-                        ),
-                        sliver: const SliverToBoxAdapter(
-                          child: AppSectionHeader(
-                            title: AppStrings.fontSize,
-                          ),
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: EdgeInsets.only(
-                          left: AppSize.p16,
-                          right: AppSize.p16,
-                          top: AppSize.p12,
-                        ),
-                        sliver: SliverToBoxAdapter(
-                          child: AppSectionCard(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: AppSize.p12,
-                              vertical: AppSize.p8,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(
-                                  AppStrings.maktabaFontSizeSubtitle,
-                                  style: AppTextStyles.font12W500Secondary(
-                                    context,
-                                  ),
-                                ),
-                                _FontSizeSection(
-                                  fontSize: settings.readerFontSize,
-                                  isEnabled: !isBusy,
-                                  onChangeEnd: (value) => unawaited(
-                                    _saveFontSize(context, value),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      // Sources note
-                      SliverPadding(
-                        padding: EdgeInsets.only(
-                          left: AppSize.p16,
-                          right: AppSize.p16,
-                          top: AppSize.p24,
-                        ),
-                        sliver: SliverToBoxAdapter(
-                          child: AppSectionCard(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  AppIcons.info,
-                                  size: AppSize.icon20,
-                                  color: context.color.iconSecondary,
-                                ),
-                                AppGap.w(AppSize.p8),
-                                Expanded(
-                                  child: Text(
-                                    AppStrings.maktabaSourcesNote,
-                                    style: AppTextStyles.font12W500Secondary(
-                                      context,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),
-                    ],
+                  _contentSlivers(
+                    context,
+                    settings: settings,
+                    cacheMegabytes: cacheMegabytes,
+                    isBusy: isBusy,
+                    enabled: true,
                   ),
                 MaktabaSettingsError(:final message) => SliverFillRemaining(
                   hasScrollBody: false,
@@ -221,18 +123,128 @@ class _MaktabaSettingsContent extends StatelessWidget {
                     fillHeight: fillHeight,
                   ),
                 ),
-                MaktabaSettingsLoading() => const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: MaktabaLoadingView(
-                    message: AppStrings.maktabaLoadingSettings,
-                  ),
-                ),
               },
             );
           },
         ),
       ],
     ),
+  );
+
+  // Settings form. Shown immediately with the defaults while the stored values
+  // load; [enabled] turns the controls on once those values are in place.
+  Widget _contentSlivers(
+    BuildContext context, {
+    required MaktabaSettingsEntity settings,
+    required double cacheMegabytes,
+    required bool isBusy,
+    required bool enabled,
+  }) => SliverMainAxisGroup(
+    slivers: [
+      // Downloaded texts
+      SliverPadding(
+        padding: EdgeInsets.only(
+          left: AppSize.p16,
+          right: AppSize.p16,
+          top: AppSize.p8,
+        ),
+        sliver: const SliverToBoxAdapter(
+          child: AppSectionHeader(
+            title: AppStrings.maktabaDownloadedTitle,
+          ),
+        ),
+      ),
+      SliverPadding(
+        padding: EdgeInsets.only(
+          left: AppSize.p16,
+          right: AppSize.p16,
+          top: AppSize.p12,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: _CacheCard(
+            megabytes: cacheMegabytes,
+            isBusy: isBusy,
+            onClear: !enabled || cacheMegabytes <= 0 || isBusy
+                ? null
+                : () => unawaited(_clearCache(context)),
+          ),
+        ),
+      ),
+
+      // Reader font size
+      SliverPadding(
+        padding: EdgeInsets.only(
+          left: AppSize.p16,
+          right: AppSize.p16,
+          top: AppSize.p24,
+        ),
+        sliver: const SliverToBoxAdapter(
+          child: AppSectionHeader(title: AppStrings.fontSize),
+        ),
+      ),
+      SliverPadding(
+        padding: EdgeInsets.only(
+          left: AppSize.p16,
+          right: AppSize.p16,
+          top: AppSize.p12,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: AppSectionCard(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSize.p12,
+              vertical: AppSize.p8,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  AppStrings.maktabaFontSizeSubtitle,
+                  style: AppTextStyles.font12W500Secondary(context),
+                ),
+                _FontSizeSection(
+                  fontSize: settings.readerFontSize,
+                  isEnabled: enabled && !isBusy,
+                  onChangeEnd: (value) => unawaited(
+                    _saveFontSize(context, value),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+
+      // Sources note
+      SliverPadding(
+        padding: EdgeInsets.only(
+          left: AppSize.p16,
+          right: AppSize.p16,
+          top: AppSize.p24,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: AppSectionCard(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  AppIcons.info,
+                  size: AppSize.icon20,
+                  color: context.color.iconSecondary,
+                ),
+                AppGap.w(AppSize.p8),
+                Expanded(
+                  child: Text(
+                    AppStrings.maktabaSourcesNote,
+                    style: AppTextStyles.font12W500Secondary(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),
+    ],
   );
 }
 

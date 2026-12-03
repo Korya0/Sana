@@ -5,7 +5,11 @@ sealed class MaktabaSettingsState {
   const MaktabaSettingsState();
 }
 
-class MaktabaSettingsLoading extends MaktabaSettingsState {}
+/// The screen is open but the stored values have not arrived yet. The form is
+/// shown with the defaults so opening the settings never flashes a loading UI.
+class MaktabaSettingsInitial extends MaktabaSettingsState {
+  const MaktabaSettingsInitial();
+}
 
 class MaktabaSettingsLoaded extends MaktabaSettingsState {
   // Creates state

@@ -14,16 +14,16 @@ class MaktabaSettingsCubit extends Cubit<MaktabaSettingsState> {
     this._updateSettingsUseCase,
     this._getCacheSizeUseCase,
     this._clearCacheUseCase,
-  ) : super(MaktabaSettingsLoading());
+  ) : super(const MaktabaSettingsInitial());
 
   final GetMaktabaSettingsUseCase _getSettingsUseCase;
   final UpdateMaktabaSettingsUseCase _updateSettingsUseCase;
   final GetMaktabaCacheSizeUseCase _getCacheSizeUseCase;
   final ClearMaktabaCacheUseCase _clearCacheUseCase;
 
-  // Loads the settings and the downloaded-text size
+  // Loads the settings and the downloaded-text size. The form keeps showing
+  // the current values while loading, so there is no loading state to emit.
   Future<void> load() async {
-    emit(MaktabaSettingsLoading());
     final result = await _getSettingsUseCase();
     if (isClosed) return;
 
@@ -39,6 +39,8 @@ class MaktabaSettingsCubit extends Cubit<MaktabaSettingsState> {
           MaktabaSettingsLoaded(settings: settings, cacheMegabytes: size),
         );
       case FailureResult(:final failure):
+        // A failed refresh keeps the values already on screen.
+        if (state is MaktabaSettingsLoaded) return;
         emit(MaktabaSettingsError(failure.message));
     }
   }
