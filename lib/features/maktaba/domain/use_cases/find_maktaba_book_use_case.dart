@@ -10,4 +10,7 @@ class FindMaktabaBookUseCase {
 
   // Resolves one book by its stable id
   Future<Result<BookEntity>> call(String id) => _repository.findBook(id);
+
+  // Already-resolved book, or null before the index is ready
+  BookEntity? snapshot(String id) => _repository.bookSnapshot(id);
 }

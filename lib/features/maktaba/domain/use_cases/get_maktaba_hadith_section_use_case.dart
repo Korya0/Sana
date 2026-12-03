@@ -12,4 +12,8 @@ class GetMaktabaHadithSectionUseCase {
   // Downloads and parses one hadith section
   Future<Result<List<PassageEntity>>> call(BookEntity book, int number) =>
       _repository.getHadithSection(book, number);
+
+  // Parsed section already in memory, or null
+  List<PassageEntity>? snapshot(BookEntity book, int number) =>
+      _repository.hadithSectionSnapshot(book, number);
 }

@@ -57,15 +57,28 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
 
   // Index and parsed content stay in memory for the session
   Future<List<BookEntity>>? _catalogFuture;
+  List<BookEntity>? _catalogSnapshot;
+  Map<String, BookEntity>? _catalogById;
+  List<BookEntity>? _downloadedSnapshot;
   Future<List<List<PassageEntity>>>? _quranFuture;
+  List<List<PassageEntity>>? _quranSnapshot;
   final Map<String, ParsedBookEntity> _parsedBooks = {};
+  final Map<String, Future<Result<ParsedBookEntity>>> _contentFutures = {};
   final Map<String, Map<int, String>> _tafsirCache = {};
   final Map<String, List<PassageEntity>> _hadithCache = {};
 
   // Loads the bundled index once per session
   Future<List<BookEntity>> _catalog() async {
+    final snapshot = _catalogSnapshot;
+    if (snapshot != null) return snapshot;
     try {
-      return await (_catalogFuture ??= _catalogDataSource.loadCatalog());
+      final catalog = await (_catalogFuture ??= _catalogDataSource
+          .loadCatalog());
+      _catalogSnapshot = catalog;
+      _catalogById = <String, BookEntity>{
+        for (final book in catalog) book.id: book,
+      };
+      return catalog;
     } on Object {
       _catalogFuture = null;
       rethrow;
@@ -186,6 +199,19 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     }
   }
 
+  // Resolves a book without I/O once the index or a static source is ready.
+  // Hadith and tafsir books never need the index, so they are always instant.
+  @override
+  BookEntity? bookSnapshot(String id) {
+    for (final source in maktabaHadithSources) {
+      if (source.edition == id) return _hadithBook(source);
+    }
+    for (final source in maktabaTafsirSources) {
+      if (source.id == id) return _tafsirBook(source);
+    }
+    return _catalogById?[id];
+  }
+
   // Most recently opened books, newest first
   @override
   Future<Result<List<BookEntity>>> getRecentBooks() async {
@@ -219,12 +245,16 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
   Future<Result<List<BookEntity>>> getDownloadedBooks() async {
     try {
       final ids = _downloadedDataSource.readIds();
-      if (ids.isEmpty) return const Result.success(<BookEntity>[]);
+      if (ids.isEmpty) {
+        _downloadedSnapshot = <BookEntity>[];
+        return const Result.success(<BookEntity>[]);
+      }
       final books = <BookEntity>[];
       for (final id in ids) {
         final book = await _bookById(id);
         if (book != null) books.add(book);
       }
+      _downloadedSnapshot = books;
       return Result.success(books);
     } on Object catch (error, stackTrace) {
       _logger.error(
@@ -235,6 +265,37 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
       return const Result.failure(
         CacheFailure(message: AppStrings.maktabaLoadError),
       );
+    }
+  }
+
+  // Resolves the saved ids without touching the network. The index is needed
+  // to turn an id back into a book, so this returns null until it has loaded.
+  @override
+  List<BookEntity>? downloadedBooksSnapshot() {
+    final cached = _downloadedSnapshot;
+    if (cached != null) return cached;
+    final catalog = _catalogSnapshot;
+    if (catalog == null) return null;
+    try {
+      final ids = _downloadedDataSource.readIds();
+      if (ids.isEmpty) return _downloadedSnapshot = <BookEntity>[];
+      final byId = <String, BookEntity>{
+        for (final source in maktabaHadithSources)
+          source.edition: _hadithBook(source),
+        for (final source in maktabaTafsirSources)
+          source.id: _tafsirBook(source),
+        for (final book in catalog) book.id: book,
+      };
+      return _downloadedSnapshot = <BookEntity>[
+        for (final id in ids) ?byId[id],
+      ];
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: downloadedBooksSnapshot failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
     }
   }
 
@@ -267,12 +328,8 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
   // Shared lookup for findBook and the recent list: sources first, then the
   // bundled index; null when the id no longer resolves.
   Future<BookEntity?> _bookById(String id) async {
-    for (final source in maktabaHadithSources) {
-      if (source.edition == id) return _hadithBook(source);
-    }
-    for (final source in maktabaTafsirSources) {
-      if (source.id == id) return _tafsirBook(source);
-    }
+    final snapshot = bookSnapshot(id);
+    if (snapshot != null) return snapshot;
     final catalog = await _catalog();
     for (final book in catalog) {
       if (book.id == id) return book;
@@ -283,11 +340,21 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
   // Reads and parses a full OpenITI book: the saved text when it exists,
   // otherwise a fresh online fetch that is not stored on the device
   @override
-  Future<Result<ParsedBookEntity>> getBookContent(BookEntity book) async {
-    try {
-      final cached = _parsedBooks[book.id];
-      if (cached != null) return Result.success(cached);
+  Future<Result<ParsedBookEntity>> getBookContent(BookEntity book) {
+    final cached = _parsedBooks[book.id];
+    if (cached != null) return Future.value(Result.success(cached));
 
+    // A details page prefetch and the reader can ask at the same time; both
+    // await one parse instead of decoding the same book twice.
+    final pending = _contentFutures[book.id];
+    if (pending != null) return pending;
+    final future = _loadBookContent(book);
+    _contentFutures[book.id] = future;
+    return future.whenComplete(() => _contentFutures.remove(book.id));
+  }
+
+  Future<Result<ParsedBookEntity>> _loadBookContent(BookEntity book) async {
+    try {
       if (book.kind != BookKind.openiti) {
         return const Result.failure(
           GeneralFailure(message: AppStrings.maktabaNoContent),
@@ -309,6 +376,12 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     }
   }
 
+  // Parsed content already in memory, so a returning reader can render its
+  // first frame without an async read.
+  @override
+  ParsedBookEntity? bookContentSnapshot(BookEntity book) =>
+      _parsedBooks[book.id];
+
   // Downloads and saves a book for offline reading. OpenITI is one file;
   // hadith collections and tafsirs are made of one file per section/surah.
   @override
@@ -316,6 +389,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     try {
       await _downloadAll(_bookUrls(book));
       await _rememberDownload(book.id);
+      _addToDownloadedSnapshot(book);
       return const Result.success(null);
     } on Object catch (error, stackTrace) {
       return _downloadFailure(
@@ -348,6 +422,21 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     }
   }
 
+  // The saved id list is the synchronous record of finished downloads
+  @override
+  bool isBookDownloadedSnapshot(BookEntity book) {
+    try {
+      return _downloadedDataSource.readIds().contains(book.id);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: isBookDownloadedSnapshot failed for ${book.id}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
+
   // Removes the saved files of one book; the session copies go with them so
   // the next read fetches online again
   @override
@@ -357,6 +446,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
         await _cacheDataSource.deleteText(url);
       }
       await _forgetDownload(book.id);
+      _removeFromDownloadedSnapshot(book.id);
       _parsedBooks.remove(book.id);
       _hadithCache.removeWhere(
         (key, _) => key.startsWith('${book.reference}/'),
@@ -390,6 +480,25 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     if (!ids.contains(id)) return;
     ids.remove(id);
     await _downloadedDataSource.writeIds(ids);
+  }
+
+  // Keeps the synchronous «كتبي» list in step with a finished download
+  void _addToDownloadedSnapshot(BookEntity book) {
+    final current = _downloadedSnapshot;
+    if (current == null) return;
+    _downloadedSnapshot = <BookEntity>[
+      book,
+      ...current.where((item) => item.id != book.id),
+    ];
+  }
+
+  // Keeps the synchronous «كتبي» list in step with a deleted download
+  void _removeFromDownloadedSnapshot(String id) {
+    final current = _downloadedSnapshot;
+    if (current == null) return;
+    _downloadedSnapshot = <BookEntity>[
+      ...current.where((item) => item.id != id),
+    ];
   }
 
   // Source URLs that make up a book
@@ -442,6 +551,21 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     }
   }
 
+  // Reading positions live in local storage and can be read synchronously
+  @override
+  MaktabaReadingPositionEntity? readingPositionSnapshot(String key) {
+    try {
+      return _readingPositionDataSource.read(key);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: readingPositionSnapshot failed for $key',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
+
   // Persists the reading position of one book
   @override
   Future<Result<void>> saveReadingPosition(
@@ -469,12 +593,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     BookEntity book,
   ) async {
     try {
-      final sections = maktabaHadithSections[book.reference] ?? const {};
-      final numbers = sections.keys.toList()..sort();
-      return Result.success(<HadithSectionEntity>[
-        for (final number in numbers)
-          HadithSectionEntity(number: number, title: sections[number] ?? ''),
-      ]);
+      return Result.success(hadithSectionsSnapshot(book)!);
     } on Object catch (error, stackTrace) {
       _logger.error(
         'MaktabaRepository: getHadithSections failed for ${book.id}',
@@ -484,6 +603,26 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
       return const Result.failure(
         CacheFailure(message: AppStrings.maktabaBooksLoadError),
       );
+    }
+  }
+
+  // The section list comes from a bundled constant, so it needs no I/O
+  @override
+  List<HadithSectionEntity>? hadithSectionsSnapshot(BookEntity book) {
+    try {
+      final sections = maktabaHadithSections[book.reference] ?? const {};
+      final numbers = sections.keys.toList()..sort();
+      return <HadithSectionEntity>[
+        for (final number in numbers)
+          HadithSectionEntity(number: number, title: sections[number] ?? ''),
+      ];
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'MaktabaRepository: hadithSectionsSnapshot failed for ${book.id}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
     }
   }
 
@@ -515,6 +654,11 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     }
   }
 
+  // Parsed section already in memory, so a repeated open is instant
+  @override
+  List<PassageEntity>? hadithSectionSnapshot(BookEntity book, int number) =>
+      _hadithCache['${book.reference}/$number'];
+
   // Downloads and parses one tafsir surah
   @override
   Future<Result<Map<int, String>>> getTafsirSurah(
@@ -542,6 +686,11 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     }
   }
 
+  // Parsed tafsir already in memory, so a repeated open is instant
+  @override
+  Map<int, String>? tafsirSurahSnapshot(String slug, int surah) =>
+      _tafsirCache['$slug/$surah'];
+
   // Loads one Quran surah as supporting data for a tafsir
   @override
   Future<Result<List<PassageEntity>>> getQuranSurah(int number) async {
@@ -560,6 +709,14 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
         stackTrace,
       );
     }
+  }
+
+  // Parsed Quran surah already in memory, or null before the text loads
+  @override
+  List<PassageEntity>? quranSurahSnapshot(int number) {
+    final quran = _quranSnapshot;
+    if (quran == null || number < 1 || number > quran.length) return null;
+    return quran[number - 1];
   }
 
   // Reads the saved library settings
@@ -620,10 +777,12 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
     try {
       await _cacheDataSource.clear();
       await _downloadedDataSource.writeIds(<String>[]);
+      _downloadedSnapshot = <BookEntity>[];
       _parsedBooks.clear();
       _tafsirCache.clear();
       _hadithCache.clear();
       _quranFuture = null;
+      _quranSnapshot = null;
       return const Result.success(null);
     } on Object catch (error, stackTrace) {
       _logger.error(
@@ -649,7 +808,9 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
 
   Future<List<List<PassageEntity>>> _loadQuran() async {
     final text = await _loadText(MaktabaConstants.quranUrl, persist: true);
-    return compute(parseMaktabaQuran, text);
+    final parsed = await compute(parseMaktabaQuran, text);
+    _quranSnapshot = parsed;
+    return parsed;
   }
 
   // Reads from the device cache, otherwise downloads the text; only an

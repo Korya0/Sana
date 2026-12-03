@@ -20,14 +20,40 @@ class FakeMaktabaRepository implements MaktabaRepository {
   List<BookEntity> searchResults = <BookEntity>[];
   BookEntity? book;
   ParsedBookEntity? content;
+
+  /// Returned by [bookSnapshot]; null models a cold index.
+  BookEntity? snapshotBook;
+
+  /// Returned by [bookContentSnapshot]; null means the text must still load.
+  ParsedBookEntity? snapshotContent;
   List<HadithSectionEntity> hadithSections = <HadithSectionEntity>[];
   List<PassageEntity> sectionPassages = <PassageEntity>[];
+
+  /// Returned by [hadithSectionsSnapshot]; null means it must still load.
+  List<HadithSectionEntity>? snapshotHadithSections;
+
+  /// Parsed hadith sections returned by [hadithSectionSnapshot].
+  Map<int, List<PassageEntity>> snapshotHadithPassages =
+      <int, List<PassageEntity>>{};
   Map<int, String> tafsir = <int, String>{};
   List<PassageEntity> quran = <PassageEntity>[];
+
+  /// Parsed tafsir surahs returned by [tafsirSurahSnapshot], keyed by
+  /// `slug/surah`.
+  Map<String, Map<int, String>> tafsirSnapshots = <String, Map<int, String>>{};
+
+  /// Parsed Quran surahs returned by [quranSurahSnapshot].
+  Map<int, List<PassageEntity>> quranSnapshots = <int, List<PassageEntity>>{};
   MaktabaSettingsEntity settings = const MaktabaSettingsEntity();
   double cacheSize = 0;
   List<BookEntity> recentBooks = <BookEntity>[];
   List<BookEntity> downloadedBooks = <BookEntity>[];
+
+  /// Returned by [downloadedBooksSnapshot]; null models a cold index.
+  List<BookEntity>? downloadedSnapshot;
+
+  /// When set, [getDownloadedBooks] waits for it instead of returning at once.
+  Completer<Result<List<BookEntity>>>? downloadedCompleter;
   List<String> markedOpenedIds = <String>[];
 
   /// Downloaded book ids, backing `isBookDownloaded` and the delete action.
@@ -85,6 +111,9 @@ class FakeMaktabaRepository implements MaktabaRepository {
   }
 
   @override
+  BookEntity? bookSnapshot(String id) => snapshotBook;
+
+  @override
   Future<Result<List<BookEntity>>> getRecentBooks() async {
     if (recentFails) {
       return const FailureResult(CacheFailure(message: 'recent failed'));
@@ -94,7 +123,10 @@ class FakeMaktabaRepository implements MaktabaRepository {
 
   @override
   Future<Result<List<BookEntity>>> getDownloadedBooks() async =>
-      _ok(downloadedBooks);
+      downloadedCompleter?.future ?? _ok(downloadedBooks);
+
+  @override
+  List<BookEntity>? downloadedBooksSnapshot() => downloadedSnapshot;
 
   @override
   Future<Result<void>> markBookOpened(String id) async {
@@ -113,9 +145,16 @@ class FakeMaktabaRepository implements MaktabaRepository {
   }
 
   @override
+  ParsedBookEntity? bookContentSnapshot(BookEntity book) => snapshotContent;
+
+  @override
   Future<Result<List<HadithSectionEntity>>> getHadithSections(
     BookEntity book,
   ) async => _ok(hadithSections);
+
+  @override
+  List<HadithSectionEntity>? hadithSectionsSnapshot(BookEntity book) =>
+      snapshotHadithSections;
 
   @override
   Future<Result<List<PassageEntity>>> getHadithSection(
@@ -127,6 +166,10 @@ class FakeMaktabaRepository implements MaktabaRepository {
   }
 
   @override
+  List<PassageEntity>? hadithSectionSnapshot(BookEntity book, int number) =>
+      snapshotHadithPassages[number];
+
+  @override
   Future<Result<Map<int, String>>> getTafsirSurah(
     String slug,
     int surah,
@@ -136,11 +179,18 @@ class FakeMaktabaRepository implements MaktabaRepository {
   }
 
   @override
+  Map<int, String>? tafsirSurahSnapshot(String slug, int surah) =>
+      tafsirSnapshots['$slug/$surah'];
+
+  @override
   Future<Result<List<PassageEntity>>> getQuranSurah(int number) async {
     quranCalls++;
     final error = quranFailure ?? failure;
     return error == null ? Success(quran) : FailureResult(error);
   }
+
+  @override
+  List<PassageEntity>? quranSurahSnapshot(int number) => quranSnapshots[number];
 
   @override
   Future<Result<MaktabaSettingsEntity>> getSettings() async => _ok(settings);
@@ -192,6 +242,10 @@ class FakeMaktabaRepository implements MaktabaRepository {
       Success(downloadedIds.contains(book.id));
 
   @override
+  bool isBookDownloadedSnapshot(BookEntity book) =>
+      downloadedIds.contains(book.id);
+
+  @override
   Future<Result<void>> deleteBookDownload(BookEntity book) async {
     if (deleteFails) {
       return const FailureResult(CacheFailure(message: 'delete failed'));
@@ -212,6 +266,10 @@ class FakeMaktabaRepository implements MaktabaRepository {
     }
     return Success(positions[key]);
   }
+
+  @override
+  MaktabaReadingPositionEntity? readingPositionSnapshot(String key) =>
+      positionFails ? null : positions[key];
 
   @override
   Future<Result<void>> saveReadingPosition(

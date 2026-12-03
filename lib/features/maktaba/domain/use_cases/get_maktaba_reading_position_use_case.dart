@@ -11,4 +11,8 @@ class GetMaktabaReadingPositionUseCase {
   // Last reading position of a book, or null when it was never opened
   Future<Result<MaktabaReadingPositionEntity?>> call(String key) =>
       _repository.getReadingPosition(key);
+
+  // Synchronous reading position, for the first frame of a local screen
+  MaktabaReadingPositionEntity? snapshot(String key) =>
+      _repository.readingPositionSnapshot(key);
 }

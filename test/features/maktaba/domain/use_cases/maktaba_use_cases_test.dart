@@ -226,12 +226,18 @@ class _SpyRepository implements MaktabaRepository {
   }
 
   @override
+  BookEntity? bookSnapshot(String id) => null;
+
+  @override
   Future<Result<ParsedBookEntity>> getBookContent(BookEntity book) async {
     lastBook = book;
     return const Success(
       ParsedBookEntity(passages: <PassageEntity>[], sections: []),
     );
   }
+
+  @override
+  ParsedBookEntity? bookContentSnapshot(BookEntity book) => null;
 
   @override
   Future<Result<List<HadithSectionEntity>>> getHadithSections(
@@ -242,6 +248,9 @@ class _SpyRepository implements MaktabaRepository {
   }
 
   @override
+  List<HadithSectionEntity>? hadithSectionsSnapshot(BookEntity book) => null;
+
+  @override
   Future<Result<List<PassageEntity>>> getHadithSection(
     BookEntity book,
     int number,
@@ -249,6 +258,10 @@ class _SpyRepository implements MaktabaRepository {
     lastSection = number;
     return const Success(<PassageEntity>[]);
   }
+
+  @override
+  List<PassageEntity>? hadithSectionSnapshot(BookEntity book, int number) =>
+      null;
 
   @override
   Future<Result<Map<int, String>>> getTafsirSurah(
@@ -261,10 +274,16 @@ class _SpyRepository implements MaktabaRepository {
   }
 
   @override
+  Map<int, String>? tafsirSurahSnapshot(String slug, int surah) => null;
+
+  @override
   Future<Result<List<PassageEntity>>> getQuranSurah(int number) async {
     lastSurah = number;
     return const Success(<PassageEntity>[]);
   }
+
+  @override
+  List<PassageEntity>? quranSurahSnapshot(int number) => null;
 
   @override
   Future<Result<MaktabaSettingsEntity>> getSettings() async =>
@@ -298,6 +317,9 @@ class _SpyRepository implements MaktabaRepository {
   }
 
   @override
+  List<BookEntity>? downloadedBooksSnapshot() => null;
+
+  @override
   Future<Result<void>> markBookOpened(String id) async {
     lastMarkedId = id;
     return const Success(null);
@@ -316,6 +338,9 @@ class _SpyRepository implements MaktabaRepository {
   }
 
   @override
+  bool isBookDownloadedSnapshot(BookEntity book) => false;
+
+  @override
   Future<Result<void>> deleteBookDownload(BookEntity book) async {
     lastBook = book;
     return const Success(null);
@@ -328,6 +353,9 @@ class _SpyRepository implements MaktabaRepository {
     lastId = key;
     return const Success(null);
   }
+
+  @override
+  MaktabaReadingPositionEntity? readingPositionSnapshot(String key) => null;
 
   @override
   Future<Result<void>> saveReadingPosition(

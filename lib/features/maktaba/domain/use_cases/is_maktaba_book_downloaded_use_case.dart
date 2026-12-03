@@ -11,4 +11,7 @@ class IsMaktabaBookDownloadedUseCase {
   // Whether the book text is saved on the device
   Future<Result<bool>> call(BookEntity book) =>
       _repository.isBookDownloaded(book);
+
+  // Synchronous download state from the saved id list
+  bool snapshot(BookEntity book) => _repository.isBookDownloadedSnapshot(book);
 }

@@ -12,4 +12,8 @@ class GetMaktabaBookContentUseCase {
   // Downloads and parses a full book
   Future<Result<ParsedBookEntity>> call(BookEntity book) =>
       _repository.getBookContent(book);
+
+  // Parsed content already in memory, or null when it must still be read
+  ParsedBookEntity? snapshot(BookEntity book) =>
+      _repository.bookContentSnapshot(book);
 }

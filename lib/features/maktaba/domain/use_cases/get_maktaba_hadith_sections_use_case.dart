@@ -12,4 +12,8 @@ class GetMaktabaHadithSectionsUseCase {
   // Lists the sections of a hadith collection
   Future<Result<List<HadithSectionEntity>>> call(BookEntity book) =>
       _repository.getHadithSections(book);
+
+  // Static section list, available without I/O
+  List<HadithSectionEntity>? snapshot(BookEntity book) =>
+      _repository.hadithSectionsSnapshot(book);
 }

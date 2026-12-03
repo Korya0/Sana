@@ -11,4 +11,8 @@ class GetMaktabaQuranSurahUseCase {
   // Loads one Quran surah as supporting data
   Future<Result<List<PassageEntity>>> call(int number) =>
       _repository.getQuranSurah(number);
+
+  // Parsed Quran surah already in memory, or null
+  List<PassageEntity>? snapshot(int number) =>
+      _repository.quranSurahSnapshot(number);
 }

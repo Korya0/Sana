@@ -196,6 +196,21 @@ void main() {
       expect(result, isA<FailureResult<BookEntity>>());
     });
 
+    test('resolves a book synchronously once the index is loaded', () async {
+      final repository = build();
+
+      // Hadith and tafsir books come from static sources, no index needed.
+      expect(repository.bookSnapshot('ara-bukhari')?.kind, BookKind.hadith);
+      expect(repository.bookSnapshot('tafsir-ar-tafsir-muyassar'), isNotNull);
+      // Indexed books wait for the bundled catalog.
+      expect(repository.bookSnapshot('fiqh.one'), isNull);
+
+      await repository.getCategories();
+
+      expect(repository.bookSnapshot('fiqh.one')?.title, 'كتاب الفقه');
+      expect(repository.bookSnapshot('missing'), isNull);
+    });
+
     test('resolves recent books newest first and skips unknown ids', () async {
       recent.ids.addAll(<String>['turath.one', 'missing', 'fiqh.one']);
 
@@ -268,6 +283,42 @@ void main() {
         await repository.clearCache();
         final afterClear = await repository.getDownloadedBooks();
         expect((afterClear as Success<List<BookEntity>>).data, isEmpty);
+      },
+    );
+
+    test(
+      'exposes the resolved downloaded list synchronously for an instant «كتبي»',
+      () async {
+        final repository = build();
+        // Before the index loads there is nothing to resolve yet.
+        expect(repository.downloadedBooksSnapshot(), isNull);
+
+        await repository.getCategories();
+        final first = catalog.books.first;
+        downloaded.ids.add(first.id);
+        expect(
+          repository.downloadedBooksSnapshot()?.map((book) => book.id),
+          <String>[first.id],
+        );
+
+        // A download and a delete both move the synchronous list.
+        final second = catalog.books.last;
+        remote.texts[MaktabaConstants.openitiUrl(second.reference)] =
+            _openitiText;
+        await repository.downloadBook(second);
+        expect(
+          repository.downloadedBooksSnapshot()?.map((book) => book.id),
+          <String>[second.id, first.id],
+        );
+
+        await repository.deleteBookDownload(first);
+        expect(
+          repository.downloadedBooksSnapshot()?.map((book) => book.id),
+          <String>[second.id],
+        );
+
+        await repository.clearCache();
+        expect(repository.downloadedBooksSnapshot(), isEmpty);
       },
     );
 
@@ -390,6 +441,32 @@ void main() {
       expect(position?.offset, 120);
     });
 
+    test('reads the saved position synchronously', () async {
+      final repository = build();
+      expect(repository.readingPositionSnapshot('book.one'), isNull);
+
+      await repository.saveReadingPosition(
+        'book.one',
+        const MaktabaReadingPositionEntity(section: 'باب', offset: 120),
+      );
+
+      expect(repository.readingPositionSnapshot('book.one')?.offset, 120);
+    });
+
+    test('reads the download state synchronously', () async {
+      final repository = build();
+      final book = catalog.books.first;
+      remote.texts[MaktabaConstants.openitiUrl(book.reference)] = _openitiText;
+
+      expect(repository.isBookDownloadedSnapshot(book), isFalse);
+
+      await repository.downloadBook(book);
+      expect(repository.isBookDownloadedSnapshot(book), isTrue);
+
+      await repository.deleteBookDownload(book);
+      expect(repository.isBookDownloadedSnapshot(book), isFalse);
+    });
+
     test('reuses the disk cache across repository instances', () async {
       final book = catalog.books.first;
       final url = MaktabaConstants.openitiUrl(book.reference);
@@ -398,6 +475,31 @@ void main() {
       await build().getBookContent(book);
 
       expect(remote.requested, isEmpty);
+    });
+
+    test('exposes parsed content synchronously after the first read', () async {
+      final repository = build();
+      final book = catalog.books.first;
+      remote.texts[MaktabaConstants.openitiUrl(book.reference)] = _openitiText;
+
+      expect(repository.bookContentSnapshot(book), isNull);
+
+      await repository.getBookContent(book);
+
+      expect(repository.bookContentSnapshot(book)?.passages, isNotEmpty);
+    });
+
+    test('shares one parse between a prefetch and the reader', () async {
+      final repository = build();
+      final book = catalog.books.first;
+      remote.texts[MaktabaConstants.openitiUrl(book.reference)] = _openitiText;
+
+      final first = repository.getBookContent(book);
+      final second = repository.getBookContent(book);
+
+      await Future.wait(<Future<Object>>[first, second]);
+
+      expect(remote.requested, hasLength(1));
     });
 
     test('rejects non-openiti content requests', () async {
@@ -459,6 +561,36 @@ void main() {
       expect(remote.requested, hasLength(1));
     });
 
+    test('exposes the hadith section list without reading the disk', () async {
+      final repository = build();
+      final book = await _hadithBook(repository, 'ara-nawawi');
+
+      final sections = repository.hadithSectionsSnapshot(book);
+
+      expect(sections?.single.number, 1);
+      expect(sections?.single.title, 'Forty Hadith of an-Nawawi');
+      expect(remote.requested, isEmpty);
+    });
+
+    test('exposes a parsed hadith section synchronously', () async {
+      final repository = build();
+      final book = await _hadithBook(repository, 'ara-nawawi');
+      final url = MaktabaConstants.hadithSectionUrl('ara-nawawi', 1);
+      remote.texts[url] = jsonEncode(<String, dynamic>{
+        'hadiths': <dynamic>[
+          <String, dynamic>{'hadithnumber': 1, 'text': 'حديث'},
+        ],
+      });
+
+      expect(repository.hadithSectionSnapshot(book, 1), isNull);
+
+      await repository.getHadithSection(book, 1);
+
+      expect(repository.hadithSectionSnapshot(book, 1), isNotEmpty);
+      // An uncached section stays null instead of guessing.
+      expect(repository.hadithSectionSnapshot(book, 2), isNull);
+    });
+
     test('downloads and caches a tafsir surah', () async {
       final repository = build();
       final url = MaktabaConstants.tafsirUrl('ar-tafsir-muyassar', 1);
@@ -474,6 +606,42 @@ void main() {
       });
       expect((second as Success<Map<int, String>>).data, isNotEmpty);
       expect(remote.requested, hasLength(1));
+    });
+
+    test('exposes a parsed tafsir surah synchronously', () async {
+      final repository = build();
+      final url = MaktabaConstants.tafsirUrl('ar-tafsir-muyassar', 1);
+      remote.texts[url] = jsonEncode(<dynamic>[
+        <String, dynamic>{'ayah': 1, 'text': 'تفسير'},
+      ]);
+
+      expect(repository.tafsirSurahSnapshot('ar-tafsir-muyassar', 1), isNull);
+
+      await repository.getTafsirSurah('ar-tafsir-muyassar', 1);
+
+      expect(repository.tafsirSurahSnapshot('ar-tafsir-muyassar', 1), {
+        1: 'تفسير',
+      });
+      // A different surah is still uncached.
+      expect(repository.tafsirSurahSnapshot('ar-tafsir-muyassar', 2), isNull);
+    });
+
+    test('exposes a parsed Quran surah synchronously', () async {
+      final repository = build();
+      remote.texts[MaktabaConstants.quranUrl] = jsonEncode(<String, dynamic>{
+        'quran': <dynamic>[
+          <String, dynamic>{'chapter': 1, 'verse': 1, 'text': 'بسم الله'},
+          <String, dynamic>{'chapter': 2, 'verse': 1, 'text': 'الم'},
+        ],
+      });
+
+      expect(repository.quranSurahSnapshot(1), isNull);
+
+      await repository.getQuranSurah(1);
+
+      expect(repository.quranSurahSnapshot(1)?.single.text, 'بسم الله');
+      expect(repository.quranSurahSnapshot(2)?.single.text, 'الم');
+      expect(repository.quranSurahSnapshot(115), isNull);
     });
 
     test('loads the Quran once for every surah', () async {
