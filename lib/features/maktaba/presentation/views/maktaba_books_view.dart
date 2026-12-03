@@ -24,7 +24,7 @@ import 'package:sana/features/maktaba/presentation/cubits/maktaba_books/maktaba_
 import 'package:sana/features/maktaba/presentation/utils/maktaba_category_display.dart';
 import 'package:sana/features/maktaba/presentation/utils/maktaba_navigation.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_cover_card.dart';
-import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_loading_view.dart';
+import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_skeletons.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_sort_sheet.dart';
 
 class MaktabaBooksView extends StatelessWidget {
@@ -194,11 +194,8 @@ class _MaktabaBooksContent extends StatelessWidget {
                   ),
                 ),
                 MaktabaBooksInitial() ||
-                MaktabaBooksLoading() => const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: MaktabaLoadingView(
-                    message: AppStrings.maktabaLoadingBooks,
-                  ),
+                MaktabaBooksLoading() => const MaktabaCoverGridSkeleton(
+                  showFilter: true,
                 ),
               },
             );

@@ -25,7 +25,7 @@ import 'package:sana/features/maktaba/presentation/cubits/maktaba_home/maktaba_h
 import 'package:sana/features/maktaba/presentation/utils/maktaba_navigation.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_category_tile.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_cover_card.dart';
-import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_loading_view.dart';
+import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_skeletons.dart';
 
 class MaktabaHomeView extends StatelessWidget {
   const MaktabaHomeView({super.key});
@@ -181,10 +181,7 @@ class _MaktabaHomeContent extends StatelessWidget {
                   ),
                 ),
                 MaktabaHomeInitial() ||
-                MaktabaHomeLoading() => const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: MaktabaLoadingView(message: AppStrings.maktabaLoading),
-                ),
+                MaktabaHomeLoading() => const MaktabaHomeSkeleton(),
               },
             );
           },

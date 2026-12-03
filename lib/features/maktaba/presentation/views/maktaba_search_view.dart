@@ -21,7 +21,7 @@ import 'package:sana/features/maktaba/presentation/cubits/maktaba_search/maktaba
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_search/maktaba_search_state.dart';
 import 'package:sana/features/maktaba/presentation/utils/maktaba_navigation.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_cover_card.dart';
-import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_loading_view.dart';
+import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_skeletons.dart';
 
 class MaktabaSearchView extends StatelessWidget {
   const MaktabaSearchView({super.key});
@@ -165,12 +165,7 @@ class _MaktabaSearchContentState extends State<_MaktabaSearchContent> {
                     fillHeight: fillHeight,
                   ),
                 ),
-                MaktabaSearchLoading() => const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: MaktabaLoadingView(
-                    message: AppStrings.maktabaSearching,
-                  ),
-                ),
+                MaktabaSearchLoading() => const MaktabaCoverGridSkeleton(),
                 MaktabaSearchInitial() => SliverFillRemaining(
                   hasScrollBody: false,
                   child: AppStateView(
