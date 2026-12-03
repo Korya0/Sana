@@ -19,7 +19,6 @@ import 'package:sana/features/maktaba/presentation/cubits/maktaba_my_books/makta
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_my_books/maktaba_my_books_state.dart';
 import 'package:sana/features/maktaba/presentation/utils/maktaba_navigation.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_cover_card.dart';
-import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_loading_view.dart';
 
 /// «كتبي»: every book whose text is saved on the device, in one place.
 class MaktabaMyBooksView extends StatelessWidget {
@@ -132,12 +131,12 @@ class _MaktabaMyBooksContent extends StatelessWidget {
                     fillHeight: fillHeight,
                   ),
                 ),
-                MaktabaMyBooksInitial() ||
-                MaktabaMyBooksLoading() => const SliverFillRemaining(
+                // The list is read from the device: it is already in place when
+                // the books were resolved this session, and otherwise fills in
+                // as soon as the local index is ready, without a loading view.
+                MaktabaMyBooksInitial() => const SliverFillRemaining(
                   hasScrollBody: false,
-                  child: MaktabaLoadingView(
-                    message: AppStrings.maktabaLoadingBooks,
-                  ),
+                  child: SizedBox.shrink(),
                 ),
               },
             );

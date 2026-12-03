@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/failure.dart';
+import 'package:sana/core/error/result.dart';
 import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_downloaded_books_use_case.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_my_books/maktaba_my_books_cubit.dart';
@@ -23,6 +26,20 @@ void main() {
   });
 
   tearDown(() async => sl.reset());
+
+  test('starts loaded when the books were already resolved', () {
+    repository.downloadedSnapshot = <BookEntity>[
+      testMaktabaBook(id: 'b1', title: 'الرحيق'),
+    ];
+
+    final cubit = sl<MaktabaMyBooksCubit>();
+    addTearDown(cubit.close);
+
+    expect(
+      (cubit.state as MaktabaMyBooksLoaded).books.single.id,
+      'b1',
+    );
+  });
 
   test('load emits the downloaded books', () async {
     repository.downloadedBooks = <BookEntity>[
@@ -61,6 +78,28 @@ void main() {
     expect(find.text(AppStrings.maktabaMyBooks), findsOneWidget);
     expect(find.text(AppStrings.maktabaBooksCount(2)), findsOneWidget);
     expect(find.byType(MaktabaCoverCard), findsNWidgets(2));
+  });
+
+  testWidgets('shows the saved list before the refresh completes', (
+    tester,
+  ) async {
+    final books = <BookEntity>[
+      testMaktabaBook(id: 'b1', title: 'الرحيق', author: 'منصور'),
+    ];
+    // The list was resolved earlier this session; the refresh is still pending.
+    repository.downloadedSnapshot = books;
+    final pending = repository.downloadedCompleter =
+        Completer<Result<List<BookEntity>>>();
+    addTearDown(() {
+      if (!pending.isCompleted) {
+        pending.complete(const Success(<BookEntity>[]));
+      }
+    });
+
+    await pumpMaktabaView(tester, const MaktabaMyBooksView());
+
+    expect(find.byType(MaktabaCoverCard), findsOneWidget);
+    expect(find.text(AppStrings.maktabaMyBooksEmpty), findsNothing);
   });
 
   testWidgets('explains the empty state before the first download', (

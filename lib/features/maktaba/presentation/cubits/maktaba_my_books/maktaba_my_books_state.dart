@@ -5,9 +5,9 @@ sealed class MaktabaMyBooksState {
   const MaktabaMyBooksState();
 }
 
-class MaktabaMyBooksInitial extends MaktabaMyBooksState {}
-
-class MaktabaMyBooksLoading extends MaktabaMyBooksState {}
+class MaktabaMyBooksInitial extends MaktabaMyBooksState {
+  const MaktabaMyBooksInitial();
+}
 
 class MaktabaMyBooksLoaded extends MaktabaMyBooksState {
   // Creates state
