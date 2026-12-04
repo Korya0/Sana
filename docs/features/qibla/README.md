@@ -68,7 +68,7 @@ flowchart LR
 - **Phone not level:** Message card shows the same shared `AppStrings.qiblaFlatSurfaceGuidance` text with a "place the phone flat" title (`lib/features/qibla/presentation/widgets/message_card.dart`). Tone color is red.
 - **Offline:** Feature works fully offline; no offline notice or banner shown.
 - **Returning from settings:** Permission is rechecked when the app resumes; if granted, tracking restarts automatically without an extra tap (`lib/features/qibla/presentation/cubits/qibla/qibla_cubit.dart`).
-- **No scrolling on fitting state screens:** The permission, denied, failed and unsupported states no longer scroll when all content fits. `SliverLayoutBuilder` passes `remainingPaintExtent` as `fillHeight` to `AppPermissionState` (which delegates to `AppStateView`); previously the full-screen height double-counted the app bar and produced 56–103px of extra scroll (`docs/ui/05_scroll.md`).
+- **No scrolling on fitting state screens:** The permission, denied, failed and unsupported states no longer scroll when all content fits. `SliverLayoutBuilder` passes `remainingPaintExtent` as `fillHeight` to `AppStateView`; previously the full-screen height double-counted the app bar and produced 56–103px of extra scroll (`docs/ui/05_scroll.md`).
 
 ## Decisions
 
@@ -157,7 +157,7 @@ flowchart LR
 - **Status:** Unconfirmed
 
 ### D-012: Pass the sliver's remaining extent into state views
-- **Decision:** `QiblaView` reads `remainingPaintExtent` with `SliverLayoutBuilder` and forwards it as `fillHeight` to every `AppPermissionState` (`core/widgets/views/app_permission_state.dart`, which replaced the feature-local `QiblaStateContent`); `AppStateView` keeps the full-screen height as its default for other callers.
+- **Decision:** `QiblaView` reads `remainingPaintExtent` with `SliverLayoutBuilder` and forwards it as `fillHeight` to every `AppStateView` (which replaced `AppPermissionState` and the feature-local `QiblaStateContent`); `AppStateView` keeps the full-screen height as its default for other callers.
 - **Reason:** Developer decision on 2026-11-24 — the full-screen `minHeight` double-counted the app bar inside `SliverFillRemaining`, making static screens scrollable and letting the floating app bar scroll away. [Confirmed]
 - **Rejected alternatives:** `LayoutBuilder` inside the sliver (throws `LayoutBuilder does not support returning intrinsic dimensions`), removing `SingleChildScrollView` entirely (long guidance text would overflow).
 - **Date:** 2026-11-24

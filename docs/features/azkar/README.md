@@ -83,7 +83,7 @@ flowchart LR
 - **Volume-button guards:** interception is disabled when the setting is off, when no counter is ready (reader fully completed or no selected tasbeeh), when another route covers the screen, when the app is not resumed, and when a settings sheet is open. The native side also stops intercepting in `onPause`. (`volume_counter_binding.dart`, `MainActivity.kt`)
 - **Volume-button press handling:** one count per physical press; key auto-repeat and key-up are consumed while interception is active, so holding a button does not add or remove multiple counts. Volume down on a zero count does nothing and plays no haptic. (`MainActivity.kt`, `haptic_feedback.dart`)
 - **Limitation:** counter progress is session-only (not persisted).
-- **No scrolling on fitting state screens:** error/empty states in tasbeeh, custom list and zikr list pass `SliverLayoutBuilder.remainingPaintExtent` as `AppErrorView`/`AppEmptyView.fillHeight`; the home-section states pass `fillHeight: 0` because they are content-sized inside a card. Previously the full-screen `minHeight` made these screens scroll by 56–352px (`docs/ui/05_scroll.md`).
+- **No scrolling on fitting state screens:** error/empty states in tasbeeh, custom list and zikr list pass `SliverLayoutBuilder.remainingPaintExtent` as `AppStateView.error`/`AppStateView.empty` `fillHeight`; the home-section states use `AppStateVariant.inline` because they are content-sized inside a card. Previously the full-screen `minHeight` made these screens scroll by 56–352px (`docs/ui/05_scroll.md`).
 - **Loading skeleton:** `ZikrListSkeleton` is a fixed-height placeholder list; at `320x640` with a 47px top inset it can still scroll 34px. Accepted as a transient placeholder that mirrors the scrollable loaded list, not a state-screen defect.
 
 ## Decisions
@@ -124,7 +124,7 @@ flowchart LR
 - **Status:** Unconfirmed
 
 ### D-006: One shared implementation per UI pattern, thin public wrappers
-- **Decision:** Keep `CounterRing`, `AppFormSheet`, `AppStateView`, `AppButton` and `VersionedListStore<T>` as the single implementations. Public names (`ZikrCounter`, `TasbeehCounter`, `ZikrFormBottomSheet`, `TasbeehItemFormBottomSheet`, `AppEmptyView`, `AppErrorView`, `AppPrimaryButton`, `AppSecondaryButton`) stay as wrappers so call sites keep their intent.
+- **Decision:** Keep `CounterRing`, `AppFormSheet`, `AppStateView` (with named constructors `AppStateView.empty`, `AppStateView.error`, `AppStateView.notificationPermission`, etc.), `AppButton` and `VersionedListStore<T>` as the single implementations. Public names (`ZikrCounter`, `TasbeehCounter`, `ZikrFormBottomSheet`, `TasbeehItemFormBottomSheet`, `AppPrimaryButton`, `AppSecondaryButton`) stay as wrappers so call sites keep their intent.
 - **Reason:** Removes duplicated logic without touching call sites, which keeps tests and screen code stable.
 - **Rejected alternatives:** Rewriting every call site to the new names (wider diff, no behavioural gain).
 - **Date:** 2026-11-16
@@ -138,7 +138,7 @@ flowchart LR
 - **Status:** Active
 
 ### D-008: Skeleton loading, scoped success, always-on failure feedback
-- **Decision:** Full-page/list loading is shown only as a skeleton that mirrors the loaded layout pixel-for-pixel; no spinner and no loading toast. Success toasts are limited to one-shot mutations whose result is not otherwise visible (category save/delete/reset, session completion); copy and counter increments never show one. Every failed user-initiated operation shows an error toast, except a failed full-page load (rendered as `AppErrorView` with retry) and a failed counter increment (silently reverted because the count change is visible and per-tap toasts would be noisy).
+- **Decision:** Full-page/list loading is shown only as a skeleton that mirrors the loaded layout pixel-for-pixel (following the custom `ShaderMask` shimmer + `AnimatedSwitcher` state-transition pattern in `docs/ui/02_widgets.md`; existing azkar skeletons remain on `Skeletonizer` until migrated); no spinner and no loading toast. Success toasts are limited to one-shot mutations whose result is not otherwise visible (category save/delete/reset, session completion); copy and counter increments never show one. Every failed user-initiated operation shows an error toast, except a failed full-page load (rendered as `AppStateView.error` with retry) and a failed counter increment (silently reverted because the count change is visible and per-tap toasts would be noisy).
 - **Reason:** A skeleton keeps the screen shape stable while data loads; limiting success messages avoids noise on high-frequency or self-evident actions while keeping failures explainable. [Confirmed]
 - **Rejected alternatives:** `CircularProgressIndicator` for page loads (layout jump), a success toast for every action (noise, and copy already has system confirmation). [Confirmed]
 - **Date:** 2026-11-17
@@ -297,7 +297,7 @@ flowchart LR
 - **Status:** Confirmed
 
 ### D-035: Reminder form sheet — unified UX patterns
-- **Decision:** The azkar reminder form sheet (`azkar_reminder_form_sheet.dart`) uses: (a) `AppTimePicker.show(context, initialTime: _time ?? TimeOfDay.now())` for time selection — never raw `showTimePicker()`; (b) Save button disabled until both a time and at least one weekday are selected; (c) Delete button in the header after Save, red (`font14W700Error`), enabled only when a reminder already exists for the category (`hasExisting`); (d) weekday chips in one `Row` using `Expanded` + `FittedBox` ordered Saturday-first (Islamic week: 6,7,1,2,3,4,5); (e) `AppPermissionState` named constructors for all permission/denied states.
+- **Decision:** The azkar reminder form sheet (`azkar_reminder_form_sheet.dart`) uses: (a) `AppTimePicker.show(context, initialTime: _time ?? TimeOfDay.now())` for time selection — never raw `showTimePicker()`; (b) Save button disabled until both a time and at least one weekday are selected; (c) Delete button in the header after Save, red (`font14W700Error`), enabled only when a reminder already exists for the category (`hasExisting`); (d) weekday chips in one `Row` using `Expanded` + `FittedBox` ordered Saturday-first (Islamic week: 6,7,1,2,3,4,5); (e) `AppStateView` named constructors (`notificationPermission`, `notificationDenied`, `error`) with `AppStateVariant.sheet` for all permission/denied/error states.
 - **Reason:** Consistent tap targets, one-row weekday layout that fits any phone width, and the shared permission widget keep the form aligned with the rest of the app. [Confirmed]
 - **Rejected alternatives:** Wrapping weekdays in a horizontal scroll or a `Wrap`; bottom Save/Cancel buttons; a separate permission screen.
 - **Date:** 2026-11-29

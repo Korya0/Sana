@@ -48,7 +48,7 @@ A sheet is always: centered drag handle → `AppSheetHeader` (close/back + title
 - A list, screen, sheet or dialog has nothing to show (empty).
 - A load or action failed and the user can retry (error).
 - A permission or device setting is needed (permission) or was refused (denied).
-- Not for loading (use `Skeletonizer`) and not for a minor failure (use `AppToast`).
+- Not for loading (use a custom shimmer skeleton per §4) and not for a minor failure (use `AppToast`).
 
 | Parameter | Type | Notes |
 |---|---|---|

@@ -37,7 +37,7 @@ SliverFillRemaining(
 )
 ```
 
-This applies to indirect nesting too: `AppStateView`, `AppEmptyView` and `AppErrorView` all contain a `SingleChildScrollView`. Placing any of them inside `SliverFillRemaining` / `SliverToBoxAdapter` reproduces the Qibla bug.
+This applies to indirect nesting too: `AppStateView` (`AppStateVariant.screen`, including `AppStateView.empty` and `AppStateView.error`) contains a `SingleChildScrollView`. Placing `AppStateVariant.screen` inside `SliverFillRemaining` without passing `fillHeight`, or inside `SliverToBoxAdapter`, reproduces the Qibla bug (use `AppStateVariant.inline` or `.sheet` for compact non-scrolling surfaces).
 
 | Context | Allowed |
 |---|---|
@@ -126,7 +126,7 @@ Also keep a positive test with deliberately tall content that asserts `extentAft
 
 ## 6. Pre-submit checklist
 
-- [ ] No `SingleChildScrollView` reachable from a sliver, including via `AppStateView` / `AppEmptyView` / `AppErrorView`.
+- [ ] No `SingleChildScrollView` reachable from a sliver, including via `AppStateView` (`AppStateVariant.screen`) without `fillHeight`.
 - [ ] Every `minHeight` inside a scrollable derives from incoming constraints; screen height only as unbounded fallback.
 - [ ] `extentAfter == 0` at both phone widths, with and without the 47 px top inset, and at text scaler 1.5.
 - [ ] A positive "long content still scrolls" test exists.
