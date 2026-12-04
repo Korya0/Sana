@@ -109,6 +109,60 @@ void main() {
       expect((cubit.state as AzkarCategoriesError).message, 'تعذّر التحميل');
     });
 
+    test(
+      'emits partial loaded with custom categories when built-ins fail',
+      () async {
+        final cubit = AzkarCategoriesCubit(
+          GetAzkarCategoriesUseCase(
+            _FakeAzkarRepository(categories: const [], failure: true),
+          ),
+          GetCustomCategoriesUseCase(
+            _FakeCustomCategoryRepository(
+              categories: const [
+                CustomCategoryEntity(id: 'custom_1', name: 'قسمي', azkar: []),
+              ],
+            ),
+          ),
+          GetZikrsByCategoryUseCase(
+            _FakeAzkarRepository(categories: const []),
+          ),
+        );
+        await cubit.loadCategories();
+
+        final state = cubit.state as AzkarCategoriesLoaded;
+        expect(state.isPartial, isTrue);
+        expect(state.categories.single.key, 'custom_1');
+      },
+    );
+
+    test(
+      'emits an error when built-ins fail and only override entries exist',
+      () async {
+        final cubit = AzkarCategoriesCubit(
+          GetAzkarCategoriesUseCase(
+            _FakeAzkarRepository(categories: const [], failure: true),
+          ),
+          GetCustomCategoriesUseCase(
+            _FakeCustomCategoryRepository(
+              categories: const [
+                CustomCategoryEntity(
+                  id: 'morning',
+                  name: 'تعديل الصباح',
+                  azkar: [],
+                ),
+              ],
+            ),
+          ),
+          GetZikrsByCategoryUseCase(
+            _FakeAzkarRepository(categories: const []),
+          ),
+        );
+        await cubit.loadCategories();
+
+        expect(cubit.state, isA<AzkarCategoriesError>());
+      },
+    );
+
     test('keeps the built-ins when custom categories fail', () async {
       final cubit = AzkarCategoriesCubit(
         GetAzkarCategoriesUseCase(

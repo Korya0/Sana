@@ -5,9 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/cards/app_section_card.dart';
 import 'package:sana/core/widgets/headers/app_section_header.dart';
+import 'package:sana/core/widgets/views/app_fade_through_switcher.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_state.dart';
@@ -43,53 +45,90 @@ class AzkarSectionWidget extends StatelessWidget {
           ),
         ),
       ),
-      BlocBuilder<AzkarCategoriesCubit, AzkarCategoriesState>(
-        builder: (context, state) => switch (state) {
-          AzkarCategoriesLoaded(:final categories) => AzkarCategoriesGrid(
-            categories: categories,
-          ),
-          AzkarCategoriesEmpty() => SliverPadding(
-            padding: AppSize.shp,
-            sliver: SliverToBoxAdapter(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AppSize.contentMaxWidth,
+      SliverPadding(
+        padding: AppSize.shp,
+        sliver: SliverToBoxAdapter(
+          child: BlocBuilder<AzkarCategoriesCubit, AzkarCategoriesState>(
+            builder: (context, state) => AppFadeThroughSwitcher(
+              child: switch (state) {
+                AzkarCategoriesLoaded(:final categories, :final isPartial) =>
+                  KeyedSubtree(
+                    key: const ValueKey('grid'),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isPartial) ...[
+                          AppStateStrip(
+                            message: AppStrings.azkarLoadError,
+                            onRetry: () => unawaited(
+                              context
+                                  .read<AzkarCategoriesCubit>()
+                                  .loadCategories(),
+                            ),
+                          ),
+                          AppGap.h(AppSize.p8),
+                        ],
+                        AzkarCategoriesGrid(categories: categories),
+                      ],
+                    ),
                   ),
-                  child: AppSectionCard(
-                    child: AppStateView(
-                      variant: AppStateVariant.inline,
-                      icon: AppIcons.adhkar,
-                      title: AppStrings.azkarCategoriesEmpty,
-                      buttonLabel: AppStrings.addCustomAzkar,
-                      onPressed: () => unawaited(_create(context)),
+                AzkarCategoriesEmpty() => KeyedSubtree(
+                  key: const ValueKey('empty'),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: AppSize.contentMaxWidth,
+                      ),
+                      child: AppSectionCard(
+                        // The inline variant carries its own 16 padding.
+                        padding: EdgeInsets.zero,
+                        child: AppStateView(
+                          icon: AppIcons.adhkar,
+                          title: AppStrings.azkarCategoriesEmptyTitle,
+                          message: AppStrings.azkarCategoriesEmptyMessage,
+                          buttonLabel: AppStrings.addCustomAzkar,
+                          onPressed: () => unawaited(_create(context)),
+                          variant: AppStateVariant.inline,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          ),
-          AzkarCategoriesError() => SliverPadding(
-            padding: AppSize.shp,
-            sliver: SliverToBoxAdapter(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AppSize.contentMaxWidth,
-                  ),
-                  child: AppStateStrip(
-                    message: AppStrings.azkarLoadError,
-                    onRetry: () => unawaited(
-                      context.read<AzkarCategoriesCubit>().loadCategories(),
+                AzkarCategoriesError() => KeyedSubtree(
+                  key: const ValueKey('error'),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: AppSize.contentMaxWidth,
+                      ),
+                      child: AppSectionCard(
+                        padding: EdgeInsets.zero,
+                        child: AppStateView(
+                          icon: AppIcons.error,
+                          title: AppStrings.azkarLoadError,
+                          buttonLabel: AppStrings.tryAgain,
+                          onPressed: () => unawaited(
+                            context
+                                .read<AzkarCategoriesCubit>()
+                                .loadCategories(),
+                          ),
+                          secondaryButtonLabel: AppStrings.addCustomAzkar,
+                          onSecondaryPressed: () => unawaited(_create(context)),
+                          variant: AppStateVariant.inline,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+                AzkarCategoriesInitial() ||
+                AzkarCategoriesLoading() => const KeyedSubtree(
+                  key: ValueKey('skeleton'),
+                  child: AzkarCategoriesSkeleton(),
+                ),
+              },
             ),
           ),
-          AzkarCategoriesInitial() ||
-          AzkarCategoriesLoading() => const AzkarCategoriesSkeleton(),
-        },
+        ),
       ),
     ],
   );

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/widgets/cards/app_inset_card.dart';
 
 class AppSectionCard extends StatelessWidget {
   const AppSectionCard({
@@ -15,17 +15,10 @@ class AppSectionCard extends StatelessWidget {
   final Color? backgroundColor;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => AppInsetCard(
     width: double.infinity,
     padding: padding ?? EdgeInsets.all(AppSize.p16),
-    decoration: BoxDecoration(
-      color: backgroundColor ?? context.color.secondaryScaffoldBackgroundColor,
-      borderRadius: BorderRadius.circular(AppSize.r24),
-      border: Border.all(
-        color: context.color.dividerColor,
-        width: AppSize.borderWidth,
-      ),
-    ),
+    backgroundColor: backgroundColor,
     child: child,
   );
 }

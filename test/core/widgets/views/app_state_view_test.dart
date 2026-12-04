@@ -6,6 +6,7 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/buttons/app_button.dart';
+import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 
@@ -89,9 +90,9 @@ void main() {
       final icon = tester.widget<Icon>(find.byIcon(AppIcons.error));
       final expectedSize =
           (variant == AppStateVariant.screen ||
-                  variant == AppStateVariant.sheet)
-              ? AppSize.icon48
-              : AppSize.icon32;
+              variant == AppStateVariant.sheet)
+          ? AppSize.icon48
+          : AppSize.icon32;
       expect(icon.size, expectedSize);
       expect(icon.color, context.color.iconBrand);
       expect(find.text('1'), findsOneWidget);
@@ -327,4 +328,40 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(retried, isTrue);
   });
+
+  testWidgets(
+    'inline variant renders primary and secondary actions side by side',
+    (tester) async {
+      var primaryTapped = false;
+      var secondaryTapped = false;
+
+      await tester.pumpWidget(
+        _wrap(
+          Scaffold(
+            body: AppStateView(
+              icon: AppIcons.error,
+              title: AppStrings.azkarLoadError,
+              buttonLabel: AppStrings.tryAgain,
+              onPressed: () => primaryTapped = true,
+              secondaryButtonLabel: AppStrings.addCustomAzkar,
+              onSecondaryPressed: () => secondaryTapped = true,
+              variant: AppStateVariant.inline,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppButton), findsOneWidget);
+      expect(find.byType(AppTextButton), findsOneWidget);
+
+      await tester.tap(find.text(AppStrings.tryAgain));
+      await tester.pumpAndSettle();
+      expect(primaryTapped, isTrue);
+
+      await tester.tap(find.text(AppStrings.addCustomAzkar));
+      await tester.pumpAndSettle();
+      expect(secondaryTapped, isTrue);
+    },
+  );
 }

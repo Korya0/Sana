@@ -21,8 +21,12 @@ class AppConstants {
   static const double minTapTarget = 48;
 
   // Azkar
-  static const double azkarCategoryTileAspectRatio = 0.88;
-  static const int azkarCategorySkeletonCount = 16;
+  static const int azkarCategorySkeletonCount = 24;
+  static const int azkarCategoriesColumnCount = 3;
+  static const double azkarCategoryLabelLineHeight = 1.3;
+  static const double azkarSkeletonBarWidthPrimary = 0.72;
+  static const double azkarSkeletonBarWidthSecondary = 0.5;
+  static const double fadeThroughHalfInterval = 0.5;
   static const int azkarListSkeletonCount = 2;
   static const int skeletonZikrRepetitions = 3;
   static const double compactNumberScaleThreshold = 1.3;

@@ -7,7 +7,10 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_button.dart';
+import 'package:sana/core/widgets/buttons/app_text_button.dart';
+import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
+import 'package:sana/core/widgets/views/app_fade_through_switcher.dart';
 
 // Where the state is shown
 enum AppStateVariant { screen, sheet, dialog, inline }
@@ -32,11 +35,17 @@ class AppStateView extends StatelessWidget {
     this.steps = const [],
     this.buttonLabel,
     this.onPressed,
+    this.secondaryButtonLabel,
+    this.onSecondaryPressed,
     this.variant = AppStateVariant.screen,
     this.fillHeight,
   }) : assert(
          (buttonLabel == null) == (onPressed == null),
          'buttonLabel and onPressed go together',
+       ),
+       assert(
+         (secondaryButtonLabel == null) == (onSecondaryPressed == null),
+         'secondaryButtonLabel and onSecondaryPressed go together',
        );
 
   // Empty state
@@ -49,7 +58,9 @@ class AppStateView extends StatelessWidget {
   }) : icon = AppIcons.empty,
        steps = const [],
        buttonLabel = null,
-       onPressed = null;
+       onPressed = null,
+       secondaryButtonLabel = null,
+       onSecondaryPressed = null;
 
   // Error state
   const AppStateView.error({
@@ -62,7 +73,9 @@ class AppStateView extends StatelessWidget {
        title = AppStrings.errorWidgetTitle,
        steps = const [],
        buttonLabel = onRetry == null ? null : AppStrings.tryAgain,
-       onPressed = onRetry;
+       onPressed = onRetry,
+       secondaryButtonLabel = null,
+       onSecondaryPressed = null;
 
   // Notification permission rationale
   factory AppStateView.notificationPermission({
@@ -182,6 +195,8 @@ class AppStateView extends StatelessWidget {
   final List<String> steps;
   final String? buttonLabel;
   final VoidCallback? onPressed;
+  final String? secondaryButtonLabel;
+  final VoidCallback? onSecondaryPressed;
   final AppStateVariant variant;
 
   /// Height floor for [AppStateVariant.screen]. Sliver callers pass the
@@ -192,13 +207,18 @@ class AppStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = _AnimatedState(
-      key: ValueKey('$icon|$title|$message|${steps.length}|$buttonLabel'),
+      key: ValueKey(
+        '$icon|$title|$message|${steps.length}|'
+        '$buttonLabel|$secondaryButtonLabel',
+      ),
       icon: icon,
       title: title,
       message: message,
       steps: steps,
       buttonLabel: buttonLabel,
       onPressed: onPressed,
+      secondaryButtonLabel: secondaryButtonLabel,
+      onSecondaryPressed: onSecondaryPressed,
       variant: variant,
       fillHeight: fillHeight,
     );
@@ -208,17 +228,8 @@ class AppStateView extends StatelessWidget {
       return content;
     }
 
-    // Cross-fade when the state changes
-    return AnimatedSwitcher(
-      duration: context.reduceMotion
-          ? Duration.zero
-          : AppConstants.animationFast200ms,
-      layoutBuilder: (current, previous) => Stack(
-        fit: StackFit.passthrough,
-        children: [...previous, ?current],
-      ),
-      child: content,
-    );
+    // Sequential fade-through when the state changes
+    return AppFadeThroughSwitcher(child: content);
   }
 }
 
@@ -230,6 +241,8 @@ class _AnimatedState extends StatefulWidget {
     required this.steps,
     required this.buttonLabel,
     required this.onPressed,
+    required this.secondaryButtonLabel,
+    required this.onSecondaryPressed,
     required this.variant,
     required this.fillHeight,
     super.key,
@@ -241,6 +254,8 @@ class _AnimatedState extends StatefulWidget {
   final List<String> steps;
   final String? buttonLabel;
   final VoidCallback? onPressed;
+  final String? secondaryButtonLabel;
+  final VoidCallback? onSecondaryPressed;
   final AppStateVariant variant;
   final double? fillHeight;
 
@@ -473,11 +488,25 @@ class _AnimatedStateState extends State<_AnimatedState>
           else
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: IntrinsicWidth(
-                child: AppButton(
-                  label: widget.buttonLabel!,
-                  onPressed: widget.onPressed,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IntrinsicWidth(
+                    child: AppButton(
+                      label: widget.buttonLabel!,
+                      onPressed: widget.onPressed,
+                    ),
+                  ),
+                  if (widget.secondaryButtonLabel != null) ...[
+                    AppGap.w(AppSize.p12),
+                    IntrinsicWidth(
+                      child: AppTextButton(
+                        label: widget.secondaryButtonLabel!,
+                        onPressed: widget.onSecondaryPressed,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
         ],
@@ -665,18 +694,10 @@ class AppStateStrip extends StatelessWidget {
   Widget build(BuildContext context) => AppPressable(
     onPressed: onRetry,
     semanticLabel: message,
-    child: Container(
+    child: AppInsetCard(
       width: double.infinity,
       height: AppSize.h44,
       padding: EdgeInsets.symmetric(horizontal: AppSize.p12),
-      decoration: BoxDecoration(
-        color: context.color.secondaryScaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(AppSize.r12),
-        border: Border.all(
-          color: context.color.dividerColor,
-          width: AppSize.borderWidth,
-        ),
-      ),
       child: Row(
         children: [
           Icon(

@@ -2,35 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/widgets/toolbars/app_action_toolbar.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
-import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_category_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_grid.dart';
 
 void main() {
   group('AzkarCategoriesGrid', () {
-    testWidgets('shows category tiles without entrance animation', (
+    testWidgets('renders toolbar container, dividers, and category labels', (
       tester,
     ) async {
       await _pump(tester);
 
-      expect(find.byType(AzkarCategoryCard), findsNWidgets(3));
-      expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
-      expect(find.byType(AnimatedSwitcher), findsNothing);
+      expect(find.byType(AppActionToolbarContainer), findsOneWidget);
+      expect(find.byType(AppActionToolbarDivider), findsNWidgets(2));
+      expect(find.text('الصباح'), findsOneWidget);
+      expect(find.text('المساء'), findsOneWidget);
+      expect(find.text('مخصصة'), findsOneWidget);
     });
 
-    testWidgets('fits the tile content at 360 and 320 widths', (tester) async {
+    testWidgets('fits the cell content at 360 and 320 widths', (tester) async {
       for (final width in [360.0, 320.0]) {
         await _pump(tester, width: width);
-        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 250));
 
         expect(tester.takeException(), isNull);
-        final tileHeight = tester
-            .getSize(
-              find.byType(AzkarCategoryCard).first,
-            )
+        final gridHeight = tester
+            .getSize(find.byType(AzkarCategoriesGrid))
             .height;
-        final contentHeight = AppSize.h52 + AppSize.p8 + AppSize.f12 * 1.2;
-        expect(tileHeight, greaterThanOrEqualTo(contentHeight));
+        expect(gridHeight, greaterThan(0));
       }
     });
 
@@ -53,9 +52,8 @@ void main() {
       );
       await tester.pump();
 
-      // A moving label draws two copies of its text.
-      expect(find.text('جديد الصباح'), findsWidgets);
-      expect(find.text('جديد المساء'), findsWidgets);
+      expect(find.text('جديد الصباح'), findsOneWidget);
+      expect(find.text('جديد المساء'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -100,13 +98,11 @@ Future<void> _pump(
         );
       },
       home: Scaffold(
-        body: CustomScrollView(
-          slivers: [
-            AzkarCategoriesGrid(
-              key: const ValueKey('grid'),
-              categories: categories,
-            ),
-          ],
+        body: SingleChildScrollView(
+          child: AzkarCategoriesGrid(
+            key: const ValueKey('grid'),
+            categories: categories,
+          ),
         ),
       ),
     ),

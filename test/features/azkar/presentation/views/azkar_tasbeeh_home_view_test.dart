@@ -31,7 +31,7 @@ import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categor
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/azkar/presentation/views/azkar_tasbeeh_home_view.dart';
-import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_category_card.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_grid.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_home_options_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_home_card.dart';
 
@@ -51,10 +51,9 @@ void main() {
     expect(find.text(AppStrings.azkarHeader), findsOneWidget);
     // Tab roots never show a back arrow.
     expect(find.byIcon(AppIcons.back), findsNothing);
-    expect(find.byType(AzkarCategoryCard), findsNWidgets(2));
-    // A moving label draws two copies of its text.
-    expect(find.text('الصباح'), findsWidgets);
-    expect(find.text('المساء'), findsWidgets);
+    expect(find.byType(AzkarCategoriesGrid), findsOneWidget);
+    expect(find.text('الصباح'), findsOneWidget);
+    expect(find.text('المساء'), findsOneWidget);
   });
 
   testWidgets('opens the options sheet from the section header', (

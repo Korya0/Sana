@@ -53,7 +53,9 @@ class AppStrings {
   static const String azkarSaveError = 'تعذّر حفظ الأذكار';
   static const String azkarDeleteError = 'تعذّر حذف الأذكار';
   static const String azkarEmpty = 'لا توجد أذكار في هذا القسم';
-  static const String azkarCategoriesEmpty = 'لا توجد أقسام';
+  static const String azkarCategoriesEmptyTitle = 'أضف أول ذكر';
+  static const String azkarCategoriesEmptyMessage =
+      'أنشئ قسمك الأول وابدأ العدّ';
   static const String azkarExitDialogTitle = 'تنبيه';
   static const String azkarExitDialogMessage =
       'هل تريد الخروج؟ ستفقد تقدمك الحالي في الأذكار';
@@ -288,8 +290,7 @@ class AppStrings {
   static const String qiblaUnsupportedMessage =
       'جهازك لا يدعم حساس البوصلة، لذا لا يمكن استخدام هذه الميزة.';
   static const String qiblaFacing = 'أنت تواجه القبلة';
-  static const String qiblaHoldInDirection =
-      'ثبّت هاتفك في هذا الاتجاه بهدوء.';
+  static const String qiblaHoldInDirection = 'ثبّت هاتفك في هذا الاتجاه بهدوء.';
   static const String qiblaTurnRight = 'استدر نحو اليمين';
   static const String qiblaTurnLeft = 'استدر نحو اليسار';
   static const String qiblaTurnGuidance = 'واصل الدوران ببطء حتى تواجه القبلة.';

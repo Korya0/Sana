@@ -9,22 +9,28 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_routes.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
-import 'package:sana/core/widgets/slivers/app_sliver_grid.dart';
+import 'package:sana/core/widgets/toolbars/app_action_toolbar.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 import 'package:sana/features/azkar/domain/enums/azkar_category_type.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
+import 'package:sana/features/azkar/presentation/extensions/azkar_category_type_icon.dart';
 import 'package:sana/features/azkar/presentation/utils/azkar_destructive_action.dart';
 import 'package:sana/features/azkar/presentation/utils/azkar_settings_flow.dart';
 import 'package:sana/features/azkar/presentation/utils/open_custom_azkar_form.dart';
-import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_category_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_sheet.dart';
 
+/// Azkar categories as a three-up grid inside [AppActionToolbarContainer].
 class AzkarCategoriesGrid extends StatelessWidget {
   const AzkarCategoriesGrid({
     required this.categories,
@@ -33,46 +39,106 @@ class AzkarCategoriesGrid extends StatelessWidget {
 
   final List<AzkarCategoryEntity> categories;
 
-  @override
-  Widget build(BuildContext context) => AppSliverGrid.extent(
-    maxCrossAxisExtent: AppSize.categoryTileMaxExtent,
-    mainAxisExtent: AppSize.azkarCategoryTileHeight,
-    mainAxisSpacing: AppSize.p8,
-    crossAxisSpacing: AppSize.p4,
-    childAspectRatio: AppConstants.azkarCategoryTileAspectRatio,
-    itemCount: categories.length,
-    padding: AppSize.shp,
+  static double get _labelBoxHeight =>
+      AppSize.f12 *
+      AppConstants.azkarCategoryLabelLineHeight *
+      AppConstants.maxTwoLines;
 
-    itemBuilder: (context, index) {
-      final category = categories[index];
-      return Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: AppSize.categoryTileMaxExtent,
-          ),
-          child: AzkarCategoryCard(
-            type: category.isCustom
-                ? null
-                : AzkarCategoryType.fromKey(category.key),
-            title: category.cardTitle,
-            onTap: () async {
-              await context.pushNamed(
-                AppRoutes.zikrListView,
-                pathParameters: {AppRoutes.categoryParam: category.key},
-                extra: category.title,
-              );
-              if (context.mounted) {
-                unawaited(
-                  context.read<AzkarCategoriesCubit>().loadCategories(),
-                );
-              }
-            },
-            onLongPress: () => unawaited(_openActions(context, category)),
-          ),
+  static double get _cellHeight =>
+      AppSize.p6 * AppConstants.boxBorderSides +
+      AppSize.icon24 +
+      AppSize.p4 +
+      _labelBoxHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    if (categories.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(
+        begin: AppConstants.progressStart,
+        end: AppConstants.progressComplete,
+      ),
+      duration: context.reduceMotion
+          ? Duration.zero
+          : AppConstants.animationFast200ms,
+      curve: Curves.easeOut,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: child,
+      ),
+      child: AppActionToolbarContainer(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: _rows(context),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _rows(BuildContext context) {
+    final rows = <Widget>[];
+    const columnCount = AppConstants.azkarCategoriesColumnCount;
+    for (var start = 0; start < categories.length; start += columnCount) {
+      final rowCategories = categories
+          .skip(start)
+          .take(columnCount)
+          .toList(growable: false);
+      final cells = <Widget>[];
+      for (var index = 0; index < columnCount; index++) {
+        if (index > 0) {
+          cells.add(
+            index < rowCategories.length
+                ? const AppActionToolbarDivider(direction: Axis.horizontal)
+                : SizedBox(
+                    width:
+                        AppSize.dividerThickness +
+                        AppSize.p4 * AppConstants.boxBorderSides,
+                  ),
+          );
+        }
+        if (index < rowCategories.length) {
+          final category = rowCategories[index];
+          cells.add(
+            Expanded(
+              child: _AzkarCategoryCell(
+                category: category,
+                onTap: () => unawaited(_openCategory(context, category)),
+                onLongPress: () => unawaited(_openActions(context, category)),
+              ),
+            ),
+          );
+        } else {
+          cells.add(const Expanded(child: SizedBox.shrink()));
+        }
+      }
+      if (start > 0) {
+        rows.add(const AppActionToolbarDivider(direction: Axis.vertical));
+      }
+      rows.add(
+        SizedBox(
+          height: _cellHeight,
+          child: Row(children: cells),
         ),
       );
-    },
-  );
+    }
+    return rows;
+  }
+
+  Future<void> _openCategory(
+    BuildContext context,
+    AzkarCategoryEntity category,
+  ) async {
+    await context.pushNamed(
+      AppRoutes.zikrListView,
+      pathParameters: {AppRoutes.categoryParam: category.key},
+      extra: category.title,
+    );
+    if (context.mounted) {
+      unawaited(context.read<AzkarCategoriesCubit>().loadCategories());
+    }
+  }
 
   Future<void> _openActions(
     BuildContext context,
@@ -201,4 +267,60 @@ class AzkarCategoriesGrid extends StatelessWidget {
       unawaited(context.read<AzkarCategoriesCubit>().loadCategories());
     }
   }
+}
+
+/// One category: icon over a two-line label, top aligned so every icon and
+/// every first label line sit at the same height across the grid.
+class _AzkarCategoryCell extends StatelessWidget {
+  const _AzkarCategoryCell({
+    required this.category,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  final AzkarCategoryEntity category;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  @override
+  Widget build(BuildContext context) => AppPressable(
+    onPressed: onTap,
+    onLongPress: onLongPress,
+    semanticLabel: category.title,
+    excludeChildSemantics: true,
+    child: Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSize.p4,
+        vertical: AppSize.p6,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: AppSize.icon24,
+            child: Icon(
+              _icon,
+              size: AppSize.icon24,
+              color: context.color.iconPrimary,
+            ),
+          ),
+          AppGap.h(AppSize.p4),
+          SizedBox(
+            height: AzkarCategoriesGrid._labelBoxHeight,
+            child: Text(
+              category.cardTitle,
+              maxLines: AppConstants.maxTwoLines,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.font12W700PrimaryCategory(context),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  IconData get _icon => category.isCustom
+      ? AppIcons.adhkar
+      : AzkarCategoryType.fromKey(category.key)?.icon ?? AppIcons.adhkar;
 }

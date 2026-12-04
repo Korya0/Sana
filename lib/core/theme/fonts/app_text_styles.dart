@@ -65,6 +65,14 @@ class AppTextStyles {
     color: context.color.textPrimary,
   );
 
+  static TextStyle font12W700PrimaryCategory(BuildContext context) =>
+      _app.copyWith(
+        fontSize: AppSize.f12,
+        height: AppConstants.azkarCategoryLabelLineHeight,
+        fontWeight: CairoFontWeight.w700.weight,
+        color: context.color.textPrimary,
+      );
+
   static TextStyle font13W700Primary(BuildContext context) => _app.copyWith(
     fontSize: AppSize.f13,
     fontWeight: CairoFontWeight.w700.weight,
@@ -171,17 +179,19 @@ class AppTextStyles {
     color: context.color.textBrand,
   );
 
-  static TextStyle font16W700BrandSecondary(BuildContext context) => _app.copyWith(
-    fontSize: AppSize.f16,
-    fontWeight: CairoFontWeight.w700.weight,
-    color: context.color.textBrandSecondary,
-  );
+  static TextStyle font16W700BrandSecondary(BuildContext context) =>
+      _app.copyWith(
+        fontSize: AppSize.f16,
+        fontWeight: CairoFontWeight.w700.weight,
+        color: context.color.textBrandSecondary,
+      );
 
-  static TextStyle font20W700BrandSecondary(BuildContext context) => _app.copyWith(
-    fontSize: AppSize.f20,
-    fontWeight: CairoFontWeight.w700.weight,
-    color: context.color.textBrandSecondary,
-  );
+  static TextStyle font20W700BrandSecondary(BuildContext context) =>
+      _app.copyWith(
+        fontSize: AppSize.f20,
+        fontWeight: CairoFontWeight.w700.weight,
+        color: context.color.textBrandSecondary,
+      );
 
   static TextStyle font20W700Primary(BuildContext context) => _app.copyWith(
     fontSize: AppSize.f20,

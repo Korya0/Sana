@@ -23,6 +23,12 @@ void main() {
       expect(state, isA<AzkarCategoriesState>());
       expect(state.categories, same(categories));
       expect(state.categories.single.key, 'morning');
+      expect(state.isPartial, isFalse);
+    });
+
+    test('AzkarCategoriesLoaded stores isPartial when set', () {
+      const state = AzkarCategoriesLoaded([], isPartial: true);
+      expect(state.isPartial, isTrue);
     });
 
     test('AzkarCategoriesLoaded can hold an empty list', () {

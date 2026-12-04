@@ -32,8 +32,8 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
+import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_grid.dart';
-import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_category_card.dart';
 import 'package:toastification/toastification.dart';
 
 import 'azkar_widget_test_harness.dart';
@@ -54,30 +54,47 @@ void main() {
     });
 
     tearDown(() async => sl.reset());
-    testWidgets('tapping a category pushes the zikr list and reloads categories', (
-      tester,
-    ) async {
-      final h = await _pumpGrid(tester);
+    testWidgets(
+      'tapping a category pushes the zikr list and reloads categories',
+      (
+        tester,
+      ) async {
+        final h = await _pumpGrid(tester);
 
-      await tester.tap(find.byType(AzkarCategoryCard).at(0));
-      await tester.pumpAndSettle();
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byType(AzkarCategoriesGrid),
+                matching: find.byType(AppPressable),
+              )
+              .at(0),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('zikr-list:morning'), findsOneWidget);
-      expect(h.pushedKey, 'morning');
-      expect(h.pushedExtra, 'أذكار الصباح');
-      // The reload happens once the pushed route returns.
-      expect(h.categoriesCubit.loadCount, 0);
+        expect(find.text('zikr-list:morning'), findsOneWidget);
+        expect(h.pushedKey, 'morning');
+        expect(h.pushedExtra, 'أذكار الصباح');
+        // The reload happens once the pushed route returns.
+        expect(h.categoriesCubit.loadCount, 0);
 
-      await tester.tap(find.text('back-from-zikr'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('back-from-zikr'));
+        await tester.pumpAndSettle();
 
-      expect(h.categoriesCubit.loadCount, 1);
-    });
+        expect(h.categoriesCubit.loadCount, 1);
+      },
+    );
 
     testWidgets('dismissing the actions sheet does nothing', (tester) async {
       final h = await _pumpGrid(tester);
 
-      await tester.longPress(find.byType(AzkarCategoryCard).at(1));
+      await tester.longPress(
+        find
+            .descendant(
+              of: find.byType(AzkarCategoriesGrid),
+              matching: find.byType(AppPressable),
+            )
+            .at(1),
+      );
       await tester.pumpAndSettle();
       expect(find.text(AppStrings.azkarOptions), findsOneWidget);
 
@@ -88,42 +105,61 @@ void main() {
       expect(h.categoriesCubit.loadCount, 0);
     });
 
-    testWidgets('edit loads the category azkar, opens the form and reloads on save', (
+    testWidgets(
+      'edit loads the category azkar, opens the form and reloads on save',
+      (
+        tester,
+      ) async {
+        final h = await _pumpGrid(
+          tester,
+          editAzkarResult: const Result.success([
+            ZikrEntity(id: 7, text: 'سبحان الله', count: 33),
+          ]),
+          formResult: const CustomCategoryEntity(
+            id: 'morning',
+            name: 'أذكار الصباح',
+            azkar: [],
+          ),
+        );
+
+        await tester.longPress(
+          find
+              .descendant(
+                of: find.byType(AzkarCategoriesGrid),
+                matching: find.byType(AppPressable),
+              )
+              .at(0),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(AppStrings.editZikr));
+        await tester.pumpAndSettle();
+
+        expect(find.text('form-page'), findsOneWidget);
+        expect(h.azkarRepo.zikrsCalls, 1);
+        expect(h.formInitial?.id, 'morning');
+        expect(h.formInitial?.name, 'أذكار الصباح');
+        expect(h.formInitial?.azkar.single.text, 'سبحان الله');
+
+        await tester.tap(find.text('return-from-form'));
+        await tester.pumpAndSettle();
+
+        expect(h.categoriesCubit.loadCount, 1);
+      },
+    );
+
+    testWidgets('edit does not reload when the form is cancelled', (
       tester,
     ) async {
-      final h = await _pumpGrid(
-        tester,
-        editAzkarResult: const Result.success([
-          ZikrEntity(id: 7, text: 'سبحان الله', count: 33),
-        ]),
-        formResult: const CustomCategoryEntity(
-          id: 'morning',
-          name: 'أذكار الصباح',
-          azkar: [],
-        ),
-      );
-
-      await tester.longPress(find.byType(AzkarCategoryCard).at(0));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(AppStrings.editZikr));
-      await tester.pumpAndSettle();
-
-      expect(find.text('form-page'), findsOneWidget);
-      expect(h.azkarRepo.zikrsCalls, 1);
-      expect(h.formInitial?.id, 'morning');
-      expect(h.formInitial?.name, 'أذكار الصباح');
-      expect(h.formInitial?.azkar.single.text, 'سبحان الله');
-
-      await tester.tap(find.text('return-from-form'));
-      await tester.pumpAndSettle();
-
-      expect(h.categoriesCubit.loadCount, 1);
-    });
-
-    testWidgets('edit does not reload when the form is cancelled', (tester) async {
       final h = await _pumpGrid(tester, formResult: null);
 
-      await tester.longPress(find.byType(AzkarCategoryCard).at(0));
+      await tester.longPress(
+        find
+            .descendant(
+              of: find.byType(AzkarCategoriesGrid),
+              matching: find.byType(AppPressable),
+            )
+            .at(0),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.editZikr));
       await tester.pumpAndSettle();
@@ -143,7 +179,14 @@ void main() {
         ),
       );
 
-      await tester.longPress(find.byType(AzkarCategoryCard).at(0));
+      await tester.longPress(
+        find
+            .descendant(
+              of: find.byType(AzkarCategoriesGrid),
+              matching: find.byType(AppPressable),
+            )
+            .at(0),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.editZikr));
       await tester.pumpAndSettle();
@@ -159,7 +202,14 @@ void main() {
     ) async {
       final h = await _pumpGrid(tester);
 
-      await tester.longPress(find.byType(AzkarCategoryCard).at(2));
+      await tester.longPress(
+        find
+            .descendant(
+              of: find.byType(AzkarCategoriesGrid),
+              matching: find.byType(AppPressable),
+            )
+            .at(2),
+      );
       await tester.pumpAndSettle();
       expect(find.text(AppStrings.restoreOriginal), findsOneWidget);
       expect(find.text(AppStrings.deleteZikr), findsNothing);
@@ -182,14 +232,24 @@ void main() {
     ) async {
       final h = await _pumpGrid(tester);
 
-      await tester.longPress(find.byType(AzkarCategoryCard).at(1));
+      await tester.longPress(
+        find
+            .descendant(
+              of: find.byType(AzkarCategoriesGrid),
+              matching: find.byType(AppPressable),
+            )
+            .at(1),
+      );
       await tester.pumpAndSettle();
       expect(find.text(AppStrings.deleteZikr), findsOneWidget);
       expect(find.text(AppStrings.restoreOriginal), findsNothing);
 
       await tester.tap(find.text(AppStrings.deleteZikr));
       await tester.pumpAndSettle();
-      expect(find.text(AppStrings.deleteCustomAzkarDialogTitle), findsOneWidget);
+      expect(
+        find.text(AppStrings.deleteCustomAzkarDialogTitle),
+        findsOneWidget,
+      );
 
       await tester.tap(
         find.widgetWithText(AppPrimaryButton, AppStrings.delete),
@@ -207,7 +267,14 @@ void main() {
     ) async {
       final h = await _pumpGrid(tester);
 
-      await tester.longPress(find.byType(AzkarCategoryCard).at(1));
+      await tester.longPress(
+        find
+            .descendant(
+              of: find.byType(AzkarCategoriesGrid),
+              matching: find.byType(AppPressable),
+            )
+            .at(1),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.deleteZikr));
       await tester.pumpAndSettle();
@@ -231,7 +298,14 @@ void main() {
         ),
       );
 
-      await tester.longPress(find.byType(AzkarCategoryCard).at(1));
+      await tester.longPress(
+        find
+            .descendant(
+              of: find.byType(AzkarCategoriesGrid),
+              matching: find.byType(AppPressable),
+            )
+            .at(1),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.deleteZikr));
       await tester.pumpAndSettle();
@@ -332,7 +406,11 @@ Future<_Harness> _pumpGrid(
               ),
             ],
             child: CustomScrollView(
-              slivers: [AzkarCategoriesGrid(categories: categories)],
+              slivers: [
+                SliverToBoxAdapter(
+                  child: AzkarCategoriesGrid(categories: categories),
+                ),
+              ],
             ),
           ),
         ),
@@ -451,16 +529,18 @@ class _FakeCustomCategoryRepository implements CustomCategoryRepository {
   }
 
   @override
-  Future<Result<CustomCategoryEntity?>> getCustomCategoryById(String id) async =>
-      const Result.success(null);
+  Future<Result<CustomCategoryEntity?>> getCustomCategoryById(
+    String id,
+  ) async => const Result.success(null);
 
   @override
   Future<Result<List<CustomCategoryEntity>>> getCustomCategories() async =>
       const Result.success([]);
 
   @override
-  Future<Result<void>> saveCustomCategory(CustomCategoryEntity category) async =>
-      const Result.success(null);
+  Future<Result<void>> saveCustomCategory(
+    CustomCategoryEntity category,
+  ) async => const Result.success(null);
 }
 
 // Stubs for AzkarRemindersCubit — no real storage or platform calls needed.

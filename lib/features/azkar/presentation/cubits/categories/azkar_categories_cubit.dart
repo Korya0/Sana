@@ -33,13 +33,13 @@ class AzkarCategoriesCubit extends Cubit<AzkarCategoriesState> {
     final categoriesResult = await _getCategoriesUseCase();
     if (isClosed) return;
 
+    final List<CustomCategoryEntity> customList = switch (customResult) {
+      Success(data: final list) => list,
+      _ => const [],
+    };
+
     switch (categoriesResult) {
       case Success(data: final standardCategories):
-        final List<CustomCategoryEntity> customList = switch (customResult) {
-          Success(data: final list) => list,
-          _ => const [],
-        };
-
         final modifiedBuiltInKeys = customList
             .where((c) => !c.id.isCustomCategoryId)
             .map((c) => c.id)
@@ -68,7 +68,16 @@ class AzkarCategoriesCubit extends Cubit<AzkarCategoriesState> {
           emit(AzkarCategoriesLoaded(allCategories));
         }
       case FailureResult(:final failure):
-        emit(AzkarCategoriesError(failure.message));
+        // The built-in list failed: the user's own categories stay usable.
+        final localCategories = customList
+            .where((c) => c.id.isCustomCategoryId)
+            .map((c) => c.toCategoryEntity())
+            .toList();
+        if (localCategories.isEmpty) {
+          emit(AzkarCategoriesError(failure.message));
+        } else {
+          emit(AzkarCategoriesLoaded(localCategories, isPartial: true));
+        }
     }
   }
 }

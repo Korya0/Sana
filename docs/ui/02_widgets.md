@@ -24,7 +24,7 @@ divider, an empty state, an error view — is **strictly forbidden**.
 |---|---|
 | Buttons | `AppButton` (`AppButtonVariant.primary` / `.secondary`), `AppIconButton`, `AppTextButton` |
 | Press feedback | `AppPressable` — the only tap handler; fade only, no ripple ([rules](04_tap.md)) |
-| Cards | `AppSectionCard` |
+| Cards | `AppInsetCard` (app card identity — inset hairline border), `AppSectionCard` (legacy outer-border section card) |
 | Section headers | `AppSectionHeader` |
 | Inputs | `AppTextField`, `AppTextAreaField` |
 | Views | `AppStateView` — the single widget for empty, error, permission, and guidance states (via named constructors) |
@@ -40,6 +40,12 @@ A sheet is always: centered drag handle → `AppSheetHeader` (close/back + title
 **Time pickers:** always use `AppTimePicker.show(context, initialTime: ...)` from `core/widgets/overlays/app_time_picker.dart`. Never call `showTimePicker()` directly — raw calls skip the app-wide theming (primary color for the AM/PM header, design-system surface colors).
 
 `AppPrimaryButton` and `AppSecondaryButton` stay as thin wrappers over `AppButton`, so existing call sites keep their intent. Change the shared implementation, never a wrapper.
+
+### Card surface identity (`AppInsetCard`)
+All new and redesigned cards use `AppInsetCard` in `core/widgets/cards/app_inset_card.dart` as the canonical card identity:
+- Outer `Container`: `secondaryScaffoldBackgroundColor` with `BorderRadius.circular(AppSize.r16)`.
+- Inner `Container`: `margin: EdgeInsets.all(AppSize.p4)` so the outer container edge remains visible around the border, `padding: padding ?? EdgeInsets.all(AppSize.p12)`, `1px` (`AppSize.borderWidth`) border in `dividerColor`, and `ClipRRect` at `AppSize.r16`.
+- Never re-implement this double-container inset border manually in a feature widget — pass `padding`, `width`, `height`, `backgroundColor`, or `borderColor` to `AppInsetCard`.
 
 ### State view (empty, error, denied, permission)
 `AppStateView` in `core/widgets/views/app_state_view.dart` is the only widget for empty, error, permission-rationale, permission-denied and device-guidance states (using named constructors like `AppStateView.empty`, `AppStateView.error`, `AppStateView.notificationPermission`, etc.). Screens and features never build their own or keep separate wrapper files.

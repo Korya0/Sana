@@ -5,6 +5,7 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/widgets/message_card.dart';
 
@@ -139,20 +140,14 @@ class _CardSkeleton extends StatelessWidget {
           ),
         ),
         Positioned.fill(
-          child: Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: context.color.secondaryScaffoldBackgroundColor,
-              border: Border.all(
-                color: base,
-                width: AppSize.borderWidth,
-              ),
-              borderRadius: BorderRadius.circular(AppSize.r16),
-            ),
+          child: AppInsetCard(
+            width: double.infinity,
+            padding: EdgeInsets.zero,
+            borderColor: base,
             child: Row(
               children: [
                 // Side bar
-                Container(width: AppSize.w4, color: base),
+                Container(width: AppSize.w8, color: base),
 
                 // Icon and text lines
                 Expanded(
@@ -172,7 +167,10 @@ class _CardSkeleton extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _Line(widthFactor: _lineWidthPrimary, color: base),
+                              _Line(
+                                widthFactor: _lineWidthPrimary,
+                                color: base,
+                              ),
                               AppGap.h(AppSize.p8),
                               _Line(
                                 widthFactor: _lineWidthSecondary,

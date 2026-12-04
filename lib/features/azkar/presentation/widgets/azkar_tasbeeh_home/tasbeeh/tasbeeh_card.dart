@@ -11,7 +11,9 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_primary_button.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
+import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
+import 'package:sana/core/widgets/toolbars/app_action_toolbar.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_dot_ring.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -142,19 +144,9 @@ class TasbeehInitialSkeleton extends StatelessWidget {
               style: AppTextStyles.font12W500Secondary(context),
             ),
             AppGap.h(AppSize.p12),
-            Row(
-              children: [
-                for (var i = 0; i < presets.length; i++) ...[
-                  if (i > 0) AppGap.w(AppSize.p8),
-                  Expanded(
-                    child: _PresetChip(
-                      label: presets[i],
-                      index: i,
-                      onTap: _noop,
-                    ),
-                  ),
-                ],
-              ],
+            _PresetToolbarRow(
+              presets: presets,
+              onPresetSelected: _noopSelected,
             ),
           ],
         ),
@@ -235,23 +227,16 @@ class TasbeehCountingSkeleton extends StatelessWidget {
 
 void _noop() {}
 
+void _noopSelected(String _) {}
+
 class _CardSurface extends StatelessWidget {
   const _CardSurface({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => AppInsetCard(
     width: double.infinity,
-    padding: EdgeInsets.all(AppSize.p16),
-    decoration: BoxDecoration(
-      color: context.color.secondaryScaffoldBackgroundColor,
-      borderRadius: BorderRadius.circular(AppSize.r24),
-      border: Border.all(
-        color: context.color.dividerColor,
-        width: AppSize.borderWidth,
-      ),
-    ),
     child: child,
   );
 }
@@ -308,20 +293,10 @@ class _InitialBody extends StatelessWidget {
       AppStrings.tasbeehHint,
       style: AppTextStyles.font12W500Secondary(context),
     );
-    final chips = Row(
-      children: [
-        for (var i = 0; i < presets.length; i++) ...[
-          if (i > 0) AppGap.w(AppSize.p8),
-          Expanded(
-            child: _PresetChip(
-              label: presets[i],
-              entry: entry,
-              index: i,
-              onTap: () => onPresetSelected(presets[i]),
-            ),
-          ),
-        ],
-      ],
+    final chips = _PresetToolbarRow(
+      presets: presets,
+      entry: entry,
+      onPresetSelected: onPresetSelected,
     );
 
     final content = Column(
@@ -354,6 +329,52 @@ class _InitialBody extends StatelessWidget {
   }
 }
 
+class _PresetToolbarRow extends StatelessWidget {
+  const _PresetToolbarRow({
+    required this.presets,
+    required this.onPresetSelected,
+    this.entry,
+  });
+
+  final List<String> presets;
+  final ValueChanged<String> onPresetSelected;
+  final Animation<double>? entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppSize.r12);
+    return Container(
+      height: AppSize.h56,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(
+          color: context.color.dividerColor,
+          width: AppSize.borderWidth,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Row(
+          children: [
+            for (var i = 0; i < presets.length; i++) ...[
+              if (i > 0)
+                const AppActionToolbarDivider(direction: Axis.horizontal),
+              Expanded(
+                child: _PresetChip(
+                  label: presets[i],
+                  entry: entry,
+                  index: i,
+                  onTap: () => onPresetSelected(presets[i]),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _PresetChip extends StatelessWidget {
   const _PresetChip({
     required this.label,
@@ -371,31 +392,25 @@ class _PresetChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final chip = AppPressable(
       onPressed: onTap,
-      child: Container(
-        height: AppSize.h56,
-        padding: EdgeInsets.symmetric(horizontal: AppSize.p4),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppSize.r12),
-          border: Border.all(
-            color: context.color.dividerColor,
-            width: AppSize.borderWidth,
+      child: SizedBox.expand(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSize.p4),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                label,
+                maxLines: AppConstants.maxOneLine,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.font12W700Primary(context),
+              ),
+              AppGap.h(AppSize.p2),
+              Text(
+                '${AppConstants.tasbeehDotCount}',
+                style: AppTextStyles.font11W700Primary(context),
+              ),
+            ],
           ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              label,
-              maxLines: AppConstants.maxOneLine,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.font12W700Primary(context),
-            ),
-            AppGap.h(AppSize.p2),
-            Text(
-              '${AppConstants.tasbeehDotCount}',
-              style: AppTextStyles.font11W700Primary(context),
-            ),
-          ],
         ),
       ),
     );
@@ -415,7 +430,10 @@ class _PresetChip extends StatelessWidget {
       builder: (context, child) => Opacity(
         opacity: Curves.easeOut.transform(animation.value),
         child: Transform.translate(
-          offset: Offset(0, (1 - animation.value) * AppConstants.tasbeehChipRise),
+          offset: Offset(
+            0,
+            (1 - animation.value) * AppConstants.tasbeehChipRise,
+          ),
           child: child,
         ),
       ),

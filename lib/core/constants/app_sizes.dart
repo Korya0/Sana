@@ -27,9 +27,7 @@ class AppSize {
           .toDouble();
 
   static double maxSheetBodyHeight(BuildContext context) =>
-      (maxSheetHeight(context) - h150)
-          .clamp(0.0, double.infinity)
-          .toDouble();
+      (maxSheetHeight(context) - h150).clamp(0.0, double.infinity).toDouble();
 
   // Text block
   // Grows with the text scaler so scaled lines still fit; the caller's
@@ -40,8 +38,11 @@ class AppSize {
     int lines = AppConstants.maxTwoLines,
   }) {
     final scaled = MediaQuery.textScalerOf(context).scale(style.fontSize ?? 0);
-    final lineHeight = scaled * (style.height ?? AppConstants.lineHeightCompact);
-    return (lineHeight * lines) + p16 + (borderWidth * AppConstants.boxBorderSides);
+    final lineHeight =
+        scaled * (style.height ?? AppConstants.lineHeightCompact);
+    return (lineHeight * lines) +
+        p16 +
+        (borderWidth * AppConstants.boxBorderSides);
   }
 
   // Breakpoints
@@ -98,6 +99,7 @@ class AppSize {
   static double get f48 => _scaled(48);
 
   // Heights
+  static double get h10 => _scaled(10);
   static double get h18 => _scaled(18);
   static double get h30 => _scaled(30);
   static double get h40 => _scaled(40);
@@ -128,6 +130,7 @@ class AppSize {
 
   // Radii
   static double get r4 => _scaled(4);
+  static double get r5 => _scaled(5);
   static double get r8 => _scaled(8);
   static double get r12 => _scaled(12);
   static double get r16 => _scaled(16);
@@ -148,16 +151,6 @@ class AppSize {
 
   // Layout
   static const double contentMaxWidth = 640;
-  static const double categoryTileMaxExtentMobile = 100;
-  static const double categoryTileMaxExtentTablet = 150;
-
-  /// Tablet gets a larger grid tile; phone keeps the original size.
-  static double get categoryTileMaxExtent => _shortestSide >= bpMobile
-      ? categoryTileMaxExtentTablet
-      : categoryTileMaxExtentMobile;
-
-  /// Explicit cell height so card content never overflows.
-  static double get azkarCategoryTileHeight => h88;
 
   // Qibla
   static double get compassDiameter => _scaled(260);

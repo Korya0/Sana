@@ -13,6 +13,8 @@ import 'package:sana/core/services/notifications/notification_store.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/buttons/app_button.dart';
+import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/cards/app_section_card.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
@@ -32,9 +34,9 @@ import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settin
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_grid.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_section_widget.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_skeleton.dart';
-import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_category_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
 
 import '../../../../helpers/scroll_assertions.dart';
@@ -61,7 +63,7 @@ void main() {
       expect(find.byType(AzkarCategoriesSkeleton), findsOneWidget);
     });
 
-    testWidgets('renders a card per category', (tester) async {
+    testWidgets('renders a cell per category inside the grid', (tester) async {
       final cubit = _cubit(
         categories: const [
           AzkarCategoryEntity(
@@ -80,10 +82,9 @@ void main() {
 
       await _pump(tester, cubit);
 
-      expect(find.byType(AzkarCategoryCard), findsNWidgets(2));
-      // The marquee draws a second copy when the label overflows.
-      expect(find.text('الصباح'), findsWidgets);
-      expect(find.text('المساء'), findsWidgets);
+      expect(find.byType(AzkarCategoriesGrid), findsOneWidget);
+      expect(find.text('الصباح'), findsOneWidget);
+      expect(find.text('المساء'), findsOneWidget);
     });
 
     testWidgets('shows the section title without a duplicate manage entry', (
@@ -103,7 +104,8 @@ void main() {
 
       await _pump(tester, cubit);
 
-      expect(find.text(AppStrings.azkarCategoriesEmpty), findsOneWidget);
+      expect(find.text(AppStrings.azkarCategoriesEmptyTitle), findsOneWidget);
+      expect(find.text(AppStrings.azkarCategoriesEmptyMessage), findsOneWidget);
       expect(find.text(AppStrings.addCustomAzkar), findsOneWidget);
       expectNoExtraScroll(
         tester,
@@ -111,33 +113,37 @@ void main() {
       );
     });
 
-    testWidgets('renders the error inside a strip, not a full-screen fill', (
-      tester,
-    ) async {
-      final repository = _FakeAzkarRepository(
-        categories: const [],
-        failure: true,
-      );
-      final cubit = AzkarCategoriesCubit(
-        GetAzkarCategoriesUseCase(repository),
-        GetCustomCategoriesUseCase(_FakeCustomCategoryRepository()),
-        GetZikrsByCategoryUseCase(_FakeAzkarRepository(categories: const [])),
-      );
-      await cubit.loadCategories();
+    testWidgets(
+      'renders the error inside an inline card with retry and create actions',
+      (tester) async {
+        final repository = _FakeAzkarRepository(
+          categories: const [],
+          failure: true,
+        );
+        final cubit = AzkarCategoriesCubit(
+          GetAzkarCategoriesUseCase(repository),
+          GetCustomCategoriesUseCase(_FakeCustomCategoryRepository()),
+          GetZikrsByCategoryUseCase(_FakeAzkarRepository(categories: const [])),
+        );
+        await cubit.loadCategories();
 
-      await _pump(tester, cubit);
+        await _pump(tester, cubit);
 
-      expect(find.byType(AppStateStrip), findsOneWidget);
-      expect(find.byType(AppSectionCard), findsNothing);
-      expect(find.text(AppStrings.azkarLoadError), findsOneWidget);
-      expect(find.byIcon(AppIcons.refresh), findsOneWidget);
-      expect(find.byIcon(AppIcons.error), findsOneWidget);
-      expect(find.text(AppStrings.manageCustomAzkar), findsNothing);
-      expectNoExtraScroll(
-        tester,
-        reason: 'home error section must not scroll',
-      );
-    });
+        expect(find.byType(AppSectionCard), findsOneWidget);
+        expect(find.byType(AppStateView), findsOneWidget);
+        expect(find.text(AppStrings.azkarLoadError), findsOneWidget);
+        expect(find.text(AppStrings.tryAgain), findsOneWidget);
+        expect(find.text(AppStrings.addCustomAzkar), findsOneWidget);
+        expect(find.byType(AppButton), findsOneWidget);
+        expect(find.byType(AppTextButton), findsOneWidget);
+        expect(find.byIcon(AppIcons.error), findsOneWidget);
+        expect(find.text(AppStrings.manageCustomAzkar), findsNothing);
+        expectNoExtraScroll(
+          tester,
+          reason: 'home error section must not scroll',
+        );
+      },
+    );
 
     testWidgets('shows the error message and retries', (tester) async {
       final repository = _FakeAzkarRepository(
@@ -154,11 +160,39 @@ void main() {
       await _pump(tester, cubit);
       expect(find.text(AppStrings.azkarLoadError), findsOneWidget);
 
-      await tester.tap(find.byType(AppStateStrip));
+      await tester.tap(find.text(AppStrings.tryAgain));
       await tester.pumpAndSettle();
 
       expect(repository.categoryCalls, 2);
     });
+
+    testWidgets(
+      'shows an error strip above the grid when loaded partially',
+      (tester) async {
+        final repository = _FakeAzkarRepository(
+          categories: const [],
+          failure: true,
+        );
+        final cubit = AzkarCategoriesCubit(
+          GetAzkarCategoriesUseCase(repository),
+          GetCustomCategoriesUseCase(
+            _FakeCustomCategoryRepository(
+              customCategories: const [
+                CustomCategoryEntity(id: 'custom_1', name: 'قسمي', azkar: []),
+              ],
+            ),
+          ),
+          GetZikrsByCategoryUseCase(_FakeAzkarRepository(categories: const [])),
+        );
+        await cubit.loadCategories();
+
+        await _pump(tester, cubit);
+
+        expect(find.byType(AppStateStrip), findsOneWidget);
+        expect(find.byType(AzkarCategoriesGrid), findsOneWidget);
+        expect(find.text('قسمي'), findsOneWidget);
+      },
+    );
 
     testWidgets('long press opens the category actions sheet', (tester) async {
       final cubit = _cubit(
@@ -262,6 +296,10 @@ class _FakeAzkarRepository implements AzkarRepository {
 }
 
 class _FakeCustomCategoryRepository implements CustomCategoryRepository {
+  _FakeCustomCategoryRepository({this.customCategories = const []});
+
+  final List<CustomCategoryEntity> customCategories;
+
   @override
   Future<Result<void>> deleteCustomCategory(String id) async =>
       const Result.success(null);
@@ -273,14 +311,13 @@ class _FakeCustomCategoryRepository implements CustomCategoryRepository {
 
   @override
   Future<Result<List<CustomCategoryEntity>>> getCustomCategories() async =>
-      const Result.success([]);
+      Result.success(customCategories);
 
   @override
   Future<Result<void>> saveCustomCategory(
     CustomCategoryEntity category,
   ) async => const Result.success(null);
 }
-
 
 class _StubReminderRepository implements AzkarReminderRepository {
   @override

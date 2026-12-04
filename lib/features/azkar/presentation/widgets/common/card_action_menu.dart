@@ -8,6 +8,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
+import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:sana/core/widgets/dividers/app_divider.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 
@@ -258,62 +259,51 @@ class _CardActionMenuOverlayWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IntrinsicWidth(
-    child: Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSize.p4,
-        vertical: AppSize.p4,
-      ),
-      decoration: BoxDecoration(
-        color: context.color.secondaryScaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(AppSize.r12),
-        border: Border.all(
-          color: context.color.dividerColor,
-          width: AppSize.borderWidth,
-        ),
-      ),
+    child: AppInsetCard(
+      padding: EdgeInsets.all(AppSize.p4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        if (showCountActions) ...[
-          _MenuActionButton(
-            key: const ValueKey('count_decrement_action'),
-            icon: AppIcons.minus,
-            label: AppStrings.decrementOne,
-            onPressed: onDecrement,
-          ),
-          const AppDivider(),
-          _MenuActionButton(
-            key: const ValueKey('count_reset_action'),
-            icon: AppIcons.refresh,
-            label: AppStrings.resetCounter,
-            textStyle: AppTextStyles.font12W700Error(context),
-            iconColor: context.color.errorText,
-            onPressed: onReset,
-          ),
-        ],
-        if (showItemActions) ...[
-          if (onEdit != null && editLabel != null)
+          if (showCountActions) ...[
             _MenuActionButton(
-              icon: AppIcons.edit,
-              label: editLabel!,
-              onPressed: onEdit!,
+              key: const ValueKey('count_decrement_action'),
+              icon: AppIcons.minus,
+              label: AppStrings.decrementOne,
+              onPressed: onDecrement,
             ),
-          if (onEdit != null &&
-              editLabel != null &&
-              onDelete != null &&
-              deleteLabel != null)
             const AppDivider(),
-          if (onDelete != null && deleteLabel != null)
             _MenuActionButton(
-              icon: AppIcons.close,
-              label: deleteLabel!,
+              key: const ValueKey('count_reset_action'),
+              icon: AppIcons.refresh,
+              label: AppStrings.resetCounter,
               textStyle: AppTextStyles.font12W700Error(context),
               iconColor: context.color.errorText,
-              onPressed: onDelete!,
+              onPressed: onReset,
             ),
+          ],
+          if (showItemActions) ...[
+            if (onEdit != null && editLabel != null)
+              _MenuActionButton(
+                icon: AppIcons.edit,
+                label: editLabel!,
+                onPressed: onEdit!,
+              ),
+            if (onEdit != null &&
+                editLabel != null &&
+                onDelete != null &&
+                deleteLabel != null)
+              const AppDivider(),
+            if (onDelete != null && deleteLabel != null)
+              _MenuActionButton(
+                icon: AppIcons.close,
+                label: deleteLabel!,
+                textStyle: AppTextStyles.font12W700Error(context),
+                iconColor: context.color.errorText,
+                onPressed: onDelete!,
+              ),
+          ],
         ],
-      ],
       ),
     ),
   );

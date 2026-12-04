@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/widgets/cards/app_inset_card.dart';
 
 class AppActionToolbar extends StatelessWidget {
   const AppActionToolbar({
@@ -32,37 +33,42 @@ class AppActionToolbar extends StatelessWidget {
           spreadHorizontally &&
           (resolvedWidth != null || constraints.hasBoundedWidth);
 
-      return Container(
+      return AppActionToolbarContainer(
         width: resolvedWidth,
         height: height,
-        decoration: BoxDecoration(
-          color: context.color.secondaryScaffoldBackgroundColor,
-          borderRadius: BorderRadius.circular(AppSize.r16),
-        ),
-        child: Container(
-          margin: EdgeInsets.all(AppSize.p4),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSize.p6,
-            vertical: AppSize.p2,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppSize.r16),
-            border: Border.all(
-              width: AppSize.borderWidth,
-              color: context.color.dividerColor,
-            ),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppSize.r16),
-            child: _ToolbarItemsWidget(
-              items: items,
-              direction: direction,
-              shouldSpread: shouldSpread,
-            ),
-          ),
+        child: _ToolbarItemsWidget(
+          items: items,
+          direction: direction,
+          shouldSpread: shouldSpread,
         ),
       );
     },
+  );
+}
+
+/// Shared bordered container used by [AppActionToolbar] and multi-row grid
+/// panels that adopt the same inset-hairline frame.
+class AppActionToolbarContainer extends StatelessWidget {
+  const AppActionToolbarContainer({
+    required this.child,
+    super.key,
+    this.width,
+    this.height,
+  });
+
+  final Widget child;
+  final double? width;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) => AppInsetCard(
+    width: width,
+    height: height,
+    padding: EdgeInsets.symmetric(
+      horizontal: AppSize.p6,
+      vertical: AppSize.p2,
+    ),
+    child: child,
   );
 }
 

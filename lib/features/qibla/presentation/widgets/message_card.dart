@@ -9,6 +9,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/app_haptics.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 
 class QiblaMessageCard extends StatefulWidget {
@@ -115,23 +116,15 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
   Widget build(BuildContext context) {
     final barColor = _resolveBarColor(context, widget.tone);
 
-    return Container(
+    return AppInsetCard(
       width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: context.color.secondaryScaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(AppSize.r16),
-        border: Border.all(
-          color: context.color.dividerColor,
-          width: AppSize.borderWidth,
-        ),
-      ),
+      padding: EdgeInsets.zero,
       child: Stack(
         children: [
           // Content
           Padding(
             padding: EdgeInsetsDirectional.only(
-              start: AppSize.p20,
+              start: AppSize.p24,
               end: AppSize.p16,
               top: AppSize.p16,
               bottom: AppSize.p16,
@@ -162,7 +155,7 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
             top: AppConstants.progressStart,
             bottom: AppConstants.progressStart,
             start: AppConstants.progressStart,
-            width: AppSize.w4,
+            width: AppSize.w8,
             child: _FillingBarWidget(color: barColor),
           ),
         ],
