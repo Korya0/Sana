@@ -85,6 +85,21 @@ void main() {
     },
   );
 
+  test('reloading a loaded home does not flash a loading state', () async {
+    await cubit.load();
+
+    final emissions = <MaktabaHomeState>[];
+    final subscription = cubit.stream.listen(emissions.add);
+    await cubit.load();
+    // Broadcast streams deliver asynchronously; let pending events arrive.
+    await Future<void>.delayed(Duration.zero);
+    await subscription.cancel();
+
+    expect(emissions.whereType<MaktabaHomeLoading>(), isEmpty);
+    expect(emissions, hasLength(1));
+    expect(emissions.single, isA<MaktabaHomeLoaded>());
+  });
+
   test('load after close does not emit', () async {
     await cubit.close();
     await cubit.load();

@@ -7,6 +7,7 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
+import 'package:sana/core/router/app_route_observer.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
@@ -37,8 +38,57 @@ class MaktabaHomeView extends StatelessWidget {
       unawaited(cubit.load());
       return cubit;
     },
-    child: const _MaktabaHomeContent(),
+    child: const _MaktabaHomeRouteRefresh(
+      child: _MaktabaHomeContent(),
+    ),
   );
+}
+
+// Refreshes the home in place whenever a pushed route (books list, details,
+// reader, settings) pops back, so a just-read book reaches the recent row.
+class _MaktabaHomeRouteRefresh extends StatefulWidget {
+  const _MaktabaHomeRouteRefresh({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_MaktabaHomeRouteRefresh> createState() =>
+      _MaktabaHomeRouteRefreshState();
+}
+
+class _MaktabaHomeRouteRefreshState extends State<_MaktabaHomeRouteRefresh>
+    with RouteAware {
+  ModalRoute<dynamic>? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == null || route == _route) return;
+    _unsubscribe();
+    _route = route;
+    AppRouteObserver.instance.subscribe(this, route);
+  }
+
+  @override
+  void dispose() {
+    _unsubscribe();
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    unawaited(context.read<MaktabaHomeCubit>().load());
+  }
+
+  void _unsubscribe() {
+    final route = _route;
+    if (route != null) AppRouteObserver.instance.unsubscribe(this);
+    _route = null;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _MaktabaHomeContent extends StatelessWidget {

@@ -17,7 +17,9 @@ class MaktabaHomeCubit extends Cubit<MaktabaHomeState> {
   // failure never blocks the home, it only hides the row.
   Future<void> load() async {
     if (isClosed) return;
-    emit(MaktabaHomeLoading());
+    // A refresh after returning from a book keeps the current content on
+    // screen instead of flashing the loading skeleton.
+    if (state is! MaktabaHomeLoaded) emit(MaktabaHomeLoading());
     final result = await _getCategoriesUseCase();
     if (isClosed) return;
     switch (result) {

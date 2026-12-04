@@ -126,7 +126,7 @@ void main() {
     expect(titles, <String>['ألف', 'باب']);
   });
 
-  testWidgets('tapping a cover opens the book details and records the book', (
+  testWidgets('tapping a cover opens the details without recording the book', (
     tester,
   ) async {
     await pumpMaktabaRouter(tester, _router());
@@ -135,7 +135,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(_detailsKey), findsOneWidget);
-    expect(repository.markedOpenedIds, contains('b'));
+    expect(repository.markedOpenedIds, isNot(contains('b')));
   });
 
   for (final kind in <BookKind>[BookKind.hadith, BookKind.tafsir]) {
@@ -152,7 +152,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(_detailsKey), findsOneWidget);
-      expect(repository.markedOpenedIds, contains('k'));
+      expect(repository.markedOpenedIds, isNot(contains('k')));
     });
   }
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/failure.dart';
+import 'package:sana/core/router/app_route_observer.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
 import 'package:sana/features/maktaba/domain/entities/maktaba_category_entity.dart';
@@ -88,7 +89,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tapping a recent cover opens that book details', (tester) async {
+  testWidgets('tapping a recent cover opens the details without recording it', (
+    tester,
+  ) async {
     repository.recentBooks = <BookEntity>[
       testMaktabaBook(id: 'b1', title: 'الرحيق'),
     ];
@@ -99,7 +102,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(_detailsKey), findsOneWidget);
-    expect(repository.markedOpenedIds, contains('b1'));
+    expect(repository.markedOpenedIds, isNot(contains('b1')));
+  });
+
+  testWidgets('returning to the home shows a just-read book in the recent row', (
+    tester,
+  ) async {
+    await pumpMaktabaRouter(tester, _router());
+    expect(find.text(AppStrings.maktabaContinueReading), findsNothing);
+
+    // Leave the home, then simulate the reader recording a book underneath it.
+    await tester.tap(find.byTooltip(AppStrings.maktabaSearch));
+    await tester.pumpAndSettle();
+    expect(find.byKey(_searchKey), findsOneWidget);
+    repository.recentBooks = <BookEntity>[
+      testMaktabaBook(id: 'b1', title: 'الرحيق'),
+    ];
+
+    Navigator.of(tester.element(find.byKey(_searchKey))).pop();
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.maktabaContinueReading), findsOneWidget);
+    expect(find.text('الرحيق'), findsOneWidget);
   });
 
   testWidgets('tapping a category opens its books list', (tester) async {
@@ -151,6 +175,7 @@ void main() {
 
 GoRouter _router() => GoRouter(
   initialLocation: AppRoutes.maktabaView,
+  observers: [AppRouteObserver.instance],
   routes: [
     GoRoute(
       path: AppRoutes.maktabaView,

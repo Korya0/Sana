@@ -11,17 +11,17 @@ import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_reading_posit
 import 'package:sana/features/maktaba/domain/use_cases/mark_maktaba_book_opened_use_case.dart';
 
 abstract final class MaktabaNavigation {
-  // Every cover opens the book details page first, whatever its kind. The
-  // details page then offers the explicit read/download/delete actions.
+  // Every cover opens the book details page first, whatever its kind. Merely
+  // viewing the details does not record the book as read; that happens when
+  // the user actually opens the text.
   static Future<void> openBook(BuildContext context, BookEntity book) async {
-    _markOpened(book);
     await context.push(AppRoutes.maktabaBookDetailsPath(book.id));
   }
 
   // Starts reading from the details page. The reader cubits restore the saved
   // section and scroll offset, so a returning user resumes where they stopped.
   static Future<void> openReader(BuildContext context, BookEntity book) async {
-    _markOpened(book);
+    await _markOpened(book);
 
     if (book.kind == BookKind.tafsir) {
       final surah = await _lastTafsirSurah(book.reference);
@@ -37,6 +37,7 @@ abstract final class MaktabaNavigation {
       return;
     }
 
+    if (!context.mounted) return;
     await context.push(AppRoutes.maktabaReaderPath(book.id));
   }
 
@@ -51,9 +52,10 @@ abstract final class MaktabaNavigation {
     };
   }
 
-  // Records the book for the home "continue reading" row; best effort, so a
+  // Records the book for the home "continue reading" row before the reader
+  // opens, so the row is ready when the user comes back. Best effort: a
   // storage failure never blocks opening the book.
-  static void _markOpened(BookEntity book) {
-    unawaited(sl<MarkMaktabaBookOpenedUseCase>()(book.id));
+  static Future<void> _markOpened(BookEntity book) async {
+    await sl<MarkMaktabaBookOpenedUseCase>()(book.id);
   }
 }
