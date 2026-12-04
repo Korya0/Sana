@@ -50,8 +50,9 @@ class TasbeehActionsFlow {
   static Future<String?> addPreset(
     BuildContext context,
     TasbeehCubit cubit,
-    String text,
-  ) async {
+    String text, {
+    int? targetCount,
+  }) async {
     final current = cubit.state;
     if (current is TasbeehLoaded) {
       final normalized = AppValidators.collapseWhitespace(text);
@@ -63,7 +64,7 @@ class TasbeehActionsFlow {
       }
     }
 
-    final result = await cubit.addItem(text: text);
+    final result = await cubit.addItem(text: text, targetCount: targetCount);
     if (!context.mounted) return null;
     if (result case FailureResult(:final failure)) {
       AppToast.show(context, failure.message, type: AppToastType.error);

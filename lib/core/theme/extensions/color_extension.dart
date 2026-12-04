@@ -26,6 +26,7 @@ class MyColors extends ThemeExtension<MyColors> {
     required this.surfaceDisabled,
     required this.borderBrand,
     required this.dividerColor,
+    required this.trackColor,
     required this.actionPrimary,
     required this.actionSecondary,
     required this.textOnPrimary,
@@ -66,6 +67,7 @@ class MyColors extends ThemeExtension<MyColors> {
   // Borders
   final Color borderBrand;
   final Color dividerColor;
+  final Color trackColor;
 
   // Actions
   final Color actionPrimary;
@@ -98,6 +100,7 @@ class MyColors extends ThemeExtension<MyColors> {
     Color? surfaceDisabled,
     Color? borderBrand,
     Color? dividerColor,
+    Color? trackColor,
     Color? actionPrimary,
     Color? actionSecondary,
     Color? textOnPrimary,
@@ -129,6 +132,7 @@ class MyColors extends ThemeExtension<MyColors> {
     surfaceDisabled: surfaceDisabled ?? this.surfaceDisabled,
     borderBrand: borderBrand ?? this.borderBrand,
     dividerColor: dividerColor ?? this.dividerColor,
+    trackColor: trackColor ?? this.trackColor,
     actionPrimary: actionPrimary ?? this.actionPrimary,
     actionSecondary: actionSecondary ?? this.actionSecondary,
     textOnPrimary: textOnPrimary ?? this.textOnPrimary,
@@ -185,6 +189,7 @@ class MyColors extends ThemeExtension<MyColors> {
       surfaceDisabled: Color.lerp(surfaceDisabled, other.surfaceDisabled, t)!,
       borderBrand: Color.lerp(borderBrand, other.borderBrand, t)!,
       dividerColor: Color.lerp(dividerColor, other.dividerColor, t)!,
+      trackColor: Color.lerp(trackColor, other.trackColor, t)!,
       actionPrimary: Color.lerp(actionPrimary, other.actionPrimary, t)!,
       actionSecondary: Color.lerp(actionSecondary, other.actionSecondary, t)!,
       textOnPrimary: Color.lerp(textOnPrimary, other.textOnPrimary, t)!,
@@ -217,6 +222,7 @@ class MyColors extends ThemeExtension<MyColors> {
     surfaceDisabled: ColorsLight.surfaceDisabled,
     borderBrand: ColorsLight.borderBrand,
     dividerColor: ColorsLight.dividerColor,
+    trackColor: ColorsLight.trackColor,
     actionPrimary: ColorsLight.actionPrimary,
     actionSecondary: ColorsLight.actionSecondary,
     textOnPrimary: ColorsLight.textOnPrimary,
@@ -248,6 +254,7 @@ class MyColors extends ThemeExtension<MyColors> {
     surfaceDisabled: ColorsDark.surfaceDisabled,
     borderBrand: ColorsDark.borderBrand,
     dividerColor: ColorsDark.dividerColor,
+    trackColor: ColorsDark.trackColor,
     actionPrimary: ColorsDark.actionPrimary,
     actionSecondary: ColorsDark.actionSecondary,
     textOnPrimary: ColorsDark.textOnPrimary,

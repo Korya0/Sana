@@ -69,7 +69,7 @@ class AzkarSectionWidget extends StatelessWidget {
               ),
             ),
           ),
-          AzkarCategoriesError(:final message) => SliverPadding(
+          AzkarCategoriesError() => SliverPadding(
             padding: AppSize.shp,
             sliver: SliverToBoxAdapter(
               child: Center(
@@ -77,16 +77,10 @@ class AzkarSectionWidget extends StatelessWidget {
                   constraints: const BoxConstraints(
                     maxWidth: AppSize.contentMaxWidth,
                   ),
-                  child: AppSectionCard(
-                    child: AppStateView(
-                      variant: AppStateVariant.inline,
-                      icon: AppIcons.error,
-                      title: AppStrings.azkarLoadError,
-                      message: message,
-                      buttonLabel: AppStrings.tryAgain,
-                      onPressed: () => unawaited(
-                        context.read<AzkarCategoriesCubit>().loadCategories(),
-                      ),
+                  child: AppStateStrip(
+                    message: AppStrings.azkarLoadError,
+                    onRetry: () => unawaited(
+                      context.read<AzkarCategoriesCubit>().loadCategories(),
                     ),
                   ),
                 ),

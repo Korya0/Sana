@@ -7,6 +7,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_button.dart';
+import 'package:sana/core/widgets/interaction/app_pressable.dart';
 
 // Where the state is shown
 enum AppStateVariant { screen, sheet, dialog, inline }
@@ -646,5 +647,61 @@ class _StateSteps extends StatelessWidget {
           ),
         ),
     ],
+  );
+}
+
+// Slim compact error strip for home sections
+class AppStateStrip extends StatelessWidget {
+  const AppStateStrip({
+    required this.message,
+    required this.onRetry,
+    super.key,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => AppPressable(
+    onPressed: onRetry,
+    semanticLabel: message,
+    child: Container(
+      width: double.infinity,
+      height: AppSize.h44,
+      padding: EdgeInsets.symmetric(horizontal: AppSize.p12),
+      decoration: BoxDecoration(
+        color: context.color.secondaryScaffoldBackgroundColor,
+        borderRadius: BorderRadius.circular(AppSize.r12),
+        border: Border.all(
+          color: context.color.dividerColor,
+          width: AppSize.borderWidth,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            AppIcons.refresh,
+            size: AppSize.icon20,
+            color: context.color.iconBrand,
+          ),
+          AppGap.w(AppSize.p8),
+          Expanded(
+            child: Text(
+              message,
+              maxLines: AppConstants.maxOneLine,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.font12W700Primary(context),
+            ),
+          ),
+          AppGap.w(AppSize.p8),
+          Icon(
+            AppIcons.error,
+            size: AppSize.icon20,
+            color: context.color.iconBrand,
+          ),
+        ],
+      ),
+    ),
   );
 }

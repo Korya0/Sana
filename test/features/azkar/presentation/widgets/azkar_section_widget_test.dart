@@ -12,7 +12,9 @@ import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/cards/app_section_card.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
@@ -109,7 +111,7 @@ void main() {
       );
     });
 
-    testWidgets('renders the error inside a card, not a full-screen fill', (
+    testWidgets('renders the error inside a strip, not a full-screen fill', (
       tester,
     ) async {
       final repository = _FakeAzkarRepository(
@@ -125,9 +127,11 @@ void main() {
 
       await _pump(tester, cubit);
 
-      expect(find.byType(AppSectionCard), findsOneWidget);
+      expect(find.byType(AppStateStrip), findsOneWidget);
+      expect(find.byType(AppSectionCard), findsNothing);
       expect(find.text(AppStrings.azkarLoadError), findsOneWidget);
-      expect(find.text(AppStrings.tryAgain), findsOneWidget);
+      expect(find.byIcon(AppIcons.refresh), findsOneWidget);
+      expect(find.byIcon(AppIcons.error), findsOneWidget);
       expect(find.text(AppStrings.manageCustomAzkar), findsNothing);
       expectNoExtraScroll(
         tester,
@@ -148,9 +152,9 @@ void main() {
       await cubit.loadCategories();
 
       await _pump(tester, cubit);
-      expect(find.text('تعذّر التحميل'), findsOneWidget);
+      expect(find.text(AppStrings.azkarLoadError), findsOneWidget);
 
-      await tester.tap(find.text(AppStrings.tryAgain));
+      await tester.tap(find.byType(AppStateStrip));
       await tester.pumpAndSettle();
 
       expect(repository.categoryCalls, 2);

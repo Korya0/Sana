@@ -15,6 +15,7 @@ class AppButton extends StatelessWidget {
     super.key,
     this.variant = AppButtonVariant.primary,
     this.expand = false,
+    this.compact = false,
     this.icon,
   });
 
@@ -22,15 +23,24 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
   final bool expand;
+  final bool compact;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final height = AppSize.h48 < AppConstants.minTapTarget
+    final baseHeight = compact ? AppSize.h40 : AppSize.h48;
+    final height = !compact && baseHeight < AppConstants.minTapTarget
         ? AppConstants.minTapTarget
-        : AppSize.h48;
+        : baseHeight;
     final enabled = onPressed != null;
     final isPrimary = variant == AppButtonVariant.primary;
+    final labelStyle = compact
+        ? (isPrimary
+              ? AppTextStyles.font12W700OnPrimary(context)
+              : AppTextStyles.font12W700Brand(context))
+        : (isPrimary
+              ? AppTextStyles.font14W700OnPrimary(context)
+              : AppTextStyles.font14W700Brand(context));
 
     final decoration = isPrimary
         ? BoxDecoration(
@@ -61,8 +71,11 @@ class AppButton extends StatelessWidget {
           height: height,
           decoration: decoration,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSize.p16),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? AppSize.p12 : AppSize.p16,
+            ),
             child: Center(
+              widthFactor: expand ? null : 1,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -78,9 +91,7 @@ class AppButton extends StatelessWidget {
                       label,
                       maxLines: AppConstants.maxOneLine,
                       overflow: TextOverflow.ellipsis,
-                      style: isPrimary
-                          ? AppTextStyles.font14W700OnPrimary(context)
-                          : AppTextStyles.font14W700Brand(context),
+                      style: labelStyle,
                     ),
                   ),
                 ],

@@ -169,6 +169,8 @@ class AppStrings {
   static const String chooseTasbeeh = 'اضغط لاختيار السبحة';
   static const String continueCounting = 'متابعة التسبيح';
   static const String addTasbeeh = 'إنشاء سبحة';
+  static const String tasbeehChange = 'تغيير';
+  static const String tasbeehHint = 'اختر ذكرًا وابدأ العدّ';
   static const String editTasbeeh = 'تعديل السبحة';
   static const String deleteTasbeeh = 'حذف السبحة';
   static const String deleteTasbeehDialogTitle = 'حذف السبحة';

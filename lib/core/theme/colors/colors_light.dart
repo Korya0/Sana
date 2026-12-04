@@ -55,6 +55,8 @@ class ColorsLight {
   static const Color borderBrand = Color(0xFF2E7D32);
   // Neutral divider
   static const Color dividerColor = Color(0xFFE5E7EB);
+  // Empty progress track
+  static const Color trackColor = dividerColor;
 
   // Primary action background
   static const Color actionPrimary = Color(0xFF2E7D32);

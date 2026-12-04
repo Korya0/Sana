@@ -8,11 +8,13 @@ class AppPrimaryButton extends StatelessWidget {
     required this.onPressed,
     super.key,
     this.expand = false,
+    this.compact = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool expand;
+  final bool compact;
 
   // Builds button
   @override
@@ -20,5 +22,6 @@ class AppPrimaryButton extends StatelessWidget {
     label: label,
     onPressed: onPressed,
     expand: expand,
+    compact: compact,
   );
 }

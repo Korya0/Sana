@@ -35,6 +35,28 @@ class AppConstants {
   static const int tasbeehMaxCount = 9999;
   static const int tasbeehTextMaxLength = 500;
   static const int tasbeehBeadCount = 27;
+  static const int tasbeehDotCount = 33;
+  static const double tasbeehDotGapFactor = 1.55;
+  static const int tasbeehFreeModeCeiling = 999;
+  static const int tasbeehFreeModeReset = 1000;
+  static const double tasbeehMaxDotSize = 9;
+  static const double tasbeehMinDotSize = 2;
+  static const Duration tasbeehEnterCard260ms = Duration(milliseconds: 260);
+  static const Duration tasbeehCountUp600ms = Duration(milliseconds: 600);
+  static const Duration tasbeehSwitchState280ms = Duration(milliseconds: 280);
+  static const Duration tasbeehFillDot220ms = Duration(milliseconds: 220);
+  static const Duration tasbeehComplete420ms = Duration(milliseconds: 420);
+  static const Duration tasbeehChipStagger40ms = Duration(milliseconds: 40);
+  static const Duration tasbeehReduceMotion120ms = Duration(milliseconds: 120);
+  static const double tasbeehEnterRise = 8;
+  static const double tasbeehChipRise = 6;
+  static const double tasbeehStateSlide = 12;
+  static const double tasbeehDotPopStart = 0.35;
+  static const double tasbeehDotPopPeak = 1.25;
+  static const double tasbeehRingPulse = 1.04;
+  static const double tasbeehNumberPulse = 1.08;
+  static const double tasbeehPulseGlow = 0.10;
+  static const double tasbeehChipIntervalSpan = 0.62;
 
   // Bead arc
   static const double beadArcWidthInset = 5;

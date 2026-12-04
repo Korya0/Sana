@@ -55,6 +55,8 @@ class ColorsDark {
   static const Color borderBrand = Color(0xFFE6C85A);
   // Neutral divider
   static const Color dividerColor = Color(0xFF303238);
+  // Empty progress track
+  static const Color trackColor = Color(0xFF4C5157);
 
   // Primary action background
   static const Color actionPrimary = Color(0xFFD4AF37);

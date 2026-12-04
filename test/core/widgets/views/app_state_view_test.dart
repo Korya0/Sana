@@ -301,4 +301,30 @@ void main() {
     expect(find.text(AppStrings.qiblaPermissionStep1), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('AppStateStrip renders message, icons, and triggers retry', (
+    tester,
+  ) async {
+    var retried = false;
+
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: AppStateStrip(
+            message: AppStrings.tasbeehLoadError,
+            onRetry: () => retried = true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.tasbeehLoadError), findsOneWidget);
+    expect(find.byIcon(AppIcons.refresh), findsOneWidget);
+    expect(find.byIcon(AppIcons.error), findsOneWidget);
+
+    await tester.tap(find.byType(AppStateStrip));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(retried, isTrue);
+  });
 }

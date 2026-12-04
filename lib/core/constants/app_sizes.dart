@@ -101,6 +101,7 @@ class AppSize {
   static double get h18 => _scaled(18);
   static double get h30 => _scaled(30);
   static double get h40 => _scaled(40);
+  static double get h44 => _scaled(44);
   static double get h48 => _scaled(48);
   static double get h52 => _scaled(52);
   static double get h56 => _scaled(56);
@@ -109,6 +110,7 @@ class AppSize {
   static double get h75 => _scaled(75);
   static double get h88 => _scaled(88);
   static double get h100 => _scaled(100);
+  static double get h120 => _scaled(120);
   static double get h135 => _scaled(135);
   static double get h150 => _scaled(150);
   static double get h200 => _scaled(200);
