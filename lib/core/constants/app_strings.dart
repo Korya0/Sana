@@ -376,6 +376,8 @@ class AppStrings {
   static const String maktabaReaderSearch = 'بحث في الكتاب';
   static const String maktabaReaderSearchHint = 'ابحث في الكتاب';
   static const String maktabaCloseSearch = 'إغلاق البحث';
+  static const String maktabaReaderModePaged = 'عرض الصفحات';
+  static const String maktabaReaderModeContinuous = 'عرض متصل';
   static const String maktabaDownloadError =
       'تعذّر التحميل. تأكد من الاتصال بالإنترنت ثم حاول مجددًا.';
 

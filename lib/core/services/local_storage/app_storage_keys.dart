@@ -15,6 +15,7 @@ class AppStorageKeys {
   static const String maktabaRecentBookIds = 'maktaba_recent_book_ids';
   static const String maktabaDownloadedBookIds = 'maktaba_downloaded_book_ids';
   static const String maktabaReaderFontSize = 'maktaba_reader_font_size';
+  static const String maktabaReaderMode = 'maktaba_reader_mode';
   static const String maktabaReadingPositions = 'maktaba_reading_positions';
 
   // Azkar

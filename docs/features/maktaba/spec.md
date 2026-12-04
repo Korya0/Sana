@@ -108,9 +108,15 @@
 - [ ] Opening a book that is not saved reads the text online; the reader never
       downloads or saves the book by itself.
 - [ ] Opening a saved book reads it from the device, so it works offline.
-- [ ] Re-entering a book resumes at the last chapter or section and at the
-      saved scroll position.
-- [ ] The reader shows the book passages as readable cards.
+- [ ] Re-entering a book resumes at the page that contains the saved character
+      offset, even after the font size or page size changes.
+- [ ] The reader shows the text as cream paper pages on a warm desk, with a
+      running header (section and book title) and an ornament divider.
+- [ ] Every page is numbered in the footer as "current / total".
+- [ ] The reader flips one paper page at a time horizontally, or stacks the
+      same pages in a continuous vertical scroll; both modes paginate the same
+      text and show the page number.
+- [ ] The chosen reader mode is remembered and restored on the next open.
 - [ ] The reader shows a section entry for every chapter that has a title.
 - [ ] Selecting a section filters the passages to that chapter.
 - [ ] Selecting "all" restores every passage.
@@ -136,7 +142,9 @@
       current section on screen, without a loading view.
 - [ ] Re-opening a hadith collection in the same session restores the last
       section's hadiths on the first frame, so the text is present immediately.
-- [ ] Each hadith shows its number and, when present, its grade note.
+- [ ] Each hadith shows its circled number and, when present, its grade note,
+      and the section uses the same paper pages, page numbers, and reader modes
+      as the OpenITI reader.
 
 ---
 
@@ -144,9 +152,10 @@
 
 - [ ] Selecting one of the eight tafsirs opens the surah list.
 - [ ] The surah list shows the surah name and its ayah count.
-- [ ] Opening a surah shows every ayah with its tafsir text.
-- [ ] Re-entering a tafsir opens the last read surah at its saved scroll
-      position.
+- [ ] Opening a surah shows every ayah, centred Quran text, and its tafsir as
+      paper pages with page numbers and the same two reader modes.
+- [ ] Re-entering a tafsir opens the last read surah at the page that contains
+      its saved character offset.
 - [ ] Re-entering a surah in the same session restores its ayah and tafsir
       text on the first frame; a skeleton only appears when it genuinely loads.
 - [ ] An ayah without tafsir in the selected source shows a clear placeholder.

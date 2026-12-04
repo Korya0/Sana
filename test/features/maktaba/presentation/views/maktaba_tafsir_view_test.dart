@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
@@ -6,15 +6,18 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/maktaba/data/constants/maktaba_source_data.dart';
 import 'package:sana/features/maktaba/domain/entities/maktaba_reading_position_entity.dart';
 import 'package:sana/features/maktaba/domain/entities/passage_entity.dart';
+import 'package:sana/features/maktaba/domain/enums/maktaba_reader_mode.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_quran_surah_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_reading_position_use_case.dart';
+import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_settings_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_tafsir_surah_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/save_maktaba_reading_position_use_case.dart';
+import 'package:sana/features/maktaba/domain/use_cases/update_maktaba_settings_use_case.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_tafsir/maktaba_tafsir_cubit.dart';
+import 'package:sana/features/maktaba/presentation/reader/maktaba_paper_page.dart';
 import 'package:sana/features/maktaba/presentation/views/maktaba_tafsir_view.dart';
 
 import '../../helpers/fake_maktaba_repository.dart';
-import '../../../../helpers/scroll_assertions.dart';
 import 'maktaba_view_harness.dart';
 
 void main() {
@@ -31,19 +34,28 @@ void main() {
         ),
       ]
       ..tafsir = <int, String>{1: 'تفسير الآية الأولى'};
-    sl.registerFactory<MaktabaTafsirCubit>(
-      () => MaktabaTafsirCubit(
-        GetMaktabaQuranSurahUseCase(repository),
-        GetMaktabaTafsirSurahUseCase(repository),
-        GetMaktabaReadingPositionUseCase(repository),
-        SaveMaktabaReadingPositionUseCase(repository),
-      ),
-    );
+    sl
+      ..registerLazySingleton<GetMaktabaSettingsUseCase>(
+        () => GetMaktabaSettingsUseCase(repository),
+      )
+      ..registerLazySingleton<UpdateMaktabaSettingsUseCase>(
+        () => UpdateMaktabaSettingsUseCase(repository),
+      )
+      ..registerFactory<MaktabaTafsirCubit>(
+        () => MaktabaTafsirCubit(
+          GetMaktabaQuranSurahUseCase(repository),
+          GetMaktabaTafsirSurahUseCase(repository),
+          GetMaktabaReadingPositionUseCase(repository),
+          SaveMaktabaReadingPositionUseCase(repository),
+        ),
+      );
   });
 
   tearDown(() async => sl.reset());
 
-  testWidgets('shows each ayah with its tafsir', (tester) async {
+  testWidgets('shows each ayah with its tafsir on a paper page', (
+    tester,
+  ) async {
     await pumpMaktabaView(
       tester,
       const MaktabaTafsirView(slug: 'ar-tafsir-muyassar', surah: 1),
@@ -51,13 +63,13 @@ void main() {
 
     expect(
       find.text(AppStrings.maktabaSurahTitle(maktabaSurahNames.first)),
-      findsOneWidget,
+      findsWidgets,
     );
-    expect(find.text(AppStrings.maktabaAyahNumber(1)), findsOneWidget);
-    expect(find.text('بسم الله'), findsOneWidget);
+    expect(find.byType(MaktabaPaperPage), findsOneWidget);
+    expect(find.text('بسم الله ﴿1﴾'), findsOneWidget);
+    expect(find.text('الحمد لله رب العالمين ﴿2﴾'), findsOneWidget);
     expect(find.text('تفسير الآية الأولى'), findsOneWidget);
-    expect(find.text(AppStrings.maktabaTafsirLabel), findsNWidgets(2));
-    expectNoExtraScroll(tester, reason: 'tafsir must not scroll when it fits');
+    expect(find.text(AppStrings.maktabaTafsirLabel), findsWidgets);
   });
 
   testWidgets('renders a cached surah without an async read', (tester) async {
@@ -70,7 +82,7 @@ void main() {
       const MaktabaTafsirView(slug: 'ar-tafsir-muyassar', surah: 1),
     );
 
-    expect(find.text('بسم الله'), findsOneWidget);
+    expect(find.text('بسم الله ﴿1﴾'), findsOneWidget);
     expect(find.text('تفسير الآية الأولى'), findsOneWidget);
     expect(repository.quranCalls, 0);
   });
@@ -84,7 +96,26 @@ void main() {
     expect(find.text(AppStrings.maktabaTafsirNoText), findsOneWidget);
   });
 
-  testWidgets('reopens at the saved scroll offset', (tester) async {
+  testWidgets('the mode toggle switches to continuous pages', (tester) async {
+    await pumpMaktabaView(
+      tester,
+      const MaktabaTafsirView(slug: 'ar-tafsir-muyassar', surah: 1),
+    );
+
+    expect(find.byType(PageView), findsOneWidget);
+
+    await tester.tap(
+      find.byTooltip(AppStrings.maktabaReaderModeContinuous),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ListView), findsOneWidget);
+    expect(repository.settings.readerMode, MaktabaReaderMode.continuous);
+  });
+
+  testWidgets('reopens at the page that contains the saved offset', (
+    tester,
+  ) async {
     repository
       ..quran = <PassageEntity>[
         for (var index = 1; index <= 30; index++)
@@ -106,10 +137,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final scrollable = tester.state<ScrollableState>(
-      find.byType(Scrollable).first,
-    );
-    expect(scrollable.position.pixels, closeTo(800, 1));
+    final pageView = tester.widget<PageView>(find.byType(PageView));
+    final pages = pageView.childrenDelegate.estimatedChildCount!;
+    expect(pages, greaterThan(1));
+    expect(pageView.controller!.page, closeTo(pages - 1, 0.01));
   });
 
   testWidgets('a failure shows the message and retry', (tester) async {
@@ -121,6 +152,6 @@ void main() {
 
     expect(find.text('tafsir down'), findsOneWidget);
     expect(find.text(AppStrings.tryAgain), findsOneWidget);
-    expectNoExtraScroll(tester, reason: 'tafsir error state must not scroll');
+    expect(tester.takeException(), isNull);
   });
 }

@@ -1,8 +1,11 @@
+import 'package:sana/features/maktaba/domain/enums/maktaba_reader_mode.dart';
+
 class MaktabaSettingsEntity {
   const MaktabaSettingsEntity({
     this.useJsDelivr = false,
     this.hideShia = false,
     this.readerFontSize = defaultReaderFontSize,
+    this.readerMode = MaktabaReaderMode.paged,
   });
 
   final bool useJsDelivr;
@@ -10,6 +13,9 @@ class MaktabaSettingsEntity {
 
   /// Reader text size in logical pixels; see [clampReaderFontSize].
   final double readerFontSize;
+
+  /// Whether the reader flips pages or scrolls them vertically.
+  final MaktabaReaderMode readerMode;
 
   // Reader font bounds
   static const double minReaderFontSize = 14;
@@ -25,11 +31,13 @@ class MaktabaSettingsEntity {
     bool? useJsDelivr,
     bool? hideShia,
     double? readerFontSize,
+    MaktabaReaderMode? readerMode,
   }) => MaktabaSettingsEntity(
     useJsDelivr: useJsDelivr ?? this.useJsDelivr,
     hideShia: hideShia ?? this.hideShia,
     readerFontSize: readerFontSize == null
         ? this.readerFontSize
         : clampReaderFontSize(readerFontSize),
+    readerMode: readerMode ?? this.readerMode,
   );
 }
