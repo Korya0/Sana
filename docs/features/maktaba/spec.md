@@ -35,8 +35,8 @@
 - [ ] The recent row refreshes in place when the user returns to the home, so a
       just-read book appears without reopening the library or flashing a loader.
 - [ ] The recent-books section stays hidden until a book has been read.
-- [ ] The recent row shows at most three covers and fits the screen width
-      without horizontal scrolling.
+- [ ] The recent row shows at most ten covers (`AppConstants.maktabaRecentBooksLimit`)
+      and scrolls horizontally.
 - [ ] Tapping a recent cover card opens that book — its details page for
       OpenITI books.
 - [ ] The app bar has a search action that opens the global book search.

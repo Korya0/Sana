@@ -1,6 +1,6 @@
 # Maktaba
 
-> **Last reviewed:** 2026-12-01
+> **Last reviewed:** 2026-12-04
 > **Status:** In development
 
 ## Purpose & Scope
@@ -36,8 +36,8 @@ flowchart LR
   H --> B[Books grid<br/>cover cards]
   H --> G[Global search]
   H --> LS[Library settings]
-  B --> N[MaktabaNavigation.openBook<br/>marks the book opened]
-  N --> R[Reader / Tafsir views]
+  B --> N[MaktabaNavigation.openBook]
+  N --> R[Reader / Tafsir views<br/>openReader marks the book read]
 
   subgraph Domain
     H --> HC[MaktabaHomeCubit]
@@ -76,7 +76,7 @@ The index (7,695 rows) ships inside the app; book texts read online stay in memo
 ## Edge Cases & Limitations
 
 - **Recent ids that no longer resolve** (index change, Shia hidden) are skipped by `getRecentBooks`, not deleted.
-- **Marking a book opened is fire-and-forget** (`MaktabaNavigation._markOpened`): a storage failure never blocks opening the book.
+- **Marking a book read never blocks opening** (`MaktabaNavigation._markOpened`): it is awaited before the reader pushes so the recent row is ready on return, and a storage failure is swallowed so the book still opens.
 - **Unknown category key** falls back to the `turath` cover color, so a cover is never transparent.
 - **Mirror toggle** only affects new downloads; already cached texts stay readable.
 - **Hide-Shia** filters category counts, search results, and the recent row on the next load — nothing is rewritten in storage.
@@ -125,6 +125,20 @@ The index (7,695 rows) ships inside the app; book texts read online stay in memo
 - **Reason:** Developer choice (Q1 = a, most recent first), hidden until there is something to show. [Confirmed]
 - **Rejected alternatives:** No recent section; a separate recent-books screen.
 - **Date:** 2026-12-01
+- **Status:** Superseded by D-009
+
+### D-009: Recent row records reads, refreshes on return, shows ten
+- **Decision:** A book enters «متابعة القراءة» only when its text is opened (`MaktabaNavigation.openReader`, recorded before the reader pushes); merely viewing details does not record it. The home reloads in place when a pushed route pops (`RouteAware` + `AppRouteObserver`) without a loading skeleton; up to 10 covers (`AppConstants.maktabaRecentBooksLimit`), hidden until at least one read.
+- **Reason:** The user asked that opening a book's text make it appear immediately in the recent row; details-only views should not count as reads. [Confirmed]
+- **Rejected alternatives:** Recording on details view; fixed three-cover row; reloading with a full-screen skeleton; a separate recent-books screen.
+- **Date:** 2026-12-04
+- **Status:** Active
+
+### D-010: Total-books card can be removed permanently
+- **Decision:** The home total-books card has a close action that hides it for good, persisted as `hideHomeTotal` / `maktaba_home_total_hidden`; it is not exposed as a setting and cannot be restored. A failed save keeps the card and shows an error toast.
+- **Reason:** The user explicitly requested permanent deletion with no restore from Settings. [Confirmed]
+- **Rejected alternatives:** Session-only hide; a settings toggle to restore; resetting the stored flag when settings are saved.
+- **Date:** 2026-12-04
 - **Status:** Active
 
 ### D-007: Covers only in the category list and the recent row
