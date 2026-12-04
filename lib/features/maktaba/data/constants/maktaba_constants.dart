@@ -44,4 +44,7 @@ abstract final class MaktabaConstants {
   static const int searchLimit = 200;
   static const int passageSearchLimit = 300;
   static const int largeBookKb = 15 * 1024;
+
+  // Large texts are downloaded in 1 MB byte ranges, one part at a time
+  static const int downloadChunkBytes = 1024 * 1024;
 }

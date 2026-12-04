@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -442,7 +445,12 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
   @override
   Future<Result<void>> deleteBookDownload(BookEntity book) async {
     try {
+      // The Quran file is shared by every tafsir, so it only goes when the
+      // last downloaded tafsir is removed.
+      final keepQuran =
+          book.kind == BookKind.tafsir && _hasOtherDownloadedTafsir(book.id);
       for (final url in _bookUrls(book)) {
+        if (keepQuran && url == MaktabaConstants.quranUrl) continue;
         await _cacheDataSource.deleteText(url);
       }
       await _forgetDownload(book.id);
@@ -516,20 +524,54 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
         for (var surah = 1; surah <= maktabaSurahNames.length; surah++) {
           yield MaktabaConstants.tafsirUrl(book.reference, surah);
         }
+        // The Quran text is part of the tafsir page, so a saved tafsir keeps
+        // it too and stays readable offline.
+        yield MaktabaConstants.quranUrl;
     }
+  }
+
+  // True when a tafsir other than [id] is still downloaded and needs the
+  // shared Quran file
+  bool _hasOtherDownloadedTafsir(String id) {
+    for (final otherId in _downloadedDataSource.readIds()) {
+      if (otherId == id) continue;
+      if (bookSnapshot(otherId)?.kind == BookKind.tafsir) return true;
+    }
+    return false;
   }
 
   // Downloads files in small batches so a whole tafsir stays reasonably quick
   Future<void> _downloadAll(Iterable<String> urls) async {
-    const batchSize = 4;
-    final pending = urls.toList();
-    while (pending.isNotEmpty) {
-      final batch = pending.take(batchSize).toList();
-      pending.removeRange(0, batch.length);
-      await Future.wait(
-        batch.map((url) => _loadText(url, persist: true)),
-      );
+    // Files are fetched one part at a time: a large text is split into byte
+    // ranges, and a collection of files (hadith sections, tafsir surahs) is
+    // saved sequentially instead of filling the network with every request.
+    for (final url in urls) {
+      final cached = await _cacheDataSource.readText(url);
+      if (cached != null) continue;
+      await _downloadInParts(url);
     }
+  }
+
+  Future<void> _downloadInParts(String url) async {
+    final useJsDelivr = _settingsDataSource.read().useJsDelivr;
+    final bytes = BytesBuilder(copy: false);
+    var start = 0;
+    while (true) {
+      final chunk = await _remoteDataSource.fetchChunk(
+        url,
+        start: start,
+        end: start + MaktabaConstants.downloadChunkBytes - 1,
+        useJsDelivr: useJsDelivr,
+      );
+      bytes.add(chunk.bytes);
+      // A mirror may ignore Range and return the whole file at once; stop as
+      // soon as the last byte arrived (or the server sent nothing usable).
+      if (!chunk.partial || chunk.bytes.isEmpty) break;
+      final total = chunk.totalBytes;
+      if (total != null && start + chunk.bytes.length >= total) break;
+      start += chunk.bytes.length;
+    }
+    await _cacheDataSource.writeText(url, utf8.decode(bytes.takeBytes()));
   }
 
   // Last reading position of a book, or null when it was never opened
@@ -639,7 +681,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
 
       final text = await _loadText(
         MaktabaConstants.hadithSectionUrl(book.reference, number),
-        persist: true,
+        persist: false,
       );
       final name = maktabaHadithSections[book.reference]?[number] ?? '';
       final passages = parseMaktabaHadithSection(text, name);
@@ -672,7 +714,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
 
       final text = await _loadText(
         MaktabaConstants.tafsirUrl(slug, surah),
-        persist: true,
+        persist: false,
       );
       final tafsir = parseMaktabaTafsirSurah(text);
       _tafsirCache[cacheKey] = tafsir;
@@ -807,7 +849,7 @@ class MaktabaRepositoryImpl implements MaktabaRepository {
   }
 
   Future<List<List<PassageEntity>>> _loadQuran() async {
-    final text = await _loadText(MaktabaConstants.quranUrl, persist: true);
+    final text = await _loadText(MaktabaConstants.quranUrl, persist: false);
     final parsed = await compute(parseMaktabaQuran, text);
     _quranSnapshot = parsed;
     return parsed;

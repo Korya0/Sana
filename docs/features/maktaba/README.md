@@ -54,7 +54,7 @@ flowchart LR
   end
 ```
 
-The index (7,695 rows) ships inside the app; book texts are downloaded on first open and cached, so everything already downloaded works offline.
+The index (7,695 rows) ships inside the app; book texts read online stay in memory for the session and are not written to the device — only an explicit download saves a book, so everything downloaded works offline.
 
 ## State & UI
 
@@ -67,7 +67,7 @@ The index (7,695 rows) ships inside the app; book texts are downloaded on first 
 ## Data & Storage
 
 - **Bundled index:** `assets/json/maktaba/openiti.json` — 7,695 positional rows `[id, title, author, …, sizeKb, category, isShia]` (`MaktabaConstants.catalogAsset`).
-- **Downloaded texts:** Hive box `maktaba_cache`, keys prefixed `text:` — separate from the app settings box, so "clear cache" never touches settings or recent ids.
+- **Downloaded texts:** Hive box `maktaba_cache`, keys prefixed `text:` — separate from the app settings box, so "clear cache" never touches settings or recent ids. Online reads (OpenITI text, hadith sections, tafsir surahs, and the supporting Quran text) never write here; `downloadBook` is the only writer, and a downloaded tafsir includes the shared Quran file so it reads fully offline. Downloads request 1 MB byte ranges in sequence and join them before saving; a mirror that ignores `Range` falls back to a single response.
 - **Settings keys:** `maktaba_use_jsdelivr`, `maktaba_hide_shia`; **recent ids:** `maktaba_recent_book_ids` (all via `AppKeyValueStore`).
 - **Limits:** search results 200 (`MaktabaConstants.searchLimit`), in-book search 300, large-book confirmation above 15 MB (`largeBookKb`), stored recent ids capped at 20 (`maktabaRecentBooksStoredLimit`), displayed at 10.
 - **Cover palette:** `AppColorsCommon.maktabaCoverColors` (11 fixed colors, theme-independent), accessed through `maktabaCoverColor(key)`.
@@ -80,7 +80,7 @@ The index (7,695 rows) ships inside the app; book texts are downloaded on first 
 - **Mirror toggle** only affects new downloads; already cached texts stay readable.
 - **Hide-Shia** filters category counts, search results, and the recent row on the next load — nothing is rewritten in storage.
 - **Large books** show a confirmation dialog before the download starts; cancelling does not open the reader or mark the book opened.
-- **Offline:** works fully offline for anything already downloaded; no offline banner is shown.
+- **Offline:** works fully offline for anything already downloaded; no offline banner is shown. Deleting one downloaded tafsir keeps the shared Quran text while another downloaded tafsir still needs it.
 
 ## Decisions
 

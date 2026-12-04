@@ -90,6 +90,8 @@
 - [ ] Tapping "قراءة" opens the reader immediately and reads the text online
       without saving it to the device.
 - [ ] Tapping "تحميل" downloads the text and saves it on the device.
+- [ ] Texts over 1 MB download in 1 MB parts, one part at a time; the parts are
+      joined in order before saving, so no single request carries the whole book.
 - [ ] A book larger than 15 MB asks for confirmation before downloading.
 - [ ] While downloading, the page shows progress and does not start a second
       download.
@@ -137,6 +139,8 @@
 
 - [ ] A hadith book opens on its first section, or on the last read section
       when one was saved.
+- [ ] Opening a hadith section reads it online; the reader never saves the
+      collection on the device by itself, and only an explicit download does.
 - [ ] The reader shows a section picker with every section of the collection.
 - [ ] Selecting a section shows that section's hadiths while keeping the
       current section on screen, without a loading view.
@@ -154,6 +158,8 @@
 - [ ] The surah list shows the surah name and its ayah count.
 - [ ] Opening a surah shows every ayah, centred Quran text, and its tafsir as
       paper pages with page numbers and the same two reader modes.
+- [ ] Opening a surah reads it online; the reader never saves the tafsir on
+      the device by itself, and only an explicit download does.
 - [ ] Re-entering a tafsir opens the last read surah at the page that contains
       its saved character offset.
 - [ ] Re-entering a surah in the same session restores its ayah and tafsir

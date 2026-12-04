@@ -353,6 +353,34 @@ void main() {
       expect(downloaded, isA<Success<void>>());
       expect((saved as Success<bool>).data, isTrue);
       expect(cache.store.containsKey(url), isTrue);
+      // A small book needs one range request, not several parts.
+      expect(remote.requested, hasLength(1));
+    });
+
+    test('downloads a large book in parts instead of one request', () async {
+      final repository = build();
+      final book = _book(
+        id: 'fiqh.large',
+        title: 'كتاب كبير',
+        author: 'مؤلف',
+        category: 'fiqh',
+        sizeKb: 2048,
+      );
+      catalog.books.add(book);
+      final url = MaktabaConstants.openitiUrl(book.reference);
+      final text = 'ا' * (MaktabaConstants.downloadChunkBytes + 10);
+      remote.texts[url] = text;
+
+      final result = await repository.downloadBook(book);
+
+      expect(result, isA<Success<void>>());
+      // The bytes are joined back in order, including characters that sit
+      // across a chunk boundary.
+      expect(cache.store[url], text);
+      expect(remote.requested, hasLength(3));
+      expect(remote.requested.first, contains('bytes 0-'));
+      expect(remote.requested[1], contains('bytes 1048576-'));
+      expect(remote.requested.last, contains('bytes 2097152-'));
     });
 
     test('deletes one saved book and keeps the rest of the cache', () async {
@@ -408,19 +436,49 @@ void main() {
           <String, dynamic>{'ayah': 1, 'text': 'تفسير'},
         ]);
       }
+      _stubQuran(remote);
 
       final downloaded = await repository.downloadBook(book);
       final saved = await repository.isBookDownloaded(book);
 
       expect(downloaded, isA<Success<void>>());
       expect((saved as Success<bool>).data, isTrue);
-      expect(cache.store, hasLength(maktabaSurahNames.length));
+      // Every surah plus the shared Quran text that the pages display.
+      expect(cache.store, hasLength(maktabaSurahNames.length + 1));
+      expect(cache.store.containsKey(MaktabaConstants.quranUrl), isTrue);
 
       final deleted = await repository.deleteBookDownload(book);
       final afterDelete = await repository.isBookDownloaded(book);
 
       expect(deleted, isA<Success<void>>());
       expect((afterDelete as Success<bool>).data, isFalse);
+      expect(cache.store, isEmpty);
+    });
+
+    test('keeps the shared Quran text while another tafsir is saved', () async {
+      final repository = build();
+      final first = await _tafsirBook(repository, 'ar-tafsir-muyassar');
+      final second = await _tafsirBook(repository, 'ar-tafsir-al-jalalayn');
+      _stubQuran(remote);
+      for (final book in <BookEntity>[first, second]) {
+        for (var surah = 1; surah <= maktabaSurahNames.length; surah++) {
+          remote.texts[MaktabaConstants.tafsirUrl(
+            book.reference,
+            surah,
+          )] = jsonEncode(<dynamic>[
+            <String, dynamic>{'ayah': 1, 'text': 'تفسير'},
+          ]);
+        }
+        await repository.downloadBook(book);
+      }
+
+      await repository.deleteBookDownload(first);
+
+      expect(cache.store.containsKey(MaktabaConstants.quranUrl), isTrue);
+      final saved = await repository.isBookDownloaded(second);
+      expect((saved as Success<bool>).data, isTrue);
+
+      await repository.deleteBookDownload(second);
       expect(cache.store, isEmpty);
     });
 
@@ -540,26 +598,32 @@ void main() {
       expect(sections.single.title, 'Forty Hadith of an-Nawawi');
     });
 
-    test('downloads and caches a hadith section', () async {
-      final repository = build();
-      final book = await _hadithBook(repository, 'ara-nawawi');
-      final url = MaktabaConstants.hadithSectionUrl('ara-nawawi', 1);
-      remote.texts[url] = jsonEncode(<String, dynamic>{
-        'hadiths': <dynamic>[
-          <String, dynamic>{'hadithnumber': 1, 'text': 'حديث'},
-        ],
-      });
+    test(
+      'reads a hadith section online without saving it, then serves it from '
+      'memory',
+      () async {
+        final repository = build();
+        final book = await _hadithBook(repository, 'ara-nawawi');
+        final url = MaktabaConstants.hadithSectionUrl('ara-nawawi', 1);
+        remote.texts[url] = jsonEncode(<String, dynamic>{
+          'hadiths': <dynamic>[
+            <String, dynamic>{'hadithnumber': 1, 'text': 'حديث'},
+          ],
+        });
 
-      final first = await repository.getHadithSection(book, 1);
-      final second = await repository.getHadithSection(book, 1);
+        final first = await repository.getHadithSection(book, 1);
+        final second = await repository.getHadithSection(book, 1);
 
-      expect(
-        (first as Success<List<PassageEntity>>).data.single.reference,
-        '1',
-      );
-      expect((second as Success<List<PassageEntity>>).data, hasLength(1));
-      expect(remote.requested, hasLength(1));
-    });
+        expect(
+          (first as Success<List<PassageEntity>>).data.single.reference,
+          '1',
+        );
+        expect((second as Success<List<PassageEntity>>).data, hasLength(1));
+        expect(remote.requested, hasLength(1));
+        // An online read is never stored: only an explicit download saves it.
+        expect(cache.store, isEmpty);
+      },
+    );
 
     test('exposes the hadith section list without reading the disk', () async {
       final repository = build();
@@ -591,22 +655,34 @@ void main() {
       expect(repository.hadithSectionSnapshot(book, 2), isNull);
     });
 
-    test('downloads and caches a tafsir surah', () async {
-      final repository = build();
-      final url = MaktabaConstants.tafsirUrl('ar-tafsir-muyassar', 1);
-      remote.texts[url] = jsonEncode(<dynamic>[
-        <String, dynamic>{'ayah': 1, 'text': 'تفسير'},
-      ]);
+    test(
+      'reads a tafsir surah online without saving it, then serves it from '
+      'memory',
+      () async {
+        final repository = build();
+        final url = MaktabaConstants.tafsirUrl('ar-tafsir-muyassar', 1);
+        remote.texts[url] = jsonEncode(<dynamic>[
+          <String, dynamic>{'ayah': 1, 'text': 'تفسير'},
+        ]);
 
-      final first = await repository.getTafsirSurah('ar-tafsir-muyassar', 1);
-      final second = await repository.getTafsirSurah('ar-tafsir-muyassar', 1);
+        final first = await repository.getTafsirSurah(
+          'ar-tafsir-muyassar',
+          1,
+        );
+        final second = await repository.getTafsirSurah(
+          'ar-tafsir-muyassar',
+          1,
+        );
 
-      expect((first as Success<Map<int, String>>).data, <int, String>{
-        1: 'تفسير',
-      });
-      expect((second as Success<Map<int, String>>).data, isNotEmpty);
-      expect(remote.requested, hasLength(1));
-    });
+        expect((first as Success<Map<int, String>>).data, <int, String>{
+          1: 'تفسير',
+        });
+        expect((second as Success<Map<int, String>>).data, isNotEmpty);
+        expect(remote.requested, hasLength(1));
+        // An online read is never stored: only an explicit download saves it.
+        expect(cache.store, isEmpty);
+      },
+    );
 
     test('exposes a parsed tafsir surah synchronously', () async {
       final repository = build();
@@ -642,6 +718,8 @@ void main() {
       expect(repository.quranSurahSnapshot(1)?.single.text, 'بسم الله');
       expect(repository.quranSurahSnapshot(2)?.single.text, 'الم');
       expect(repository.quranSurahSnapshot(115), isNull);
+      // Supporting Quran text read online is not stored either.
+      expect(cache.store, isEmpty);
     });
 
     test('loads the Quran once for every surah', () async {
@@ -662,6 +740,7 @@ void main() {
       );
       expect((second as Success<List<PassageEntity>>).data.single.text, 'الم');
       expect(remote.requested, hasLength(1));
+      expect(cache.store, isEmpty);
     });
 
     test('rejects an out-of-range Quran surah', () async {
@@ -728,6 +807,14 @@ Future<BookEntity> _tafsirBook(
   return (result as Success<BookEntity>).data;
 }
 
+void _stubQuran(_FakeRemote remote) {
+  remote.texts[MaktabaConstants.quranUrl] = jsonEncode(<String, dynamic>{
+    'quran': <dynamic>[
+      <String, dynamic>{'chapter': 1, 'verse': 1, 'text': 'بسم الله'},
+    ],
+  });
+}
+
 int _count(List<MaktabaCategoryEntity> categories, String key) =>
     categories.firstWhere((category) => category.category == key).count;
 
@@ -789,6 +876,33 @@ class _FakeRemote implements MaktabaRemoteDataSource {
     final text = texts[url];
     if (text == null) throw const MaktabaDownloadException(404);
     return text;
+  }
+
+  @override
+  Future<MaktabaTextChunk> fetchChunk(
+    String url, {
+    required int start,
+    required int end,
+    required bool useJsDelivr,
+  }) async {
+    requested.add('$url bytes $start-$end');
+    if (error != null) throw error!;
+    final text = texts[url];
+    if (text == null) throw const MaktabaDownloadException(404);
+    final bytes = utf8.encode(text);
+    if (start >= bytes.length) {
+      return const MaktabaTextChunk(
+        bytes: <int>[],
+        totalBytes: 0,
+        partial: true,
+      );
+    }
+    final stop = end + 1 < bytes.length ? end + 1 : bytes.length;
+    return MaktabaTextChunk(
+      bytes: bytes.sublist(start, stop),
+      totalBytes: bytes.length,
+      partial: true,
+    );
   }
 }
 
