@@ -23,7 +23,7 @@
 | OpenITI | The open-source Arabic text corpus the bundled index and downloadable book texts come from. |
 | Category key | One of the 11 category identifiers: `tafsir`, `hadith`, `fiqh`, `aqeedah`, `seerah`, `tarajim`, `history`, `language`, `adab`, `akhlaq`, `turath`. |
 | Cover card | A book cover drawn inside the app (`MaktabaCoverCard`): category color + geometric pattern + category label/icon, title, author, and death year or file size. No image is downloaded. |
-| Recent book | A book id the user opened, stored newest first; powers the home "متابعة القراءة" row. |
+| Recent book | A book id the user read, stored newest first; powers the home "متابعة القراءة" row. Merely opening its details does not record it. |
 | Tafsir source | One of the 8 ayah-by-ayah tafsirs fetched per surah from `spa5k/tafsir_api`. |
 | Hadith source | One of the 9 hadith collections fetched section by section from `fawazahmed0/hadith-api`. |
 | Mirror | The jsDelivr CDN rewrite of a `raw.githubusercontent.com` URL (`MaktabaConstants.mirrorUrl`). |
@@ -58,8 +58,9 @@ The index (7,695 rows) ships inside the app; book texts read online stay in memo
 
 ## State & UI
 
-- **Home:** sealed `MaktabaHomeState` — `Initial` → `Loading` → `Loaded` / `Error`. `Loaded` carries `categories`, `totalBooks`, and `recentBooks`. A recent-books failure never blocks the home; the row is simply hidden (`maktaba_home_cubit.dart`).
-- **Recent row:** shown only after at least one book was opened; up to 10 covers (`AppConstants.maktabaRecentBooksLimit`) in a horizontally scrollable row.
+- **Home:** sealed `MaktabaHomeState` — `Initial` → `Loading` → `Loaded` / `Error`. `Loaded` carries `categories`, `totalBooks`, `recentBooks`, and `showTotalCard`. A recent-books or settings failure never blocks the home; an empty row or a visible card is shown instead (`maktaba_home_cubit.dart`).
+- **Total-books card:** its close action removes it permanently via `hideHomeTotal`; a failed save keeps the card and shows an error toast. The choice is not exposed as a setting, so the card cannot be restored.
+- **Recent row:** shown only after at least one book was read; up to 10 covers (`AppConstants.maktabaRecentBooksLimit`) in a horizontally scrollable row. A `RouteAware` wrapper on the home reloads it in place when a pushed route pops, so a just-read book appears without a skeleton. The book is recorded when «قراءة» opens the text, not when its details page is viewed.
 - **Books list:** `AppSliverGrid.count` with 3 columns and `AppConstants.maktabaCoverAspectRatio` (0.72) of `MaktabaCoverCard`; live title/author filter and a sort sheet (title / death year).
 - **Cover card:** every text block is wrapped in `FittedBox(scaleDown)` + a width constraint, so text scale 1.5 shrinks instead of overflowing the fixed cell.
 - **Readers:** OpenITI reader (passages, chapter section sheet, in-book search, info sheet) and hadith reader (section picker); tafsir flow is surah list → ayah view.
@@ -68,7 +69,7 @@ The index (7,695 rows) ships inside the app; book texts read online stay in memo
 
 - **Bundled index:** `assets/json/maktaba/openiti.json` — 7,695 positional rows `[id, title, author, …, sizeKb, category, isShia]` (`MaktabaConstants.catalogAsset`).
 - **Downloaded texts:** Hive box `maktaba_cache`, keys prefixed `text:` — separate from the app settings box, so "clear cache" never touches settings or recent ids. Online reads (OpenITI text, hadith sections, tafsir surahs, and the supporting Quran text) never write here; `downloadBook` is the only writer, and a downloaded tafsir includes the shared Quran file so it reads fully offline. Downloads request 1 MB byte ranges in sequence and join them before saving; a mirror that ignores `Range` falls back to a single response.
-- **Settings keys:** `maktaba_use_jsdelivr`, `maktaba_hide_shia`; **recent ids:** `maktaba_recent_book_ids` (all via `AppKeyValueStore`).
+- **Settings keys:** `maktaba_use_jsdelivr`, `maktaba_hide_shia`, `maktaba_home_total_hidden`; **recent ids:** `maktaba_recent_book_ids` (all via `AppKeyValueStore`).
 - **Limits:** search results 200 (`MaktabaConstants.searchLimit`), in-book search 300, large-book confirmation above 15 MB (`largeBookKb`), stored recent ids capped at 20 (`maktabaRecentBooksStoredLimit`), displayed at 10.
 - **Cover palette:** `AppColorsCommon.maktabaCoverColors` (11 fixed colors, theme-independent), accessed through `maktabaCoverColor(key)`.
 

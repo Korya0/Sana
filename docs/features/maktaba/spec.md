@@ -23,14 +23,18 @@
 ### Library home
 
 - [ ] The home screen shows the total number of available books.
+- [ ] The total-books card has a close action that removes it permanently;
+      there is no way to restore it from the settings screen.
 - [ ] The home screen shows one card per category with its book count and icon.
 - [ ] The available categories are tafsir, hadith, fiqh, aqeedah, seerah,
       tarajim, history, language, adab, akhlaq, and turath.
 - [ ] Tapping a category opens its books list.
-- [ ] When at least one book has been opened, the home shows a "متابعة القراءة"
-      section with the cover cards of the most recently opened books, above the
+- [ ] When at least one book has been read, the home shows a "متابعة القراءة"
+      section with the cover cards of the most recently read books, above the
       category cards.
-- [ ] The recent-books section stays hidden until a book has been opened.
+- [ ] The recent row refreshes in place when the user returns to the home, so a
+      just-read book appears without reopening the library or flashing a loader.
+- [ ] The recent-books section stays hidden until a book has been read.
 - [ ] The recent row shows at most three covers and fits the screen width
       without horizontal scrolling.
 - [ ] Tapping a recent cover card opens that book — its details page for
