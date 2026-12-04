@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/local_storage/app_key_value_store.dart';
+import 'package:sana/core/services/local_storage/app_storage_keys.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_help_dialog.dart';
 import 'package:sana/features/qibla/data/models/location_model.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
@@ -241,6 +245,53 @@ void main() {
       reason: 'legitimate long content must remain scrollable',
     );
   });
+
+  testWidgets('info button opens QiblaHelpDialog', (tester) async {
+    await _pumpState(tester, _facingState());
+
+    await tester.tap(find.byIcon(AppIcons.info));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(QiblaHelpDialog), findsOneWidget);
+    expect(find.text(AppStrings.qiblaHelpTitle), findsOneWidget);
+  });
+
+  testWidgets('auto-shows help dialog once on first compass entry', (
+    tester,
+  ) async {
+    final store = _MemoryKeyValueStore();
+    sl.registerSingleton<AppKeyValueStore>(store);
+    addTearDown(() {
+      if (sl.isRegistered<AppKeyValueStore>()) {
+        sl.unregister<AppKeyValueStore>();
+      }
+    });
+
+    await _pumpState(tester, _facingState());
+    expect(find.byType(QiblaHelpDialog), findsOneWidget);
+    expect(store.read<bool>(AppStorageKeys.qiblaHelpSeen), isTrue);
+
+    await tester.tap(find.text(AppStrings.qiblaHelpSkip));
+    await tester.pumpAndSettle();
+    expect(find.byType(QiblaHelpDialog), findsNothing);
+  });
+
+  testWidgets('does not auto-show help dialog when already seen', (
+    tester,
+  ) async {
+    final store = _MemoryKeyValueStore(
+      initial: {AppStorageKeys.qiblaHelpSeen: true},
+    );
+    sl.registerSingleton<AppKeyValueStore>(store);
+    addTearDown(() {
+      if (sl.isRegistered<AppKeyValueStore>()) {
+        sl.unregister<AppKeyValueStore>();
+      }
+    });
+
+    await _pumpState(tester, _facingState());
+    expect(find.byType(QiblaHelpDialog), findsNothing);
+  });
 }
 
 QiblaCompass _facingState() => const QiblaCompass(
@@ -404,4 +455,24 @@ class _IdleRepository implements QiblaRepository {
 
   @override
   Future<Result<void>> openLocationSettings() async => const Success(null);
+}
+
+class _MemoryKeyValueStore implements AppKeyValueStore {
+  _MemoryKeyValueStore({Map<String, Object?>? initial})
+    : _data = Map<String, Object?>.of(initial ?? const {});
+
+  final Map<String, Object?> _data;
+
+  @override
+  T? read<T>(String key) => _data[key] as T?;
+
+  @override
+  Future<void> write<T>(String key, T value) async {
+    _data[key] = value;
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    _data.remove(key);
+  }
 }

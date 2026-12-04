@@ -5,13 +5,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
+import 'package:sana/core/services/local_storage/app_key_value_store.dart';
+import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/views/app_permission_state.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/widgets/loading_skeleton.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_help_dialog.dart';
 
 class QiblaView extends StatelessWidget {
   const QiblaView({super.key});
@@ -27,85 +31,131 @@ class QiblaView extends StatelessWidget {
   );
 }
 
-class _QiblaViewContent extends StatelessWidget {
+class _QiblaViewContent extends StatefulWidget {
   const _QiblaViewContent();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: CustomScrollView(
-      slivers: [
-        // Header
-        CommonSliverAppBar(
-          title: AppStrings.qiblaHeader,
-          showBack: true,
-          onBackPressed: () => context.pop(),
-        ),
-        // Body
-        SliverLayoutBuilder(
-          builder: (context, sliverConstraints) {
-            // The app bar consumes the top of the viewport. Pass the remaining
-            // sliver extent to the state views so they centre inside it instead
-            // of forcing a full-screen height that inflates the outer scroll.
-            final fillHeight = sliverConstraints.remainingPaintExtent;
-            return SliverFillRemaining(
-              hasScrollBody: false,
-              child: BlocBuilder<QiblaCubit, QiblaState>(
-                builder: (context, state) => switch (state) {
-                  QiblaInitial() ||
-                  QiblaLoading() => const QiblaLoadingSkeleton(),
-                  QiblaPermission() => AppPermissionState(
-                    icon: AppIcons.location,
-                    title: AppStrings.qiblaPermissionTitle,
-                    points: const [
-                      AppStrings.qiblaPermissionStep1,
-                      AppStrings.qiblaPermissionStep2,
-                    ],
-                    buttonLabel: AppStrings.qiblaAllow,
-                    onPressed: context.read<QiblaCubit>().requestPermission,
-                    fillHeight: fillHeight,
-                  ),
-                  QiblaCompass() => QiblaCompassContent(state: state),
-                  QiblaDenied() => AppPermissionState(
-                    icon: AppIcons.locationOff,
-                    tone: AppPermissionTone.error,
-                    title: AppStrings.qiblaDeniedTitle,
-                    points: const [
-                      AppStrings.qiblaDeniedStep1,
-                      AppStrings.qiblaDeniedStep2,
-                      AppStrings.qiblaDeniedStep3,
-                      AppStrings.qiblaDeniedStep4,
-                    ],
-                    buttonLabel: AppStrings.qiblaOpenSettings,
-                    onPressed: context.read<QiblaCubit>().openAppSettings,
-                    fillHeight: fillHeight,
-                  ),
-                  QiblaFailed() => AppPermissionState(
-                    icon: AppIcons.gpsNotFixed,
-                    title: AppStrings.qiblaFailedTitle,
-                    points: const [
-                      AppStrings.qiblaFailedStep1,
-                      AppStrings.qiblaFailedStep2,
-                    ],
-                    buttonLabel: AppStrings.qiblaOpenLocationSettings,
-                    onPressed:
-                        context.read<QiblaCubit>().openLocationSettings,
-                    fillHeight: fillHeight,
-                  ),
-                  QiblaUnsupported() => AppPermissionState(
-                    icon: AppIcons.compass,
-                    tone: AppPermissionTone.neutral,
-                    title: AppStrings.qiblaUnsupportedTitle,
-                    points: const [AppStrings.qiblaUnsupportedMessage],
-                    buttonLabel: AppStrings.back,
-                    onPressed: () => context.pop(),
-                    fillHeight: fillHeight,
-                  ),
-                },
+  State<_QiblaViewContent> createState() => _QiblaViewContentState();
+}
+
+class _QiblaViewContentState extends State<_QiblaViewContent> {
+  bool _helpAutoShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final state = context.read<QiblaCubit>().state;
+      if (state is QiblaCompass) {
+        _maybeShowFirstTimeHelp();
+      }
+    });
+  }
+
+  void _maybeShowFirstTimeHelp() {
+    if (_helpAutoShown) return;
+    if (!sl.isRegistered<AppKeyValueStore>()) return;
+
+    final store = sl<AppKeyValueStore>();
+    if (store.read<bool>(AppStorageKeys.qiblaHelpSeen) ?? false) {
+      _helpAutoShown = true;
+      return;
+    }
+
+    _helpAutoShown = true;
+    unawaited(store.write(AppStorageKeys.qiblaHelpSeen, true));
+    unawaited(QiblaHelpDialog.show(context));
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocListener<QiblaCubit, QiblaState>(
+    listenWhen: (previous, current) =>
+        previous is! QiblaCompass && current is QiblaCompass,
+    listener: (_, _) => _maybeShowFirstTimeHelp(),
+    child: Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          // Header
+          CommonSliverAppBar(
+            title: AppStrings.qiblaHeader,
+            showBack: true,
+            onBackPressed: () => context.pop(),
+            actions: [
+              AppIconButton(
+                icon: AppIcons.info,
+                tooltip: AppStrings.qiblaHelpTooltip,
+                onPressed: () => unawaited(QiblaHelpDialog.show(context)),
               ),
-            );
-          },
-        ),
-      ],
+            ],
+          ),
+          // Body
+          SliverLayoutBuilder(
+            builder: (context, sliverConstraints) {
+              // The app bar consumes the top of the viewport. Pass the remaining
+              // sliver extent to the state views so they centre inside it instead
+              // of forcing a full-screen height that inflates the outer scroll.
+              final fillHeight = sliverConstraints.remainingPaintExtent;
+              return SliverFillRemaining(
+                hasScrollBody: false,
+                child: BlocBuilder<QiblaCubit, QiblaState>(
+                  builder: (context, state) => switch (state) {
+                    QiblaInitial() ||
+                    QiblaLoading() => const QiblaLoadingSkeleton(),
+                    QiblaPermission() => AppPermissionState(
+                      icon: AppIcons.location,
+                      title: AppStrings.qiblaPermissionTitle,
+                      points: const [
+                        AppStrings.qiblaPermissionStep1,
+                        AppStrings.qiblaPermissionStep2,
+                      ],
+                      buttonLabel: AppStrings.qiblaAllow,
+                      onPressed: context.read<QiblaCubit>().requestPermission,
+                      fillHeight: fillHeight,
+                    ),
+                    QiblaCompass() => QiblaCompassContent(state: state),
+                    QiblaDenied() => AppPermissionState(
+                      icon: AppIcons.locationOff,
+                      tone: AppPermissionTone.error,
+                      title: AppStrings.qiblaDeniedTitle,
+                      points: const [
+                        AppStrings.qiblaDeniedStep1,
+                        AppStrings.qiblaDeniedStep2,
+                        AppStrings.qiblaDeniedStep3,
+                        AppStrings.qiblaDeniedStep4,
+                      ],
+                      buttonLabel: AppStrings.qiblaOpenSettings,
+                      onPressed: context.read<QiblaCubit>().openAppSettings,
+                      fillHeight: fillHeight,
+                    ),
+                    QiblaFailed() => AppPermissionState(
+                      icon: AppIcons.gpsNotFixed,
+                      title: AppStrings.qiblaFailedTitle,
+                      points: const [
+                        AppStrings.qiblaFailedStep1,
+                        AppStrings.qiblaFailedStep2,
+                      ],
+                      buttonLabel: AppStrings.qiblaOpenLocationSettings,
+                      onPressed:
+                          context.read<QiblaCubit>().openLocationSettings,
+                      fillHeight: fillHeight,
+                    ),
+                    QiblaUnsupported() => AppPermissionState(
+                      icon: AppIcons.compass,
+                      tone: AppPermissionTone.neutral,
+                      title: AppStrings.qiblaUnsupportedTitle,
+                      points: const [AppStrings.qiblaUnsupportedMessage],
+                      buttonLabel: AppStrings.back,
+                      onPressed: () => context.pop(),
+                      fillHeight: fillHeight,
+                    ),
+                  },
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     ),
   );
 }

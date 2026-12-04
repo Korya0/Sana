@@ -57,7 +57,8 @@ void main() {
     await pumpQiblaWidget(tester, QiblaCompassContent(state: state));
 
     final card = tester.widget<QiblaMessageCard>(find.byType(QiblaMessageCard));
-    expect(card.subtitle, AppStrings.qiblaRemainingDegrees(0));
+    expect(card.subtitle, AppStrings.qiblaTurnGuidance);
+    expect(card.remainingDegrees, 0);
     expect(find.text(AppStrings.qiblaTurnLeft), findsOneWidget);
     final painter = _painter(tester);
     expect(painter.heading, closeTo(0.0, 0.5));

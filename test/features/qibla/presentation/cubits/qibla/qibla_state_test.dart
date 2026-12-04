@@ -82,7 +82,7 @@ void main() {
       );
 
       expect(state.guidanceTitle, AppStrings.qiblaTurnRight);
-      expect(state.guidanceSubtitle, AppStrings.qiblaRemainingDegrees(90));
+      expect(state.guidanceSubtitle, AppStrings.qiblaTurnGuidance);
     });
 
     test('left turn shows direction and remaining degrees', () {
@@ -91,14 +91,14 @@ void main() {
       );
 
       expect(state.guidanceTitle, AppStrings.qiblaTurnLeft);
-      expect(state.guidanceSubtitle, AppStrings.qiblaRemainingDegrees(90));
+      expect(state.guidanceSubtitle, AppStrings.qiblaTurnGuidance);
     });
 
     test('missing heading yields a zero difference', () {
       final state = QiblaCompass(qiblaEntity: _entity(direction: 90));
 
       expect(state.guidanceTitle, AppStrings.qiblaTurnLeft);
-      expect(state.guidanceSubtitle, AppStrings.qiblaRemainingDegrees(0));
+      expect(state.guidanceSubtitle, AppStrings.qiblaTurnGuidance);
     });
 
     test('low accuracy takes priority over turn guidance', () {

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
@@ -28,15 +26,21 @@ class _QiblaCompassState extends State<QiblaCompass> {
   static const _half = 0.5;
   static const _fullTurn = 360.0;
   static const _halfTurn = 180.0;
-  static const _degreesToRadians = math.pi / _halfTurn;
-  static const _kaabaRadiusRatio = 0.78;
+  static const _ringRadiusRatio = 0.92;
+  static const _directionDeadbandDegrees = 0.8;
 
   double _animatedHeading = AppConstants.progressStart;
+  double _previousAbsOffset = _halfTurn;
+  bool _isApproaching = true;
 
   @override
   void initState() {
     super.initState();
     _animatedHeading = widget.phoneHeading ?? AppConstants.progressStart;
+    _previousAbsOffset = _computeAbsOffset(
+      widget.direction,
+      _animatedHeading,
+    );
   }
 
   @override
@@ -48,6 +52,26 @@ class _QiblaCompassState extends State<QiblaCompass> {
         ((target - _animatedHeading + _fullTurn + _halfTurn) % _fullTurn) -
         _halfTurn;
     _animatedHeading += delta;
+
+    final absOffset = _computeAbsOffset(widget.direction, target);
+    if (widget.isFacing) {
+      _isApproaching = true;
+      _previousAbsOffset = absOffset;
+    } else if (absOffset < _previousAbsOffset - _directionDeadbandDegrees) {
+      _isApproaching = true;
+      _previousAbsOffset = absOffset;
+    } else if (absOffset > _previousAbsOffset + _directionDeadbandDegrees) {
+      _isApproaching = false;
+      _previousAbsOffset = absOffset;
+    }
+  }
+
+  double _computeAbsOffset(double qiblaDirection, double heading) {
+    final diff =
+        ((qiblaDirection - heading) % _fullTurn + _fullTurn + _halfTurn) %
+            _fullTurn -
+        _halfTurn;
+    return diff.abs();
   }
 
   @override
@@ -58,6 +82,10 @@ class _QiblaCompassState extends State<QiblaCompass> {
     final targetHeading = _animatedHeading;
     final qiblaDirection = widget.direction;
     final isFacing = widget.isFacing;
+    final targetApproach =
+        (isFacing || _isApproaching)
+            ? AppConstants.progressComplete
+            : AppConstants.progressStart;
 
     final activeColor = context.color.iconBrand;
     final neutralColor = context.color.iconNeutral;
@@ -68,52 +96,50 @@ class _QiblaCompassState extends State<QiblaCompass> {
         width: diameter,
         height: diameter,
         child: TweenAnimationBuilder<double>(
-          tween: Tween<double>(end: targetHeading),
+          tween: Tween<double>(end: targetApproach),
           duration: AppConstants.compassRotation150ms,
           curve: Curves.easeOutCubic,
-          builder: (context, animatedVal, _) {
-            // Normalized heading
-            final normalizedHeading =
-                ((animatedVal % _fullTurn) + _fullTurn) % _fullTurn;
+          builder: (context, approachFactor, _) => TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: targetHeading),
+            duration: AppConstants.compassRotation150ms,
+            curve: Curves.easeOutCubic,
+            builder: (context, animatedVal, _) {
+              // Normalized heading
+              final normalizedHeading =
+                  ((animatedVal % _fullTurn) + _fullTurn) % _fullTurn;
 
-            // Kaaba angle
-            final relativeKaabaRad =
-                (qiblaDirection - normalizedHeading) * _degreesToRadians;
-            final kaabaDistance = radius * _kaabaRadiusRatio;
-            final sinOffset = kaabaDistance * math.sin(relativeKaabaRad);
-            final isRtl = Directionality.of(context) == TextDirection.rtl;
-            final kaabaX = isRtl ? radius - sinOffset : radius + sinOffset;
-            final kaabaY = radius - kaabaDistance * math.cos(relativeKaabaRad);
-
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                // Dial
-                RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(diameter, diameter),
-                    painter: CompassDialPainter(
-                      heading: normalizedHeading,
-                      qiblaDirection: qiblaDirection,
-                      isFacing: isFacing,
-                      activeColor: activeColor,
-                      neutralColor: neutralColor,
-                      backgroundColor: backgroundColor,
+              return Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  // Dial
+                  RepaintBoundary(
+                    child: CustomPaint(
+                      size: Size(diameter, diameter),
+                      painter: CompassDialPainter(
+                        heading: normalizedHeading,
+                        qiblaDirection: qiblaDirection,
+                        isFacing: isFacing,
+                        approachFactor: approachFactor,
+                        activeColor: activeColor,
+                        neutralColor: neutralColor,
+                        backgroundColor: backgroundColor,
+                      ),
                     ),
                   ),
-                ),
 
-                // Kaaba badge — kept visible during skeleton loading
-                PositionedDirectional(
-                  start: kaabaX - AppSize.qiblaKaabaIconSize * _half,
-                  top: kaabaY - AppSize.qiblaKaabaIconSize * _half,
-                  child: Skeleton.keep(
-                    child: CompassKaabaIcon(isFacing: isFacing),
+                  // Fixed Kaaba badge on top of the ring, kept visible in the skeleton
+                  PositionedDirectional(
+                    start: radius - AppSize.qiblaKaabaIconSize * _half,
+                    top:
+                        radius * (1 - _ringRadiusRatio) -
+                        AppSize.qiblaKaabaIconSize * _half,
+                    child: const Skeleton.keep(child: CompassKaabaIcon()),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

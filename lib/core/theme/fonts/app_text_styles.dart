@@ -207,6 +207,13 @@ class AppTextStyles {
     color: context.color.textBrand,
   );
 
+  static TextStyle font48W800Primary(BuildContext context) => _app.copyWith(
+    fontSize: AppSize.f48,
+    height: AppConstants.lineHeightCompact,
+    fontWeight: CairoFontWeight.w800.weight,
+    color: context.color.textPrimary,
+  );
+
   static TextStyle fontQuran24W400Primary(BuildContext context) =>
       _quran.copyWith(
         fontSize: AppSize.f24,

@@ -48,7 +48,7 @@ final class QiblaCompass extends QiblaState {
     if (qiblaEntity.isFacing) return AppStrings.qiblaHoldInDirection;
     if (qiblaEntity.isLowAccuracy) return AppStrings.qiblaFlatSurfaceGuidance;
     if (qiblaEntity.isNotFlat) return AppStrings.qiblaFlatSurfaceGuidance;
-    return AppStrings.qiblaRemainingDegrees(qiblaEntity.remainingDegrees);
+    return AppStrings.qiblaTurnGuidance;
   }
 
   // Guidance tone

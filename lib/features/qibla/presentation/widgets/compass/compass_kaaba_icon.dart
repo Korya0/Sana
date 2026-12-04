@@ -4,20 +4,13 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 
 class CompassKaabaIcon extends StatelessWidget {
-  const CompassKaabaIcon({
-    required this.isFacing,
-    super.key,
-  });
+  const CompassKaabaIcon({super.key});
 
   static const _borderFactor = 2.0;
 
-  final bool isFacing;
-
   @override
   Widget build(BuildContext context) {
-    final activeColor = context.color.iconBrand;
-    final normalColor = context.color.iconNeutral;
-    final color = isFacing ? activeColor : normalColor;
+    final color = context.color.iconBrand;
 
     return Container(
       width: AppSize.qiblaKaabaIconSize,

@@ -9,35 +9,34 @@ class CompassDialPainter extends CustomPainter {
     required this.heading,
     required this.qiblaDirection,
     required this.isFacing,
+    required this.approachFactor,
     required this.activeColor,
     required this.neutralColor,
     required this.backgroundColor,
   });
 
   static const _half = 0.5;
+  static const _fullTurn = 360.0;
   static const _halfTurn = 180.0;
   static const _degreesToRadians = math.pi / _halfTurn;
   static const _tickAngleStepDegrees = 5.0;
-  static const _ticksPerMajor = 6;
   static const _ringRadiusRatio = 0.92;
-  static const _pointerOuterRatio = 0.99;
-  static const _pointerInnerRatio = 0.84;
-  static const _kaabaLineRadiusRatio = 0.72;
-  static const _ringWidthFacingFactor = 3.0;
-  static const _ringWidthNormalFactor = 1.5;
-  static const _tickWidthNorthFactor = 3.0;
-  static const _tickWidthMajorFactor = 2.0;
-  static const _lineWidthFacingFactor = 2.5;
-  static const _lineWidthNormalFactor = 1.5;
+  static const _needleTipRatio = 0.62;
+  static const _ringWidthFactor = 2.0;
+  static const _needleWidthFacingFactor = 2.5;
+  static const _needleWidthNormalFactor = 2.0;
   static const _hubStrokeFactor = 2.0;
-  static const _lineStartFactor = 1.5;
-  static const _alphaDimRing = 0.65;
-  static const _alphaMajorTick = 0.85;
-  static const _alphaDimLine = 0.8;
+  // First steps sit under the Kaaba badge
+  static const _kaabaClearanceSteps = 2;
+  static const _facingHighlightToStep = 5;
+  static const _aheadWindowDegrees = 25.0;
+  static const _behindMarginDegrees = 5.0;
+  static const _tickFadeDegrees = 5.0;
 
   final double heading; // phone heading in degrees
   final double qiblaDirection; // Qibla bearing in degrees
   final bool isFacing;
+  final double approachFactor; // 1.0 when approaching Qibla, 0.0 when turning away
   final Color activeColor;
   final Color neutralColor;
   final Color backgroundColor;
@@ -46,136 +45,149 @@ class CompassDialPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width * _half, size.height * _half);
     final radius = size.width * _half;
-
-    // Dial color
-    final dialColor = isFacing ? activeColor : neutralColor;
-    final headingRad = heading * _degreesToRadians;
-    final qiblaRad = qiblaDirection * _degreesToRadians;
-
-    // Top pointer
-    _drawTopPointer(canvas, center, radius, dialColor);
+    final needleRad = (qiblaDirection - heading) * _degreesToRadians;
+    final needleOffsetDegrees =
+        ((qiblaDirection - heading) % _fullTurn + _fullTurn + _halfTurn) %
+            _fullTurn -
+        _halfTurn;
 
     canvas.save();
     canvas.translate(center.dx, center.dy);
-    canvas.rotate(-headingRad);
 
-    // Ring
+    // Fixed ring
     final ringPaint = Paint()
-      ..color = dialColor.withValues(
-        alpha: isFacing ? AppConstants.opacityFull : _alphaDimRing,
-      )
-      ..strokeWidth =
-          AppSize.borderWidth *
-          (isFacing ? _ringWidthFacingFactor : _ringWidthNormalFactor)
+      ..color = activeColor
+      ..strokeWidth = AppSize.borderWidth * _ringWidthFactor
       ..style = PaintingStyle.stroke;
     canvas.drawCircle(Offset.zero, radius * _ringRadiusRatio, ringPaint);
 
-    // Tick marks
-    _drawTickMarks(canvas, radius, dialColor);
+    // Uniform ticks that light up along the needle's path when approaching Qibla
+    _drawTickMarks(canvas, radius, needleOffsetDegrees);
 
-    // Kaaba line
-    _drawKaabaLine(canvas, radius, qiblaRad, dialColor);
+    // Needle turns toward the Qibla
+    canvas.save();
+    canvas.rotate(needleRad);
+    _drawNeedle(canvas, radius);
+    canvas.restore();
 
     // Center hub
-    _drawCenterHub(canvas, dialColor);
+    _drawCenterHub(canvas);
 
     canvas.restore();
   }
 
-  void _drawTopPointer(
+  void _drawTickMarks(
     Canvas canvas,
-    Offset center,
     double radius,
-    Color color,
+    double needleOffsetDegrees,
   ) {
-    final pointerPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-
-    final path = Path()
-      ..moveTo(center.dx - AppSize.w8, center.dy - radius * _pointerOuterRatio)
-      ..lineTo(center.dx + AppSize.w8, center.dy - radius * _pointerOuterRatio)
-      ..lineTo(center.dx, center.dy - radius * _pointerInnerRatio)
-      ..close();
-
-    canvas.drawPath(path, pointerPaint);
-  }
-
-  void _drawTickMarks(Canvas canvas, double radius, Color color) {
     final tickPaint = Paint()
-      ..color = color
       ..strokeCap = StrokeCap.round
+      ..strokeWidth = AppSize.borderWidth
       ..style = PaintingStyle.stroke;
 
     for (var i = 0; i < AppConstants.qiblaCompassTicks; i++) {
+      // Signed step from the top: -35..36
+      final step = i <= AppConstants.qiblaCompassTicks ~/ 2
+          ? i
+          : i - AppConstants.qiblaCompassTicks;
+      final distance = step.abs();
+      if (distance < _kaabaClearanceSteps) continue;
+
+      final double lit;
+      if (isFacing) {
+        lit = distance <= _facingHighlightToStep
+            ? AppConstants.progressComplete
+            : AppConstants.progressStart;
+      } else {
+        final tickAngle = step * _tickAngleStepDegrees;
+        // Signed distance ahead of the needle toward 0° (Kaaba)
+        final aheadDelta = needleOffsetDegrees >= AppConstants.progressStart
+            ? needleOffsetDegrees - tickAngle
+            : tickAngle - needleOffsetDegrees;
+
+        final inAheadWindow =
+            (step * needleOffsetDegrees) >= AppConstants.progressStart &&
+            aheadDelta >= -_behindMarginDegrees &&
+            aheadDelta <= _aheadWindowDegrees + _tickFadeDegrees;
+
+        final reachLit = inAheadWindow
+            ? ((_aheadWindowDegrees + _tickFadeDegrees - aheadDelta) /
+                      _tickFadeDegrees)
+                  .clamp(
+                    AppConstants.progressStart,
+                    AppConstants.progressComplete,
+                  )
+            : AppConstants.progressStart;
+
+        lit = reachLit * approachFactor;
+      }
+
       final angle = i * _tickAngleStepDegrees * _degreesToRadians;
-      final isMajor = i % _ticksPerMajor == 0;
-      final isNorth = i == 0;
+      tickPaint.color = Color.lerp(
+        neutralColor.withValues(alpha: AppConstants.opacityDisabled),
+        activeColor,
+        lit,
+      )!;
 
-      final len = isNorth ? AppSize.p12 : (isMajor ? AppSize.p8 : AppSize.p4);
-      tickPaint
-        ..strokeWidth = isNorth
-            ? AppSize.borderWidth * _tickWidthNorthFactor
-            : (isMajor
-                  ? AppSize.borderWidth * _tickWidthMajorFactor
-                  : AppSize.borderWidth)
-        ..color = color.withValues(
-          alpha: isNorth
-              ? AppConstants.opacityFull
-              : (isMajor ? _alphaMajorTick : AppConstants.opacityDisabled),
-        );
-
-      final startR = radius * _ringRadiusRatio - len;
-      final endR = radius * _ringRadiusRatio;
-
-      final start = Offset(startR * math.sin(angle), -startR * math.cos(angle));
-      final end = Offset(endR * math.sin(angle), -endR * math.cos(angle));
-
-      canvas.drawLine(start, end, tickPaint);
+      final startR = radius * _ringRadiusRatio - AppSize.p8 - AppSize.p4;
+      final endR = radius * _ringRadiusRatio - AppSize.p4;
+      canvas.drawLine(
+        Offset(startR * math.sin(angle), -startR * math.cos(angle)),
+        Offset(endR * math.sin(angle), -endR * math.cos(angle)),
+        tickPaint,
+      );
     }
   }
 
-  void _drawKaabaLine(
-    Canvas canvas,
-    double radius,
-    double qiblaRad,
-    Color color,
-  ) {
-    final linePaint = Paint()
-      ..color = color.withValues(
-        alpha: isFacing ? AppConstants.opacityFull : _alphaDimLine,
-      )
+  void _drawNeedle(Canvas canvas, double radius) {
+    final paint = Paint()
+      ..color = activeColor
       ..strokeWidth =
           AppSize.borderWidth *
-          (isFacing ? _lineWidthFacingFactor : _lineWidthNormalFactor)
+          (isFacing ? _needleWidthFacingFactor : _needleWidthNormalFactor)
       ..style = PaintingStyle.stroke;
 
-    final startR = AppSize.qiblaCenterDotSize * _lineStartFactor;
-    final endR = radius * _kaabaLineRadiusRatio;
+    final tipR = radius * _needleTipRatio;
+    final headLength = AppSize.p16;
+    final headHalfWidth = AppSize.p8;
 
-    final start = Offset(
-      startR * math.sin(qiblaRad),
-      -startR * math.cos(qiblaRad),
+    // Shaft
+    canvas.drawLine(
+      Offset(0, -AppSize.p12),
+      Offset(0, -(tipR - headLength)),
+      paint,
     );
-    final end = Offset(endR * math.sin(qiblaRad), -endR * math.cos(qiblaRad));
 
-    canvas.drawLine(start, end, linePaint);
+    // Diamond head
+    final head = Path()
+      ..moveTo(0, -tipR)
+      ..lineTo(headHalfWidth, -(tipR - headLength * _half))
+      ..lineTo(0, -(tipR - headLength))
+      ..lineTo(-headHalfWidth, -(tipR - headLength * _half))
+      ..close();
+    canvas.drawPath(
+      head,
+      Paint()
+        ..color = activeColor
+        ..style = PaintingStyle.fill,
+    );
   }
 
-  void _drawCenterHub(Canvas canvas, Color color) {
+  void _drawCenterHub(Canvas canvas) {
     final hubPaint = Paint()
       ..color = backgroundColor
       ..style = PaintingStyle.fill;
     canvas.drawCircle(Offset.zero, AppSize.p12, hubPaint);
 
     final hubStroke = Paint()
-      ..color = color
+      ..color = activeColor
       ..strokeWidth = AppSize.borderWidth * _hubStrokeFactor
       ..style = PaintingStyle.stroke;
     canvas.drawCircle(Offset.zero, AppSize.p12, hubStroke);
 
     final dotPaint = Paint()
-      ..color = color
+      ..color = activeColor
       ..style = PaintingStyle.fill;
     canvas.drawCircle(Offset.zero, AppSize.p4, dotPaint);
   }
@@ -185,6 +197,7 @@ class CompassDialPainter extends CustomPainter {
     return heading != oldDelegate.heading ||
         qiblaDirection != oldDelegate.qiblaDirection ||
         isFacing != oldDelegate.isFacing ||
+        approachFactor != oldDelegate.approachFactor ||
         activeColor != oldDelegate.activeColor ||
         neutralColor != oldDelegate.neutralColor ||
         backgroundColor != oldDelegate.backgroundColor;

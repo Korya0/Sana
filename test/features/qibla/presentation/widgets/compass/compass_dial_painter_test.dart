@@ -10,6 +10,7 @@ CompassDialPainter _painter({
   double heading = 10.0,
   double qiblaDirection = 45.0,
   bool isFacing = false,
+  double approachFactor = 1.0,
   Color activeColor = Colors.green,
   Color neutralColor = Colors.grey,
   Color backgroundColor = Colors.white,
@@ -17,6 +18,7 @@ CompassDialPainter _painter({
   heading: heading,
   qiblaDirection: qiblaDirection,
   isFacing: isFacing,
+  approachFactor: approachFactor,
   activeColor: activeColor,
   neutralColor: neutralColor,
   backgroundColor: backgroundColor,
@@ -29,6 +31,7 @@ void main() {
     expect(painter.heading, 10.0);
     expect(painter.qiblaDirection, 45.0);
     expect(painter.isFacing, isFalse);
+    expect(painter.approachFactor, 1.0);
     expect(painter.activeColor, Colors.green);
     expect(painter.neutralColor, Colors.grey);
     expect(painter.backgroundColor, Colors.white);
@@ -44,6 +47,7 @@ void main() {
       _painter(heading: 20.0),
       _painter(qiblaDirection: 90.0),
       _painter(isFacing: true),
+      _painter(approachFactor: 0.0),
       _painter(activeColor: Colors.red),
       _painter(neutralColor: Colors.red),
       _painter(backgroundColor: Colors.red),

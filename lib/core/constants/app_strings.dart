@@ -287,13 +287,24 @@ class AppStrings {
       'جهازك لا يدعم حساس البوصلة، لذا لا يمكن استخدام هذه الميزة.';
   static const String qiblaFacing = 'أنت تواجه القبلة';
   static const String qiblaHoldInDirection =
-      'ثبّت هاتفك في هذا الاتجاه ولا تحرّكه كثيرًا حتى تستقر البوصلة.';
+      'ثبّت هاتفك في هذا الاتجاه بهدوء.';
   static const String qiblaTurnRight = 'استدر نحو اليمين';
   static const String qiblaTurnLeft = 'استدر نحو اليسار';
+  static const String qiblaTurnGuidance = 'واصل الدوران ببطء حتى تواجه القبلة.';
   static const String qiblaLowAccuracy = 'دقة البوصلة منخفضة';
   static const String qiblaPlaceFlat = 'ضع الهاتف على سطح مستوٍ';
   static const String qiblaFlatSurfaceGuidance =
-      'ضع الهاتف على سطح مستوٍ وأبعده عن المعادن لتكون القراءة دقيقة.';
-  static String qiblaRemainingDegrees(int degrees) =>
-      'متبقي $degrees° تقريبًا. واصل الدوران ببطء حتى تواجه القبلة.';
+      'ضعه مستويًا وأبعده عن المعادن.';
+  static String qiblaDegreesLabel(int degrees) => '$degrees°';
+  static const String qiblaHelpTitle = 'كيف تستخدم البوصلة؟';
+  static const String qiblaHelpStepFlat =
+      'ضع الهاتف على سطح مستوٍ بعيدًا عن المعادن.';
+  static const String qiblaHelpStepRotate =
+      'أبقِ الهاتف مستويًا وأدِره حول نفسه حتى تشير الإبرة إلى الكعبة.';
+  static const String qiblaHelpStepFacing =
+      'عندما تضيء العلامات تظهر رسالة «$qiblaFacing».';
+  static const String qiblaHelpNext = 'التالي';
+  static const String qiblaHelpSkip = 'تخطي';
+  static const String qiblaHelpGotIt = 'فهمت';
+  static const String qiblaHelpTooltip = 'مساعدة';
 }

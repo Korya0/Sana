@@ -64,6 +64,7 @@ class AppSize {
   static double get icon20 => _scaled(20);
   static double get icon24 => _scaled(24);
   static double get icon32 => _scaled(32);
+  static double get icon40 => _scaled(40);
   static double get icon48 => _scaled(48);
 
   // Padding
@@ -119,6 +120,7 @@ class AppSize {
   static double get w40 => _scaled(40);
   static double get w48 => _scaled(48);
   static double get w52 => _scaled(52);
+  static double get w72 => _scaled(72);
   static double get w88 => _scaled(88);
   static double get w140 => _scaled(140);
 
@@ -162,4 +164,9 @@ class AppSize {
   static double get qiblaCenterDotSize => _scaled(7);
   static double get qiblaPointerWidth => _scaled(4);
   static double get qiblaPointerHeight => _scaled(18);
+  static double get qiblaHelpIllustrationHeight => _scaled(210);
+  static double get qiblaHelpIllustrationSize => _scaled(170);
+  static double get qiblaHelpTextHeight => _scaled(64);
+  static double get qiblaHelpDotSize => _scaled(8);
+  static double get qiblaHelpDotActiveWidth => _scaled(22);
 }

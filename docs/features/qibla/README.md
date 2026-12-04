@@ -1,13 +1,13 @@
 # Qibla
 
-> **Last reviewed:** 2026-11-29
+> **Last reviewed:** 2026-12-04
 > **Status:** Stable
 > **Approved:** Confirmed in production by the developer on 2026-11-28 after the shared location-service extraction and device testing.
 
 ## Purpose & Scope
 
 - **Goal:** Let users find the direction of the Qibla from their exact current location with a compass, fully offline and without an account, and know clearly when they are facing it.
-- **Out of scope:** Camera view with Qibla arrow (AR), map with line to Kaaba, home-screen widget, vibration or sound when facing, saved/manual location, settings screen for Qibla, offline notice or banner, help/instructions screen (removed by developer).
+- **Out of scope:** Camera view with Qibla arrow (AR), map with line to Kaaba, home-screen widget, sound when facing, saved/manual location, settings screen for Qibla, offline notice or banner, help/instructions screen (removed by developer).
 
 ## Sources of Truth
 
@@ -47,14 +47,16 @@ flowchart LR
 
 - **States:** sealed `QiblaState` variants: `QiblaInitial` → `QiblaPermission` → `QiblaLoading` → `QiblaCompass` / `QiblaDenied` / `QiblaFailed` / `QiblaUnsupported`. The view switches on the state type.
 - **Skeleton loading:** The loading state shows the compass screen layout through `Skeletonizer` (no separate loading screen).
-- **Message card:** Single card at the top shows current action (turn left/right, remaining degrees, facing confirmation, low accuracy, level guidance). Both the title and the message are unbounded, so the card height is driven entirely by the text and the guidance is never clipped. Its text color carries the tone: gold for success, red for warning/error, neutral for ordinary guidance.
-- **Compass dial:** Circular dial rotates with phone direction. Kaaba icon on rim, line to center. No cardinal direction labels.
-- **Facing confirmation:** Within the facing tolerance (see Glossary), compass details turn yellow and the message card shows the `AppStrings.qiblaFacing` confirmation.
-- **Visual style:** Night mode uses a black background with white compass details; no glow or bloom is used. The message card keeps a consistent surface across states — only its text content and its tone color change to reflect the current state.
+- **Message card:** Single card at the top shows current action (turn left/right, remaining degrees, facing confirmation, low accuracy, level guidance) with a leading vertical status bar (start/right in RTL, next to the leading indicator) in grey, red, or brand green/gold that fills bottom-to-top over 200ms on state changes. The leading slot (start/right in RTL) cross-fades in 180ms between remaining degrees, a checkmark (scaling 80%→100% in 200ms when facing), and a red error icon. Message text cross-fades in 180ms and is throttled to change at most once every 300ms; titles use similar lengths so card height stays consistent without hardcoding. Entering either the facing (`success`) or warning (`error`) state triggers `AppHaptics.doubleTap()` once.
+- **Compass dial:** Fixed brand-colored ring with `CompassKaabaIcon` anchored at the top and uniform dimmed ticks around the ring. From any starting angle, ticks ahead of the needle toward the Kaaba light up in the brand color while turning in the right direction, and fade back to their default dim color if the user turns away. No cardinal direction labels.
+- **Facing confirmation:** Within the facing tolerance (see Glossary), the card shows `AppStrings.qiblaFacing`, the checkmark scales in, the side bar fills with brand color, and `AppHaptics.doubleTap()` triggers once.
+- **Help dialog (`QiblaHelpDialog`):** 3-step illustrated dialog (`_FlatPhoneIllustration`, `_RotatingPhoneIllustration`, `_FacingPhoneIllustration`) shown automatically on first entry into `QiblaCompass` and on demand from the app bar info icon (`AppIcons.info`). All animations respect `context.reduceMotion`.
+- **Visual style:** Night mode uses a black background with gold brand accents; no glow or bloom is used. The message card keeps a consistent surface across states — its leading indicator, title color, and leading status bar reflect the current state.
 
 ## Data & Storage
 
 - **No location persistence:** Location is fetched from GPS every time the screen opens.
+- **Help dialog persistence:** `AppStorageKeys.qiblaHelpSeen` (`qibla_help_seen`) in `AppKeyValueStore` tracks whether `QiblaHelpDialog` has been auto-shown on first compass entry; afterwards it opens from the app bar `AppIcons.info` button.
 - **Kaaba coordinates:** Hardcoded (21.4225, 39.8262).
 
 ## Edge Cases & Limitations

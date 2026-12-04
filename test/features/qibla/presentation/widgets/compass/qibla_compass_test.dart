@@ -28,7 +28,9 @@ void main() {
     expect(find.byType(CompassKaabaIcon), findsOneWidget);
   });
 
-  testWidgets('changing direction moves the kaaba badge', (tester) async {
+  testWidgets('changing direction keeps kaaba badge fixed and updates painter', (
+    tester,
+  ) async {
     await pumpQiblaWidget(
       tester,
       const QiblaCompass(direction: 135.0, phoneHeading: 0.0, isFacing: false),
@@ -44,7 +46,8 @@ void main() {
 
     expect(painter.qiblaDirection, 0.0);
     expect(painter.isFacing, isTrue);
-    expect(after.dx, isNot(closeTo(before.dx, 0.5)));
+    expect(after.dx, closeTo(before.dx, 0.5));
+    expect(after.dy, closeTo(before.dy, 0.5));
   });
 
   testWidgets('shortest angular turn across zero', (tester) async {
