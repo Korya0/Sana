@@ -243,12 +243,12 @@ void main() {
 
     test('caps the stored recent ids', () async {
       final repository = build();
-      for (var index = 0; index < 12; index++) {
+      for (var index = 0; index < 24; index++) {
         await repository.markBookOpened('fiqh.$index');
       }
 
       expect(recent.ids, hasLength(AppConstants.maktabaRecentBooksStoredLimit));
-      expect(recent.ids.first, 'fiqh.11');
+      expect(recent.ids.first, 'fiqh.23');
     });
 
     test(

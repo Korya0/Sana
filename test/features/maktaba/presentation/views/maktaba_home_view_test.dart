@@ -75,6 +75,19 @@ void main() {
     expect(find.text('منصور'), findsOneWidget);
   });
 
+  testWidgets('the recent row shows at most ten books', (tester) async {
+    repository.recentBooks = <BookEntity>[
+      for (var index = 0; index < 12; index++)
+        testMaktabaBook(id: 'b$index', title: 'كتاب $index'),
+    ];
+
+    await pumpMaktabaView(tester, const MaktabaHomeView());
+
+    expect(find.byType(MaktabaCoverCard), findsNWidgets(10));
+    expect(find.text('كتاب 11'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tapping a recent cover opens that book details', (tester) async {
     repository.recentBooks = <BookEntity>[
       testMaktabaBook(id: 'b1', title: 'الرحيق'),

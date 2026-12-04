@@ -303,8 +303,8 @@ class _MaktabaMyBooksCard extends StatelessWidget {
   );
 }
 
-// Fixed, non-scrolling row of the most recent covers — one scroll container
-// per screen, so this row never scrolls horizontally.
+// Horizontal row of the most recent covers. It scrolls horizontally so the
+// home can show more titles without turning the section into a grid.
 class _MaktabaRecentRow extends StatelessWidget {
   const _MaktabaRecentRow({required this.books});
 
@@ -313,24 +313,28 @@ class _MaktabaRecentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final visible = books.take(AppConstants.maktabaRecentBooksLimit).toList();
-    return Row(
-      children: [
-        for (var index = 0; index < visible.length; index++) ...[
-          if (index > 0) AppGap.w(AppSize.p8),
-          SizedBox(
-            width: AppSize.w88,
-            child: AspectRatio(
-              aspectRatio: AppConstants.maktabaCoverAspectRatio,
-              child: MaktabaCoverCard(
-                book: visible[index],
-                onPressed: () => unawaited(
-                  MaktabaNavigation.openBook(context, visible[index]),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        children: [
+          for (var index = 0; index < visible.length; index++) ...[
+            if (index > 0) AppGap.w(AppSize.p8),
+            SizedBox(
+              width: AppSize.w88,
+              child: AspectRatio(
+                aspectRatio: AppConstants.maktabaCoverAspectRatio,
+                child: MaktabaCoverCard(
+                  book: visible[index],
+                  onPressed: () => unawaited(
+                    MaktabaNavigation.openBook(context, visible[index]),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

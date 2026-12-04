@@ -36,9 +36,9 @@ class AppConstants {
   static const double maktabaCoverAspectRatio = 0.72;
   // Recently opened books shown on the library home — عدد الكتب الأخيرة في
   // الصفحة الرئيسية.
-  static const int maktabaRecentBooksLimit = 3;
+  static const int maktabaRecentBooksLimit = 10;
   // Stored recent book ids, capped so the list never grows unbounded.
-  static const int maktabaRecentBooksStoredLimit = 8;
+  static const int maktabaRecentBooksStoredLimit = 20;
   // Loading skeletons mirror the real layouts without measuring the device.
   static const int maktabaSkeletonCoverCount = 9;
   static const int maktabaSkeletonCategoryCount = 6;
