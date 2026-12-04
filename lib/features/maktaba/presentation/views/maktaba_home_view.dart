@@ -17,6 +17,7 @@ import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/cards/app_section_card.dart';
 import 'package:sana/core/widgets/headers/app_section_header.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
+import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/slivers/app_sliver_list.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/views/app_error_view.dart';
@@ -100,6 +101,17 @@ class _MaktabaHomeContent extends StatelessWidget {
     unawaited(context.read<MaktabaHomeCubit>().load());
   }
 
+  // Removes the total-books card for good and reports a failed save
+  Future<void> _hideTotalCard(BuildContext context) async {
+    final hidden = await context.read<MaktabaHomeCubit>().hideTotalCard();
+    if (!context.mounted || hidden) return;
+    AppToast.show(
+      context,
+      AppStrings.maktabaSettingsSaveError,
+      type: AppToastType.error,
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: CustomScrollView(
@@ -135,19 +147,24 @@ class _MaktabaHomeContent extends StatelessWidget {
                   :final categories,
                   :final totalBooks,
                   :final recentBooks,
+                  :final showTotalCard,
                 ) =>
                   SliverMainAxisGroup(
                     slivers: [
-                      SliverPadding(
-                        padding: EdgeInsets.only(
-                          left: AppSize.p16,
-                          right: AppSize.p16,
-                          top: AppSize.p8,
+                      if (showTotalCard)
+                        SliverPadding(
+                          padding: EdgeInsets.only(
+                            left: AppSize.p16,
+                            right: AppSize.p16,
+                            top: AppSize.p8,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: _MaktabaHeroCard(
+                              totalBooks: totalBooks,
+                              onHide: () => unawaited(_hideTotalCard(context)),
+                            ),
+                          ),
                         ),
-                        sliver: SliverToBoxAdapter(
-                          child: _MaktabaHeroCard(totalBooks: totalBooks),
-                        ),
-                      ),
 
                       // My books — every downloaded text
                       SliverPadding(
@@ -242,9 +259,10 @@ class _MaktabaHomeContent extends StatelessWidget {
 }
 
 class _MaktabaHeroCard extends StatelessWidget {
-  const _MaktabaHeroCard({required this.totalBooks});
+  const _MaktabaHeroCard({required this.totalBooks, required this.onHide});
 
   final int totalBooks;
+  final VoidCallback onHide;
 
   @override
   Widget build(BuildContext context) => AppSectionCard(
@@ -282,6 +300,15 @@ class _MaktabaHeroCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+        AppGap.w(AppSize.p8),
+
+        // Delete the card for good
+        AppIconButton(
+          icon: AppIcons.close,
+          size: AppSize.icon20,
+          tooltip: AppStrings.close,
+          onPressed: onHide,
         ),
       ],
     ),

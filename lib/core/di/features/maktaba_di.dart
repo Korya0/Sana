@@ -107,7 +107,9 @@ void setupMaktabaDependencies(GetIt sl) {
     ..registerLazySingleton(() => GetMaktabaReadingPositionUseCase(sl()))
     ..registerLazySingleton(() => SaveMaktabaReadingPositionUseCase(sl()))
     // Cubits
-    ..registerFactory(() => MaktabaHomeCubit(sl(), sl()))
+    ..registerFactory(
+      () => MaktabaHomeCubit(sl(), sl(), sl(), sl()),
+    )
     ..registerFactory(() => MaktabaMyBooksCubit(sl()))
     ..registerFactory(() => MaktabaBooksCubit(sl()))
     ..registerFactory(

@@ -2,8 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
 import 'package:sana/features/maktaba/domain/entities/maktaba_category_entity.dart';
+import 'package:sana/features/maktaba/domain/entities/maktaba_settings_entity.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_categories_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_recent_books_use_case.dart';
+import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_settings_use_case.dart';
+import 'package:sana/features/maktaba/domain/use_cases/update_maktaba_settings_use_case.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_home/maktaba_home_cubit.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_home/maktaba_home_state.dart';
 
@@ -18,6 +21,8 @@ void main() {
     cubit = MaktabaHomeCubit(
       GetMaktabaCategoriesUseCase(repository),
       GetMaktabaRecentBooksUseCase(repository),
+      GetMaktabaSettingsUseCase(repository),
+      UpdateMaktabaSettingsUseCase(repository),
     );
   });
 
@@ -84,6 +89,46 @@ void main() {
       expect(loaded.categories, isEmpty);
     },
   );
+
+  test('load hides the total card when it was removed before', () async {
+    repository.settings = const MaktabaSettingsEntity(hideHomeTotal: true);
+
+    await cubit.load();
+
+    final loaded = cubit.state as MaktabaHomeLoaded;
+    expect(loaded.showTotalCard, isFalse);
+  });
+
+  test('hideTotalCard removes the card and saves the choice', () async {
+    await cubit.load();
+    expect((cubit.state as MaktabaHomeLoaded).showTotalCard, isTrue);
+
+    final hidden = await cubit.hideTotalCard();
+
+    expect(hidden, isTrue);
+    expect((cubit.state as MaktabaHomeLoaded).showTotalCard, isFalse);
+    expect(repository.settings.hideHomeTotal, isTrue);
+  });
+
+  test('hideTotalCard keeps the card when the save fails', () async {
+    repository.settingsWriteFails = true;
+    await cubit.load();
+
+    final hidden = await cubit.hideTotalCard();
+
+    expect(hidden, isFalse);
+    expect((cubit.state as MaktabaHomeLoaded).showTotalCard, isTrue);
+    expect(repository.settings.hideHomeTotal, isFalse);
+  });
+
+  test('hideTotalCard does nothing once the card is gone', () async {
+    repository.settings = const MaktabaSettingsEntity(hideHomeTotal: true);
+    await cubit.load();
+
+    final hidden = await cubit.hideTotalCard();
+
+    expect(hidden, isTrue);
+  });
 
   test('reloading a loaded home does not flash a loading state', () async {
     await cubit.load();

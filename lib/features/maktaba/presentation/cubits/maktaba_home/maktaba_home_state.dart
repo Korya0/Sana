@@ -16,6 +16,7 @@ class MaktabaHomeLoaded extends MaktabaHomeState {
     required this.categories,
     required this.totalBooks,
     this.recentBooks = const <BookEntity>[],
+    this.showTotalCard = true,
   });
 
   final List<MaktabaCategoryEntity> categories;
@@ -23,6 +24,9 @@ class MaktabaHomeLoaded extends MaktabaHomeState {
 
   // Most recently opened books, newest first; empty hides the home row
   final List<BookEntity> recentBooks;
+
+  // The total-books card can be removed permanently; false keeps it hidden
+  final bool showTotalCard;
 }
 
 class MaktabaHomeError extends MaktabaHomeState {

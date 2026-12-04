@@ -13,6 +13,8 @@ class MaktabaSettingsDataSourceImpl implements MaktabaSettingsDataSource {
   MaktabaSettingsEntity read() => MaktabaSettingsEntity(
     useJsDelivr: _store.read<bool>(AppStorageKeys.maktabaUseJsDelivr) ?? false,
     hideShia: _store.read<bool>(AppStorageKeys.maktabaHideShia) ?? false,
+    hideHomeTotal:
+        _store.read<bool>(AppStorageKeys.maktabaHomeTotalHidden) ?? false,
     readerFontSize: MaktabaSettingsEntity.clampReaderFontSize(
       _store.read<double>(AppStorageKeys.maktabaReaderFontSize) ??
           MaktabaSettingsEntity.defaultReaderFontSize,
@@ -29,6 +31,10 @@ class MaktabaSettingsDataSourceImpl implements MaktabaSettingsDataSource {
       settings.useJsDelivr,
     );
     await _store.write(AppStorageKeys.maktabaHideShia, settings.hideShia);
+    await _store.write(
+      AppStorageKeys.maktabaHomeTotalHidden,
+      settings.hideHomeTotal,
+    );
     await _store.write(
       AppStorageKeys.maktabaReaderFontSize,
       settings.readerFontSize,

@@ -8,9 +8,12 @@ import 'package:sana/core/router/app_route_observer.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
 import 'package:sana/features/maktaba/domain/entities/maktaba_category_entity.dart';
+import 'package:sana/features/maktaba/domain/entities/maktaba_settings_entity.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_categories_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_recent_books_use_case.dart';
+import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_settings_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/mark_maktaba_book_opened_use_case.dart';
+import 'package:sana/features/maktaba/domain/use_cases/update_maktaba_settings_use_case.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_home/maktaba_home_cubit.dart';
 import 'package:sana/features/maktaba/presentation/views/maktaba_home_view.dart';
 import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_category_tile.dart';
@@ -38,6 +41,8 @@ void main() {
       () => MaktabaHomeCubit(
         GetMaktabaCategoriesUseCase(repository),
         GetMaktabaRecentBooksUseCase(repository),
+        GetMaktabaSettingsUseCase(repository),
+        UpdateMaktabaSettingsUseCase(repository),
       ),
     );
     sl.registerFactory<MarkMaktabaBookOpenedUseCase>(
@@ -58,6 +63,35 @@ void main() {
     expect(find.text(AppStrings.maktabaContinueReading), findsNothing);
     expect(find.byType(MaktabaCoverCard), findsNothing);
     expectNoExtraScroll(tester, reason: 'home must not scroll when it fits');
+  });
+
+  testWidgets('the total card has a close action that removes it for good', (
+    tester,
+  ) async {
+    await pumpMaktabaView(tester, const MaktabaHomeView());
+    expect(find.text(AppStrings.maktabaTotalBooks(3)), findsOneWidget);
+
+    await tester.tap(find.byTooltip(AppStrings.close));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text(AppStrings.maktabaTotalBooks(3)), findsNothing);
+    expect(repository.settings.hideHomeTotal, isTrue);
+
+    // Re-entering the home reads the saved choice and keeps the card hidden.
+    await pumpMaktabaView(tester, const MaktabaHomeView());
+    expect(find.text(AppStrings.maktabaTotalBooks(3)), findsNothing);
+  });
+
+  testWidgets('the total card stays hidden when already removed', (
+    tester,
+  ) async {
+    repository.settings = const MaktabaSettingsEntity(hideHomeTotal: true);
+
+    await pumpMaktabaView(tester, const MaktabaHomeView());
+
+    expect(find.text(AppStrings.maktabaTotalBooks(3)), findsNothing);
+    expect(find.byTooltip(AppStrings.close), findsNothing);
   });
 
   testWidgets('shows the recent row once a book has been opened', (

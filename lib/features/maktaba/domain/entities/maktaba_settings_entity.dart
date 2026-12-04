@@ -4,12 +4,17 @@ class MaktabaSettingsEntity {
   const MaktabaSettingsEntity({
     this.useJsDelivr = false,
     this.hideShia = false,
+    this.hideHomeTotal = false,
     this.readerFontSize = defaultReaderFontSize,
     this.readerMode = MaktabaReaderMode.paged,
   });
 
   final bool useJsDelivr;
   final bool hideShia;
+
+  /// Whether the user removed the total-books card from the library home.
+  /// Deletion is permanent: there is no setting to bring the card back.
+  final bool hideHomeTotal;
 
   /// Reader text size in logical pixels; see [clampReaderFontSize].
   final double readerFontSize;
@@ -30,11 +35,13 @@ class MaktabaSettingsEntity {
   MaktabaSettingsEntity copyWith({
     bool? useJsDelivr,
     bool? hideShia,
+    bool? hideHomeTotal,
     double? readerFontSize,
     MaktabaReaderMode? readerMode,
   }) => MaktabaSettingsEntity(
     useJsDelivr: useJsDelivr ?? this.useJsDelivr,
     hideShia: hideShia ?? this.hideShia,
+    hideHomeTotal: hideHomeTotal ?? this.hideHomeTotal,
     readerFontSize: readerFontSize == null
         ? this.readerFontSize
         : clampReaderFontSize(readerFontSize),
