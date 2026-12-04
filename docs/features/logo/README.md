@@ -1,9 +1,9 @@
 # Logo
 
 > **Last reviewed:** 2026-12-04
-> **Status:** In development
+> **Status:** Stable
 >
-> **Closing rule:** only the developer closes this feature, after he personally runs and ticks every scenario in `plans/05_close_out.md` (54 scenarios) and gives explicit permission. Agents never close it or tick a scenario. Any unchecked scenario keeps this status.
+> **Closing rule:** Closed on 2026-12-04 by developer decision after the developer confirmed personal verification and gave explicit permission to approve the feature documentation.
 
 ## Purpose & Scope
 - **Goal:** One approved logo for the SVG assets, launcher icon, native splash and notification icons; the launcher icon follows the app theme mode and switches only when the app leaves the screen. See `spec.md`.
@@ -145,13 +145,36 @@ flowchart LR
 - **Date:** 2026-12-04
 - **Status:** Active
 
-## Implementation Plans
-Task plans, one per sub-feature, kept in `plans/` (the rules file has no plans file, so they are linked here). One commit per plan. Order: Plan 4, then Plans 1, 2 and 3 in any order, then Plan 5.
-- [01 Notification icons](plans/01_notification_icons.md)
-- [02 Native splash](plans/02_native_splash.md)
-- [03 Launcher icon](plans/03_launcher_icon.md)
-- [04 SVG logo and native asset exports](plans/04_svg_assets_docs.md)
-- [05 Screenshots, verification and lock](plans/05_close_out.md)
+## Implementation Status
+The implementation plan files that were under `plans/` were executed and removed by developer decision on 2026-12-04. The code and native resources for logo SVGs, notification icons, native splash, and launcher icon switching are present in the repository. On 2026-12-04 the developer confirmed personal verification and gave explicit permission to approve the feature documentation; spec requirements were marked verified accordingly.
 
 ## Screenshots
-Taken by the developer under `screenshots/logo/` after implementation: launcher light and dark, splash light and dark (Android 12+ and older), notification light and dark, the Settings app icon, SVG logos.
+
+Full gallery: [`screenshots/logo/`](../../../screenshots/logo/). Each frame is named after the surface and suffixed `_light` or `_dark`.
+
+### App icon
+
+<table>
+  <tr>
+    <td align="center"><b>App icon — light</b><br><img src="../../../screenshots/logo/app_icon_light.png" width="220"></td>
+    <td align="center"><b>App icon — dark</b><br><img src="../../../screenshots/logo/app_icon_dark.png" width="220"></td>
+  </tr>
+</table>
+
+### Splash
+
+<table>
+  <tr>
+    <td align="center"><b>Splash — light</b><br><img src="../../../screenshots/logo/splash_light.png" width="220"></td>
+    <td align="center"><b>Splash — dark</b><br><img src="../../../screenshots/logo/splash_dark.png" width="220"></td>
+  </tr>
+</table>
+
+### Notification
+
+<table>
+  <tr>
+    <td align="center"><b>Notification — light</b><br><img src="../../../screenshots/logo/notification_light.png" width="220"></td>
+    <td align="center"><b>Notification — dark</b><br><img src="../../../screenshots/logo/notification_dark.png" width="220"></td>
+  </tr>
+</table>

@@ -92,7 +92,20 @@
         </table>
         <a href="docs/features/azkar/README.md#screenshots"><kbd>المعرض الكامل</kbd></a>
       </td>
-      <td align="center" width="50%" valign="top"></td>
+      <td align="center" width="50%" valign="top">
+        <b>🎨 الشعار</b>
+        <table>
+          <tr>
+            <td align="center"><img src="screenshots/logo/app_icon_light.png" width="180"></td>
+            <td align="center"><img src="screenshots/logo/app_icon_dark.png" width="180"></td>
+          </tr>
+          <tr>
+            <td align="center"><img src="screenshots/logo/notification_light.png" width="200"></td>
+            <td align="center"><img src="screenshots/logo/notification_dark.png" width="200"></td>
+          </tr>
+        </table>
+        <a href="docs/features/logo/README.md#screenshots"><kbd>المزيد</kbd></a>
+      </td>
     </tr>
   </table>
 </div>
