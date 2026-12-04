@@ -12,8 +12,9 @@ import 'package:sana/features/zakat/presentation/utils/zakat_number_formatter.da
 import 'package:sana/features/zakat/presentation/utils/zakat_status_builder.dart';
 import 'package:sana/features/zakat/presentation/widgets/zakat_item_tile.dart';
 import 'package:sana/features/zakat/presentation/widgets/zakat_items_grid.dart';
+import 'package:sana/features/zakat/presentation/widgets/zakat_calculation_settings_card.dart';
+import 'package:sana/features/zakat/presentation/widgets/zakat_result_card.dart';
 import 'package:sana/features/zakat/presentation/widgets/zakat_sheet_launcher.dart';
-import 'package:sana/features/zakat/presentation/widgets/zakat_summary_card.dart';
 import 'package:sana/features/zakat/presentation/widgets/zakat_view_actions.dart';
 
 class ZakatViewContent extends StatelessWidget {
@@ -44,23 +45,23 @@ class ZakatViewContent extends StatelessWidget {
       sliver: SliverMainAxisGroup(
         slivers: [
           SliverToBoxAdapter(
-            child: ZakatSummaryCard(
+            child: ZakatCalculationSettingsCard(
               prices: state.prices,
               nisabBasis: entries.nisabBasis,
               nisabValue: result.nisabValue,
+              onNisabBasisChanged: actions.setNisabBasis,
+              onEditPrices: () => ZakatSheetLauncher.openPrices(
+                context,
+                state: state,
+                actions: actions,
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(child: AppGap.h(AppSize.p12)),
+          SliverToBoxAdapter(
+            child: ZakatResultCard(
               result: result,
               status: status,
-              onEditGoldPrices: () => ZakatSheetLauncher.openGoldPrices(
-                context,
-                state: state,
-                actions: actions,
-              ),
-              onEditSilverPrice: () => ZakatSheetLauncher.openSilverPrice(
-                context,
-                state: state,
-                actions: actions,
-              ),
-              onNisabBasisChanged: actions.setNisabBasis,
               onCopy: () => _copy(context),
               onBreakdown: () =>
                   ZakatSheetLauncher.openBreakdown(context, state: state),

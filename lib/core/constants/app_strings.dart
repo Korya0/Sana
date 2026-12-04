@@ -331,6 +331,7 @@ class AppStrings {
   static const String zakatPricesEstimateNotice =
       'الأسعار تقديرية وقد تختلف عن سعر الصائغ. يمكنك تعديلها يدويًا.';
   static const String zakatEdit = 'تعديل';
+  static const String zakatEditPrices = 'تعديل الأسعار';
   static const String zakatPriceGold24 = 'ذهب 24';
   static const String zakatPriceGold21 = 'ذهب 21';
   static const String zakatPriceGold18 = 'ذهب 18';
@@ -339,8 +340,8 @@ class AppStrings {
   static const String zakatPriceGoldMissing = 'سعر هذا العيار غير مُدخل';
   static const String zakatPriceSilverMissing = 'سعر الفضة غير مُدخل';
   static const String zakatNisabTitle = 'النصاب';
-  static const String zakatNisabGold = 'نصاب الذهب';
-  static const String zakatNisabSilver = 'نصاب الفضة';
+  static const String zakatNisabGold = 'ذهب';
+  static const String zakatNisabSilver = 'فضة';
   static const String zakatNisabGoldBasis = '85 جرام ذهب عيار 21';
   static const String zakatNisabSilverBasis = '595 جرام فضة';
   static const String zakatNisabMissing = 'أدخل أسعار المعادن لتحديد النصاب';

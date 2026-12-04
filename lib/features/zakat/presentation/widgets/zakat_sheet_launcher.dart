@@ -13,6 +13,7 @@ import 'package:sana/features/zakat/presentation/widgets/sheets/zakat_gold_sheet
 import 'package:sana/features/zakat/presentation/widgets/sheets/zakat_help_sheet.dart';
 import 'package:sana/features/zakat/presentation/widgets/sheets/zakat_info_sheet.dart';
 import 'package:sana/features/zakat/presentation/widgets/sheets/zakat_nisab_sheet.dart';
+import 'package:sana/features/zakat/presentation/widgets/sheets/zakat_prices_sheet.dart';
 import 'package:sana/features/zakat/presentation/widgets/sheets/zakat_silver_price_sheet.dart';
 import 'package:sana/features/zakat/presentation/widgets/sheets/zakat_silver_sheet.dart';
 import 'package:sana/features/zakat/presentation/widgets/zakat_view_actions.dart';
@@ -116,6 +117,20 @@ class ZakatSheetLauncher {
         onKgChanged: actions.updateCropKg,
         onIrrigationChanged: actions.updateCropIrrigation,
         onPricePerKgChanged: actions.updateCropPricePerKg,
+      ),
+    );
+  }
+
+  static Future<void> openPrices(
+    BuildContext context, {
+    required ZakatReady state,
+    required ZakatViewActions actions,
+  }) {
+    return AppBottomSheet.show<void>(
+      context: context,
+      child: ZakatPricesSheet(
+        prices: state.prices,
+        onUpdatePrice: actions.updateMetalPrice,
       ),
     );
   }

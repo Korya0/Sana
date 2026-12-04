@@ -81,13 +81,11 @@ flowchart LR
 
 ## State & UI
 
-- **Header:** back action, title `الزكاة`, info action, clear action, the total, a copy icon, and a status banner.
-- **Total:** updates live; tapping it opens the breakdown only when there is something to show; the copy icon is hidden while the total is zero.
-- **Status banner:** prioritises the missing prices, then below-nisab, then due-after-hawl, then debts-equal-or-above-wealth, then crop messages.
-- **Prices card:** four editable chips (gold 24, 21, 18 and silver) plus a status line: “updating”, “manual price”, “updated today”, or the last update date.
-- **Nisab card:** a gold/silver segmented control, the nisab amount, its basis, and an info icon comparing the two nisabs and the scholarly views.
-- **Item tiles:** cash, gold, silver, trade goods, debts owed to me, debts I owe, and crops. Each tile shows the entered value or `أضِف`, is highlighted once it has a value, and has an info icon outside the input area.
-- **Sheets:** item entry, prices (focused on the tapped price), breakdown, item explanation, nisab explanation, and “How is zakat calculated?”.
+- **Header:** back action, title `الزكاة`, info action.
+- **Result card (primary):** shows the total due amount, copy action (hidden when total is zero), tap-to-breakdown when available, and the status banner directly below the amount.
+- **Calculation settings card (compact):** shows nisab basis (gold/silver) + nisab value, and a compact prices status with a single edit action that opens the combined prices sheet.
+- **Item tiles:** cash, gold, silver, trade goods, debts owed to me, debts I owe, and crops. Each tile shows the entered value or `أضِف`, is highlighted once it has a value, and opens its sheet for editing.
+- **Sheets:** item entry, combined prices editing, breakdown, item explanation, nisab explanation, and “How is zakat calculated?”.
 - **Clear:** clears the entries only and keeps the saved prices.
 
 ## Data & Storage

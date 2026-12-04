@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -7,6 +7,7 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/inputs/app_text_field.dart';
 import 'package:sana/features/zakat/domain/entities/metal_prices_entity.dart';
 import 'package:sana/features/zakat/domain/enums/gold_karat.dart';
+import 'package:sana/features/zakat/domain/validators/zakat_amount_parser.dart';
 import 'package:sana/features/zakat/presentation/utils/zakat_input_formatters.dart';
 import 'package:sana/features/zakat/presentation/utils/zakat_number_formatter.dart';
 import 'package:sana/features/zakat/presentation/widgets/sheets/zakat_sheet_scaffold.dart';
@@ -46,6 +47,14 @@ class _ZakatGoldSheetState extends State<ZakatGoldSheet> {
   late GoldKarat _karat;
   late bool _isJewelry;
   late bool _includeJewelry;
+  static const _parser = ZakatAmountParser();
+  static bool _isAmountValid(String raw) {
+    final value = raw.trim();
+    if (value.isEmpty) return false;
+    final parsed = _parser.parse(value);
+    return parsed != null && parsed > 0;
+  }
+  late bool _isValid;
 
   @override
   void initState() {
@@ -54,6 +63,7 @@ class _ZakatGoldSheetState extends State<ZakatGoldSheet> {
     _karat = widget.initialKarat;
     _isJewelry = widget.initialIsJewelry;
     _includeJewelry = widget.initialIncludeJewelry;
+    _isValid = _isAmountValid(_gramsController.text);
   }
 
   @override
@@ -67,7 +77,11 @@ class _ZakatGoldSheetState extends State<ZakatGoldSheet> {
     final estimate = _estimateText();
     return ZakatSheetScaffold(
       title: AppStrings.zakatGold,
+      isSaveEnabled: _isValid,
       children: [
+        // Estimate
+        Text(estimate, style: AppTextStyles.font14W500Secondary(context)),
+
         // Weight
         AppTextField(
           controller: _gramsController,
@@ -82,7 +96,12 @@ class _ZakatGoldSheetState extends State<ZakatGoldSheet> {
           ],
           onChanged: (value) {
             widget.onGramsChanged(value);
-            setState(() {});
+            final nextValid = _isAmountValid(value);
+            if (nextValid != _isValid) {
+              setState(() => _isValid = nextValid);
+            } else {
+              setState(() {});
+            }
           },
           trailing: Text(
             AppStrings.zakatGrams,
@@ -150,9 +169,6 @@ class _ZakatGoldSheetState extends State<ZakatGoldSheet> {
             ],
           ],
         ),
-
-        // Estimate
-        Text(estimate, style: AppTextStyles.font14W500Secondary(context)),
       ],
     );
   }
@@ -196,3 +212,4 @@ class _ZakatGoldSheetState extends State<ZakatGoldSheet> {
     return text;
   }
 }
+

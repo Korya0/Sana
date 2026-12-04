@@ -10,12 +10,14 @@ class ZakatSheetScaffold extends StatelessWidget {
     required this.title,
     required this.children,
     this.showDoneAction = true,
+    this.isSaveEnabled = true,
     super.key,
   });
 
   final String title;
   final List<Widget> children;
   final bool showDoneAction;
+  final bool isSaveEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +29,7 @@ class ZakatSheetScaffold extends StatelessWidget {
           title: title,
           onDismiss: () => Navigator.of(context).pop(),
           saveLabel: AppStrings.save,
+          isSaveEnabled: isSaveEnabled,
           onSave: showDoneAction ? () => Navigator.of(context).pop() : null,
         ),
         const AppDivider(),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -7,6 +7,7 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/inputs/app_text_field.dart';
 import 'package:sana/features/zakat/domain/enums/irrigation_type.dart';
+import 'package:sana/features/zakat/domain/validators/zakat_amount_parser.dart';
 import 'package:sana/features/zakat/presentation/utils/zakat_input_formatters.dart';
 import 'package:sana/features/zakat/presentation/utils/zakat_number_formatter.dart';
 import 'package:sana/features/zakat/presentation/widgets/sheets/zakat_sheet_scaffold.dart';
@@ -38,6 +39,15 @@ class _ZakatCropsSheetState extends State<ZakatCropsSheet> {
   late final TextEditingController _kgController;
   late final TextEditingController _priceController;
   late IrrigationType _irrigation;
+  static const _parser = ZakatAmountParser();
+  static bool _isAmountValid(String raw) {
+    final value = raw.trim();
+    if (value.isEmpty) return false;
+    final parsed = _parser.parse(value);
+    return parsed != null && parsed > 0;
+  }
+  late bool _isKgValid;
+  late bool _isPriceValid;
 
   @override
   void initState() {
@@ -47,7 +57,11 @@ class _ZakatCropsSheetState extends State<ZakatCropsSheet> {
       text: _plain(widget.initialPricePerKg),
     );
     _irrigation = widget.initialIrrigation;
+    _isKgValid = _isAmountValid(_kgController.text);
+    _isPriceValid = _isAmountValid(_priceController.text);
   }
+
+  bool get _isSaveEnabled => _isKgValid && _isPriceValid;
 
   @override
   void dispose() {
@@ -61,7 +75,28 @@ class _ZakatCropsSheetState extends State<ZakatCropsSheet> {
     final result = _resultText();
     return ZakatSheetScaffold(
       title: AppStrings.zakatCrops,
+      isSaveEnabled: _isSaveEnabled,
       children: [
+        // Estimate
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              result.text,
+              style: AppTextStyles.font14W500Secondary(context),
+            ),
+            if (result.belowNisab) ...[
+              AppGap.h(AppSize.p8),
+              Text(
+                AppStrings.zakatCropBelowNisab,
+                style: AppTextStyles.font12W500Secondary(
+                  context,
+                ).copyWith(color: context.color.errorText),
+              ),
+            ],
+          ],
+        ),
+
         // Weight
         AppTextField(
           controller: _kgController,
@@ -76,7 +111,12 @@ class _ZakatCropsSheetState extends State<ZakatCropsSheet> {
           ],
           onChanged: (value) {
             widget.onKgChanged(value);
-            setState(() {});
+            final nextValid = _isAmountValid(value);
+            if (nextValid != _isKgValid) {
+              setState(() => _isKgValid = nextValid);
+            } else {
+              setState(() {});
+            }
           },
           trailing: Text(
             AppStrings.zakatKg,
@@ -126,32 +166,17 @@ class _ZakatCropsSheetState extends State<ZakatCropsSheet> {
           ],
           onChanged: (value) {
             widget.onPricePerKgChanged(value);
-            setState(() {});
+            final nextValid = _isAmountValid(value);
+            if (nextValid != _isPriceValid) {
+              setState(() => _isPriceValid = nextValid);
+            } else {
+              setState(() {});
+            }
           },
           trailing: Text(
             AppStrings.zakatCurrency,
             style: AppTextStyles.font14W500Secondary(context),
           ),
-        ),
-
-        // Estimate
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              result.text,
-              style: AppTextStyles.font14W500Secondary(context),
-            ),
-            if (result.belowNisab) ...[
-              AppGap.h(AppSize.p8),
-              Text(
-                AppStrings.zakatCropBelowNisab,
-                style: AppTextStyles.font12W500Secondary(
-                  context,
-                ).copyWith(color: context.color.errorText),
-              ),
-            ],
-          ],
         ),
       ],
     );
@@ -219,3 +244,4 @@ class _CropResult {
   final String text;
   final bool belowNisab;
 }
+

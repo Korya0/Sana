@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/inputs/app_text_field.dart';
 import 'package:sana/features/zakat/domain/entities/metal_prices_entity.dart';
+import 'package:sana/features/zakat/domain/validators/zakat_amount_parser.dart';
 import 'package:sana/features/zakat/presentation/utils/zakat_input_formatters.dart';
 import 'package:sana/features/zakat/presentation/utils/zakat_number_formatter.dart';
 import 'package:sana/features/zakat/presentation/widgets/sheets/zakat_sheet_scaffold.dart';
@@ -28,11 +27,20 @@ class ZakatSilverSheet extends StatefulWidget {
 
 class _ZakatSilverSheetState extends State<ZakatSilverSheet> {
   late final TextEditingController _gramsController;
+  static const _parser = ZakatAmountParser();
+  static bool _isAmountValid(String raw) {
+    final value = raw.trim();
+    if (value.isEmpty) return false;
+    final parsed = _parser.parse(value);
+    return parsed != null && parsed > 0;
+  }
+  late bool _isValid;
 
   @override
   void initState() {
     super.initState();
     _gramsController = TextEditingController(text: _plain(widget.initialGrams));
+    _isValid = _isAmountValid(_gramsController.text);
   }
 
   @override
@@ -45,38 +53,39 @@ class _ZakatSilverSheetState extends State<ZakatSilverSheet> {
   Widget build(BuildContext context) {
     return ZakatSheetScaffold(
       title: AppStrings.zakatSilver,
+      isSaveEnabled: _isValid,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppTextField(
-              controller: _gramsController,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              hint: AppStrings.zakatWeightHint,
-              label: AppStrings.zakatSilverWeight,
-              inputFormatters: [
-                ZakatDecimalInputFormatter(
-                  maxIntegerDigits: AppConstants.zakatWeightMaxDigits,
-                ),
-              ],
-              onChanged: (value) {
-                widget.onGramsChanged(value);
-                setState(() {});
-              },
-              trailing: Text(
-                AppStrings.zakatGrams,
-                style: AppTextStyles.font14W500Secondary(context),
-              ),
-            ),
-            AppGap.h(AppSize.p16),
-            Text(
-              _estimateText(),
-              style: AppTextStyles.font14W500Secondary(context),
+        // Estimate
+        Text(
+          _estimateText(),
+          style: AppTextStyles.font14W500Secondary(context),
+        ),
+
+        // Weight
+        AppTextField(
+          controller: _gramsController,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          hint: AppStrings.zakatWeightHint,
+          label: AppStrings.zakatSilverWeight,
+          inputFormatters: [
+            ZakatDecimalInputFormatter(
+              maxIntegerDigits: AppConstants.zakatWeightMaxDigits,
             ),
           ],
+          onChanged: (value) {
+            widget.onGramsChanged(value);
+            final nextValid = _isAmountValid(value);
+            if (nextValid != _isValid) {
+              setState(() => _isValid = nextValid);
+            } else {
+              setState(() {});
+            }
+          },
+          trailing: Text(
+            AppStrings.zakatGrams,
+            style: AppTextStyles.font14W500Secondary(context),
+          ),
         ),
       ],
     );
@@ -118,3 +127,4 @@ class _ZakatSilverSheetState extends State<ZakatSilverSheet> {
     return text;
   }
 }
+
