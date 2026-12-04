@@ -2,47 +2,50 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/utils/context_extension.dart';
-import 'package:sana/core/widgets/views/app_permission_state.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 
 import 'widget_test_harness.dart';
 
-Widget _content(List<String> points) => AppPermissionState(
+Widget _content(List<String> steps) => AppStateView(
   icon: Icons.info,
-  iconColor: Colors.amber,
   title: AppStrings.qiblaPermissionTitle,
-  points: points,
+  steps: steps,
   buttonLabel: AppStrings.qiblaAllow,
   onPressed: () {},
-  isEmbedded: true,
+  variant: AppStateVariant.sheet,
 );
 
 void main() {
-  testWidgets('renders every point with a dot in order', (tester) async {
-    final points = <String>[
+  testWidgets('renders every step with a numbered badge in order', (
+    tester,
+  ) async {
+    final steps = <String>[
       AppStrings.qiblaPermissionStep1,
       AppStrings.qiblaPermissionStep2,
     ];
 
-    await pumpQiblaWidget(tester, _content(points));
+    await pumpQiblaWidget(tester, _content(steps));
 
-    for (final point in points) {
-      expect(find.text(point), findsOneWidget);
+    for (var i = 0; i < steps.length; i++) {
+      expect(find.text(steps[i]), findsOneWidget);
+      expect(find.text('${i + 1}'), findsOneWidget);
     }
-    final dots = find.byWidgetPredicate(
+
+    final badges = find.byWidgetPredicate(
       (widget) =>
           widget is Container &&
           widget.decoration is BoxDecoration &&
           (widget.decoration! as BoxDecoration).shape == BoxShape.circle,
     );
-    expect(dots, findsNWidgets(points.length));
-    final context = tester.element(find.byType(AppPermissionState));
-    for (final dot in dots.evaluate()) {
-      final decoration = (dot.widget as Container).decoration! as BoxDecoration;
-      expect(decoration.color, context.color.textSecondary);
+    expect(badges, findsNWidgets(steps.length));
+    final context = tester.element(find.byType(AppStateView));
+    for (final badge in badges.evaluate()) {
+      final decoration = (badge.widget as Container).decoration! as BoxDecoration;
+      expect((decoration.border! as Border).top.color, context.color.iconBrand);
     }
     expect(
-      tester.getTopLeft(find.text(points.first)).dy,
-      lessThan(tester.getTopLeft(find.text(points.last)).dy),
+      tester.getTopLeft(find.text(steps.first)).dy,
+      lessThan(tester.getTopLeft(find.text(steps.last)).dy),
     );
   });
 
@@ -53,8 +56,8 @@ void main() {
     expect(find.text(AppStrings.qiblaPermissionStep2), findsNothing);
   });
 
-  testWidgets('keeps points readable at small scaled size', (tester) async {
-    final points = <String>[
+  testWidgets('keeps steps readable at small scaled size', (tester) async {
+    final steps = <String>[
       AppStrings.qiblaDeniedStep1,
       AppStrings.qiblaDeniedStep2,
       AppStrings.qiblaDeniedStep3,
@@ -62,13 +65,13 @@ void main() {
 
     await pumpQiblaWidget(
       tester,
-      _content(points),
+      _content(steps),
       size: const Size(320, 640),
       textScaler: const TextScaler.linear(1.5),
     );
 
-    for (final point in points) {
-      expect(find.text(point), findsOneWidget);
+    for (final step in steps) {
+      expect(find.text(step), findsOneWidget);
     }
     expect(tester.takeException(), isNull);
   });

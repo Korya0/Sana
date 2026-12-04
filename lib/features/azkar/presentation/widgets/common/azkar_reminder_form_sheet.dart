@@ -13,8 +13,7 @@ import 'package:sana/core/widgets/dividers/app_divider.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
 import 'package:sana/core/widgets/overlays/app_time_picker.dart';
-import 'package:sana/core/widgets/views/app_error_view.dart';
-import 'package:sana/core/widgets/views/app_permission_state.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_state.dart';
 
@@ -116,21 +115,24 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
     child: BlocBuilder<AzkarRemindersCubit, AzkarRemindersState>(
       builder: (context, state) {
         if (state.status == AzkarRemindersStatus.permissionRequired) {
-          return AppPermissionState.notificationPermission(
+          return AppStateView.notificationPermission(
             onAllow: () =>
                 context.read<AzkarRemindersCubit>().requestPermission(),
           );
         }
         if (state.status == AzkarRemindersStatus.failure &&
             state.message == AppStrings.notificationDeniedTitle) {
-          return AppPermissionState.notificationDenied(
+          return AppStateView.notificationDenied(
             onOpenSettings: () =>
                 context.read<AzkarRemindersCubit>().openSettings(),
           );
         }
         if (state.status == AzkarRemindersStatus.failure &&
             state.message != null) {
-          return AppErrorView(message: state.message!);
+          return AppStateView.error(
+            message: state.message!,
+            variant: AppStateVariant.sheet,
+          );
         }
 
         final selectedTime = _time;

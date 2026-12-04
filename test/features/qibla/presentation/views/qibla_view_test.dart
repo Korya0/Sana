@@ -25,12 +25,11 @@ import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
 import 'package:sana/features/qibla/presentation/widgets/loading_skeleton.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
-import 'package:sana/core/widgets/views/app_permission_state.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart'
     as compass_widget;
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 
 import '../widgets/widget_test_harness.dart';
 
@@ -49,7 +48,7 @@ void main() {
       await _pumpState(tester, state);
 
       expect(find.byType(QiblaLoadingSkeleton), findsOneWidget);
-      expect(find.byWidgetPredicate((widget) => widget is Skeletonizer), findsOneWidget);
+      expect(find.byType(QiblaStateSwitcher), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -176,42 +175,97 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('state screens do not scroll when content fits', (tester) async {
-    await _pumpState(tester, const QiblaPermission());
+  for (final entry in <String, QiblaState>{
+    'permission': const QiblaPermission(),
+    'denied': const QiblaDenied(AppStrings.qiblaDeniedTitle),
+    'failed': const QiblaFailed(AppStrings.qiblaFailedTitle),
+    'unsupported': const QiblaUnsupported(AppStrings.qiblaUnsupportedMessage),
+  }.entries) {
+    for (final size in <Size>[
+      const Size(320, 640),
+      const Size(400, 900),
+    ]) {
+      testWidgets('${entry.key} state does not scroll at $size', (tester) async {
+        await _pumpState(tester, entry.value, size: size);
 
-    var checkedPositions = 0;
-    for (final element in find.byType(Scrollable).evaluate()) {
-      final position = (element.widget as Scrollable).controller?.position;
-      if (position == null) continue;
-      checkedPositions++;
-      expect(
-        position.extentAfter,
-        0.0,
-        reason: 'Qibla state screens must not scroll when all content fits',
+        var checkedPositions = 0;
+        for (final element in find.byType(Scrollable).evaluate()) {
+          final position = (element.widget as Scrollable).controller?.position;
+          if (position == null) continue;
+          checkedPositions++;
+          expect(
+            position.extentAfter,
+            0.0,
+            reason: 'Qibla ${entry.key} must not scroll when content fits',
+          );
+        }
+        expect(checkedPositions, greaterThan(0));
+      });
+
+      testWidgets(
+        '${entry.key} state does not scroll at $size with top inset',
+        (tester) async {
+          tester.view.padding = const FakeViewPadding(
+            left: 0,
+            top: 47,
+            right: 0,
+            bottom: 34,
+          );
+          await _pumpState(tester, entry.value, size: size);
+
+          var checkedPositions = 0;
+          for (final element in find.byType(Scrollable).evaluate()) {
+            final position =
+                (element.widget as Scrollable).controller?.position;
+            if (position == null) continue;
+            checkedPositions++;
+            expect(
+              position.extentAfter,
+              0.0,
+              reason: 'app-bar height must not become scroll extent',
+            );
+          }
+          expect(checkedPositions, greaterThan(0));
+        },
       );
     }
-    expect(checkedPositions, greaterThan(0));
-  });
+  }
 
-  testWidgets('state screens do not scroll with a top safe-area inset',
+  for (final entry in <String, QiblaState>{
+    'permission': const QiblaPermission(),
+    'unsupported': const QiblaUnsupported(AppStrings.qiblaUnsupportedMessage),
+  }.entries) {
+    testWidgets(
+      '${entry.key} state does not scroll at 320x640 with top inset and 1.5 text',
       (tester) async {
-    tester.view.padding =
-        const FakeViewPadding(left: 0, top: 47, right: 0, bottom: 34);
-    await _pumpState(tester, const QiblaPermission());
+        tester.view.padding = const FakeViewPadding(
+          left: 0,
+          top: 47,
+          right: 0,
+          bottom: 34,
+        );
+        await _pumpState(
+          tester,
+          entry.value,
+          size: const Size(320, 640),
+          textScaler: const TextScaler.linear(1.5),
+        );
 
-    var checkedPositions = 0;
-    for (final element in find.byType(Scrollable).evaluate()) {
-      final position = (element.widget as Scrollable).controller?.position;
-      if (position == null) continue;
-      checkedPositions++;
-      expect(
-        position.extentAfter,
-        0.0,
-        reason: 'the app-bar height must not become scroll extent',
-      );
-    }
-    expect(checkedPositions, greaterThan(0));
-  });
+        var checkedPositions = 0;
+        for (final element in find.byType(Scrollable).evaluate()) {
+          final position = (element.widget as Scrollable).controller?.position;
+          if (position == null) continue;
+          checkedPositions++;
+          expect(
+            position.extentAfter,
+            0.0,
+            reason: 'fitting Qibla ${entry.key} must not scroll at 1.5x',
+          );
+        }
+        expect(checkedPositions, greaterThan(0));
+      },
+    );
+  }
 
   testWidgets('state content still scrolls for genuinely tall content',
       (tester) async {
@@ -222,14 +276,13 @@ void main() {
           const SliverAppBar(title: Text('Qibla')),
           SliverFillRemaining(
             hasScrollBody: false,
-            child: AppPermissionState(
+            child: AppStateView(
               icon: Icons.location_on,
-              iconColor: Colors.green,
               title: 'Long instructions',
-              points: List<String>.generate(40, (i) => 'Instruction $i'),
+              steps: List<String>.generate(40, (i) => 'Instruction $i'),
               buttonLabel: 'Allow',
               onPressed: () {},
-              isEmbedded: true,
+              variant: AppStateVariant.sheet,
             ),
           ),
         ],

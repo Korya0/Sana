@@ -3,29 +3,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/widgets/buttons/app_primary_button.dart';
+import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
-import 'package:sana/core/services/notifications/notification_state_view.dart';
 
 Widget _pump(
   Widget child, {
   TextScaler textScaler = TextScaler.noScaling,
-}) =>
-    MaterialApp(
-      theme: AppTheme.light,
-      home: Builder(
-        builder: (context) {
-          AppSize.init(context);
-          return Directionality(
-            textDirection: TextDirection.rtl,
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-              child: child,
-            ),
-          );
-        },
-      ),
-    );
+}) => MaterialApp(
+  theme: AppTheme.light,
+  home: Builder(
+    builder: (context) {
+      AppSize.init(context);
+      return Directionality(
+        textDirection: TextDirection.rtl,
+        child: MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          child: child,
+        ),
+      );
+    },
+  ),
+);
 
 void _setViewport(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
@@ -36,8 +34,8 @@ void _setViewport(WidgetTester tester, Size size) {
 Future<void> _expectNoScroll(WidgetTester tester) async {
   await tester.pumpAndSettle();
   final positions = find.byType(Scrollable).evaluate().map(
-        (element) => (element.widget as Scrollable).controller?.position,
-      );
+    (element) => (element.widget as Scrollable).controller?.position,
+  );
   for (final position in positions) {
     if (position != null) {
       expect(
@@ -56,7 +54,7 @@ void main() {
     var tapped = false;
     await tester.pumpWidget(
       _pump(
-        NotificationStateView.permission(onAllow: () => tapped = true),
+        AppStateView.notificationPermission(onAllow: () => tapped = true),
       ),
     );
 
@@ -64,7 +62,7 @@ void main() {
     expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
     expect(find.text(AppStrings.notificationAllow), findsOneWidget);
 
-    await tester.tap(find.byType(AppPrimaryButton));
+    await tester.tap(find.byType(AppButton));
     await tester.pump(const Duration(milliseconds: 200));
     expect(tapped, isTrue);
   });
@@ -75,7 +73,9 @@ void main() {
     var tapped = false;
     await tester.pumpWidget(
       _pump(
-        NotificationStateView.denied(onOpenSettings: () => tapped = true),
+        AppStateView.notificationDenied(
+          onOpenSettings: () => tapped = true,
+        ),
       ),
     );
 
@@ -83,7 +83,7 @@ void main() {
     expect(find.text(AppStrings.notificationDeniedStep1), findsOneWidget);
     expect(find.text(AppStrings.notificationDeniedStep4), findsOneWidget);
 
-    await tester.tap(find.byType(AppPrimaryButton));
+    await tester.tap(find.byType(AppButton));
     await tester.pump(const Duration(milliseconds: 200));
     expect(tapped, isTrue);
   });
@@ -94,14 +94,16 @@ void main() {
     var tapped = false;
     await tester.pumpWidget(
       _pump(
-        NotificationStateView.battery(onOpenSettings: () => tapped = true),
+        AppStateView.batteryOptimization(
+          onOpenSettings: () => tapped = true,
+        ),
       ),
     );
 
     expect(find.text(AppStrings.batteryOptimizationTitle), findsOneWidget);
     expect(find.text(AppStrings.batteryOptimizationStep), findsOneWidget);
 
-    await tester.tap(find.byType(AppPrimaryButton));
+    await tester.tap(find.byType(AppButton));
     await tester.pump(const Duration(milliseconds: 200));
     expect(tapped, isTrue);
   });
@@ -112,14 +114,14 @@ void main() {
     var tapped = false;
     await tester.pumpWidget(
       _pump(
-        NotificationStateView.exact(onOpenSettings: () => tapped = true),
+        AppStateView.exactAlarm(onOpenSettings: () => tapped = true),
       ),
     );
 
     expect(find.text(AppStrings.exactAlarmTitle), findsOneWidget);
     expect(find.text(AppStrings.exactAlarmMessage), findsOneWidget);
 
-    await tester.tap(find.byType(AppPrimaryButton));
+    await tester.tap(find.byType(AppButton));
     await tester.pump(const Duration(milliseconds: 200));
     expect(tapped, isTrue);
   });
@@ -131,12 +133,10 @@ void main() {
     testWidgets('permission state does not scroll in a sheet at $size', (
       tester,
     ) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      _setViewport(tester, size);
 
       await tester.pumpWidget(
-        _pump(NotificationStateView.permission(onAllow: () {})),
+        _pump(AppStateView.notificationPermission(onAllow: () {})),
       );
       await tester.pumpAndSettle();
 
@@ -145,29 +145,18 @@ void main() {
         findsNothing,
         reason: 'small permission state must not add a scroller inside a sheet',
       );
-      for (final position in find.byType(Scrollable).evaluate().map(
-            (element) => (element.widget as Scrollable).controller?.position,
-          )) {
-        if (position != null) {
-          expect(
-            position.extentAfter,
-            0.0,
-            reason: 'small permission state must not scroll inside a sheet',
-          );
-        }
-      }
+      await _expectNoScroll(tester);
     });
   }
 
   final states = <String, Widget Function(VoidCallback)>{
     'permission': (callback) =>
-        NotificationStateView.permission(onAllow: callback),
+        AppStateView.notificationPermission(onAllow: callback),
     'denied': (callback) =>
-        NotificationStateView.denied(onOpenSettings: callback),
+        AppStateView.notificationDenied(onOpenSettings: callback),
     'battery': (callback) =>
-        NotificationStateView.battery(onOpenSettings: callback),
-    'exact': (callback) =>
-        NotificationStateView.exact(onOpenSettings: callback),
+        AppStateView.batteryOptimization(onOpenSettings: callback),
+    'exact': (callback) => AppStateView.exactAlarm(onOpenSettings: callback),
   };
 
   for (final entry in states.entries) {

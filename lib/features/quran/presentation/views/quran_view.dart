@@ -17,7 +17,7 @@ import 'package:sana/core/widgets/buttons/app_icon_label_button.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/toolbars/app_action_toolbar.dart';
-import 'package:sana/core/widgets/views/app_permission_state.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
 import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
@@ -400,10 +400,10 @@ class _MicrophonePermissionSheetState extends State<_MicrophonePermissionSheet>
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.all(AppSize.p16),
     child: _showDeniedState
-        ? AppPermissionState.microphoneDenied(
+        ? AppStateView.microphoneDenied(
             onOpenSettings: () => unawaited(_openSettings()),
           )
-        : AppPermissionState.microphonePermission(
+        : AppStateView.microphonePermission(
             onAllow: () => unawaited(_requestPermission()),
           ),
   );

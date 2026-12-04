@@ -10,7 +10,7 @@ import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/app_logger.dart';
-import 'package:sana/core/widgets/buttons/app_primary_button.dart';
+import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
 import 'package:sana/features/azkar/domain/repositories/azkar_reminder_repository.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
@@ -164,7 +164,7 @@ void main() {
     expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
 
     platform.permissionGranted = true;
-    await tester.tap(find.byType(AppPrimaryButton).first);
+    await tester.tap(find.byType(AppButton).first);
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.azkarReminderTime), findsOneWidget);

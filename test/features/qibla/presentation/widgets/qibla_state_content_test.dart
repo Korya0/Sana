@@ -2,27 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
-import 'package:sana/core/widgets/views/app_permission_state.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 
 import 'widget_test_harness.dart';
 
 void main() {
-  testWidgets('AppPermissionState renders its inputs and taps', (tester) async {
+  testWidgets('AppStateView renders its inputs and taps', (tester) async {
     var calls = 0;
     await pumpQiblaWidget(
       tester,
-      AppPermissionState(
+      AppStateView(
         icon: AppIcons.compass,
-        iconColor: Colors.amber,
         title: AppStrings.qiblaPermissionTitle,
-        points: const [
+        steps: const [
           AppStrings.qiblaPermissionStep1,
           AppStrings.qiblaPermissionStep2,
         ],
         buttonLabel: AppStrings.qiblaAllow,
         onPressed: () => calls++,
-        isEmbedded: true,
+        variant: AppStateVariant.sheet,
       ),
     );
 
@@ -34,21 +34,22 @@ void main() {
     expect(calls, 1);
   });
 
-  testWidgets('permission content shows steps and calls back', (tester) async {
+  testWidgets('permission content uses iconBrand and calls back', (
+    tester,
+  ) async {
     var calls = 0;
     await pumpQiblaWidget(
       tester,
-      AppPermissionState(
+      AppStateView(
         icon: AppIcons.location,
-        iconColor: Colors.amber,
         title: AppStrings.qiblaPermissionTitle,
-        points: const [
+        steps: const [
           AppStrings.qiblaPermissionStep1,
           AppStrings.qiblaPermissionStep2,
         ],
         buttonLabel: AppStrings.qiblaAllow,
         onPressed: () => calls++,
-        isEmbedded: true,
+        variant: AppStateVariant.sheet,
       ),
     );
 
@@ -61,10 +62,10 @@ void main() {
       ],
       AppStrings.qiblaAllow,
     );
-    expect(find.byIcon(AppIcons.location), findsOneWidget);
+    final context = tester.element(find.byType(AppStateView));
     expect(
       tester.widget<Icon>(find.byIcon(AppIcons.location)).color,
-      Colors.amber,
+      context.color.iconBrand,
     );
     await _tapButton(tester, AppStrings.qiblaAllow);
     expect(calls, 1);
@@ -76,11 +77,10 @@ void main() {
     var calls = 0;
     await pumpQiblaWidget(
       tester,
-      AppPermissionState(
+      AppStateView(
         icon: AppIcons.locationOff,
-        iconColor: Colors.amber,
         title: AppStrings.qiblaDeniedTitle,
-        points: const [
+        steps: const [
           AppStrings.qiblaDeniedStep1,
           AppStrings.qiblaDeniedStep2,
           AppStrings.qiblaDeniedStep3,
@@ -88,7 +88,7 @@ void main() {
         ],
         buttonLabel: AppStrings.qiblaOpenSettings,
         onPressed: () => calls++,
-        isEmbedded: true,
+        variant: AppStateVariant.sheet,
       ),
     );
 
@@ -111,17 +111,16 @@ void main() {
     var calls = 0;
     await pumpQiblaWidget(
       tester,
-      AppPermissionState(
+      AppStateView(
         icon: AppIcons.gpsNotFixed,
-        iconColor: Colors.amber,
         title: AppStrings.qiblaFailedTitle,
-        points: const [
+        steps: const [
           AppStrings.qiblaFailedStep1,
           AppStrings.qiblaFailedStep2,
         ],
         buttonLabel: AppStrings.qiblaOpenLocationSettings,
         onPressed: () => calls++,
-        isEmbedded: true,
+        variant: AppStateVariant.sheet,
       ),
     );
 
@@ -139,14 +138,13 @@ void main() {
     var calls = 0;
     await pumpQiblaWidget(
       tester,
-      AppPermissionState(
+      AppStateView(
         icon: AppIcons.compass,
-        iconColor: Colors.amber,
         title: AppStrings.qiblaUnsupportedTitle,
-        points: const [AppStrings.qiblaUnsupportedMessage],
+        steps: const [AppStrings.qiblaUnsupportedMessage],
         buttonLabel: AppStrings.back,
         onPressed: () => calls++,
-        isEmbedded: true,
+        variant: AppStateVariant.sheet,
       ),
     );
 
@@ -163,11 +161,10 @@ void main() {
   testWidgets('state content fits a scaled small screen', (tester) async {
     await pumpQiblaWidget(
       tester,
-      AppPermissionState(
+      AppStateView(
         icon: AppIcons.locationOff,
-        iconColor: Colors.amber,
         title: AppStrings.qiblaDeniedTitle,
-        points: const [
+        steps: const [
           AppStrings.qiblaDeniedStep1,
           AppStrings.qiblaDeniedStep2,
           AppStrings.qiblaDeniedStep3,
@@ -175,7 +172,7 @@ void main() {
         ],
         buttonLabel: AppStrings.qiblaOpenSettings,
         onPressed: () {},
-        isEmbedded: true,
+        variant: AppStateVariant.sheet,
       ),
       size: const Size(320, 640),
       textScaler: const TextScaler.linear(1.5),
@@ -189,12 +186,12 @@ void main() {
 Future<void> _expectContent(
   WidgetTester tester,
   String title,
-  List<String> points,
+  List<String> steps,
   String label,
 ) async {
   expect(find.text(title), findsOneWidget);
-  for (final point in points) {
-    expect(find.text(point), findsOneWidget);
+  for (final step in steps) {
+    expect(find.text(step), findsOneWidget);
   }
   expect(find.text(label), findsOneWidget);
 }

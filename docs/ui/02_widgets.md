@@ -27,7 +27,7 @@ divider, an empty state, an error view — is **strictly forbidden**.
 | Cards | `AppSectionCard` |
 | Section headers | `AppSectionHeader` |
 | Inputs | `AppTextField`, `AppTextAreaField` |
-| Views | `AppStateView` — the shared layout behind `AppEmptyView`, `AppErrorView`, and `AppPermissionState` |
+| Views | `AppStateView` — the single widget for empty, error, permission, and guidance states (via named constructors) |
 | Dividers & gaps | `AppGap`, `CustomAppDivider` |
 | Layout & slivers | `CommonSliverAppBar`, `AppSliverList`, `AppSliverGrid` |
 | Overlays | `AppBottomSheet`, `AppFormSheet`, `AppSheetHeader`, `AppSheetBody`, `AppTimePicker`, `CustomConfirmationDialog`, `AppToast` |
@@ -39,14 +39,45 @@ A sheet is always: centered drag handle → `AppSheetHeader` (close/back + title
 
 **Time pickers:** always use `AppTimePicker.show(context, initialTime: ...)` from `core/widgets/overlays/app_time_picker.dart`. Never call `showTimePicker()` directly — raw calls skip the app-wide theming (primary color for the AM/PM header, design-system surface colors).
 
-`AppPrimaryButton`, `AppSecondaryButton`, `AppEmptyView` and `AppErrorView` stay as
-thin wrappers over the shared widgets, so existing call sites keep their intent.
-Change the shared implementation, never a wrapper.
+`AppPrimaryButton` and `AppSecondaryButton` stay as thin wrappers over `AppButton`, so existing call sites keep their intent. Change the shared implementation, never a wrapper.
 
-### Permission & guidance states (applies to every permission)
-Every permission rationale, denied state, or device guidance UI (notifications, location, exact alarm, battery optimization, or any future permission) **must** use `AppPermissionState` in `core/widgets/views/app_permission_state.dart` (treated as a reusable widget, never a screen-level `View` or a widget inside `core/services/`).
-- Inside a bottom sheet or compact overlay: pass `isEmbedded: true` so it never scrolls when content fits.
-- Inside a full-screen sliver (`SliverFillRemaining`): pass `fillHeight` from `SliverLayoutBuilder` (`remainingPaintExtent`) per [`05_scroll.md`](05_scroll.md) so fitting states never scroll (`extentAfter == 0`).
+### State view (empty, error, denied, permission)
+`AppStateView` in `core/widgets/views/app_state_view.dart` is the only widget for empty, error, permission-rationale, permission-denied and device-guidance states (using named constructors like `AppStateView.empty`, `AppStateView.error`, `AppStateView.notificationPermission`, etc.). Screens and features never build their own or keep separate wrapper files.
+
+**When to use it:**
+- A list, screen, sheet or dialog has nothing to show (empty).
+- A load or action failed and the user can retry (error).
+- A permission or device setting is needed (permission) or was refused (denied).
+- Not for loading (use `Skeletonizer`) and not for a minor failure (use `AppToast`).
+
+| Parameter | Type | Notes |
+|---|---|---|
+| `icon` | `IconData` | From `AppIcons`. Required. |
+| `title` | `String` | From `AppStrings`. Required. Max two lines, then ellipsis. |
+| `message` | `String?` | One short paragraph under the title. |
+| `steps` | `List<String>` | Numbered steps. Empty by default. |
+| `buttonLabel`, `onPressed` | `String?`, `VoidCallback?` | Pass both or neither. One button only. |
+| `variant` | `AppStateVariant` | `screen` (default), `sheet`, `dialog`, `inline`. |
+| `fillHeight` | `double?` | `screen` only. Sliver callers pass `remainingPaintExtent` per [`05_scroll.md`](05_scroll.md). |
+
+There is no icon color, tone or custom action parameter. The same layout is used for all four states.
+
+| Variant | Use inside | Icon | Title | Spacing | Button |
+|---|---|---|---|---|---|
+| `screen` | A page body or `SliverFillRemaining` | 48, above the title | 20 | `p24` sides, `p48` top | Full width, pinned to the bottom |
+| `sheet` | `AppBottomSheet` body | 48, above the title | 16 | `p24` | Full width, directly after the steps |
+| `dialog` | A dialog surface | 32, beside the title | 16 | `p20` | Full width, directly after the steps |
+| `inline` | A card or list area | 32, beside the title | 16 | `p16` | Content width, start-aligned |
+
+`sheet`, `dialog` and `inline` take only the height of their content and never scroll. Only `screen` scrolls, and only when the content does not fit. The surface (sheet background, dialog, card) belongs to the caller.
+
+**Rules:**
+- One icon color for every state: `context.color.iconBrand`. Errors and denials are told by the icon and title, not by color.
+- Tokens only: `AppSize`, `AppConstants`, `AppTextStyles`, `context.color`. No literal sizes, colors or durations.
+- All text from `AppStrings`. Steps are plain sentences, no numbering inside the string.
+- Layout is start-aligned and follows the text direction (RTL ready).
+- Motion is optional and short. Skip all of it when `context.reduceMotion` is `true`.
+- Use the wrapper that matches the intent when one exists; otherwise call `AppStateView` directly.
 
 ```dart
 // ❌ FORBIDDEN — the shared field already exists
@@ -122,13 +153,10 @@ not exported.
 
 - Isolate each UI state — **loading, success, empty, error** — in its own
   widget, in the feature's `widgets/` folder.
-- **Loading:** use `Skeletonizer` to build a skeleton that matches the shape of
-  the success UI.
-- **Error:** `AppErrorView` for a full-screen failure; `AppToast` for a minor
-  one.
-- **Empty:** `AppEmptyView`.
-- Both delegate to `AppStateView`, so icon, title, message and action stay
-  aligned across every state.
+- **Loading:** build a custom shimmer skeleton matching the exact layout and dimensions of the loaded UI (using `Visibility(visible: false, maintainSize: true, ...)` where height depends on dynamic text, and a single `ShaderMask` sweep animation that stops when `context.reduceMotion` is `true`). Use `AnimatedSwitcher` (`200ms` cross-fade, skipped under `reduceMotion`) when transitioning between state views. Legacy screens may still use `Skeletonizer` until migrated.
+- **Error:** `AppStateView.error` for a full-screen failure; `AppToast` for a minor one.
+- **Empty:** `AppStateView.empty`.
+- Both share one `AppStateView` implementation, so icon, title, message, steps and action stay aligned across every state.
 - State classes are sealed — the view switches on the state type and returns the
   matching widget.
 - `AppStateView` and `AppToast` bound title/message to `maxTwoLines` + ellipsis

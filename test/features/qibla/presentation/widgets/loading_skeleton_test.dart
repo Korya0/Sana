@@ -1,14 +1,12 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 import 'package:sana/features/qibla/presentation/widgets/loading_skeleton.dart';
 import 'package:sana/features/qibla/presentation/widgets/message_card.dart';
-import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 
 import 'widget_test_harness.dart';
 
 void main() {
-  testWidgets('shows the real screen inside a skeleton', (tester) async {
+  testWidgets('renders hidden real card and shimmer shader', (tester) async {
     await pumpQiblaWidget(
       tester,
       const QiblaLoadingSkeleton(),
@@ -16,22 +14,28 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byWidgetPredicate((widget) => widget is Skeletonizer), findsOneWidget);
-    expect(find.byType(QiblaCompassContent), findsOneWidget);
-    expect(find.byType(QiblaMessageCard), findsOneWidget);
+    expect(find.byType(QiblaLoadingSkeleton), findsOneWidget);
+    expect(find.byType(ShaderMask), findsOneWidget);
+    expect(
+      find.byType(QiblaMessageCard, skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('shows a compass placeholder', (tester) async {
+  testWidgets('stops shimmer under reduce motion', (tester) async {
     await pumpQiblaWidget(
       tester,
-      const QiblaLoadingSkeleton(),
+      const MediaQuery(
+        data: MediaQueryData(disableAnimations: true),
+        child: QiblaLoadingSkeleton(),
+      ),
       settle: false,
     );
     await tester.pump();
 
-    final compass = tester.widget<QiblaCompass>(find.byType(QiblaCompass));
-    expect(compass.phoneHeading, isNull);
-    expect(compass.isFacing, isFalse);
+    expect(find.byType(QiblaLoadingSkeleton), findsOneWidget);
+    expect(find.byType(ShaderMask), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('fits a scaled small screen', (tester) async {

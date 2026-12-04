@@ -1,0 +1,304 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/constants/app_sizes.dart';
+import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/widgets/buttons/app_button.dart';
+import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
+
+Widget _wrap(
+  Widget child, {
+  TextScaler textScaler = TextScaler.noScaling,
+  bool disableAnimations = false,
+}) => MaterialApp(
+  theme: AppTheme.light,
+  home: Builder(
+    builder: (context) {
+      AppSize.init(context);
+      return Directionality(
+        textDirection: TextDirection.rtl,
+        child: MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: textScaler,
+            disableAnimations: disableAnimations,
+          ),
+          child: child,
+        ),
+      );
+    },
+  ),
+);
+
+void _setViewport(WidgetTester tester, Size size, {double topInset = 0}) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  tester.view.padding = FakeViewPadding(
+    left: 0,
+    top: topInset,
+    right: 0,
+    bottom: topInset > 0 ? 34 : 0,
+  );
+  addTearDown(tester.view.reset);
+}
+
+void main() {
+  test('buttonLabel and onPressed must be paired', () {
+    expect(
+      () => AppStateView(
+        icon: AppIcons.empty,
+        title: AppStrings.emptyTitle,
+        buttonLabel: AppStrings.tryAgain,
+      ),
+      throwsAssertionError,
+    );
+    expect(
+      () => AppStateView(
+        icon: AppIcons.empty,
+        title: AppStrings.emptyTitle,
+        onPressed: () {},
+      ),
+      throwsAssertionError,
+    );
+  });
+
+  testWidgets('all variants render expected icon sizes and iconBrand color', (
+    tester,
+  ) async {
+    for (final variant in AppStateVariant.values) {
+      await tester.pumpWidget(
+        _wrap(
+          Scaffold(
+            body: AppStateView(
+              variant: variant,
+              icon: AppIcons.error,
+              title: AppStrings.errorWidgetTitle,
+              message: AppStrings.qiblaFlatSurfaceGuidance,
+              steps: const [AppStrings.qiblaPermissionStep1],
+              buttonLabel: AppStrings.tryAgain,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(AppStateView));
+      final icon = tester.widget<Icon>(find.byIcon(AppIcons.error));
+      final expectedSize =
+          (variant == AppStateVariant.screen ||
+                  variant == AppStateVariant.sheet)
+              ? AppSize.icon48
+              : AppSize.icon32;
+      expect(icon.size, expectedSize);
+      expect(icon.color, context.color.iconBrand);
+      expect(find.text('1'), findsOneWidget);
+      expect(find.byType(AppButton), findsOneWidget);
+    }
+  });
+
+  testWidgets('named constructors configure expected icons and titles', (
+    tester,
+  ) async {
+    var tapped = false;
+
+    await tester.pumpWidget(
+      _wrap(
+        const Scaffold(
+          body: AppStateView.empty(
+            variant: AppStateVariant.inline,
+            message: AppStrings.azkarEmpty,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(AppIcons.empty), findsOneWidget);
+    expect(find.text(AppStrings.emptyTitle), findsOneWidget);
+
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: AppStateView.error(
+            variant: AppStateVariant.inline,
+            message: AppStrings.azkarLoadError,
+            onRetry: () => tapped = true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(AppIcons.error), findsOneWidget);
+    expect(find.text(AppStrings.errorWidgetTitle), findsOneWidget);
+    await tester.tap(find.byType(AppButton));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tapped, isTrue);
+
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: AppStateView.microphonePermission(onAllow: () {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.microphonePermissionTitle), findsOneWidget);
+
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: AppStateView.microphoneDenied(onOpenSettings: () {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.microphoneDeniedTitle), findsOneWidget);
+  });
+
+  testWidgets('sheet, dialog, and inline never add a scroll view', (
+    tester,
+  ) async {
+    for (final variant in [
+      AppStateVariant.sheet,
+      AppStateVariant.dialog,
+      AppStateVariant.inline,
+    ]) {
+      await tester.pumpWidget(
+        _wrap(
+          Scaffold(
+            body: AppStateView(
+              variant: variant,
+              icon: AppIcons.location,
+              title: AppStrings.qiblaPermissionTitle,
+              steps: const [
+                AppStrings.qiblaPermissionStep1,
+                AppStrings.qiblaPermissionStep2,
+              ],
+              buttonLabel: AppStrings.qiblaAllow,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SingleChildScrollView), findsNothing);
+    }
+  });
+
+  for (final size in <Size>[const Size(320, 640), const Size(400, 900)]) {
+    for (final topInset in <double>[0, 47]) {
+      testWidgets(
+        'screen variant does not scroll when content fits ($size, topInset: $topInset)',
+        (tester) async {
+          _setViewport(tester, size, topInset: topInset);
+
+          await tester.pumpWidget(
+            _wrap(
+              Scaffold(
+                body: CustomScrollView(
+                  slivers: [
+                    const CommonSliverAppBar(title: AppStrings.qiblaHeader),
+                    SliverLayoutBuilder(
+                      builder: (context, constraints) => SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: AppStateView(
+                          icon: AppIcons.location,
+                          title: AppStrings.qiblaPermissionTitle,
+                          steps: const [
+                            AppStrings.qiblaPermissionStep1,
+                            AppStrings.qiblaPermissionStep2,
+                          ],
+                          buttonLabel: AppStrings.qiblaAllow,
+                          onPressed: () {},
+                          fillHeight: constraints.remainingPaintExtent,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              textScaler: const TextScaler.linear(1.5),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          var checked = 0;
+          for (final element in find.byType(Scrollable).evaluate()) {
+            final position =
+                (element.widget as Scrollable).controller?.position;
+            if (position == null) continue;
+            checked++;
+            expect(
+              position.extentAfter,
+              0.0,
+              reason: 'fitting AppStateView must not scroll',
+            );
+          }
+          expect(checked, greaterThan(0));
+        },
+      );
+    }
+  }
+
+  testWidgets('screen variant still scrolls when content is genuinely tall', (
+    tester,
+  ) async {
+    _setViewport(tester, const Size(320, 640));
+
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              const CommonSliverAppBar(title: AppStrings.qiblaHeader),
+              SliverLayoutBuilder(
+                builder: (context, constraints) => SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: AppStateView(
+                    icon: AppIcons.locationOff,
+                    title: AppStrings.qiblaDeniedTitle,
+                    steps: List<String>.generate(25, (i) => 'Step ${i + 1}'),
+                    buttonLabel: AppStrings.qiblaOpenSettings,
+                    onPressed: () {},
+                    fillHeight: constraints.remainingPaintExtent,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final hasScroll = find.byType(Scrollable).evaluate().any((element) {
+      final position = (element.widget as Scrollable).controller?.position;
+      return position != null && position.extentAfter > 0;
+    });
+    expect(hasScroll, isTrue);
+  });
+
+  testWidgets('reduceMotion completes animations immediately', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: AppStateView(
+            icon: AppIcons.location,
+            title: AppStrings.qiblaPermissionTitle,
+            steps: const [AppStrings.qiblaPermissionStep1],
+            buttonLabel: AppStrings.qiblaAllow,
+            onPressed: () {},
+          ),
+        ),
+        disableAnimations: true,
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text(AppStrings.qiblaPermissionTitle), findsOneWidget);
+    expect(find.text(AppStrings.qiblaPermissionStep1), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

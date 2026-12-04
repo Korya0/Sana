@@ -10,7 +10,7 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
-import 'package:sana/core/widgets/views/app_error_view.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
@@ -176,7 +176,7 @@ class TasbeehView extends StatelessWidget {
                         ),
                         TasbeehError(:final message) => SliverFillRemaining(
                           hasScrollBody: false,
-                          child: AppErrorView(
+                          child: AppStateView.error(
                             message: message,
                             onRetry: () => unawaited(
                               context.read<TasbeehCubit>().loadItems(),

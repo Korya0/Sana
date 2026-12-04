@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/widgets/views/app_error_view.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 
 class QuranErrorWidget extends StatelessWidget {
   const QuranErrorWidget({
@@ -16,10 +16,10 @@ class QuranErrorWidget extends StatelessWidget {
   final bool isEmbedded;
 
   @override
-  Widget build(BuildContext context) => AppErrorView(
+  Widget build(BuildContext context) => AppStateView.error(
     message: message,
     onRetry: onRetry,
     fillHeight: fillHeight,
-    isEmbedded: isEmbedded,
+    variant: isEmbedded ? AppStateVariant.inline : AppStateVariant.screen,
   );
 }

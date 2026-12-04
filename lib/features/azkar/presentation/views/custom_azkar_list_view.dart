@@ -6,14 +6,10 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/utils/context_extension.dart';
-import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
-import 'package:sana/core/widgets/buttons/app_primary_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
-import 'package:sana/core/widgets/views/app_error_view.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_state.dart';
 import 'package:sana/features/azkar/presentation/utils/open_custom_azkar_form.dart';
@@ -71,7 +67,7 @@ class CustomAzkarListView extends StatelessWidget {
                   CustomAzkarInitial() => const _DelayedCustomAzkarListSkeleton(),
                   CustomAzkarError(:final message) => SliverFillRemaining(
                     hasScrollBody: false,
-                    child: AppErrorView(
+                    child: AppStateView.error(
                       message: message,
                       onRetry: () => unawaited(
                         context.read<CustomAzkarCubit>().loadCustomCategories(),
@@ -81,8 +77,12 @@ class CustomAzkarListView extends StatelessWidget {
                   ),
                   CustomAzkarEmpty() => SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _CustomAzkarEmptyView(
-                      onCreate: () => unawaited(_openCreate(context)),
+                    child: AppStateView(
+                      icon: AppIcons.adhkar,
+                      title: AppStrings.noCustomAzkarYet,
+                      buttonLabel: AppStrings.addCustomAzkar,
+                      onPressed: () => unawaited(_openCreate(context)),
+                      fillHeight: fillHeight,
                     ),
                   ),
                   CustomAzkarLoaded(:final categories) => SliverLayoutBuilder(
@@ -144,64 +144,4 @@ class _DelayedCustomAzkarListSkeletonState
   Widget build(BuildContext context) => _showSkeleton
       ? const CustomAzkarListSkeleton()
       : const SliverToBoxAdapter(child: SizedBox.shrink());
-}
-
-class _CustomAzkarEmptyView extends StatelessWidget {
-  const _CustomAzkarEmptyView({required this.onCreate});
-
-  final VoidCallback onCreate;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSize.p24),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSize.p24,
-          vertical: AppSize.p32,
-        ),
-        decoration: BoxDecoration(
-          color: context.color.secondaryScaffoldBackgroundColor,
-          borderRadius: BorderRadius.circular(AppSize.r16),
-          border: Border.all(
-            color: context.color.dividerColor,
-            width: AppSize.borderWidth,
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: AppSize.w52,
-              height: AppSize.w52,
-              decoration: BoxDecoration(
-                color: context.color.primary.withValues(
-                  alpha: AppConstants.opacitySoft,
-                ),
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Icon(
-                  AppIcons.adhkar,
-                  size: AppSize.icon24,
-                  color: context.color.primary,
-                ),
-              ),
-            ),
-            AppGap.h(AppSize.p16),
-            Text(
-              AppStrings.noCustomAzkarYet,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.font14W700Primary(context),
-            ),
-            AppGap.h(AppSize.p20),
-            AppPrimaryButton(
-              label: AppStrings.addCustomAzkar,
-              onPressed: onCreate,
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

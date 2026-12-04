@@ -8,7 +8,6 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/buttons/app_primary_button.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
@@ -96,15 +95,12 @@ class TasbeehHomeCard extends StatelessWidget {
 
               // Error
               TasbeehError(:final message) => AppStateView(
+                variant: AppStateVariant.inline,
                 icon: AppIcons.error,
                 title: AppStrings.tasbeehLoadError,
                 message: message,
-                // Content-sized inside the home card; no viewport floor.
-                fillHeight: 0,
-                action: AppPrimaryButton(
-                  label: AppStrings.tryAgain,
-                  onPressed: () => unawaited(cubit.loadItems()),
-                ),
+                buttonLabel: AppStrings.tryAgain,
+                onPressed: () => unawaited(cubit.loadItems()),
               ),
 
               // Loading

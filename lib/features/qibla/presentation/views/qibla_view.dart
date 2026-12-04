@@ -10,7 +10,7 @@ import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
-import 'package:sana/core/widgets/views/app_permission_state.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/widgets/loading_skeleton.dart';
@@ -99,57 +99,64 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
               return SliverFillRemaining(
                 hasScrollBody: false,
                 child: BlocBuilder<QiblaCubit, QiblaState>(
-                  builder: (context, state) => switch (state) {
-                    QiblaInitial() ||
-                    QiblaLoading() => const QiblaLoadingSkeleton(),
-                    QiblaPermission() => AppPermissionState(
-                      icon: AppIcons.location,
-                      title: AppStrings.qiblaPermissionTitle,
-                      points: const [
-                        AppStrings.qiblaPermissionStep1,
-                        AppStrings.qiblaPermissionStep2,
-                      ],
-                      buttonLabel: AppStrings.qiblaAllow,
-                      onPressed: context.read<QiblaCubit>().requestPermission,
-                      fillHeight: fillHeight,
+                  builder: (context, state) => QiblaStateSwitcher(
+                    child: KeyedSubtree(
+                      key: ValueKey(switch (state) {
+                        QiblaInitial() || QiblaLoading() => QiblaLoading,
+                        _ => state.runtimeType,
+                      }),
+                      child: switch (state) {
+                        QiblaInitial() ||
+                        QiblaLoading() => const QiblaLoadingSkeleton(),
+                        QiblaPermission() => AppStateView(
+                          icon: AppIcons.location,
+                          title: AppStrings.qiblaPermissionTitle,
+                          steps: const [
+                            AppStrings.qiblaPermissionStep1,
+                            AppStrings.qiblaPermissionStep2,
+                          ],
+                          buttonLabel: AppStrings.qiblaAllow,
+                          onPressed:
+                              context.read<QiblaCubit>().requestPermission,
+                          fillHeight: fillHeight,
+                        ),
+                        QiblaCompass() => QiblaCompassContent(state: state),
+                        QiblaDenied() => AppStateView(
+                          icon: AppIcons.locationOff,
+                          title: AppStrings.qiblaDeniedTitle,
+                          steps: const [
+                            AppStrings.qiblaDeniedStep1,
+                            AppStrings.qiblaDeniedStep2,
+                            AppStrings.qiblaDeniedStep3,
+                            AppStrings.qiblaDeniedStep4,
+                          ],
+                          buttonLabel: AppStrings.qiblaOpenSettings,
+                          onPressed: context.read<QiblaCubit>().openAppSettings,
+                          fillHeight: fillHeight,
+                        ),
+                        QiblaFailed() => AppStateView(
+                          icon: AppIcons.gpsNotFixed,
+                          title: AppStrings.qiblaFailedTitle,
+                          steps: const [
+                            AppStrings.qiblaFailedStep1,
+                            AppStrings.qiblaFailedStep2,
+                          ],
+                          buttonLabel: AppStrings.qiblaOpenLocationSettings,
+                          onPressed:
+                              context.read<QiblaCubit>().openLocationSettings,
+                          fillHeight: fillHeight,
+                        ),
+                        QiblaUnsupported() => AppStateView(
+                          icon: AppIcons.compass,
+                          title: AppStrings.qiblaUnsupportedTitle,
+                          steps: const [AppStrings.qiblaUnsupportedMessage],
+                          buttonLabel: AppStrings.back,
+                          onPressed: () => context.pop(),
+                          fillHeight: fillHeight,
+                        ),
+                      },
                     ),
-                    QiblaCompass() => QiblaCompassContent(state: state),
-                    QiblaDenied() => AppPermissionState(
-                      icon: AppIcons.locationOff,
-                      tone: AppPermissionTone.error,
-                      title: AppStrings.qiblaDeniedTitle,
-                      points: const [
-                        AppStrings.qiblaDeniedStep1,
-                        AppStrings.qiblaDeniedStep2,
-                        AppStrings.qiblaDeniedStep3,
-                        AppStrings.qiblaDeniedStep4,
-                      ],
-                      buttonLabel: AppStrings.qiblaOpenSettings,
-                      onPressed: context.read<QiblaCubit>().openAppSettings,
-                      fillHeight: fillHeight,
-                    ),
-                    QiblaFailed() => AppPermissionState(
-                      icon: AppIcons.gpsNotFixed,
-                      title: AppStrings.qiblaFailedTitle,
-                      points: const [
-                        AppStrings.qiblaFailedStep1,
-                        AppStrings.qiblaFailedStep2,
-                      ],
-                      buttonLabel: AppStrings.qiblaOpenLocationSettings,
-                      onPressed:
-                          context.read<QiblaCubit>().openLocationSettings,
-                      fillHeight: fillHeight,
-                    ),
-                    QiblaUnsupported() => AppPermissionState(
-                      icon: AppIcons.compass,
-                      tone: AppPermissionTone.neutral,
-                      title: AppStrings.qiblaUnsupportedTitle,
-                      points: const [AppStrings.qiblaUnsupportedMessage],
-                      buttonLabel: AppStrings.back,
-                      onPressed: () => context.pop(),
-                      fillHeight: fillHeight,
-                    ),
-                  },
+                  ),
                 ),
               );
             },

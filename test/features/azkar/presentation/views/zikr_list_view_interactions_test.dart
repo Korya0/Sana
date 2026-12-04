@@ -17,6 +17,7 @@ import 'package:sana/core/services/volume_buttons/volume_buttons_service.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
+import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/buttons/app_primary_button.dart';
 import 'package:sana/core/widgets/buttons/app_secondary_button.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
@@ -78,7 +79,7 @@ void main() {
       expectNoExtraScroll(tester, reason: 'zikr error state must not scroll');
 
       config.loadFailure = false;
-      await tester.tap(find.widgetWithText(AppPrimaryButton, AppStrings.tryAgain));
+      await tester.tap(find.widgetWithText(AppButton, AppStrings.tryAgain));
       await tester.pumpAndSettle();
 
       expect(h.azkarRepo.zikrsCalls, 2);

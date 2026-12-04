@@ -6,7 +6,7 @@ import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/router/features/azkar_tasbeeh_router.dart';
 import 'package:sana/core/router/features/quran_router.dart';
 import 'package:sana/core/widgets/navigation/main_view.dart';
-import 'package:sana/core/widgets/views/app_error_view.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/core/widgets/views/home_view.dart';
 import 'package:sana/core/widgets/views/settings_view.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
@@ -23,7 +23,7 @@ abstract final class AppRouter {
           SliverSafeArea(
             sliver: SliverFillRemaining(
               hasScrollBody: false,
-              child: AppErrorView(
+              child: AppStateView.error(
                 message: AppStrings.pageNotFound,
                 onRetry: () => context.go(AppRoutes.homeView),
               ),

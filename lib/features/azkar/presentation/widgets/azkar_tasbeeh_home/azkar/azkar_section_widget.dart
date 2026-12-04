@@ -6,7 +6,6 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
-import 'package:sana/core/widgets/buttons/app_primary_button.dart';
 import 'package:sana/core/widgets/cards/app_section_card.dart';
 import 'package:sana/core/widgets/headers/app_section_header.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
@@ -59,14 +58,11 @@ class AzkarSectionWidget extends StatelessWidget {
                   ),
                   child: AppSectionCard(
                     child: AppStateView(
+                      variant: AppStateVariant.inline,
                       icon: AppIcons.adhkar,
                       title: AppStrings.azkarCategoriesEmpty,
-                      // Content-sized inside a card; no viewport floor.
-                      fillHeight: 0,
-                      action: AppPrimaryButton(
-                        label: AppStrings.addCustomAzkar,
-                        onPressed: () => unawaited(_create(context)),
-                      ),
+                      buttonLabel: AppStrings.addCustomAzkar,
+                      onPressed: () => unawaited(_create(context)),
                     ),
                   ),
                 ),
@@ -83,16 +79,13 @@ class AzkarSectionWidget extends StatelessWidget {
                   ),
                   child: AppSectionCard(
                     child: AppStateView(
+                      variant: AppStateVariant.inline,
                       icon: AppIcons.error,
                       title: AppStrings.azkarLoadError,
                       message: message,
-                      // Content-sized inside a card; no viewport floor.
-                      fillHeight: 0,
-                      action: AppPrimaryButton(
-                        label: AppStrings.tryAgain,
-                        onPressed: () => unawaited(
-                          context.read<AzkarCategoriesCubit>().loadCategories(),
-                        ),
+                      buttonLabel: AppStrings.tryAgain,
+                      onPressed: () => unawaited(
+                        context.read<AzkarCategoriesCubit>().loadCategories(),
                       ),
                     ),
                   ),

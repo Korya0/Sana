@@ -11,6 +11,7 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/buttons/app_primary_button.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
@@ -55,7 +56,7 @@ void main() {
 
     expect(find.text(AppStrings.noCustomAzkarYet), findsOneWidget);
     expect(
-      find.widgetWithText(AppPrimaryButton, AppStrings.addCustomAzkar),
+      find.widgetWithText(AppButton, AppStrings.addCustomAzkar),
       findsOneWidget,
     );
     expectNoExtraScroll(
@@ -219,7 +220,7 @@ void main() {
     final loadsBeforeCreate = repository.loadCalls;
 
     await tester.tap(
-      find.widgetWithText(AppPrimaryButton, AppStrings.addCustomAzkar),
+      find.widgetWithText(AppButton, AppStrings.addCustomAzkar),
     );
     await tester.pumpAndSettle();
     expect(find.text('Save form'), findsOneWidget);

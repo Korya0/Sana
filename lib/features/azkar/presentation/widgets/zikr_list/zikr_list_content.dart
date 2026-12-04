@@ -4,8 +4,7 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/slivers/app_sliver_list.dart';
-import 'package:sana/core/widgets/views/app_empty_view.dart';
-import 'package:sana/core/widgets/views/app_error_view.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_state.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_item_card.dart';
@@ -44,7 +43,7 @@ class ZikrListContent extends StatelessWidget {
           AzkarLoading() || AzkarInitial() => const ZikrListSkeleton(),
           AzkarError(:final message) => SliverFillRemaining(
             hasScrollBody: false,
-            child: AppErrorView(
+            child: AppStateView.error(
               message: message,
               onRetry: onRetry,
               fillHeight: fillHeight,
@@ -52,7 +51,7 @@ class ZikrListContent extends StatelessWidget {
           ),
           AzkarEmpty() => SliverFillRemaining(
             hasScrollBody: false,
-            child: AppEmptyView(
+            child: AppStateView.empty(
               message: AppStrings.azkarEmpty,
               fillHeight: fillHeight,
             ),
