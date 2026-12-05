@@ -152,6 +152,10 @@ class AppSize {
   // Layout
   static const double contentMaxWidth = 640;
 
+  // Overlay
+  // Used before AppSize.init.
+  static const double tooltipRadius = 8;
+
   // Qibla
   static double get compassDiameter => _scaled(260);
   static double get compassRadius => compassDiameter / 2;

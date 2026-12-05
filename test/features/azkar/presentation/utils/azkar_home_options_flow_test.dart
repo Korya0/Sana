@@ -45,7 +45,38 @@ void main() {
       addTearDown(categoriesCubit.close);
     });
 
-    testWidgets('opens manage custom azkar and reloads categories after return', (
+    testWidgets(
+      'opens manage custom azkar and reloads categories after return',
+      (
+        tester,
+      ) async {
+        final settingsCubit = await createLoadedSettingsCubit();
+        final categoriesCubit = _spyCategoriesCubit();
+
+        await _pumpApp(
+          tester,
+          settingsCubit: settingsCubit,
+          categoriesCubit: categoriesCubit,
+          withCustomAzkarRoute: true,
+        );
+
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text(AppStrings.manageCustomAzkar));
+        await tester.pumpAndSettle();
+
+        expect(find.text('custom-azkar-page'), findsOneWidget);
+
+        await tester.tap(find.text('back'));
+        await tester.pumpAndSettle();
+
+        expect(categoriesCubit.loadCount, 1);
+        addTearDown(categoriesCubit.close);
+      },
+    );
+
+    testWidgets('shows all reading settings inline in the options sheet', (
       tester,
     ) async {
       final settingsCubit = await createLoadedSettingsCubit();
@@ -55,54 +86,15 @@ void main() {
         tester,
         settingsCubit: settingsCubit,
         categoriesCubit: categoriesCubit,
-        withCustomAzkarRoute: true,
       );
 
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-
-      await tester.tap(find.text(AppStrings.manageCustomAzkar));
-      await tester.pumpAndSettle();
-
-      expect(find.text('custom-azkar-page'), findsOneWidget);
-
-      await tester.tap(find.text('back'));
-      await tester.pumpAndSettle();
-
-      expect(categoriesCubit.loadCount, 1);
-      addTearDown(categoriesCubit.close);
-    });
-
-    testWidgets('opens font size settings and reopens options on go back', (
-      tester,
-    ) async {
-      final settingsCubit = await createLoadedSettingsCubit();
-      final categoriesCubit = _spyCategoriesCubit();
-
-      await _pumpApp(
-        tester,
-        settingsCubit: settingsCubit,
-        categoriesCubit: categoriesCubit,
-      );
-
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      expect(find.text(AppStrings.azkarOptions), findsOneWidget);
-
-      await tester.tap(find.text(AppStrings.fontSize));
-      await tester.pumpAndSettle();
-
-      // Settings sheet is shown with a back button instead of a close button.
-      expect(find.byTooltip(AppStrings.back), findsOneWidget);
-      expect(find.text(AppStrings.azkarOptions), findsNothing);
-
-      await tester.tap(find.byTooltip(AppStrings.back));
-      await tester.pumpAndSettle();
-
-      // Going back reopens the original options sheet, without reloading
-      // categories (which only happens after managing custom azkar).
       expect(find.text(AppStrings.azkarOptions), findsOneWidget);
       expect(find.text(AppStrings.fontSize), findsOneWidget);
+      expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
+      expect(find.text(AppStrings.volumeButtonCount), findsOneWidget);
+      expect(find.byTooltip(AppStrings.back), findsNothing);
       expect(categoriesCubit.loadCount, 0);
       addTearDown(categoriesCubit.close);
     });
@@ -205,8 +197,9 @@ class _FakeAzkarRepository implements AzkarRepository {
       const Result.success([]);
 
   @override
-  Future<Result<List<ZikrEntity>>> getZikrsByCategory(String categoryKey) async =>
-      const Result.success([]);
+  Future<Result<List<ZikrEntity>>> getZikrsByCategory(
+    String categoryKey,
+  ) async => const Result.success([]);
 }
 
 class _FakeCustomCategoryRepository implements CustomCategoryRepository {
@@ -215,15 +208,16 @@ class _FakeCustomCategoryRepository implements CustomCategoryRepository {
       const Result.success(null);
 
   @override
-  Future<Result<CustomCategoryEntity?>> getCustomCategoryById(String id) async =>
-      const Result.success(null);
+  Future<Result<CustomCategoryEntity?>> getCustomCategoryById(
+    String id,
+  ) async => const Result.success(null);
 
   @override
   Future<Result<List<CustomCategoryEntity>>> getCustomCategories() async =>
       const Result.success([]);
 
   @override
-  Future<Result<void>> saveCustomCategory(CustomCategoryEntity category) async =>
-      const Result.success(null);
+  Future<Result<void>> saveCustomCategory(
+    CustomCategoryEntity category,
+  ) async => const Result.success(null);
 }
-

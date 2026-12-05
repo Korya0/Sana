@@ -18,7 +18,6 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/buttons/app_button.dart';
-import 'package:sana/core/widgets/buttons/app_primary_button.dart';
 import 'package:sana/core/widgets/buttons/app_secondary_button.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
@@ -39,7 +38,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_state.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/views/zikr_list_view.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/azkar_tasbeeh_settings_bottom_sheet.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_item_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_skeleton.dart';
 import 'package:toastification/toastification.dart';
@@ -58,18 +57,24 @@ void main() {
   tearDown(() async => sl.reset());
 
   group('ZikrListView states', () {
-    testWidgets('shows a skeleton and disables the options action while loading', (
-      tester,
-    ) async {
-      final config = _Config(hangLoading: true);
-      final h = await _pumpView(tester, config, settle: false);
+    testWidgets(
+      'shows a skeleton and disables the options action while loading',
+      (
+        tester,
+      ) async {
+        final config = _Config(hangLoading: true);
+        final h = await _pumpView(tester, config, settle: false);
 
-      expect(find.byType(ZikrListSkeleton), findsOneWidget);
-      expect(find.text(config.categoryTitle), findsOneWidget);
-      expect(_actionButton(tester, AppStrings.editZikr).onPressed, isNull);
-      h.azkarRepo.finishLoad();
-      await tester.pumpAndSettle();
-    });
+        expect(find.byType(ZikrListSkeleton), findsOneWidget);
+        expect(find.text(config.categoryTitle), findsOneWidget);
+        expect(
+          _actionButton(tester, AppStrings.azkarOptions).onPressed,
+          isNull,
+        );
+        h.azkarRepo.finishLoad();
+        await tester.pumpAndSettle();
+      },
+    );
 
     testWidgets('shows the error message and retries the load', (tester) async {
       final config = _Config(loadFailure: true);
@@ -86,7 +91,9 @@ void main() {
       expect(find.byType(ZikrItemCard), findsNWidgets(2));
     });
 
-    testWidgets('shows the empty message for an empty category', (tester) async {
+    testWidgets('shows the empty message for an empty category', (
+      tester,
+    ) async {
       await _pumpView(tester, _Config(azkar: const []));
 
       expect(find.text(AppStrings.azkarEmpty), findsOneWidget);
@@ -112,7 +119,10 @@ void main() {
       );
 
       expect(find.text('عنوان من المستودع'), findsWidgets);
-      expect(_actionButton(tester, AppStrings.editZikr).onPressed, isNotNull);
+      expect(
+        _actionButton(tester, AppStrings.azkarOptions).onPressed,
+        isNotNull,
+      );
     });
   });
 
@@ -134,26 +144,31 @@ void main() {
       expect(_remaining(tester, 0), 33);
     });
 
-    testWidgets('volume counting is ignored while loading or after completion', (
-      tester,
-    ) async {
-      final h = await _pumpView(
+    testWidgets(
+      'volume counting is ignored while loading or after completion',
+      (
         tester,
-        _Config(azkar: const [
-          ZikrEntity(id: 1, text: 'سبحان الله', count: 1),
-        ]),
-      );
+      ) async {
+        final h = await _pumpView(
+          tester,
+          _Config(
+            azkar: const [
+              ZikrEntity(id: 1, text: 'سبحان الله', count: 1),
+            ],
+          ),
+        );
 
-      volumeButtons.emit(VolumeButtonDirection.up);
-      await tester.pumpAndSettle();
-      expect(h.cubit.state, isA<AzkarLoaded>());
-      expect((h.cubit.state as AzkarLoaded).isAllCompleted, isTrue);
-      expect(find.text(AppStrings.azkarCompletedMessage), findsOneWidget);
+        volumeButtons.emit(VolumeButtonDirection.up);
+        await tester.pumpAndSettle();
+        expect(h.cubit.state, isA<AzkarLoaded>());
+        expect((h.cubit.state as AzkarLoaded).isAllCompleted, isTrue);
+        expect(find.text(AppStrings.azkarCompletedMessage), findsOneWidget);
 
-      // Once every zikr is complete the binding is detached.
-      expect(volumeButtons.handler, isNull);
-      await tester.pump(const Duration(seconds: 3));
-    });
+        // Once every zikr is complete the binding is detached.
+        expect(volumeButtons.handler, isNull);
+        await tester.pump(const Duration(seconds: 3));
+      },
+    );
 
     testWidgets('completing a card scrolls to the next one and shows a toast', (
       tester,
@@ -229,7 +244,9 @@ void main() {
   });
 
   group('ZikrListView exit', () {
-    testWidgets('exits without a prompt before counting starts', (tester) async {
+    testWidgets('exits without a prompt before counting starts', (
+      tester,
+    ) async {
       await _pumpView(tester, _Config());
 
       await tester.tap(find.byTooltip(AppStrings.back));
@@ -239,7 +256,9 @@ void main() {
       expect(find.text(AppStrings.azkarExitDialogTitle), findsNothing);
     });
 
-    testWidgets('system back is routed through the exit handler', (tester) async {
+    testWidgets('system back is routed through the exit handler', (
+      tester,
+    ) async {
       await _pumpView(tester, _Config());
 
       final popScope = tester.widget<PopScope>(
@@ -276,7 +295,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(
         find.widgetWithText(
-          AppPrimaryButton,
+          AppButton,
           AppStrings.unsavedChangesConfirm,
         ),
       );
@@ -297,7 +316,7 @@ void main() {
       );
       final h = await _pumpView(tester, _Config(formResult: saved));
 
-      await tester.tap(find.byTooltip(AppStrings.editZikr));
+      await tester.tap(find.byTooltip(AppStrings.azkarOptions));
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.editZikr));
       await tester.pumpAndSettle();
@@ -317,7 +336,7 @@ void main() {
     testWidgets('edit ignores a cancelled form', (tester) async {
       await _pumpView(tester, _Config(formResult: null));
 
-      await tester.tap(find.byTooltip(AppStrings.editZikr));
+      await tester.tap(find.byTooltip(AppStrings.azkarOptions));
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.editZikr));
       await tester.pumpAndSettle();
@@ -342,7 +361,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byTooltip(AppStrings.editZikr));
+      await tester.tap(find.byTooltip(AppStrings.azkarOptions));
       await tester.pumpAndSettle();
       expect(find.text(AppStrings.restoreOriginal), findsOneWidget);
       expect(find.text(AppStrings.deleteZikr), findsNothing);
@@ -352,7 +371,7 @@ void main() {
       expect(find.text(AppStrings.restoreCategoryDialogTitle), findsOneWidget);
 
       await tester.tap(
-        find.widgetWithText(AppPrimaryButton, AppStrings.restoreOriginal),
+        find.widgetWithText(AppButton, AppStrings.restoreOriginal),
       );
       await tester.pumpAndSettle();
 
@@ -377,12 +396,12 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byTooltip(AppStrings.editZikr));
+      await tester.tap(find.byTooltip(AppStrings.azkarOptions));
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.restoreOriginal));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.widgetWithText(AppPrimaryButton, AppStrings.restoreOriginal),
+        find.widgetWithText(AppButton, AppStrings.restoreOriginal),
       );
       await tester.pumpAndSettle();
 
@@ -391,33 +410,39 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     });
 
-    testWidgets('delete removes a custom category and returns to the previous page', (
-      tester,
-    ) async {
-      final h = await _pumpView(
+    testWidgets(
+      'delete removes a custom category and returns to the previous page',
+      (
         tester,
-        _Config(categoryKey: 'custom_1', categoryTitle: 'مخصصة'),
-      );
+      ) async {
+        final h = await _pumpView(
+          tester,
+          _Config(categoryKey: 'custom_1', categoryTitle: 'مخصصة'),
+        );
 
-      await tester.tap(find.byTooltip(AppStrings.editZikr));
-      await tester.pumpAndSettle();
-      expect(find.text(AppStrings.deleteZikr), findsOneWidget);
-      expect(find.text(AppStrings.restoreOriginal), findsNothing);
+        await tester.tap(find.byTooltip(AppStrings.azkarOptions));
+        await tester.pumpAndSettle();
+        expect(find.text(AppStrings.deleteZikr), findsOneWidget);
+        expect(find.text(AppStrings.restoreOriginal), findsNothing);
 
-      await tester.tap(find.text(AppStrings.deleteZikr));
-      await tester.pumpAndSettle();
-      expect(find.text(AppStrings.deleteCustomAzkarDialogTitle), findsOneWidget);
+        await tester.tap(find.text(AppStrings.deleteZikr));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(AppStrings.deleteCustomAzkarDialogTitle),
+          findsOneWidget,
+        );
 
-      await tester.tap(
-        find.widgetWithText(AppPrimaryButton, AppStrings.delete),
-      );
-      await tester.pumpAndSettle();
+        await tester.tap(
+          find.widgetWithText(AppButton, AppStrings.delete),
+        );
+        await tester.pumpAndSettle();
 
-      expect(h.customRepo.deletedIds, ['custom_1']);
-      expect(find.text(AppStrings.customAzkarDeletedSuccess), findsOneWidget);
-      expect(find.text('open'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 3));
-    });
+        expect(h.customRepo.deletedIds, ['custom_1']);
+        expect(find.text(AppStrings.customAzkarDeletedSuccess), findsOneWidget);
+        expect(find.text('open'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 3));
+      },
+    );
 
     testWidgets('cancelling delete keeps the custom category', (tester) async {
       final h = await _pumpView(
@@ -425,7 +450,7 @@ void main() {
         _Config(categoryKey: 'custom_1', categoryTitle: 'مخصصة'),
       );
 
-      await tester.tap(find.byTooltip(AppStrings.editZikr));
+      await tester.tap(find.byTooltip(AppStrings.azkarOptions));
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.deleteZikr));
       await tester.pumpAndSettle();
@@ -452,12 +477,12 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byTooltip(AppStrings.editZikr));
+      await tester.tap(find.byTooltip(AppStrings.azkarOptions));
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.deleteZikr));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.widgetWithText(AppPrimaryButton, AppStrings.delete),
+        find.widgetWithText(AppButton, AppStrings.delete),
       );
       await tester.pumpAndSettle();
 
@@ -472,7 +497,7 @@ void main() {
     ) async {
       final h = await _pumpView(tester, _Config());
 
-      await tester.tap(find.byTooltip(AppStrings.editZikr));
+      await tester.tap(find.byTooltip(AppStrings.azkarOptions));
       await tester.pumpAndSettle();
       expect(find.text(AppStrings.azkarOptions), findsOneWidget);
 
@@ -485,42 +510,37 @@ void main() {
   });
 
   group('ZikrListView reading settings', () {
-    testWidgets('font size reopens the reading settings via the back button', (
+    testWidgets('the options sheet combines settings and category actions', (
       tester,
     ) async {
       await _pumpView(tester, _Config());
 
-      await tester.tap(find.byTooltip(AppStrings.azkarTasbeehSettingsTitle));
+      await tester.tap(find.byTooltip(AppStrings.azkarOptions));
       await tester.pumpAndSettle();
-      expect(find.text(AppStrings.azkarTasbeehSettingsTitle), findsOneWidget);
-
-      await tester.tap(find.text(AppStrings.fontSize));
-      await tester.pumpAndSettle();
-      expect(find.text(AppStrings.fontSize), findsWidgets);
-
-      await tester.tap(
+      expect(find.text(AppStrings.azkarOptions), findsOneWidget);
+      expect(find.text(AppStrings.fontSize), findsOneWidget);
+      expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
+      expect(find.text(AppStrings.volumeButtonCount), findsOneWidget);
+      expect(find.text(AppStrings.editZikr), findsOneWidget);
+      expect(
         find.descendant(
-          of: find.byType(AzkarTasbeehSettingsBottomSheet),
+          of: find.byType(AzkarCategoryActionsBottomSheet),
           matching: find.byTooltip(AppStrings.back),
         ),
+        findsNothing,
       );
-      await tester.pumpAndSettle();
-
-      expect(find.text(AppStrings.azkarTasbeehSettingsTitle), findsOneWidget);
-      expect(find.text(AppStrings.fontSize), findsOneWidget);
     });
 
-    testWidgets('closing the reading settings does not open the font sheet', (
+    testWidgets('closing the combined options sheet closes it', (
       tester,
     ) async {
       await _pumpView(tester, _Config());
 
-      await tester.tap(find.byTooltip(AppStrings.azkarTasbeehSettingsTitle));
+      await tester.tap(find.byTooltip(AppStrings.azkarOptions));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip(AppStrings.close));
       await tester.pumpAndSettle();
 
-      expect(find.text(AppStrings.fontSize), findsNothing);
       expect(find.text(AppStrings.azkarOptions), findsNothing);
     });
   });
@@ -538,11 +558,11 @@ class _Config {
     this.formResult,
     List<AzkarCategoryEntity>? categories,
   }) : azkar =
-          azkar ??
-          const [
-            ZikrEntity(id: 1, text: 'سبحان الله', count: 33),
-            ZikrEntity(id: 2, text: 'الحمد لله', count: 33),
-          ],
+           azkar ??
+           const [
+             ZikrEntity(id: 1, text: 'سبحان الله', count: 33),
+             ZikrEntity(id: 2, text: 'الحمد لله', count: 33),
+           ],
        categories =
            categories ??
            const [
@@ -689,13 +709,15 @@ Future<_Harness> _pumpView(
   return h;
 }
 
-AppIconButton _actionButton(WidgetTester tester, String tooltip) => tester.widget(
-  find.ancestor(
-        of: find.byTooltip(tooltip),
-        matching: find.byType(AppIconButton),
-      )
-      .first,
-);
+AppIconButton _actionButton(WidgetTester tester, String tooltip) =>
+    tester.widget(
+      find
+          .ancestor(
+            of: find.byTooltip(tooltip),
+            matching: find.byType(AppIconButton),
+          )
+          .first,
+    );
 
 int _remaining(WidgetTester tester, int index) => tester
     .widget<ZikrItemCardContent>(find.byType(ZikrItemCardContent).at(index))
@@ -785,16 +807,18 @@ class _FakeCustomCategoryRepository implements CustomCategoryRepository {
   }
 
   @override
-  Future<Result<CustomCategoryEntity?>> getCustomCategoryById(String id) async =>
-      Result.success(config.customOverride);
+  Future<Result<CustomCategoryEntity?>> getCustomCategoryById(
+    String id,
+  ) async => Result.success(config.customOverride);
 
   @override
   Future<Result<List<CustomCategoryEntity>>> getCustomCategories() async =>
       const Result.success([]);
 
   @override
-  Future<Result<void>> saveCustomCategory(CustomCategoryEntity category) async =>
-      const Result.success(null);
+  Future<Result<void>> saveCustomCategory(
+    CustomCategoryEntity category,
+  ) async => const Result.success(null);
 }
 
 // Stubs for AzkarRemindersCubit dependencies — no real storage or platform needed.

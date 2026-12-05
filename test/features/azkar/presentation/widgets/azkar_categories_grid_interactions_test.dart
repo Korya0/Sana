@@ -14,7 +14,7 @@ import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/app_logger.dart';
-import 'package:sana/core/widgets/buttons/app_primary_button.dart';
+import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/buttons/app_secondary_button.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
@@ -219,7 +219,7 @@ void main() {
       expect(find.text(AppStrings.restoreCategoryDialogTitle), findsOneWidget);
 
       await tester.tap(
-        find.widgetWithText(AppPrimaryButton, AppStrings.restoreOriginal),
+        find.widgetWithText(AppButton, AppStrings.restoreOriginal),
       );
       await tester.pumpAndSettle();
 
@@ -252,7 +252,7 @@ void main() {
       );
 
       await tester.tap(
-        find.widgetWithText(AppPrimaryButton, AppStrings.delete),
+        find.widgetWithText(AppButton, AppStrings.delete),
       );
       await tester.pumpAndSettle();
 
@@ -310,7 +310,7 @@ void main() {
       await tester.tap(find.text(AppStrings.deleteZikr));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.widgetWithText(AppPrimaryButton, AppStrings.delete),
+        find.widgetWithText(AppButton, AppStrings.delete),
       );
       await tester.pumpAndSettle();
 

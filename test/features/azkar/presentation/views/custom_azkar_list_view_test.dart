@@ -148,7 +148,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(
-      find.widgetWithText(AppPrimaryButton, AppStrings.restoreOriginal),
+      find.widgetWithText(AppButton, AppStrings.restoreOriginal),
     );
     await tester.pumpAndSettle();
 
@@ -179,7 +179,7 @@ void main() {
 
     expect(find.text(AppStrings.deleteCustomAzkarDialogTitle), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(AppPrimaryButton, AppStrings.delete));
+    await tester.tap(find.widgetWithText(AppButton, AppStrings.delete));
     await tester.pumpAndSettle();
 
     expect(repository.deleteCalls, 1);

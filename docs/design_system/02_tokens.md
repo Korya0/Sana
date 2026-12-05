@@ -127,6 +127,7 @@ Borders    borderWidth (1) · dividerThickness (1)
 Strokes    progressStrokeWidth (4) · progressStrokeWidthLarge (8)
 Reorder    reorderScrollThreshold (80)
 Layout     contentMaxWidth (640, unscaled) · categoryTileMaxExtent (100, unscaled)
+Overlay    tooltipRadius (8, unscaled — used by AppTheme before AppSize.init)
 ```
 
 These carry no number in their name, because the number would mean nothing alone.

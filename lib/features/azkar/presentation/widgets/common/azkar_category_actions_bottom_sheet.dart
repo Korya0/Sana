@@ -6,11 +6,10 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/features/azkar/data/constants/azkar_reminder_constants.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_options_sheet_scaffold.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/haptic_feedback_toggle_tile.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/azkar_tasbeeh_settings_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/option_tile.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/volume_button_count_toggle_tile.dart';
 
-enum AzkarCategoryAction { fontSize, edit, restore, delete, reminder }
+enum AzkarCategoryAction { edit, restore, delete, reminder }
 
 class AzkarCategoryActionsBottomSheet extends StatelessWidget {
   const AzkarCategoryActionsBottomSheet({
@@ -48,15 +47,7 @@ class AzkarCategoryActionsBottomSheet extends StatelessWidget {
         title: AppStrings.azkarOptions,
         onDismiss: () => context.popOnce(),
         children: [
-          if (hasSettings) ...[
-            OptionTile(
-              icon: AppIcons.fontSize,
-              label: AppStrings.fontSize,
-              onPressed: () => context.popOnce(AzkarCategoryAction.fontSize),
-            ),
-            const HapticFeedbackToggleTile(),
-            const VolumeButtonCountToggleTile(),
-          ],
+          if (hasSettings) const AzkarTasbeehSettingsSection(),
           OptionTile(
             icon: AppIcons.edit,
             label: AppStrings.editZikr,

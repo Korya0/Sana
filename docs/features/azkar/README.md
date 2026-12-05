@@ -1,7 +1,7 @@
 # Azkar
 
-> **Last reviewed:** 2026-11-29  
-> **Status:** Stable
+> **Last reviewed:** 2026-12-05
+> **Status:** In development
 
 ## Purpose & Scope
 - **Goal:** Let users browse built-in azkar categories, read and count zikr in a reader, adjust reading font size, count with the hardware volume buttons on Android, and create/manage custom categories or overrides of built-in ones.
@@ -14,8 +14,6 @@
 - `lib/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart`
 - `lib/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart`
 - `lib/features/azkar/presentation/cubits/azkar_reminders/azkar_reminders_cubit.dart`
-- `lib/features/azkar/data/data_sources/versioned_list_store.dart`
-- `lib/core/router/features/azkar_tasbeeh_router.dart`
 
 ## Glossary
 | Term | Meaning |
@@ -59,6 +57,7 @@ flowchart LR
 - **Home gauge:** display-only — no tap counting, no fingerprint cue. The centered "متابعة التسبيح" chip (label + left-pointing arrow) opens the counter screen. (D-032)
 - **Tasbeeh cycling:** reaching a target starts a new cycle at one on the next tap; free counting caps at 9999.
 - **Reading settings:** save failure emits `Error` carrying persisted settings so the UI can revert and show a toast. (`widgets/common/font_size_section.dart`)
+- **Settings sheets:** the home azkar options sheet, tasbeeh app-bar sheet, and reading-screen options sheet share one inline settings section for haptics, volume-button counting, and font size. The reading screen's three-dot action keeps category actions in the same sheet. Home category long-press actions remain separate and unchanged.
 - **Feedback:** skeleton loading only for full-page loads. Success toasts for one-shot mutations whose result is not otherwise visible (category save/delete/reset, session completion). Every failed user-initiated operation shows an error toast; failed counter increments revert silently. (D-008)
 - **Counters:** `CounterRing` drives both zikr and tasbeeh counters. Null target = count freely to 9999; non-null target shows remaining and completes on reaching it.
 - **Form fields:** `AppTextAreaField` fixed-height box (`minHeight ?? AppSize.h75`), scrolls internally — never grows with content. Character counters use `text.characters.length` matching the enforced formatter limit. Every target-count field shares `AppConstants.targetCountMaxDigits = 4`.
@@ -297,11 +296,11 @@ flowchart LR
 - **Status:** Confirmed
 
 ### D-035: Reminder form sheet — unified UX patterns
-- **Decision:** The azkar reminder form sheet (`azkar_reminder_form_sheet.dart`) uses: (a) `AppTimePicker.show(context, initialTime: _time ?? TimeOfDay.now())` for time selection — never raw `showTimePicker()`; (b) Save button disabled until both a time and at least one weekday are selected; (c) Delete button in the header after Save, red (`font14W700Error`), enabled only when a reminder already exists for the category (`hasExisting`); (d) weekday chips in one `Row` using `Expanded` + `FittedBox` ordered Saturday-first (Islamic week: 6,7,1,2,3,4,5); (e) `AppStateView` named constructors (`notificationPermission`, `notificationDenied`, `error`) with `AppStateVariant.sheet` for all permission/denied/error states.
-- **Reason:** Consistent tap targets, one-row weekday layout that fits any phone width, and the shared permission widget keep the form aligned with the rest of the app. [Confirmed]
-- **Rejected alternatives:** Wrapping weekdays in a horizontal scroll or a `Wrap`; bottom Save/Cancel buttons; a separate permission screen.
-- **Date:** 2026-11-29
-- **Status:** Confirmed
+- **Decision:** The azkar reminder form sheet (`azkar_reminder_form_sheet.dart`) uses: (a) `AppTimePicker.show(context, initialTime: _time ?? TimeOfDay.now())` for time selection — never raw `showTimePicker()`; (b) one row with three sections: a centered, unboxed clock icon, a start-aligned column containing the time label and selected time, and the time picker action; (c) all seven weekdays are selected by default for a new reminder, while editing retains the saved selection; (d) Save stays in the header and is enabled only when the time and at least one weekday are valid and differ from the values initially loaded; (e) Delete follows Save in the header, is red (`font14W700Error`), and is enabled only when a reminder already exists for the category (`hasExisting`); (f) weekday chips wrap into four in the first row and three centered in the second, ordered Saturday-first (Islamic week: 6,7,1,2,3,4,5); (g) `AppStateView` named constructors (`notificationPermission`, `notificationDenied`, `error`) with `AppStateVariant.sheet` for all permission/denied/error states, rendered directly on the sheet below its header without an extra card.
+- **Reason:** The two-row weekday layout follows the developer-provided design while keeping all seven day choices visible; the shared permission widget keeps states consistent. [Confirmed]
+- **Rejected alternatives:** Horizontal scrolling for weekdays; bottom Save/Cancel buttons; a separate permission screen.
+- **Date:** 2026-12-05
+- **Status:** In progress; awaiting widget tests and visual verification.
 
 ### D-036: Reminder eligibility — 4 daily built-ins + all custom categories (max 5 total)
 - **Decision:** Restrict azkar reminders to custom categories (`custom_*`) and the four built-in daily categories (`morning`, `evening`, `waking_up`, `sleep`), enforced via `AzkarReminderConstants.isCategoryEligible(categoryId)` in both `AzkarCategoryActionsBottomSheet` (UI) and `AzkarRemindersCubit.save` (cubit guard). The total cap remains `maxCategoriesWithReminder = 5` across any mix of eligible categories.
@@ -309,6 +308,14 @@ flowchart LR
 - **Rejected alternatives:** Showing the reminder option on all 23 built-in categories.
 - **Date:** 2026-11-29
 - **Status:** Confirmed
+
+### D-037: Keep reader and tasbeeh settings inline with contextual actions
+- **Decision:** Show haptic feedback, volume-button counting, and font-size controls together in the azkar home options sheet and tasbeeh app-bar sheet. On the azkar reading screen, one three-dot action opens the category-actions sheet with the same settings section above the category actions.
+- **Reason:** The user wants settings immediately available without navigating to a separate font-size sheet, while keeping category-specific actions together in the reader. [Confirmed]
+- **Rejected alternatives:** Keeping separate app-bar sheets for settings and category actions.
+- **Note:** Long-press category actions on the home screen are unchanged.
+- **Date:** 2026-12-05
+- **Status:** In progress; awaiting unit and widget tests before confirmation.
 
 ## Screenshots
 

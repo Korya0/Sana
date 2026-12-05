@@ -8,7 +8,7 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/buttons/app_primary_button.dart';
+import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_tasbeeh_settings_entity.dart';
@@ -56,7 +56,7 @@ void main() {
       expect(find.text('تعذّر التحميل'), findsOneWidget);
 
       final retryButton = find.widgetWithText(
-        AppPrimaryButton,
+        AppButton,
         AppStrings.tryAgain,
       );
       await tester.ensureVisible(retryButton);

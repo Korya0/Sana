@@ -10,6 +10,7 @@ import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
+import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 import 'package:sana/core/widgets/views/app_fade_through_switcher.dart';
 
 // Where the state is shown
@@ -324,7 +325,7 @@ class _AnimatedStateState extends State<_AnimatedState>
     final animated = _isScreen;
 
     final header = animated
-        ? _window(0, _headerMs, Curves.easeOutCubic)
+        ? _window(0, _headerMs, AppOverlayMotion.enterCurve)
         : kAlwaysCompleteAnimation;
     final icon = animated
         ? _window(0, _headerMs, Curves.easeOutBack)
@@ -335,7 +336,7 @@ class _AnimatedStateState extends State<_AnimatedState>
             ? _window(
                 _stepsDelayMs + i * _stepStaggerMs,
                 _stepsDelayMs + i * _stepStaggerMs + _stepMs,
-                Curves.easeOutCubic,
+                AppOverlayMotion.enterCurve,
               )
             : kAlwaysCompleteAnimation,
     ];

@@ -11,10 +11,12 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/buttons/app_icon_label_button.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
+import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/toolbars/app_action_toolbar.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
@@ -121,10 +123,7 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
     isShowDisplayModeBar: false,
     isShowAudioSlider: true,
     isShowAudioSliderOnlyAfterAyahPlayback: true,
-    downloadFontsDialogStyle: DownloadFontsDialogStyle.defaults(
-      context.isDark,
-      context,
-    ),
+    downloadFontsDialogStyle: _downloadFontsDialogStyle(context),
     topBarStyle:
         QuranTopBarStyle.defaults(
           isDark: context.isDark,
@@ -271,28 +270,44 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
   }
 
   void _showFontsDialog(BuildContext context) {
-    showDialog<void>(
+    AppDialog.show<void>(
       context: context,
+      elevation: AppSize.p4,
       builder: (dialogContext) {
-        final style = DownloadFontsDialogStyle.defaults(
-          dialogContext.isDark,
-          dialogContext,
-        );
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSize.r8),
-          ),
-          elevation: AppSize.p4,
-          backgroundColor: dialogContext.color.secondaryScaffoldBackgroundColor,
-          child: FontsDownloadWidget(
-            downloadFontsDialogStyle: style,
-            languageCode: AppConstants.arLocaleCode,
-            isDark: dialogContext.isDark,
-            isFontsLocal: false,
-            ctrl: QuranCtrl.instance,
-          ),
+        final style = _downloadFontsDialogStyle(dialogContext);
+        return FontsDownloadWidget(
+          downloadFontsDialogStyle: style,
+          languageCode: AppConstants.arLocaleCode,
+          isDark: dialogContext.isDark,
+          isFontsLocal: false,
+          ctrl: QuranCtrl.instance,
         );
       },
+    );
+  }
+
+  DownloadFontsDialogStyle _downloadFontsDialogStyle(BuildContext context) {
+    final color = context.color;
+    return DownloadFontsDialogStyle.defaults(context.isDark, context).copyWith(
+      backgroundColor: color.secondaryScaffoldBackgroundColor,
+      dividerColor: color.dividerColor,
+      downloadButtonBackgroundColor: color.actionPrimary,
+      downloadingStyle: AppTextStyles.font14W500Primary(context),
+      fontNameStyle: AppTextStyles.font16W500Primary(context),
+      iconColor: color.iconBrand,
+      linearProgressBackgroundColor: color.trackColor,
+      linearProgressColor: color.primary,
+      notesColor: color.textSecondary,
+      notesStyle: AppTextStyles.font14W500Secondary(context),
+      titleColor: color.textPrimary,
+      titleStyle: AppTextStyles.font16W700Primary(context),
+      closeIconColor: color.iconNeutral,
+      backgroundGradient: LinearGradient(
+        colors: [
+          color.secondaryScaffoldBackgroundColor,
+          color.secondaryScaffoldBackgroundColor,
+        ],
+      ),
     );
   }
 

@@ -11,27 +11,18 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_button.dart';
-import 'package:sana/core/widgets/buttons/app_icon_button.dart';
+import 'package:sana/core/widgets/overlays/app_dialog.dart';
+import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart'
     as compass_widget;
 
 class QiblaHelpDialog extends StatefulWidget {
   const QiblaHelpDialog({super.key});
 
-  // Shows dialog with scale and fade transition
   static Future<void> show(BuildContext context) {
-    final reduceMotion = context.reduceMotion;
-
-    return Navigator.of(context, rootNavigator: true).push<void>(
-      _QiblaDialogRoute(
-        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        forwardDuration: reduceMotion
-            ? Duration.zero
-            : AppConstants.animationFast200ms,
-        reverseDuration: reduceMotion
-            ? Duration.zero
-            : AppConstants.qiblaDialogClose150ms,
-      ),
+    return AppDialog.show<void>(
+      context: context,
+      builder: (_) => const QiblaHelpDialog(),
     );
   }
 
@@ -68,131 +59,112 @@ class _QiblaHelpDialogState extends State<QiblaHelpDialog> {
         ? Duration.zero
         : AppConstants.qiblaCrossFade180ms;
 
-    return Dialog(
-      backgroundColor: color.secondaryScaffoldBackgroundColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSize.r16),
-      ),
-      insetPadding: EdgeInsets.symmetric(horizontal: AppSize.p24),
-      child: Padding(
-        padding: EdgeInsets.all(AppSize.p16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Header
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    AppStrings.qiblaHelpTitle,
-                    style: AppTextStyles.font16W700Primary(context),
-                  ),
-                ),
-                AppIconButton(
-                  icon: AppIcons.close,
-                  tooltip: AppStrings.close,
-                  onPressed: _close,
-                ),
-              ],
-            ),
-            AppGap.h(AppSize.p8),
+    return Padding(
+      padding: EdgeInsets.all(AppSize.p16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSheetHeader(
+            title: AppStrings.qiblaHelpTitle,
+            onDismiss: _close,
+          ),
+          AppGap.h(AppSize.p8),
 
-            // Illustration
-            Container(
-              height: AppSize.qiblaHelpIllustrationHeight,
-              width: double.infinity,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: color.scaffoldBackgroundColor,
-                borderRadius: BorderRadius.circular(AppSize.r16),
-                border: Border.all(
-                  color: color.dividerColor,
-                  width: AppSize.borderWidth,
-                ),
-              ),
-              child: AnimatedSwitcher(
-                duration: fadeDuration,
-                child: switch (_page) {
-                  0 => _FlatPhoneIllustration(
-                    key: const ValueKey(0),
-                    size: AppSize.qiblaHelpIllustrationSize,
-                  ),
-                  1 => _RotatingPhoneIllustration(
-                    key: const ValueKey(1),
-                    size: AppSize.qiblaHelpIllustrationSize,
-                  ),
-                  _ => _FacingPhoneIllustration(
-                    key: const ValueKey(2),
-                    size: AppSize.qiblaHelpIllustrationSize,
-                  ),
-                },
+          // Illustration
+          Container(
+            height: AppSize.qiblaHelpIllustrationHeight,
+            width: double.infinity,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: color.scaffoldBackgroundColor,
+              borderRadius: BorderRadius.circular(AppSize.r16),
+              border: Border.all(
+                color: color.dividerColor,
+                width: AppSize.borderWidth,
               ),
             ),
-            AppGap.h(AppSize.p16),
-
-            // Step text
-            SizedBox(
-              height: AppSize.qiblaHelpTextHeight,
-              child: AnimatedSwitcher(
-                duration: fadeDuration,
-                child: Text(
-                  _stepTexts[_page],
-                  key: ValueKey(_page),
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.font14W500Primary(context),
+            child: AnimatedSwitcher(
+              duration: fadeDuration,
+              child: switch (_page) {
+                0 => _FlatPhoneIllustration(
+                  key: const ValueKey(0),
+                  size: AppSize.qiblaHelpIllustrationSize,
                 ),
+                1 => _RotatingPhoneIllustration(
+                  key: const ValueKey(1),
+                  size: AppSize.qiblaHelpIllustrationSize,
+                ),
+                _ => _FacingPhoneIllustration(
+                  key: const ValueKey(2),
+                  size: AppSize.qiblaHelpIllustrationSize,
+                ),
+              },
+            ),
+          ),
+          AppGap.h(AppSize.p16),
+
+          // Step text
+          SizedBox(
+            height: AppSize.qiblaHelpTextHeight,
+            child: AnimatedSwitcher(
+              duration: fadeDuration,
+              child: Text(
+                _stepTexts[_page],
+                key: ValueKey(_page),
+                textAlign: TextAlign.center,
+                style: AppTextStyles.font14W500Primary(context),
               ),
             ),
+          ),
 
-            // Progress dots
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < AppConstants.qiblaHelpPageCount; i++)
-                  AnimatedContainer(
-                    duration: dotDuration,
-                    width: i == _page
-                        ? AppSize.qiblaHelpDotActiveWidth
-                        : AppSize.qiblaHelpDotSize,
-                    height: AppSize.qiblaHelpDotSize,
-                    margin: EdgeInsets.symmetric(horizontal: AppSize.p4),
-                    decoration: BoxDecoration(
-                      color: i == _page ? color.iconBrand : color.dividerColor,
-                      borderRadius: BorderRadius.circular(
-                        AppSize.circularRadius,
-                      ),
+          // Progress dots
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < AppConstants.qiblaHelpPageCount; i++)
+                AnimatedContainer(
+                  duration: dotDuration,
+                  width: i == _page
+                      ? AppSize.qiblaHelpDotActiveWidth
+                      : AppSize.qiblaHelpDotSize,
+                  height: AppSize.qiblaHelpDotSize,
+                  margin: EdgeInsets.symmetric(horizontal: AppSize.p4),
+                  decoration: BoxDecoration(
+                    color: i == _page ? color.iconBrand : color.dividerColor,
+                    borderRadius: BorderRadius.circular(
+                      AppSize.circularRadius,
                     ),
                   ),
-              ],
-            ),
-            AppGap.h(AppSize.p16),
+                ),
+            ],
+          ),
+          AppGap.h(AppSize.p16),
 
-            // Actions
-            Row(
-              children: [
+          // Actions
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: _isLast
+                      ? AppStrings.qiblaHelpGotIt
+                      : AppStrings.qiblaHelpNext,
+                  onPressed: _isLast ? _close : _next,
+                ),
+              ),
+              if (!_isLast) ...[
+                AppGap.w(AppSize.p12),
                 Expanded(
                   child: AppButton(
-                    label: _isLast
-                        ? AppStrings.qiblaHelpGotIt
-                        : AppStrings.qiblaHelpNext,
-                    onPressed: _isLast ? _close : _next,
+                    label: AppStrings.qiblaHelpSkip,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: _close,
                   ),
                 ),
-                if (!_isLast) ...[
-                  AppGap.w(AppSize.p12),
-                  Expanded(
-                    child: AppButton(
-                      label: AppStrings.qiblaHelpSkip,
-                      variant: AppButtonVariant.secondary,
-                      onPressed: _close,
-                    ),
-                  ),
-                ],
               ],
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -633,8 +605,7 @@ class _FacingPhoneIllustrationState extends State<_FacingPhoneIllustration>
           animation: _swing,
           builder: (context, _) {
             final t = _swing.value;
-            final heading =
-                _qiblaBearing - _startOffsetDegrees * (1 - t);
+            final heading = _qiblaBearing - _startOffsetDegrees * (1 - t);
             final isFacing = t >= _facingThreshold;
 
             return Stack(
@@ -710,12 +681,13 @@ class _FacingBadgeWidgetState extends State<_FacingBadgeWidget>
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.bottomEnd,
     child: ScaleTransition(
-      scale: Tween<double>(
-        begin: AppConstants.qiblaCheckmarkStartScale,
-        end: AppConstants.scaleNormal,
-      ).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-      ),
+      scale:
+          Tween<double>(
+            begin: AppConstants.qiblaCheckmarkStartScale,
+            end: AppConstants.scaleNormal,
+          ).animate(
+            CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+          ),
       child: Container(
         padding: EdgeInsets.all(AppSize.p4),
         decoration: BoxDecoration(
@@ -734,39 +706,4 @@ class _FacingBadgeWidgetState extends State<_FacingBadgeWidget>
       ),
     ),
   );
-}
-
-class _QiblaDialogRoute extends RawDialogRoute<void> {
-  _QiblaDialogRoute({
-    required super.barrierLabel,
-    required Duration forwardDuration,
-    required Duration reverseDuration,
-  }) : _reverseDuration = reverseDuration,
-       super(
-         barrierDismissible: true,
-         transitionDuration: forwardDuration,
-         pageBuilder: (_, _, _) => const QiblaHelpDialog(),
-         transitionBuilder: (_, animation, _, child) {
-           final curved = CurvedAnimation(
-             parent: animation,
-             curve: Curves.easeOutCubic,
-             reverseCurve: Curves.easeInCubic,
-           );
-           return FadeTransition(
-             opacity: curved,
-             child: ScaleTransition(
-               scale: Tween<double>(
-                 begin: AppConstants.qiblaDialogStartScale,
-                 end: AppConstants.scaleNormal,
-               ).animate(curved),
-               child: child,
-             ),
-           );
-         },
-       );
-
-  final Duration _reverseDuration;
-
-  @override
-  Duration get reverseTransitionDuration => _reverseDuration;
 }

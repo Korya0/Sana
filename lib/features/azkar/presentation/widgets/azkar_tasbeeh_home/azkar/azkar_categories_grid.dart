@@ -25,7 +25,7 @@ import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azka
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/extensions/azkar_category_type_icon.dart';
 import 'package:sana/features/azkar/presentation/utils/azkar_destructive_action.dart';
-import 'package:sana/features/azkar/presentation/utils/azkar_settings_flow.dart';
+
 import 'package:sana/features/azkar/presentation/utils/open_custom_azkar_form.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_sheet.dart';
@@ -169,11 +169,6 @@ class AzkarCategoriesGrid extends StatelessWidget {
     if (!context.mounted || action == null) return;
 
     switch (action) {
-      case AzkarCategoryAction.fontSize:
-        await AzkarSettingsFlow.openWithGoBack(
-          context,
-          reopenOptions: () => _openActions(context, category),
-        );
       case AzkarCategoryAction.edit:
         await _editCategory(context, category);
       case AzkarCategoryAction.restore:

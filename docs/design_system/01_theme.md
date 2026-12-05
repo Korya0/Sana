@@ -60,6 +60,7 @@ Do not add `textTertiary`, `iconTertiary`, `textAccent`, `textInverse`, or `icon
 - `textSecondary`: Supporting text, regardless of the brand's secondary color.
 - `textDisabled`: Text for disabled elements.
 - `errorText`: Error messages and destructive labels on card surfaces.
+- `AppColorsCommon.errorColor` with `AppColorsCommon.white`: Filled destructive actions when an error-colored action surface is needed.
 - `textBrand`: Text using `primary`.
 - `textBrandSecondary`: Text using `secondary`.
 - `iconPrimary`: Default icon color; green in light and gold in dark.

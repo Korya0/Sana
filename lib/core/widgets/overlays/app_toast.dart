@@ -5,6 +5,7 @@ import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/cards/app_inset_card.dart';
+import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 import 'package:toastification/toastification.dart';
 
 enum AppToastType { info, success, error }
@@ -45,6 +46,8 @@ class AppToast {
       context: context,
       alignment: Alignment.topCenter,
       autoCloseDuration: AppConstants.toastDuration2s,
+      animationDuration: AppOverlayMotion.toastAnimationDuration(context),
+      animationBuilder: AppOverlayMotion.toastTransition,
       builder: (context, _) => _ToastCard(
         message: message,
         barColor: barColor,

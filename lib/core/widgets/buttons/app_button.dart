@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
+import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 
-enum AppButtonVariant { primary, secondary }
+enum AppButtonVariant { primary, secondary, destructive }
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -34,17 +35,24 @@ class AppButton extends StatelessWidget {
         : baseHeight;
     final enabled = onPressed != null;
     final isPrimary = variant == AppButtonVariant.primary;
-    final labelStyle = compact
-        ? (isPrimary
-              ? AppTextStyles.font12W700OnPrimary(context)
-              : AppTextStyles.font12W700Brand(context))
-        : (isPrimary
-              ? AppTextStyles.font14W700OnPrimary(context)
-              : AppTextStyles.font14W700Brand(context));
+    final isDestructive = variant == AppButtonVariant.destructive;
+    final isFilled = isPrimary || isDestructive;
+    final labelStyle = isFilled
+        ? (compact
+                  ? AppTextStyles.font12W700OnPrimary(context)
+                  : AppTextStyles.font14W700OnPrimary(context))
+              .copyWith(
+                color: isDestructive ? AppColorsCommon.white : null,
+              )
+        : compact
+        ? AppTextStyles.font12W700Brand(context)
+        : AppTextStyles.font14W700Brand(context);
 
-    final decoration = isPrimary
+    final decoration = isFilled
         ? BoxDecoration(
-            color: context.color.actionPrimary,
+            color: isDestructive
+                ? AppColorsCommon.errorColor
+                : context.color.actionPrimary,
             borderRadius: BorderRadius.circular(AppSize.r16),
           )
         : BoxDecoration(
@@ -55,8 +63,10 @@ class AppButton extends StatelessWidget {
             ),
           );
 
-    final foregroundColor = isPrimary
-        ? context.color.iconOnPrimary
+    final foregroundColor = isFilled
+        ? isDestructive
+              ? AppColorsCommon.white
+              : context.color.iconOnPrimary
         : context.color.iconBrand;
 
     return Opacity(

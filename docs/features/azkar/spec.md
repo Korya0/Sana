@@ -2,8 +2,8 @@
 
 > **Status:** In progress
 > **Created:** 2026-11-15
-> **Revised:** 2026-11-28 — reminders for individual azkar categories were added by developer decision. These new requirements start unchecked; all previously added requirements remain `[x]` as verified by the developer.
-> **Note:** Per project rules, `[x]` means implemented and verified in the running app by the developer. The new reminder requirements are not implemented or verified yet.
+> **Revised:** 2026-12-05 — reminder requirements were added on 2026-11-28. Shared inline settings and reading-screen options were updated; these requirements start unchecked until verified.
+> **Note:** Per project rules, `[x]` means implemented and verified in the running app by the developer. The reminder and shared-settings requirements remain unverified.
 
 ## Goal
 Let users browse and read azkar with a simple counter, create and manage their own azkar categories, and count tasbeeh freely, all locally and without an account.
@@ -17,7 +17,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] Azkar categories use circular icon surfaces, show each title on one moving line when needed, and have no entrance animation (skeleton loading only).
 - [x] The azkar section header carries the options action (the home screen has no app bar); the options sheet remains the entry to management.
 - [x] Custom azkar categories appear before built-in categories in the grid.
-- [x] The home screen provides access to open font size settings and manage custom azkar from the azkar section options sheet. Creating a custom azkar category is done from the custom azkar management screen (including its empty state and the in-list create action when items exist), and creation may also be offered from relevant empty states.
+- [ ] The home azkar options sheet shows custom-azkar management and the shared inline settings for haptic feedback, volume-button counting, and font size. Creating a custom azkar category is done from the custom azkar management screen (including its empty state and the in-list create action when items exist), and creation may also be offered from relevant empty states.
 - [x] A dedicated screen lists saved custom or modified azkar categories, shows an empty state when there are none, and provides entry points to add or edit them.
 - [x] Long-pressing a category opens actions relevant to that category, such as edit, restore the original built-in content when applicable, and delete when applicable.
 
@@ -26,7 +26,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] Each card has a circular counter that shows the remaining count and reflects progress toward the target.
 - [x] Reaching the target moves automatically to the next azkar card.
 - [x] I can reset a single azkar counter from its card without a confirmation message.
-- [x] The reading screen provides contextual actions for the current category based on its state, such as font size, edit, restore the original built-in content, or delete a custom category.
+- [ ] One three-dot app-bar action opens a sheet with the shared inline settings and contextual actions for the current category, such as edit, restore the original built-in content, or delete a custom category.
 - [x] Trying to exit reading with started but incomplete progress shows an exit confirmation; if there is no started incomplete progress, exit proceeds without confirmation.
 - [x] When all azkar in the current reading session are completed, the app shows completion feedback and closes the reading screen automatically.
 
@@ -47,7 +47,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] I can copy an azkar item as formatted text, including its category and optional virtue.
 
 ### Font size settings
-- [x] A bottom sheet lets me change the azkar font size with a slider and shows a live text preview.
+- [ ] The shared settings section shows the font-size slider and live text preview directly below the haptic and volume-button counting controls.
 - [x] The chosen font size is applied to azkar texts and is restored when I reopen the app.
 
 ---
@@ -70,7 +70,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] The tasbeeh has its own screen.
 - [x] When I have no saved tasbeeh items, the screen offers three preset chips (الحمد لله، أستغفر الله، سبحان الله) and the "السبحة المخصصة" prompt (see D-021).
 - [x] Below the app bar, the "قائمة السبح" action opens a sheet listing saved tasbeeh items; "إنشاء سبحة" opens the create form.
-- [x] The app bar 3-dot icon opens the shared reading settings sheet (font size, haptics, volume-button counting).
+- [ ] The app bar 3-dot icon opens the shared inline settings section (font size, haptics, volume-button counting).
 
 ### Counter
 - [x] The tasbeeh text and counter appear together inside a card matching the reading-mode zikr card.
@@ -190,8 +190,16 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [ ] The user can edit or remove an existing reminder.
 - [ ] Deleting an azkar category cancels all reminders attached to it.
 
+### Reminder form
+- [ ] One row contains three sections: a centered, unboxed clock icon; a start-aligned column with the time label and selected time; and the time picker action.
+- [ ] Save remains in the sheet header and is enabled only when the schedule is valid and differs from the values initially loaded.
+- [ ] The weekday choices display four chips in the first row and three centered in the second row, ordered Saturday-first.
+- [ ] All weekdays are selected by default for a new reminder, while editing preserves the saved selection.
+- [ ] Permission and error content appears directly on the reminder sheet beneath its header, without an extra card.
+
 ### System behavior
 - [ ] The app asks for notification and exact alarm permissions using the shared flow in `docs/features/notifications/spec.md`.
+- [ ] The reminder sheet keeps its title and close/back header visible while requesting notification permission, after permission is denied, and in error states.
 - [ ] Reminders follow the shared scheduling and presentation rules in `docs/features/notifications/spec.md`.
 - [ ] At most five eligible azkar categories can have reminders, whether custom or from the four eligible built-in categories, chosen freely by the user.
 - [ ] Each eligible category has at most one reminder schedule (one time across the selected weekdays).
@@ -202,6 +210,10 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 ## Part 7: Quality assurance
 
+- [ ] Add and run focused unit and widget tests for the shared settings section and its use in the home, tasbeeh, and reading-screen sheets before commit.
+- [ ] Run the Azkar reminder integration test after the reminder sheet changes.
+- [ ] Reverify responsiveness, reduced-motion behavior, and screenshots for the changed reminder/settings sheets and shared overlay routes.
+- [ ] Re-run the Azkar per-file coverage audit after adding the shared settings section.
 - [x] Verify that every azkar feature file has complete unit and widget test coverage. *(Developer-approved on 2026-11-20. Evidence: 120 source files / 132 test files / 0 files without tests; 584 unit and widget tests passing; 97.36% line coverage of `lib/features/azkar`.)*
 - [x] Verify complete responsiveness across supported screen sizes, orientations, and text scaling for every azkar screen and state, including dialogs and bottom sheets. *(Confirmed personally by the developer in full, 2026-11-21.)*
 - [x] Verify complete animation and motion behavior, including transitions and gesture-driven interactions, across every azkar screen and state. *(Developer-approved in this revision; keep evidence/screenshots as needed during final closure.)*

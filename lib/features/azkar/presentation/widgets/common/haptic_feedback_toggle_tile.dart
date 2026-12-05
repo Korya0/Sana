@@ -15,13 +15,19 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_state.dart';
 
 class HapticFeedbackToggleTile extends StatelessWidget {
-  const HapticFeedbackToggleTile({super.key});
+  const HapticFeedbackToggleTile({
+    super.key,
+    this.showErrorToast = true,
+  });
+
+  final bool showErrorToast;
 
   @override
   Widget build(
     BuildContext context,
   ) => BlocListener<AzkarTasbeehSettingsCubit, AzkarTasbeehSettingsState>(
     listenWhen: (previous, current) =>
+        showErrorToast &&
         previous is! AzkarTasbeehSettingsError &&
         current is AzkarTasbeehSettingsError,
     listener: (context, state) {

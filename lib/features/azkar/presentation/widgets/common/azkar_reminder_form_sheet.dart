@@ -7,6 +7,7 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/dividers/app_divider.dart';
@@ -38,6 +39,8 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
 
   TimeOfDay? _time;
   Set<int> _weekdays = {};
+  late final TimeOfDay? _initialTime;
+  late final Set<int> _initialWeekdays;
 
   @override
   void initState() {
@@ -49,12 +52,19 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
         .where((item) => item.categoryId == widget.categoryId)
         .toList();
     if (existing.isNotEmpty) {
-      _time = TimeOfDay(
+      _initialTime = TimeOfDay(
         hour: existing.first.hour,
         minute: existing.first.minute,
       );
-      _weekdays = existing.first.weekdays;
+      _initialWeekdays = {...existing.first.weekdays};
+    } else {
+      _initialTime = null;
+      _initialWeekdays = const {};
     }
+    _time = _initialTime;
+    _weekdays = existing.isEmpty
+        ? _orderedWeekdays.toSet()
+        : {..._initialWeekdays};
   }
 
   // Pick time
@@ -81,7 +91,7 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
   // Save
   Future<void> _save() async {
     final time = _time;
-    if (time == null || _weekdays.isEmpty) return;
+    if (time == null || _weekdays.isEmpty || !_hasChanges) return;
     final cubit = context.read<AzkarRemindersCubit>();
     await cubit.save(
       categoryId: widget.categoryId,
@@ -96,6 +106,12 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
       context.popOnce();
     }
   }
+
+  bool get _hasChanges =>
+      _time?.hour != _initialTime?.hour ||
+      _time?.minute != _initialTime?.minute ||
+      _weekdays.length != _initialWeekdays.length ||
+      !_weekdays.containsAll(_initialWeekdays);
 
   // Delete
   void _delete() {
@@ -115,28 +131,38 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
     child: BlocBuilder<AzkarRemindersCubit, AzkarRemindersState>(
       builder: (context, state) {
         if (state.status == AzkarRemindersStatus.permissionRequired) {
-          return AppStateView.notificationPermission(
-            onAllow: () =>
-                context.read<AzkarRemindersCubit>().requestPermission(),
+          return _buildStatusSheet(
+            context,
+            AppStateView.notificationPermission(
+              onAllow: () =>
+                  context.read<AzkarRemindersCubit>().requestPermission(),
+            ),
           );
         }
         if (state.status == AzkarRemindersStatus.failure &&
             state.message == AppStrings.notificationDeniedTitle) {
-          return AppStateView.notificationDenied(
-            onOpenSettings: () =>
-                context.read<AzkarRemindersCubit>().openSettings(),
+          return _buildStatusSheet(
+            context,
+            AppStateView.notificationDenied(
+              onOpenSettings: () =>
+                  context.read<AzkarRemindersCubit>().openSettings(),
+            ),
           );
         }
         if (state.status == AzkarRemindersStatus.failure &&
             state.message != null) {
-          return AppStateView.error(
-            message: state.message!,
-            variant: AppStateVariant.sheet,
+          return _buildStatusSheet(
+            context,
+            AppStateView.error(
+              message: state.message!,
+              variant: AppStateVariant.sheet,
+            ),
           );
         }
 
         final selectedTime = _time;
-        final isSaveEnabled = selectedTime != null && _weekdays.isNotEmpty;
+        final isSaveEnabled =
+            selectedTime != null && _weekdays.isNotEmpty && _hasChanges;
         final hasExisting = state.reminders.any(
           (item) => item.categoryId == widget.categoryId,
         );
@@ -181,25 +207,53 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Expanded(
-                          child: Text(
-                            AppStrings.azkarReminderTime,
-                            style: AppTextStyles.font14W700Primary(context),
+                        Center(
+                          child: Icon(
+                            AppIcons.clock,
+                            size: AppSize.icon32,
+                            color: context.color.primary,
                           ),
                         ),
+                        AppGap.w(AppSize.p8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppStrings.azkarReminderTime,
+                                style: AppTextStyles.font14W500Secondary(
+                                  context,
+                                ),
+                              ),
+                              if (selectedTime != null)
+                                Text(
+                                  MaterialLocalizations.of(
+                                    context,
+                                  ).formatTimeOfDay(selectedTime),
+                                  style: AppTextStyles.font24W700Primary(
+                                    context,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        AppGap.w(AppSize.p8),
                         AppPressable(
+                          semanticLabel: AppStrings.azkarReminderSelectTime,
                           onPressed: _pickTime,
-                          child: Center(
-                            widthFactor: 1,
+                          child: Container(
+                            height: AppSize.h44,
+                            alignment: Alignment.center,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSize.p12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: context.color.surfaceDisabled,
+                              borderRadius: BorderRadius.circular(AppSize.r12),
+                            ),
                             child: Text(
-                              selectedTime != null
-                                  ? MaterialLocalizations.of(
-                                      context,
-                                    ).formatTimeOfDay(selectedTime)
-                                  : AppStrings.azkarReminderSelectTime,
-                              style: selectedTime != null
-                                  ? AppTextStyles.font16W700Primary(context)
-                                  : AppTextStyles.font14W500Brand(context),
+                              AppStrings.azkarReminderSelectTime,
+                              style: AppTextStyles.font14W700Primary(context),
                             ),
                           ),
                         ),
@@ -216,24 +270,28 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
                     ),
                     AppGap.h(AppSize.p12),
 
-                    // Weekdays row (7 days side by side)
-                    Row(
-                      children: [
-                        for (var i = 0; i < _orderedWeekdays.length; i++) ...[
-                          if (i > 0) AppGap.w(AppSize.p4),
-                          Expanded(
-                            child: _WeekdayChip(
-                              label: AppStrings.weekdayLabel(
-                                _orderedWeekdays[i],
+                    // Four days on the first row and three centered below.
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final chipWidth =
+                            (constraints.maxWidth - AppSize.p4 * 3) / 4;
+                        return Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: AppSize.p4,
+                          runSpacing: AppSize.p4,
+                          children: [
+                            for (final day in _orderedWeekdays)
+                              SizedBox(
+                                width: chipWidth,
+                                child: _WeekdayChip(
+                                  label: AppStrings.weekdayLabel(day),
+                                  isSelected: _weekdays.contains(day),
+                                  onTap: () => _toggleDay(day),
+                                ),
                               ),
-                              isSelected: _weekdays.contains(
-                                _orderedWeekdays[i],
-                              ),
-                              onTap: () => _toggleDay(_orderedWeekdays[i]),
-                            ),
-                          ),
-                        ],
-                      ],
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -243,6 +301,30 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
         );
       },
     ),
+  );
+
+  Widget _buildStatusSheet(BuildContext context, Widget content) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: AppSize.p16,
+          end: AppSize.p16,
+          top: AppSize.p8,
+        ),
+        child: AppSheetHeader(
+          title: AppStrings.azkarReminder,
+          isNested: widget.showBackButton,
+          onDismiss: () => context.popOnce(widget.showBackButton ? true : null),
+        ),
+      ),
+      const AppDivider(),
+      Flexible(
+        fit: FlexFit.loose,
+        child: SingleChildScrollView(child: content),
+      ),
+    ],
   );
 }
 

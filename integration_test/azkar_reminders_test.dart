@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
+import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
@@ -10,7 +11,6 @@ import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/app_logger.dart';
-import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
 import 'package:sana/features/azkar/domain/repositories/azkar_reminder_repository.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
@@ -127,10 +127,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(AppTextButton).first);
+    await tester.tap(find.text(AppStrings.azkarReminderSelectTime));
+    await tester.pumpAndSettle();
+
+    final okLabel = MaterialLocalizations.of(
+      tester.element(find.byType(TimePickerDialog)),
+    ).okButtonLabel;
+    await tester.tap(find.text(okLabel));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppStrings.save));
     await tester.pumpAndSettle();
 
     expect(repository.items, hasLength(1));
+    expect(repository.items.single.weekdays, hasLength(7));
 
     await cubit.delete('azkar-morning');
     await tester.pumpAndSettle();

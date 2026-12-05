@@ -22,7 +22,7 @@ divider, an empty state, an error view — is **strictly forbidden**.
 
 | Purpose | Reuse |
 |---|---|
-| Buttons | `AppButton` (`AppButtonVariant.primary` / `.secondary`), `AppIconButton`, `AppTextButton` |
+| Buttons | `AppButton` (`AppButtonVariant.primary` / `.secondary` / `.destructive`), `AppIconButton`, `AppTextButton` |
 | Press feedback | `AppPressable` — the only tap handler; fade only, no ripple ([rules](04_tap.md)) |
 | Cards | `AppInsetCard` (app card identity — inset hairline border), `AppSectionCard` (legacy outer-border section card) |
 | Section headers | `AppSectionHeader` |
@@ -30,7 +30,12 @@ divider, an empty state, an error view — is **strictly forbidden**.
 | Views | `AppStateView` — the single widget for empty, error, permission, and guidance states (via named constructors) |
 | Dividers & gaps | `AppGap`, `CustomAppDivider` |
 | Layout & slivers | `CommonSliverAppBar`, `AppSliverList`, `AppSliverGrid` |
-| Overlays | `AppBottomSheet`, `AppFormSheet`, `AppSheetHeader`, `AppSheetBody`, `AppTimePicker`, `CustomConfirmationDialog`, `AppToast` |
+| Overlays | `AppDialog`, `AppBottomSheet`, `AppFormSheet`, `AppSheetHeader`, `AppSheetBody`, `AppTimePicker`, `AppDropdownButton`, `CustomConfirmationDialog`, `AppToast` |
+
+Each overlay type has a shared owner for its visual identity and behavior.
+Use these existing core widgets and theme definitions instead of constructing
+the overlay directly. The complete inventory and motion rules are documented in
+[`06_overlays.md`](06_overlays.md).
 
 ### Bottom sheet anatomy (applies to every sheet)
 A sheet is always: centered drag handle → `AppSheetHeader` (close/back + title + optional Save) with a full-width divider below it → `AppSheetBody` card, inset from the sheet sides and painted with `scaffoldBackgroundColor`. Every field or option is one row inside that card, separated by a light `AppDivider` with the same small vertical spacing in forms and option sheets. No section titles and no trailing icons — an option is icon + label side by side, with the icon the same color as its label. Restore/delete actions go last in the body card, as red icon + label rows. `AppIconButton`, `AppTextButton` and app-bar actions default to `textPrimary` (black in light); only destructive actions use `errorText`. `AppSheetBody` owns the scroll ceiling (`ConstrainedBox + SingleChildScrollView`); callers must not wrap its list in `Flexible` + `shrinkWrap: true`. Keyboard inset is applied exactly once.
@@ -39,7 +44,23 @@ A sheet is always: centered drag handle → `AppSheetHeader` (close/back + title
 
 **Time pickers:** always use `AppTimePicker.show(context, initialTime: ...)` from `core/widgets/overlays/app_time_picker.dart`. Never call `showTimePicker()` directly — raw calls skip the app-wide theming (primary color for the AM/PM header, design-system surface colors).
 
+**Dropdown popups:** use `AppDropdownButton` from `core/widgets/overlays/app_dropdown_button.dart` so the popup surface, typography, icon and corners stay consistent. Do not add a direct `DropdownButton` at a feature callsite.
+
+**Tooltips:** app themes own the shared tooltip surface, text color and shape. Keep tooltip behavior behind `AppIconButton` where it is an icon action; direct `Tooltip` usage inherits the shared `TooltipThemeData`.
+
 `AppPrimaryButton` and `AppSecondaryButton` stay as thin wrappers over `AppButton`, so existing call sites keep their intent. Change the shared implementation, never a wrapper.
+
+### App dialog anatomy
+
+- Open app-owned dialogs with `AppDialog.show`; it owns the route animation,
+  themed surface, `AppSize.r16` corners and horizontal `AppSize.p24` inset.
+- Every app-owned modal dialog uses the themed surface (`context.color.secondaryScaffoldBackgroundColor`) resolved inside its dialog builder.
+- Use `AppSheetHeader` for the dialog header: the close icon comes first, followed by a start-aligned title. In RTL this puts the close icon on the right; do not center the title or place the close icon after it.
+- Put dialog content below the header. Informational and selection dialogs keep their own content; anchored Quran verse menus are contextual overlays and do not need a dialog header.
+- For a confirmation with two actions, place the filled primary action first and the outlined secondary/cancel action second in the `Row`. In RTL the primary action is on the right and the secondary action is on the left.
+- Use `AppButtonVariant.destructive` for irreversible destructive confirmations; it uses the shared error fill with a high-contrast foreground. Ordinary confirmations use `primary`.
+- When using package-provided dialogs from app code, pass the app theme tokens through the package's public style API where available; do not modify package internals without explicit scope.
+- Native permission and operating-system dialogs are excluded because their appearance is controlled by the platform.
 
 ### Card surface identity (`AppInsetCard`)
 All new and redesigned cards use `AppInsetCard` in `core/widgets/cards/app_inset_card.dart` as the canonical card identity:

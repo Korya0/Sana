@@ -2,7 +2,7 @@
 
 | Feature | Status | README | Spec |
 | --- | --- | --- | --- |
-| Azkar | Stable | [README](azkar/README.md) | [Spec](azkar/spec.md) |
+| Azkar | In development | [README](azkar/README.md) | [Spec](azkar/spec.md) |
 | Qibla | Stable | [README](qibla/README.md) | [Spec](qibla/spec.md) |
 | Notifications | Stable | [README](notifications/README.md) | [Spec](notifications/spec.md) |
 | Location | Stable | [README](location/README.md) | [Spec](location/spec.md) |

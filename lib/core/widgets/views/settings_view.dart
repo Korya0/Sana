@@ -10,6 +10,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/cards/app_section_card.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
+import 'package:sana/core/widgets/overlays/app_dropdown_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 
 class SettingsView extends StatelessWidget {
@@ -17,74 +18,74 @@ class SettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocBuilder<ThemeCubit, ThemeState>(
-        builder: (context, _) {
-          final mode = context.read<ThemeCubit>().currentMode;
+    builder: (context, _) {
+      final mode = context.read<ThemeCubit>().currentMode;
 
-          return Scaffold(
-            // Settings
-            body: CustomScrollView(
-              slivers: [
-                const CommonSliverAppBar(
-                  title: AppStrings.settingsTab,
-                  showBack: false,
+      return Scaffold(
+        // Settings
+        body: CustomScrollView(
+          slivers: [
+            const CommonSliverAppBar(
+              title: AppStrings.settingsTab,
+              showBack: false,
+            ),
+            SliverToBoxAdapter(
+              child: ListTile(
+                title: const Text(AppStrings.generalAppearance),
+                trailing: AppDropdownButton<ThemeMode>(
+                  value: mode,
+                  items: const <DropdownMenuItem<ThemeMode>>[
+                    DropdownMenuItem<ThemeMode>(
+                      value: ThemeMode.system,
+                      child: Text(AppStrings.themeSystem),
+                    ),
+                    DropdownMenuItem<ThemeMode>(
+                      value: ThemeMode.light,
+                      child: Text(AppStrings.themeLight),
+                    ),
+                    DropdownMenuItem<ThemeMode>(
+                      value: ThemeMode.dark,
+                      child: Text(AppStrings.themeDark),
+                    ),
+                  ],
+                  onChanged: (ThemeMode? newMode) {
+                    if (newMode == null) return;
+                    context.read<ThemeCubit>().changeTheme(newMode);
+                  },
                 ),
-                SliverToBoxAdapter(
-                  child: ListTile(
-                    title: const Text(AppStrings.generalAppearance),
-                    trailing: DropdownButton<ThemeMode>(
-                      value: mode,
-                      items: const <DropdownMenuItem<ThemeMode>>[
-                        DropdownMenuItem<ThemeMode>(
-                          value: ThemeMode.system,
-                          child: Text(AppStrings.themeSystem),
-                        ),
-                        DropdownMenuItem<ThemeMode>(
-                          value: ThemeMode.light,
-                          child: Text(AppStrings.themeLight),
-                        ),
-                        DropdownMenuItem<ThemeMode>(
-                          value: ThemeMode.dark,
-                          child: Text(AppStrings.themeDark),
+              ),
+            ),
+            // Qibla
+            SliverToBoxAdapter(
+              child: AppSectionCard(
+                padding: EdgeInsets.zero,
+                child: AppPressable(
+                  onPressed: () => context.push(AppRoutes.qiblaView),
+                  semanticLabel: AppStrings.qiblaHeader,
+                  excludeChildSemantics: true,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSize.p16,
+                      vertical: AppSize.p12,
+                    ),
+                    child: Row(
+                      children: [
+                        const Text(AppStrings.qiblaHeader),
+                        const Spacer(),
+                        Icon(
+                          AppIcons.compass,
+                          size: AppSize.icon24,
+                          color: context.color.iconNeutral,
                         ),
                       ],
-                      onChanged: (ThemeMode? newMode) {
-                        if (newMode == null) return;
-                        context.read<ThemeCubit>().changeTheme(newMode);
-                      },
                     ),
                   ),
                 ),
-                // Qibla
-                SliverToBoxAdapter(
-                  child: AppSectionCard(
-                    padding: EdgeInsets.zero,
-                    child: AppPressable(
-                      onPressed: () => context.push(AppRoutes.qiblaView),
-                      semanticLabel: AppStrings.qiblaHeader,
-                      excludeChildSemantics: true,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSize.p16,
-                          vertical: AppSize.p12,
-                        ),
-                        child: Row(
-                          children: [
-                            const Text(AppStrings.qiblaHeader),
-                            const Spacer(),
-                            Icon(
-                              AppIcons.compass,
-                              size: AppSize.icon24,
-                              color: context.color.iconNeutral,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          );
-        },
+          ],
+        ),
       );
+    },
+  );
 }

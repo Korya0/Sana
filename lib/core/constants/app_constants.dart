@@ -153,11 +153,9 @@ class AppConstants {
   static const Duration qiblaCrossFade180ms = Duration(milliseconds: 180);
   static const Duration qiblaTextThrottle300ms = Duration(milliseconds: 300);
   static const Duration qiblaBarFill400ms = Duration(milliseconds: 400);
-  static const Duration qiblaDialogClose150ms = Duration(milliseconds: 150);
   static const Duration qiblaHelpRotate1600ms = Duration(milliseconds: 1600);
   static const Duration qiblaHelpSwing800ms = Duration(milliseconds: 800);
   static const double qiblaCheckmarkStartScale = 0.8;
-  static const double qiblaDialogStartScale = 0.92;
   static const double qiblaHelpPhoneStartScale = 1.08;
   static const int qiblaHelpPageCount = 3;
   static const int qiblaHelpRotateCycles = 2;

@@ -11,6 +11,7 @@ import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:sana/core/widgets/dividers/app_divider.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
+import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 
 class CardActionMenu extends StatefulWidget {
   const CardActionMenu({
@@ -164,20 +165,23 @@ class _CardActionMenuState extends State<CardActionMenu> {
               PositionedDirectional(
                 start: _menuStart,
                 top: _menuTop,
-                child: _CardActionMenuOverlayWidget(
-                  showCountActions: _showCountActions,
-                  showItemActions: _showItemActions,
-                  onDecrement: () => _run(widget.onDecrement),
-                  onReset: () => _run(widget.onReset),
-                  onClose: _closeMenu,
-                  onEdit: widget.onEdit != null
-                      ? () => _run(widget.onEdit!)
-                      : null,
-                  onDelete: widget.onDelete != null
-                      ? () => _run(widget.onDelete!)
-                      : null,
-                  editLabel: widget.editLabel,
-                  deleteLabel: widget.deleteLabel,
+                child: AppOverlayMotion.popupTransition(
+                  context,
+                  _CardActionMenuOverlayWidget(
+                    showCountActions: _showCountActions,
+                    showItemActions: _showItemActions,
+                    onDecrement: () => _run(widget.onDecrement),
+                    onReset: () => _run(widget.onReset),
+                    onClose: _closeMenu,
+                    onEdit: widget.onEdit != null
+                        ? () => _run(widget.onEdit!)
+                        : null,
+                    onDelete: widget.onDelete != null
+                        ? () => _run(widget.onDelete!)
+                        : null,
+                    editLabel: widget.editLabel,
+                    deleteLabel: widget.deleteLabel,
+                  ),
                 ),
               ),
             ],

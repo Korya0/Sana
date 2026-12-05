@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 
 class AppBottomSheet {
   const AppBottomSheet._();
@@ -19,6 +20,7 @@ class AppBottomSheet {
       isScrollControlled: true,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
+      sheetAnimationStyle: AppOverlayMotion.bottomSheetAnimationStyle(context),
       // Keep the route surface transparent and paint the real color inside
       // the builder. A color passed here is captured when the sheet opens, so
       // an open sheet would keep the old theme after a live theme switch.

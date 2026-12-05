@@ -29,6 +29,7 @@ class AppIcons {
   static const IconData play = SolarIconsBold.play;
   static const IconData microphone = SolarIconsBold.microphone;
   static const IconData reminder = SolarIconsBold.bell;
+  static const IconData clock = SolarIconsBold.clockCircle;
   static const IconData edit = SolarIconsOutline.pen;
   static const IconData personAdd = SolarIconsBold.userPlus;
   static const IconData fontSize = SolarIconsBold.text;

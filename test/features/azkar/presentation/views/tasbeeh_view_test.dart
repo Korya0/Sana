@@ -201,7 +201,7 @@ void main() {
     expect(find.text(AppStrings.tasbeehName), findsOneWidget);
   });
 
-  testWidgets('reading settings can navigate to the font size sheet', (
+  testWidgets('reading settings show font size controls inline', (
     tester,
   ) async {
     await _pumpView(tester);
@@ -209,17 +209,9 @@ void main() {
     await tester.tap(find.byTooltip(AppStrings.azkarTasbeehSettingsTitle));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.fontSize), findsOneWidget);
-
-    await tester.tap(find.text(AppStrings.fontSize));
-    await tester.pumpAndSettle();
-
-    expect(find.byTooltip(AppStrings.back), findsOneWidget);
-
-    // Going back from the font size sheet reopens the reading settings sheet.
-    await tester.tap(find.byTooltip(AppStrings.back));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.fontSize), findsOneWidget);
     expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
+    expect(find.text(AppStrings.volumeButtonCount), findsOneWidget);
+    expect(find.byTooltip(AppStrings.back), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

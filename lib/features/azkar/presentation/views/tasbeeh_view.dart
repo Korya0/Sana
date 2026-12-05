@@ -16,7 +16,6 @@ import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.da
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/azkar/presentation/utils/haptic_feedback.dart';
 import 'package:sana/features/azkar/presentation/utils/tasbeeh_actions_flow.dart';
-import 'package:sana/features/azkar/presentation/utils/azkar_settings_flow.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/tasbeeh_preset_grid.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/reading_settings_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/volume_counter_binding.dart';
@@ -51,17 +50,12 @@ class TasbeehView extends StatelessWidget {
   );
 
   Future<void> _openReadingSettings(BuildContext context) async {
-    final goToFontSize = await AppBottomSheet.show<bool>(
+    await AppBottomSheet.show<void>(
       context: context,
       child: BlocProvider.value(
         value: context.read<AzkarTasbeehSettingsCubit>(),
         child: const ReadingSettingsBottomSheet(),
       ),
-    );
-    if (goToFontSize != true || !context.mounted) return;
-    await AzkarSettingsFlow.openWithGoBack(
-      context,
-      reopenOptions: () => _openReadingSettings(context),
     );
   }
 

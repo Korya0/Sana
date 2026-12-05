@@ -5,29 +5,27 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/azkar_tasbeeh_settings_section.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/haptic_feedback_toggle_tile.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/option_tile.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/reading_settings_bottom_sheet.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/volume_button_count_toggle_tile.dart';
 
 import 'azkar_widget_test_harness.dart';
 
 void main() {
   group('ReadingSettingsBottomSheet', () {
-    testWidgets('renders the title and all three settings entries', (
+    testWidgets('renders the title and shared inline settings section', (
       tester,
     ) async {
       await _open(tester);
 
       expect(find.text(AppStrings.azkarTasbeehSettingsTitle), findsOneWidget);
-      expect(find.byType(OptionTile), findsOneWidget);
+      expect(find.byType(AzkarTasbeehSettingsSection), findsOneWidget);
       expect(find.text(AppStrings.fontSize), findsOneWidget);
-      expect(find.byType(HapticFeedbackToggleTile), findsOneWidget);
-      expect(find.byType(VolumeButtonCountToggleTile), findsOneWidget);
+      expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
+      expect(find.text(AppStrings.volumeButtonCount), findsOneWidget);
     });
 
-    testWidgets('font size option returns true so the caller can switch sheets', (
+    testWidgets('font size stays inline without navigating to another sheet', (
       tester,
     ) async {
       bool? result;
@@ -36,7 +34,8 @@ void main() {
       await tester.tap(find.text(AppStrings.fontSize));
       await tester.pumpAndSettle();
 
-      expect(result, isTrue);
+      expect(find.byType(ReadingSettingsBottomSheet), findsOneWidget);
+      expect(result, isNull);
     });
 
     testWidgets('close icon returns null when the sheet is not nested', (

@@ -21,6 +21,7 @@ class AzkarDestructiveAction {
       message: message,
       confirmText: confirmText,
       cancelText: AppStrings.cancel,
+      isDestructive: true,
     );
     if (confirmed != true || !context.mounted) return false;
 

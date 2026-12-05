@@ -198,6 +198,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
       message: AppStrings.deleteItemDialogMessage,
       confirmText: AppStrings.delete,
       cancelText: AppStrings.cancel,
+      isDestructive: true,
     );
 
     if (confirmed == true && mounted) {
@@ -310,8 +311,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                                   child: AppTextButton(
                                     icon: AppIcons.add,
                                     label: AppStrings.addZikr,
-                                    onPressed: () =>
-                                        _openZikrFormBottomSheet(),
+                                    onPressed: () => _openZikrFormBottomSheet(),
                                   ),
                                 ),
                                 AppGap.w(AppSize.p8),
@@ -329,8 +329,10 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                                         child: Text(
                                           AppStrings.reorderZikrHint,
                                           textAlign: TextAlign.start,
-                                          style: AppTextStyles
-                                              .font12W500Secondary(context),
+                                          style:
+                                              AppTextStyles.font12W500Secondary(
+                                                context,
+                                              ),
                                         ),
                                       ),
                                     ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/colors/colors_dark.dart';
 import 'package:sana/core/theme/colors/colors_light.dart';
@@ -19,6 +20,13 @@ class AppTheme {
     splashColor: Colors.transparent,
     highlightColor: Colors.transparent,
     hoverColor: Colors.transparent,
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: ColorsLight.primary,
+        borderRadius: BorderRadius.circular(AppSize.tooltipRadius),
+      ),
+      textStyle: const TextStyle(color: ColorsLight.textOnPrimary),
+    ),
     colorScheme: const ColorScheme.light(
       primary: ColorsLight.primary,
       onPrimary: ColorsLight.textOnPrimary,
@@ -69,6 +77,13 @@ class AppTheme {
     splashColor: Colors.transparent,
     highlightColor: Colors.transparent,
     hoverColor: Colors.transparent,
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: ColorsDark.primary,
+        borderRadius: BorderRadius.circular(AppSize.tooltipRadius),
+      ),
+      textStyle: const TextStyle(color: ColorsDark.textOnPrimary),
+    ),
     colorScheme: const ColorScheme.dark(
       primary: ColorsDark.primary,
       onPrimary: ColorsDark.textOnPrimary,

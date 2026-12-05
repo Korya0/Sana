@@ -63,7 +63,11 @@ void main() {
       'be restored', (tester) async {
     AzkarCategoryAction? result;
     await tester.pumpWidget(
-      _app(isCustom: false, canRestore: true, onResult: (value) => result = value),
+      _app(
+        isCustom: false,
+        canRestore: true,
+        onResult: (value) => result = value,
+      ),
     );
 
     await tester.tap(find.text('open'));
@@ -101,8 +105,9 @@ void main() {
     expect(result, isNull);
   });
 
-  testWidgets('nested reading settings are provided with the injected cubit '
-      'and return the font size action', (tester) async {
+  testWidgets('shows shared reading settings inline above contextual actions', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -123,11 +128,8 @@ void main() {
     expect(find.text(AppStrings.fontSize), findsOneWidget);
     expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
     expect(find.text(AppStrings.volumeButtonCount), findsOneWidget);
-
-    await tester.tap(find.text(AppStrings.fontSize));
-    await tester.pumpAndSettle();
-
-    expect(result, AzkarCategoryAction.fontSize);
+    expect(find.text(AppStrings.editZikr), findsOneWidget);
+    expect(result, isNull);
   });
 
   testWidgets('the close button dismisses the sheet without a result', (

@@ -16,13 +16,19 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_state.dart';
 
 class VolumeButtonCountToggleTile extends StatelessWidget {
-  const VolumeButtonCountToggleTile({super.key});
+  const VolumeButtonCountToggleTile({
+    super.key,
+    this.showErrorToast = true,
+  });
+
+  final bool showErrorToast;
 
   @override
   Widget build(
     BuildContext context,
   ) => BlocListener<AzkarTasbeehSettingsCubit, AzkarTasbeehSettingsState>(
     listenWhen: (previous, current) =>
+        showErrorToast &&
         previous is! AzkarTasbeehSettingsError &&
         current is AzkarTasbeehSettingsError,
     listener: (context, state) {
