@@ -4,6 +4,7 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:toastification/toastification.dart';
 
 enum AppToastType { info, success, error }
@@ -38,66 +39,84 @@ class AppToast {
       toastification.dismiss(previous, showRemoveAnimation: false);
     }
 
-    final typeData = _getTypeData(context, type);
+    final barColor = _resolveBarColor(context, type);
 
-    _activeToast = toastification.show(
+    _activeToast = toastification.showCustom(
       context: context,
-      type: typeData.type,
-      style: ToastificationStyle.minimal,
-      title: Text(
-        message,
-        textAlign: TextAlign.center,
-        style: AppTextStyles.font14W700Primary(context),
-      ),
       alignment: Alignment.topCenter,
       autoCloseDuration: AppConstants.toastDuration2s,
-      borderRadius: BorderRadius.circular(AppSize.r16),
-      primaryColor: typeData.color,
-      backgroundColor: context.color.secondaryScaffoldBackgroundColor,
-      foregroundColor: context.color.textPrimary,
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSize.p20,
-        vertical: AppSize.p12,
-      ),
-      margin: EdgeInsets.symmetric(
-        horizontal: AppSize.p16,
-        vertical: AppSize.p32,
-      ),
-      showProgressBar: false,
-      closeButton: const ToastCloseButton(showType: CloseButtonShowType.none),
-      dragToClose: false,
-      applyBlurEffect: false,
-      boxShadow: const [],
-      borderSide: BorderSide(
-        color: typeData.color.withValues(
-          alpha: AppConstants.opacitySoft,
-        ),
+      builder: (context, _) => _ToastCard(
+        message: message,
+        barColor: barColor,
       ),
     );
   }
 
-  static _ToastTypeData _getTypeData(
-    BuildContext context,
-    AppToastType type,
-  ) => switch (type) {
-    AppToastType.success => const _ToastTypeData(
-      color: AppColorsCommon.successColor,
-      type: ToastificationType.success,
-    ),
-    AppToastType.error => _ToastTypeData(
-      color: context.color.errorText,
-      type: ToastificationType.error,
-    ),
-    AppToastType.info => _ToastTypeData(
-      color: context.color.primary,
-      type: ToastificationType.info,
-    ),
-  };
+  static Color _resolveBarColor(BuildContext context, AppToastType type) =>
+      switch (type) {
+        AppToastType.success => AppColorsCommon.successColor,
+        AppToastType.error => context.color.errorText,
+        AppToastType.info => context.color.primary,
+      };
 }
 
-class _ToastTypeData {
-  const _ToastTypeData({required this.color, required this.type});
+class _ToastCard extends StatelessWidget {
+  const _ToastCard({
+    required this.message,
+    required this.barColor,
+  });
 
-  final Color color;
-  final ToastificationType type;
+  final String message;
+  final Color barColor;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    bottom: false,
+    child: Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSize.p16,
+        vertical: AppSize.p12,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+          child: AppInsetCard(
+            width: double.infinity,
+            padding: EdgeInsets.zero,
+            child: Stack(
+              children: [
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: AppSize.p24,
+                    end: AppSize.p16,
+                    top: AppSize.p12,
+                    bottom: AppSize.p12,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          message,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.font14W700Primary(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                PositionedDirectional(
+                  top: AppConstants.progressStart,
+                  bottom: AppConstants.progressStart,
+                  start: AppConstants.progressStart,
+                  width: AppSize.w8,
+                  child: ColoredBox(color: barColor),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

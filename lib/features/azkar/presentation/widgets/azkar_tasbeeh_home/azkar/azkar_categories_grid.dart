@@ -35,9 +35,11 @@ class AzkarCategoriesGrid extends StatelessWidget {
   const AzkarCategoriesGrid({
     required this.categories,
     super.key,
+    this.scrollable = false,
   });
 
   final List<AzkarCategoryEntity> categories;
+  final bool scrollable;
 
   static double get _labelBoxHeight =>
       AppSize.f12 *
@@ -69,10 +71,17 @@ class AzkarCategoriesGrid extends StatelessWidget {
         child: child,
       ),
       child: AppActionToolbarContainer(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: _rows(context),
-        ),
+        child: scrollable
+            ? SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: _rows(context),
+                ),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: _rows(context),
+              ),
       ),
     );
   }

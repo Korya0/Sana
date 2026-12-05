@@ -8,7 +8,9 @@ import 'package:skeletonizer/skeletonizer.dart';
 /// Loading state of the azkar categories: the approved grid container with
 /// placeholder cells, one icon bone over two label bars.
 class AzkarCategoriesSkeleton extends StatelessWidget {
-  const AzkarCategoriesSkeleton({super.key});
+  const AzkarCategoriesSkeleton({super.key, this.scrollable = false});
+
+  final bool scrollable;
 
   static double get _labelBoxHeight =>
       AppSize.f12 *
@@ -30,10 +32,18 @@ class AzkarCategoriesSkeleton extends StatelessWidget {
   Widget build(BuildContext context) => Skeletonizer(
     child: IgnorePointer(
       child: AppActionToolbarContainer(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: _rows(),
-        ),
+        child: scrollable
+            ? SingleChildScrollView(
+                physics: const NeverScrollableScrollPhysics(),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: _rows(),
+                ),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: _rows(),
+              ),
       ),
     ),
   );

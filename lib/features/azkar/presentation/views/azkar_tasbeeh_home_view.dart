@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/di/app_injector.dart';
-import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
@@ -43,6 +42,7 @@ class AzkarTasbeehHomeView extends StatelessWidget {
     child: Builder(
       builder: (context) => Scaffold(
         body: CustomScrollView(
+          physics: const NeverScrollableScrollPhysics(),
           slivers: [
             // Tasbeeh
             SliverSafeArea(
@@ -58,9 +58,6 @@ class AzkarTasbeehHomeView extends StatelessWidget {
               onOptionsPressed: () =>
                   unawaited(AzkarHomeOptionsFlow.open(context)),
             ),
-
-            // Bottom gap
-            SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),
           ],
         ),
       ),
