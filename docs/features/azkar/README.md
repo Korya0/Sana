@@ -321,8 +321,15 @@ flowchart LR
 - **Decision:** Use the home tasbeeh card unchanged for the tasbeeh screen's empty state, titled "السبحة" with the hint "اختر ذكر", three preset chips, and the create action. In the loaded state, use the same reading-card surface as the azkar reader, with copy, an outlined counter/decrement/reset pill, and icon-only edit/delete actions inside the card. Keep the create and list actions. The tasbeeh item has no virtue field, so no virtue section is shown. The screen does not scroll; long text scrolls inside the card.
 - **Reason:** The developer wants the tasbeeh screen to follow the home start card and azkar reading experience while retaining its current item-management entry points.
 - **Supersedes:** The tasbeeh screen's standalone preset-grid start state and menu-based counter adjustments. D-031's label is shortened from "السبحة المخصصة" to "السبحة".
-- **Date:** 2026-12-06
+- **Date:** 2026-12-05
 - **Status:** In progress; awaiting unit/widget tests and visual verification.
+
+### D-039: Use a full-screen form for adding or editing a zikr
+- **Decision:** Open the zikr text, optional virtue, and target-count form as a dedicated full-screen view from the custom-category editor. Saving returns to the editor and keeps its unsaved category draft.
+- **Reason:** The multi-field form includes long text inputs, so a full page provides more room while preserving the editing context.
+- **Rejected alternatives:** Keeping the zikr form in a bottom sheet.
+- **Date:** 2026-12-05
+- **Status:** In progress; widget tests pass, awaiting visual verification.
 
 ## Screenshots
 

@@ -3,11 +3,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/app_id_generator.dart';
@@ -30,10 +32,10 @@ import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/utils/unsaved_changes_guard.dart';
+import 'package:sana/features/azkar/presentation/views/zikr_form_view.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/custom_azkar_form_items_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/custom_azkar_form_name_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/edit_target_count_bottom_sheet.dart';
-import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/zikr_form_bottom_sheet.dart';
 
 class CustomAzkarFormView extends StatefulWidget {
   const CustomAzkarFormView({super.key, this.initialCategory});
@@ -138,28 +140,26 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
     return true;
   }
 
-  void _openZikrFormBottomSheet([int? editIndex]) {
+  Future<void> _openZikrForm([int? editIndex]) async {
     final existingItem = editIndex != null ? _items[editIndex] : null;
 
-    unawaited(
-      AppBottomSheet.show<void>(
-        context: context,
-        enableDrag: false,
-        child: ZikrFormBottomSheet(
-          initialZikr: existingItem,
-          generateNextId: () => _idGenerator.nextInt(
-            existingIds: _items.map((item) => item.id).toSet(),
-          ),
-          onSave: (zikr) {
-            setState(() {
-              if (editIndex != null) {
-                _items[editIndex] = zikr;
-              } else {
-                _items.add(zikr);
-              }
-            });
-          },
+    await context.pushNamed<void>(
+      AppRoutes.zikrFormView,
+      extra: ZikrFormViewArgs(
+        initialZikr: existingItem,
+        generateNextId: () => _idGenerator.nextInt(
+          existingIds: _items.map((item) => item.id).toSet(),
         ),
+        onSave: (zikr) {
+          if (!mounted) return;
+          setState(() {
+            if (editIndex != null) {
+              _items[editIndex] = zikr;
+            } else {
+              _items.add(zikr);
+            }
+          });
+        },
       ),
     );
   }
@@ -185,7 +185,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
       return;
     }
 
-    _openZikrFormBottomSheet(index);
+    unawaited(_openZikrForm(index));
   }
 
   Future<void> _deleteItem(int index) async {
@@ -311,7 +311,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                                   child: AppTextButton(
                                     icon: AppIcons.add,
                                     label: AppStrings.addZikr,
-                                    onPressed: () => _openZikrFormBottomSheet(),
+                                    onPressed: () => unawaited(_openZikrForm()),
                                   ),
                                 ),
                                 AppGap.w(AppSize.p8),

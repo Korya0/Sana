@@ -7,6 +7,7 @@ import 'package:sana/features/azkar/presentation/views/custom_azkar_list_view.da
 import 'package:sana/features/azkar/presentation/views/custom_azkar_form_view.dart';
 import 'package:sana/features/azkar/presentation/views/tasbeeh_view.dart';
 import 'package:sana/features/azkar/presentation/views/zikr_list_view.dart';
+import 'package:sana/features/azkar/presentation/views/zikr_form_view.dart';
 
 // Standalone routes
 final List<RouteBase> azkarTasbeehRoutes = [
@@ -27,6 +28,19 @@ final List<RouteBase> azkarTasbeehRoutes = [
   ),
 
   // Custom zikr form
+  GoRoute(
+    path: AppRoutes.zikrFormView,
+    name: AppRoutes.zikrFormView,
+    builder: (context, state) {
+      final args = state.extra;
+      if (args is! ZikrFormViewArgs) {
+        throw StateError('ZikrFormView requires typed route arguments.');
+      }
+      return ZikrFormView(args: args);
+    },
+  ),
+
+  // Custom azkar category form
   GoRoute(
     path: AppRoutes.customAzkarFormView,
     name: AppRoutes.customAzkarFormView,

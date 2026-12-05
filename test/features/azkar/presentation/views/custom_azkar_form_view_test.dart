@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
@@ -21,13 +23,14 @@ import 'package:sana/features/azkar/domain/use_cases/get_custom_categories_use_c
 import 'package:sana/features/azkar/domain/use_cases/get_azkar_tasbeeh_settings_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/save_custom_category_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settings_use_case.dart';
+import 'package:sana/core/router/features/azkar_tasbeeh_router.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/views/custom_azkar_form_view.dart';
+import 'package:sana/features/azkar/presentation/views/zikr_form_view.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/reading_text_content.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/custom_azkar_form_items_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/edit_target_count_bottom_sheet.dart';
-import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/zikr_form_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/zikr_form_item_tile.dart';
 import 'package:toastification/toastification.dart';
 
@@ -59,12 +62,7 @@ void main() {
   testWidgets(
     'save stays disabled until a name and at least one zikr exist',
     (tester) async {
-      tester.view.physicalSize = const Size(800, 1200);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(_app(const CustomAzkarFormView()));
+      await _pumpForm(tester, const CustomAzkarFormView());
 
       // Initially the name is empty and there are no azkar.
       expect(_saveButton(tester).onPressed, isNull);
@@ -78,22 +76,15 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.add));
       await tester.pumpAndSettle();
 
-      final sheetFields = find.descendant(
-        of: find.byType(ZikrFormBottomSheet),
+      final formFields = find.descendant(
+        of: find.byType(ZikrFormView),
         matching: find.byType(TextField),
       );
-      expect(sheetFields, findsNWidgets(3));
+      expect(formFields, findsNWidgets(3));
 
-      await tester.enterText(sheetFields.at(0), 'سبحان الله');
-      await tester.enterText(sheetFields.at(2), '33');
-      final sheetSave = find.descendant(
-        of: find.byType(ZikrFormBottomSheet),
-        matching: find.widgetWithText(AppTextButton, AppStrings.save),
-      );
-      await tester.ensureVisible(sheetSave);
-      await tester.pumpAndSettle();
-      await tester.tap(sheetSave);
-      await tester.pumpAndSettle();
+      await tester.enterText(formFields.at(0), 'سبحان الله');
+      await tester.enterText(formFields.at(2), '33');
+      await _tapZikrFormSave(tester);
 
       // Name + one zikr enables save.
       expect(_saveButton(tester).onPressed, isNotNull);
@@ -111,8 +102,9 @@ void main() {
         ],
       );
 
-      await tester.pumpWidget(
-        _app(const CustomAzkarFormView(initialCategory: category)),
+      await _pumpForm(
+        tester,
+        const CustomAzkarFormView(initialCategory: category),
       );
 
       // Nothing changed yet.
@@ -139,8 +131,9 @@ void main() {
       ],
     );
 
-    await tester.pumpWidget(
-      _app(const CustomAzkarFormView(initialCategory: category)),
+    await _pumpForm(
+      tester,
+      const CustomAzkarFormView(initialCategory: category),
     );
     await tester.pumpAndSettle();
 
@@ -194,14 +187,14 @@ void main() {
     expect(_saveButton(tester).onPressed, isNull);
 
     await _openTileAction(tester, 0, AppStrings.editZikr);
-    expect(find.byType(ZikrFormBottomSheet), findsOneWidget);
+    expect(find.byType(ZikrFormView), findsOneWidget);
 
-    final sheetFields = find.descendant(
-      of: find.byType(ZikrFormBottomSheet),
+    final formFields = find.descendant(
+      of: find.byType(ZikrFormView),
       matching: find.byType(TextField),
     );
-    await tester.enterText(sheetFields.at(0), 'الحمد لله');
-    await _tapSheetSave(tester, find.byType(ZikrFormBottomSheet));
+    await tester.enterText(formFields.at(0), 'الحمد لله');
+    await _tapZikrFormSave(tester);
 
     expect(find.text('الحمد لله'), findsOneWidget);
     expect(find.text('سبحان الله'), findsNothing);
@@ -495,15 +488,6 @@ void main() {
   });
 }
 
-Widget _app(Widget home) => MaterialApp(
-  theme: AppTheme.light,
-  builder: (context, child) {
-    AppSize.init(context);
-    return Directionality(textDirection: TextDirection.rtl, child: child!);
-  },
-  home: home,
-);
-
 Future<void> _pumpForm(
   WidgetTester tester,
   Widget form, {
@@ -514,24 +498,44 @@ Future<void> _pumpForm(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  await tester.pumpWidget(
-    ToastificationWrapper(
-      child: _app(
-        Scaffold(
-          body: Builder(
-            builder: (context) => Center(
-              child: TextButton(
-                onPressed: () async {
-                  final result = await Navigator.of(context).push<Object?>(
-                    MaterialPageRoute<Object?>(builder: (_) => form),
-                  );
-                  onPopped?.call(result);
-                },
-                child: const Text('open form'),
-              ),
+  final initialCategory = (form as CustomAzkarFormView).initialCategory;
+  final router = GoRouter(
+    initialLocation: '/test',
+    routes: [
+      GoRoute(
+        path: '/test',
+        builder: (context, state) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () async {
+                final result = await context.pushNamed<Object?>(
+                  AppRoutes.customAzkarFormView,
+                  extra: initialCategory,
+                );
+                onPopped?.call(result);
+              },
+              child: const Text('open form'),
             ),
           ),
         ),
+      ),
+      ...azkarTasbeehRoutes,
+    ],
+  );
+  addTearDown(router.dispose);
+
+  await tester.pumpWidget(
+    ToastificationWrapper(
+      child: MaterialApp.router(
+        theme: AppTheme.light,
+        routerConfig: router,
+        builder: (context, child) {
+          AppSize.init(context);
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: child!,
+          );
+        },
       ),
     ),
   );
@@ -571,6 +575,17 @@ Future<void> _tapSheetSave(WidgetTester tester, Finder sheet) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _tapZikrFormSave(WidgetTester tester) async {
+  final save = find.descendant(
+    of: find.byType(ZikrFormView),
+    matching: find.widgetWithText(AppTextButton, AppStrings.save),
+  );
+  await tester.ensureVisible(save);
+  await tester.pumpAndSettle();
+  await tester.tap(save);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _addZikr(
   WidgetTester tester, {
   String text = 'سبحان الله',
@@ -579,13 +594,13 @@ Future<void> _addZikr(
   await tester.tap(find.byIcon(AppIcons.add));
   await tester.pumpAndSettle();
 
-  final sheetFields = find.descendant(
-    of: find.byType(ZikrFormBottomSheet),
+  final formFields = find.descendant(
+    of: find.byType(ZikrFormView),
     matching: find.byType(TextField),
   );
-  await tester.enterText(sheetFields.at(0), text);
-  await tester.enterText(sheetFields.at(2), count);
-  await _tapSheetSave(tester, find.byType(ZikrFormBottomSheet));
+  await tester.enterText(formFields.at(0), text);
+  await tester.enterText(formFields.at(2), count);
+  await _tapZikrFormSave(tester);
 }
 
 Finder _saveFinder(WidgetTester tester) =>

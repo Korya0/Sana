@@ -2,7 +2,7 @@
 
 > **Status:** In progress
 > **Created:** 2026-11-15
-> **Revised:** 2026-12-06 — reminder requirements were added on 2026-11-28; the azkar reader and tasbeeh screen now share focused reading-card patterns.
+> **Revised:** 2026-12-05 — reminder requirements were added on 2026-11-28; the azkar reader and tasbeeh screen now share focused reading-card patterns.
 > **Note:** Per project rules, `[x]` means implemented and verified in the running app by the developer. The reminder and shared-settings requirements remain unverified.
 
 ## Goal
@@ -36,6 +36,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 ### Custom azkar
 - [x] I can create a custom azkar category with a name and one or more azkar items, each with text and a target count; required fields are validated before saving.
 - [x] When adding or editing a zikr item, I can add its virtue (فضل الذكر) and edit it.
+- [ ] Adding or editing a zikr opens a dedicated full-screen form and returns to the category editor without losing its draft.
 - [x] I can add, edit, and remove azkar items within a custom or edited category before saving, subject to the category's editing constraints.
 - [x] A saved custom azkar category appears in the azkar categories and is still there after closing and reopening the app.
 - [x] I can edit a custom azkar category, including its name, its azkar items, and each item's target count.

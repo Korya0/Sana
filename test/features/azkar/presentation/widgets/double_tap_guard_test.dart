@@ -15,50 +15,53 @@ import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settin
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_home_options_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
-import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/zikr_form_bottom_sheet.dart';
+import 'package:sana/features/azkar/presentation/views/zikr_form_view.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_tasbeeh_settings_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/edit_target_count_bottom_sheet.dart';
 
 void main() {
   group('rapid taps', () {
-    testWidgets('the add-zikr sheet saves once and keeps the form open', (
-      tester,
-    ) async {
-      final saved = <ZikrEntity>[];
+    testWidgets(
+      'the add-zikr page saves once and returns to the previous page',
+      (tester) async {
+        final saved = <ZikrEntity>[];
 
-      await _openSheetFromSecondPage(
-        tester,
-        (context) => AppBottomSheet.show<void>(
-          context: context,
-          enableDrag: false,
-          child: ZikrFormBottomSheet(
-            generateNextId: () => 1700000000000000,
-            onSave: saved.add,
+        await _openSheetFromSecondPage(
+          tester,
+          (context) => Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => ZikrFormView(
+                args: ZikrFormViewArgs(
+                  generateNextId: () => 1700000000000000,
+                  onSave: saved.add,
+                ),
+              ),
+            ),
           ),
-        ),
-      );
+        );
 
-      final fields = find.descendant(
-        of: find.byType(ZikrFormBottomSheet),
-        matching: find.byType(TextField),
-      );
-      await tester.enterText(fields.at(0), 'سبحان الله');
-      await tester.enterText(fields.at(2), '33');
+        final fields = find.descendant(
+          of: find.byType(ZikrFormView),
+          matching: find.byType(TextField),
+        );
+        await tester.enterText(fields.at(0), 'سبحان الله');
+        await tester.enterText(fields.at(2), '33');
 
-      final save = find.descendant(
-        of: find.byType(ZikrFormBottomSheet),
-        matching: find.widgetWithText(AppTextButton, AppStrings.save),
-      );
-      await tester.ensureVisible(save);
-      await tester.pumpAndSettle();
-      await tester.tap(save);
-      await tester.tap(save);
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.pumpAndSettle();
+        final save = find.descendant(
+          of: find.byType(ZikrFormView),
+          matching: find.widgetWithText(AppTextButton, AppStrings.save),
+        );
+        await tester.ensureVisible(save);
+        await tester.pumpAndSettle();
+        await tester.tap(save);
+        await tester.tap(save);
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pumpAndSettle();
 
-      expect(saved, hasLength(1));
-      expect(find.text(_secondPageLabel), findsOneWidget);
-    });
+        expect(saved, hasLength(1));
+        expect(find.text(_secondPageLabel), findsOneWidget);
+      },
+    );
 
     testWidgets('a home option sheet keeps the page below it', (tester) async {
       AzkarHomeOption? captured;
