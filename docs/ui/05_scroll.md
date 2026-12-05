@@ -18,11 +18,11 @@ A scrollable with extra extent is a bug even when it is "only" the app-bar heigh
 
 ---
 
-## 2. One scroll container per screen
+## 2. One screen scroll container
 
-`CustomScrollView` is the only screen scroll container (see [`01_layout.md`](01_layout.md) §1).
+`CustomScrollView` is the only screen-level scroll container (see [`01_layout.md`](01_layout.md) §1).
 
-🚫 **Never put a scrollable box widget inside a sliver**, directly or indirectly:
+🚫 **Do not put a second screen-level scrollable inside a sliver**, directly or indirectly:
 
 ```dart
 // ❌ FORBIDDEN — nested scroll containers
@@ -39,14 +39,17 @@ SliverFillRemaining(
 
 This applies to indirect nesting too: `AppStateView` (`AppStateVariant.screen`, including `AppStateView.empty` and `AppStateView.error`) contains a `SingleChildScrollView`. Placing `AppStateVariant.screen` inside `SliverFillRemaining` without passing `fillHeight`, or inside `SliverToBoxAdapter`, reproduces the Qibla bug (use `AppStateVariant.inline` or `.sheet` for compact non-scrolling surfaces).
 
+A bounded inner scroll area is allowed only when it is a deliberate part of a fixed screen, such as long reading text inside a card. In that case, keep the outer `CustomScrollView` non-scrollable, constrain the inner viewport to the card, and size the screen body from `SliverLayoutBuilder.remainingPaintExtent` (for example, a fixed-height child in `SliverToBoxAdapter`). This keeps the card's internal scroll extent out of the outer screen's scroll extent. No content outside that bounded area may scroll.
+
 | Context | Allowed |
 |---|---|
-| Route screen | `CustomScrollView` + slivers only |
+| Route screen | `CustomScrollView` + slivers only; outer scrolling is disabled when the screen must stay fixed |
+| Bounded reading content inside a fixed card | Inner scroll view constrained to the card; body height comes from `remainingPaintExtent`; outer screen uses `NeverScrollableScrollPhysics` |
 | Full-screen empty/error state | `SliverFillRemaining(hasScrollBody: false)` with a **non-scrolling** child |
 | Content-sized dialog | `SingleChildScrollView` (the dialog must size to its child) |
 | Bottom sheet | short `Column` or `CustomScrollView`; `showModalBottomSheet` already bounds height |
 
-The parent sliver already gives its child a bounded height. A second scroll view adds an independent scroll position, and its content height leaks into the outer sliver's `scrollExtent`.
+An unbounded or screen-level second scroll view adds an independent scroll position, and its content height can leak into the outer sliver's `scrollExtent`. For a deliberate inner reader, derive the body height from `remainingPaintExtent` and use a fixed-height `SliverToBoxAdapter`; the route itself remains non-scrollable.
 
 ---
 
@@ -72,12 +75,13 @@ BoxConstraints(minHeight: fillHeight ?? MediaQuery.sizeOf(context).height)
 
 | Placement | Floor used | Result |
 |---|---|---|
-| Inside `SliverFillRemaining` | `remainingPaintExtent` passed explicitly | content fits exactly → `extentAfter == 0` |
+| Inside `SliverFillRemaining` state content | `remainingPaintExtent` passed explicitly | content fits exactly → `extentAfter == 0` |
+| Fixed screen body with a bounded inner reader | `remainingPaintExtent` used as the body height | internal scrolling stays inside the card; outer extent remains zero |
 | As a `Scaffold` body | `MediaQuery.sizeOf(context).height` (default) | centred, scrolls only for long content |
 
 `MediaQuery.sizeOf(context).height` is **only** the default for non-sliver callers. Using it unconditionally inside a sliver double-counts the app bar and creates the extra scroll.
 
-🚫 **Do not use `LayoutBuilder` for this.** `SliverFillRemaining(hasScrollBody: false)` asks its child for intrinsic dimensions (`getMaxIntrinsicHeight`) to size the sliver, and `LayoutBuilder` refuses to run its callback for intrinsic measurement — the screen crashes with `LayoutBuilder does not support returning intrinsic dimensions`. Read the extent at the **sliver** level and pass it down as a value instead.
+🚫 **Do not use `LayoutBuilder` to derive a screen-height floor.** `SliverFillRemaining(hasScrollBody: false)` asks its child for intrinsic dimensions (`getMaxIntrinsicHeight`) to size the sliver, and `LayoutBuilder` refuses to run its callback for intrinsic measurement — the screen crashes with `LayoutBuilder does not support returning intrinsic dimensions`. Read the extent at the **sliver** level and pass it down as a value instead. A `LayoutBuilder` may still be used inside a fixed card to bound that card's own reading viewport.
 
 ---
 
@@ -95,17 +99,13 @@ Every screen or state that uses a scroll container needs a test asserting the in
 testWidgets('screen does not scroll when content fits', (tester) async {
   await pumpScreen(tester); // real screen, real state
 
-  final positions = find.byType(Scrollable).evaluate().map(
-        (element) => (element.widget as Scrollable).controller?.position,
-      );
-  for (final position in positions) {
-    if (position != null) {
-      expect(
-        position.extentAfter,
-        0.0,
-        reason: 'screen must not scroll when all content fits',
-      );
-    }
+  final scrollables = tester.stateList<ScrollableState>(find.byType(Scrollable));
+  for (final scrollable in scrollables) {
+    expect(
+      scrollable.position.extentAfter,
+      0.0,
+      reason: 'screen must not scroll when all content fits',
+    );
   }
 });
 ```
@@ -126,10 +126,10 @@ Also keep a positive test with deliberately tall content that asserts `extentAft
 
 ## 6. Pre-submit checklist
 
-- [ ] No `SingleChildScrollView` reachable from a sliver, including via `AppStateView` (`AppStateVariant.screen`) without `fillHeight`.
+- [ ] No screen-level nested scroll view is reachable from a sliver; the only allowed inner scroll view is deliberately bounded reading content inside a fixed card.
 - [ ] Every `minHeight` inside a scrollable derives from incoming constraints; screen height only as unbounded fallback.
 - [ ] `extentAfter == 0` at both phone widths, with and without the 47 px top inset, and at text scaler 1.5.
-- [ ] A positive "long content still scrolls" test exists.
+- [ ] A positive long-reading test asserts the inner card scrolls while the outer screen remains at `extentAfter == 0`.
 - [ ] A screen that cannot scroll has a pinned or non-floating app bar.
 - [ ] Temporary measurement tests were deleted; no probe files left under `test/`.
 

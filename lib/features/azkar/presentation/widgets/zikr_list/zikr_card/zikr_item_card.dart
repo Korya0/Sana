@@ -2,8 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/services/clipboard/clipboard_copy.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/cards/app_section_card.dart';
+import 'package:sana/core/widgets/dividers/app_divider.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/domain/extensions/zikr_list_extensions.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_cubit.dart';
@@ -13,8 +20,8 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_state.dart';
 import 'package:sana/features/azkar/presentation/cubits/common/counter_increment_result.dart';
 import 'package:sana/features/azkar/presentation/utils/haptic_feedback.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/reading_text_content.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/zikr_card_shell.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/zikr_badge.dart';
+import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_action_chip.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_actions_row.dart';
 
 class ZikrItemCard extends StatelessWidget {
@@ -22,27 +29,24 @@ class ZikrItemCard extends StatelessWidget {
     required this.zikr,
     required this.categoryTitle,
     super.key,
-    this.onCounterCompleted,
   });
 
   final ZikrEntity zikr;
   final String categoryTitle;
-  final VoidCallback? onCounterCompleted;
 
   void _handlePress(BuildContext context) {
     final result = context.read<AzkarCubit>().incrementZikr(zikr.id);
     if (result is CounterIgnored) return;
 
     playIncrementHapticFeedback(context, result);
-    if (result is CounterCompleted) onCounterCompleted?.call();
   }
 
-  void _handleResetTap(BuildContext context) {
+  void _handleDecrement(BuildContext context) {
     final changed = context.read<AzkarCubit>().decrementZikr(zikr.id);
     if (changed) playDecrementHapticFeedback(context);
   }
 
-  void _handleResetLongPress(BuildContext context) {
+  void _handleReset(BuildContext context) {
     context.read<AzkarCubit>().resetCounter(zikr.id);
   }
 
@@ -83,8 +87,8 @@ class ZikrItemCard extends StatelessWidget {
           onLongPress: progress.isCompleted
               ? null
               : () => _handlePress(context),
-          onReset: () => _handleResetTap(context),
-          onResetLongPress: () => _handleResetLongPress(context),
+          onDecrement: () => _handleDecrement(context),
+          onReset: () => _handleReset(context),
           onCopyTap: () => unawaited(_copyZikrText(context, currentZikr)),
         ),
       );
@@ -100,8 +104,8 @@ class ZikrItemCardContent extends StatelessWidget {
     super.key,
     this.onTap,
     this.onLongPress,
+    this.onDecrement,
     this.onReset,
-    this.onResetLongPress,
     this.onCopyTap,
   });
 
@@ -110,42 +114,130 @@ class ZikrItemCardContent extends StatelessWidget {
   final double fontSize;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final VoidCallback? onDecrement;
   final VoidCallback? onReset;
-  final VoidCallback? onResetLongPress;
   final VoidCallback? onCopyTap;
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: Semantics(
-      label: AppStrings.zikrLabel(zikr.text),
-      value: progress.isCompleted
-          ? AppStrings.completed
-          : AppStrings.remainingCountOfTotal(
-              progress.remaining,
-              progress.totalCount,
+  Widget build(BuildContext context) {
+    final virtue = zikr.description?.trim();
+    final maxTextWidth =
+        (MediaQuery.sizeOf(context).width -
+                AppSize.shp.horizontal -
+                AppSize.p16 * AppConstants.boxBorderSides -
+                AppSize.p8 * AppConstants.boxBorderSides)
+            .clamp(0.0, double.infinity)
+            .toDouble();
+
+    return Column(
+      children: [
+        // Zikr card
+        Expanded(
+          child: RepaintBoundary(
+            child: AppSectionCard(
+              padding: EdgeInsets.all(AppSize.p16),
+              child: Stack(
+                children: [
+                  // Copy action
+                  Positioned(
+                    top: AppSize.p8,
+                    right: AppSize.p8,
+                    child: ZikrActionChip(
+                      icon: AppIcons.copy,
+                      label: AppStrings.copyZikrText,
+                      onPressed: onCopyTap,
+                    ),
+                  ),
+                  // Custom zikr badge
+                  if (zikr.canBeDeleted)
+                    PositionedDirectional(
+                      top: AppSize.p8,
+                      start: AppSize.p8,
+                      child: const ZikrBadge(),
+                    ),
+                  // Text and virtue
+                  Positioned.fill(
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        top: AppSize.h64,
+                        start: AppSize.p8,
+                        end: AppSize.p8,
+                        bottom: AppSize.p8,
+                      ),
+                      child: Center(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) => SingleChildScrollView(
+                            physics: const ClampingScrollPhysics(),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: constraints.maxHeight,
+                              ),
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: maxTextWidth,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text(
+                                        zikr.text,
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles.fontZW700Primary(
+                                          context,
+                                          fontSize,
+                                        ),
+                                      ),
+                                      if (virtue != null &&
+                                          virtue.isNotEmpty) ...[
+                                        AppGap.h(AppSize.p24),
+                                        const AppDivider(),
+                                        AppGap.h(AppSize.p12),
+                                        Text(
+                                          AppStrings.zikrVirtue,
+                                          textAlign: TextAlign.start,
+                                          style: AppTextStyles.font14W700Brand(
+                                            context,
+                                          ),
+                                        ),
+                                        AppGap.h(AppSize.p4),
+                                        Text(
+                                          virtue,
+                                          textAlign: TextAlign.start,
+                                          style:
+                                              AppTextStyles.font14W500Secondary(
+                                                context,
+                                              ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-      button: !progress.isCompleted,
-      hint: progress.isCompleted
-          ? AppStrings.completedRepetitions
-          : AppStrings.tapToCount,
-      child: ZikrCardShell(
-        content: ReadingTextContent(
-          text: zikr.text,
-          subText: zikr.description,
-          fontSize: fontSize,
+          ),
         ),
-        footer: ZikrActionsRow(
+        AppGap.h(AppSize.p8),
+        ZikrActionsRow(
+          zikrText: zikr.text,
           progress: progress,
-          onResetTap: onReset,
-          onResetLongPress: onResetLongPress,
-          onCopyTap: onCopyTap,
+          onCountTap: onTap,
+          onCountLongPress: onLongPress,
+          onDecrement: onDecrement,
+          onReset: onReset,
         ),
-        showBadge: zikr.canBeDeleted,
-        onTap: onTap,
-        onLongPress: onLongPress,
-        isCompleted: progress.isCompleted,
-        semanticButton: !progress.isCompleted,
-      ),
-    ),
-  );
+      ],
+    );
+  }
 }

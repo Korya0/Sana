@@ -2,7 +2,7 @@
 
 > **Status:** In progress
 > **Created:** 2026-11-15
-> **Revised:** 2026-12-05 — reminder requirements were added on 2026-11-28. Shared inline settings and reading-screen options were updated; these requirements start unchecked until verified.
+> **Revised:** 2026-12-05 — reminder requirements were added on 2026-11-28, and the reading screen was redesigned as a focused card flow.
 > **Note:** Per project rules, `[x]` means implemented and verified in the running app by the developer. The reminder and shared-settings requirements remain unverified.
 
 ## Goal
@@ -22,10 +22,13 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] Long-pressing a category opens actions relevant to that category, such as edit, restore the original built-in content when applicable, and delete when applicable.
 
 ### Reading screen
-- [x] Choosing a category opens the reading screen and shows its azkar as vertical cards with the text centered.
-- [x] Each card has a circular counter that shows the remaining count and reflects progress toward the target.
-- [x] Reaching the target moves automatically to the next azkar card.
-- [x] I can reset a single azkar counter from its card without a confirmation message.
+- [ ] Choosing a category opens the reading screen with one focused zikr card at a time; the screen itself never scrolls, while long zikr content may scroll inside its card.
+- [ ] An animated dotted strip above the card fills by completed azkar; a centered label above it states how many azkar have been read out of the total.
+- [ ] Previous/next controls navigate between azkar; reaching the end returns to the first incomplete zikr when any remain.
+- [ ] Each card centers the zikr text, separates any virtue section with a divider, aligns virtue text to the reading direction, and keeps copy in a compact outlined chip at the card's top-right.
+- [ ] The app's circular counter and icon-only decrement/reset controls sit together in one outlined pill, beside the inline counting hint.
+- [ ] Reaching the target fades to the next zikr card automatically without a horizontal slide.
+- [ ] I can decrement one repetition or reset the current zikr counter without a confirmation message.
 - [ ] One three-dot app-bar action opens a sheet with the shared inline settings and contextual actions for the current category, such as edit, restore the original built-in content, or delete a custom category.
 - [x] Trying to exit reading with started but incomplete progress shows an exit confirmation; if there is no started incomplete progress, exit proceeds without confirmation.
 - [x] When all azkar in the current reading session are completed, the app shows completion feedback and closes the reading screen automatically.
@@ -165,7 +168,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 > Added based on implementation review and developer approval (2026-11-19). These behaviors are user-visible/testable outcomes already present in the current implementation.
 
 ### Reading
-- [x] After completing a zikr repetition, the reading screen moves/focuses to the first incomplete zikr card so the next item is easy to continue.
+- [ ] Completing a zikr repetition cross-fades to the first incomplete zikr card.
 - [x] Auto-completion feedback and automatic closing of the reading screen happen only when the current reading session becomes fully completed by normal progress (not when edits to the category content make the session appear complete).
 - [x] Copying a zikr item produces formatted text that includes the category title and the zikr text, and includes the virtue as a labeled section when a virtue is present.
 

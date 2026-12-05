@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/result.dart';
@@ -21,7 +20,6 @@ import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_state.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
-import 'package:sana/features/azkar/presentation/cubits/common/counter_increment_result.dart';
 import 'package:sana/features/azkar/presentation/utils/haptic_feedback.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_sheet.dart';
@@ -43,98 +41,14 @@ class ZikrListView extends StatefulWidget {
 }
 
 class _ZikrListViewState extends State<ZikrListView> {
-  late final ScrollController _scrollController;
-  final Map<int, GlobalKey> _cardKeys = {};
-  Timer? _autoScrollTimer;
   Timer? _completionTimer;
   bool _isExiting = false;
   bool _isCompleting = false;
-  int _scrollRequest = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController = ScrollController();
-  }
 
   @override
   void dispose() {
-    _autoScrollTimer?.cancel();
     _completionTimer?.cancel();
-    _scrollController.dispose();
     super.dispose();
-  }
-
-  GlobalKey _cardKey(int index) =>
-      _cardKeys.putIfAbsent(index, () => GlobalKey());
-
-  void _scrollToFirstIncomplete(int completedIndex, AzkarCubit cubit) {
-    final state = cubit.state;
-    if (state is! AzkarLoaded) return;
-
-    final targetIndex = state.firstIncompleteIndex;
-    if (targetIndex == null) return;
-
-    _autoScrollTimer?.cancel();
-    final request = ++_scrollRequest;
-    _autoScrollTimer = Timer(AppConstants.animationNormal300ms, () {
-      if (!mounted) return;
-      unawaited(_focusCard(targetIndex, completedIndex, request));
-    });
-  }
-
-  Future<void> _focusCard(int index, int fromIndex, int request) async {
-    final targetContext = _cardKey(index).currentContext;
-    if (targetContext != null) {
-      await _revealCard(targetContext);
-      return;
-    }
-
-    if (!_scrollController.hasClients) return;
-
-    final step =
-        _scrollController.position.viewportDimension *
-        AppConstants.azkarScrollSearchFraction;
-    final direction = index < fromIndex ? -1 : 1;
-
-    for (
-      var attempt = 0;
-      attempt < AppConstants.azkarScrollMaxSteps;
-      attempt++
-    ) {
-      if (!mounted || request != _scrollRequest) return;
-
-      final current = _scrollController.offset;
-      final next = (current + direction * step).clamp(
-        0.0,
-        _scrollController.position.maxScrollExtent,
-      );
-      if (next == current) return;
-
-      _scrollController.jumpTo(next);
-      await WidgetsBinding.instance.endOfFrame;
-      if (!mounted || request != _scrollRequest) return;
-
-      final cardContext = _cardKey(index).currentContext;
-      if (cardContext != null && cardContext.mounted) {
-        await _revealCard(cardContext);
-        return;
-      }
-    }
-  }
-
-  Future<void> _revealCard(BuildContext context) {
-    // Push the focused card below the pinned app bar instead of letting it
-    // land under it on short viewports.
-    final alignment =
-        AppConstants.azkarCardFocusAlignment +
-        AppSize.appBarInset(context) / MediaQuery.sizeOf(context).height;
-    return Scrollable.ensureVisible(
-      context,
-      alignment: alignment,
-      duration: AppConstants.animationSlow400ms,
-      curve: Curves.easeInOutCubic,
-    );
   }
 
   Future<void> _handleExit(BuildContext context) async {
@@ -307,9 +221,6 @@ class _ZikrListViewState extends State<ZikrListView> {
 
     final result = cubit.incrementZikr(state.azkar[index].id);
     playIncrementHapticFeedback(context, result);
-    if (result is CounterCompleted) {
-      _scrollToFirstIncomplete(index, cubit);
-    }
   }
 
   void _handleVolumeDown(BuildContext context) {
@@ -393,7 +304,7 @@ class _ZikrListViewState extends State<ZikrListView> {
               },
               child: Scaffold(
                 body: CustomScrollView(
-                  controller: _scrollController,
+                  physics: const NeverScrollableScrollPhysics(),
                   slivers: [
                     // Header
                     BlocBuilder<AzkarCubit, AzkarState>(
@@ -438,16 +349,11 @@ class _ZikrListViewState extends State<ZikrListView> {
                     // Body
                     ZikrListContent(
                       categoryKey: widget.categoryKey,
-                      cardKeyBuilder: _cardKey,
                       onRetry: () => unawaited(
                         context.read<AzkarCubit>().loadAzkar(
                           widget.categoryKey,
                           categoryTitle: widget.categoryTitle,
                         ),
-                      ),
-                      onItemCompleted: (index) => _scrollToFirstIncomplete(
-                        index,
-                        context.read<AzkarCubit>(),
                       ),
                     ),
                   ],

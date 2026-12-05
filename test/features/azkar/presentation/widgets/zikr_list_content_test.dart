@@ -23,6 +23,7 @@ import 'package:sana/features/azkar/domain/use_cases/get_azkar_tasbeeh_settings_
 import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settings_use_case.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/zikr_counter.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_item_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_content.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_skeleton.dart';
@@ -66,7 +67,9 @@ void main() {
       expect(retries, 1);
     });
 
-    testWidgets('renders a card per zikr', (tester) async {
+    testWidgets('shows one focused zikr and navigates between azkar', (
+      tester,
+    ) async {
       final cubit = _cubit(
         azkar: const [
           ZikrEntity(id: 1, text: 'سبحان الله', count: 33),
@@ -77,7 +80,50 @@ void main() {
 
       await _pump(tester, cubit);
 
-      expect(find.byType(ZikrItemCard), findsNWidgets(2));
+      expect(find.byType(ZikrItemCard), findsOneWidget);
+      expect(find.text('سبحان الله'), findsOneWidget);
+      expect(find.text('الحمد لله'), findsNothing);
+      expect(find.text('قرأت 0 من 2'), findsOneWidget);
+
+      await tester.tap(find.text(AppStrings.nextZikr));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ZikrItemCard), findsOneWidget);
+      expect(find.text('سبحان الله'), findsNothing);
+      expect(find.text('الحمد لله'), findsOneWidget);
+
+      await tester.tap(find.text(AppStrings.nextZikr));
+      await tester.pumpAndSettle();
+      expect(find.text('سبحان الله'), findsOneWidget);
+
+      await tester.tap(find.text(AppStrings.nextZikr));
+      await tester.pumpAndSettle();
+      expect(find.text('الحمد لله'), findsOneWidget);
+
+      await tester.tap(find.text(AppStrings.previousZikr));
+      await tester.pumpAndSettle();
+
+      expect(find.text('سبحان الله'), findsOneWidget);
+    });
+
+    testWidgets('completing a zikr automatically focuses the next incomplete', (
+      tester,
+    ) async {
+      final cubit = _cubit(
+        azkar: const [
+          ZikrEntity(id: 1, text: 'سبحان الله', count: 1),
+          ZikrEntity(id: 2, text: 'الحمد لله', count: 1),
+        ],
+      );
+      await cubit.loadAzkar('morning', categoryTitle: 'أذكار الصباح');
+      await _pump(tester, cubit);
+
+      await tester.tap(find.byType(ZikrCounter));
+      await tester.pumpAndSettle();
+
+      expect(find.text('سبحان الله'), findsNothing);
+      expect(find.text('الحمد لله'), findsOneWidget);
+      expect(find.text('قرأت 1 من 2'), findsOneWidget);
     });
 
     testWidgets('copies the category, zikr, and virtue as formatted text', (

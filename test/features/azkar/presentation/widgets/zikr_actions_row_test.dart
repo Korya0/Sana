@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/buttons/app_icon_button.dart';
+import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/zikr_progress.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/count_adjust_control.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/zikr_counter.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_actions_row.dart';
 
 import 'azkar_widget_test_harness.dart';
 
 void main() {
-  testWidgets('shows reset and copy actions and the counter', (tester) async {
+  testWidgets('shows the count hint, counter, decrement, and reset actions', (
+    tester,
+  ) async {
+    var counts = 0;
+    var decrements = 0;
     var resets = 0;
-    var longResets = 0;
-    var copies = 0;
 
     await pumpAzkarWidget(
       tester,
@@ -22,40 +29,35 @@ void main() {
           isCompleted: false,
           canReset: true,
         ),
-        onResetTap: () => resets++,
-        onResetLongPress: () => longResets++,
-        onCopyTap: () => copies++,
+        onCountTap: () => counts++,
+        onDecrement: () => decrements++,
+        onReset: () => resets++,
       ),
     );
 
+    expect(find.text(AppStrings.tapToCount), findsOneWidget);
+    expect(find.byType(ZikrCounter), findsOneWidget);
+    expect(find.byType(CountAdjustControl), findsOneWidget);
     expect(find.byIcon(AppIcons.minus), findsOneWidget);
-    expect(find.byIcon(AppIcons.copy), findsOneWidget);
 
-    // The decrement entry in the menu is wired to the tap callback.
+    await tester.tap(find.byType(ZikrCounter));
+    await tester.pumpAndSettle();
+    expect(counts, 1);
+
     await tester.tap(find.byIcon(AppIcons.minus));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('count_decrement_action')));
+    expect(decrements, 1);
+
+    await tester.tap(find.byKey(const ValueKey('count_reset_button')));
     await tester.pumpAndSettle();
     expect(resets, 1);
-
-    // The reset entry in the menu is wired to the long-press callback.
-    await tester.tap(find.byIcon(AppIcons.minus));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('count_reset_action')));
-    await tester.pumpAndSettle();
-    expect(longResets, 1);
-    expect(resets, 1);
-
-    await tester.tap(find.byIcon(AppIcons.copy));
-    await tester.pumpAndSettle();
-    expect(copies, 1);
   });
 
-  testWidgets('disables reset when the counter cannot be reset', (
+  testWidgets('disables decrement and reset when the counter is zero', (
     tester,
   ) async {
+    var decrements = 0;
     var resets = 0;
-    var longResets = 0;
 
     await pumpAzkarWidget(
       tester,
@@ -67,19 +69,25 @@ void main() {
           isCompleted: false,
           canReset: false,
         ),
-        onResetTap: () => resets++,
-        onResetLongPress: () => longResets++,
+        onDecrement: () => decrements++,
+        onReset: () => resets++,
       ),
     );
 
-    expect(find.byIcon(AppIcons.minus), findsOneWidget);
+    final decrement = tester.widget<AppIconButton>(
+      find.widgetWithIcon(AppIconButton, AppIcons.minus),
+    );
+    final reset = tester.widget<AppPressable>(
+      find.byKey(const ValueKey('count_reset_button')),
+    );
+    expect(decrement.onPressed, isNull);
+    expect(reset.onPressed, isNull);
+
     await tester.tap(find.byIcon(AppIcons.minus));
+    await tester.tap(find.byKey(const ValueKey('count_reset_button')));
     await tester.pumpAndSettle();
 
-    // A disabled minus button does not open the count actions menu.
-    expect(find.byKey(const ValueKey('count_decrement_action')), findsNothing);
-    expect(find.byKey(const ValueKey('count_reset_action')), findsNothing);
+    expect(decrements, 0);
     expect(resets, 0);
-    expect(longResets, 0);
   });
 }

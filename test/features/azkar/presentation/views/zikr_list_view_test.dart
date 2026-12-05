@@ -21,6 +21,7 @@ import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settin
 import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/views/zikr_list_view.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/zikr_counter.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_item_card.dart';
 
 import '../../../../helpers/fake_volume_buttons_service.dart';
@@ -42,20 +43,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('أذكار الصباح'), findsOneWidget);
-    expect(find.byType(ZikrItemCard), findsNWidgets(2));
+    expect(find.byType(ZikrItemCard), findsOneWidget);
     expect(find.text('سبحان الله'), findsOneWidget);
-    expect(find.text('الحمد لله'), findsOneWidget);
+    expect(find.text('الحمد لله'), findsNothing);
   });
 
-  testWidgets('single tap decrements and long press resets the first zikr', (
+  testWidgets('the counter increments and the controls decrement or reset', (
     tester,
   ) async {
     await _pump(tester);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(ZikrItemCardContent).first);
+    await tester.tap(find.byType(ZikrCounter));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(ZikrItemCardContent).first);
+    await tester.tap(find.byType(ZikrCounter));
     await tester.pumpAndSettle();
 
     final before = tester.widget<ZikrItemCardContent>(
@@ -63,19 +64,7 @@ void main() {
     );
     expect(before.progress.remaining, 31);
 
-    // Counter actions live in a menu behind the minus icon. Decrement and
-    // reset are exposed as labelled actions inside the overlay.
-    final cardMenu = find.descendant(
-      of: find.byType(ZikrItemCardContent).first,
-      matching: find.byIcon(AppIcons.minus),
-    );
-
-    await tester.tap(cardMenu);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('count_decrement_action')), findsOneWidget);
-    expect(find.byKey(const ValueKey('count_reset_action')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('count_decrement_action')));
+    await tester.tap(find.byIcon(AppIcons.minus));
     await tester.pumpAndSettle();
 
     final afterTap = tester.widget<ZikrItemCardContent>(
@@ -83,9 +72,7 @@ void main() {
     );
     expect(afterTap.progress.remaining, 32);
 
-    await tester.tap(cardMenu);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('count_reset_action')));
+    await tester.tap(find.byKey(const ValueKey('count_reset_button')));
     await tester.pumpAndSettle();
 
     final afterLongPress = tester.widget<ZikrItemCardContent>(

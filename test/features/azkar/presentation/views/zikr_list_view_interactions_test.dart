@@ -38,6 +38,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_state.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/views/zikr_list_view.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/zikr_counter.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_item_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_skeleton.dart';
@@ -67,6 +68,10 @@ void main() {
 
         expect(find.byType(ZikrListSkeleton), findsOneWidget);
         expect(find.text(config.categoryTitle), findsOneWidget);
+        expectNoExtraScroll(
+          tester,
+          reason: 'reader loading state must not scroll',
+        );
         expect(
           _actionButton(tester, AppStrings.azkarOptions).onPressed,
           isNull,
@@ -88,7 +93,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(h.azkarRepo.zikrsCalls, 2);
-      expect(find.byType(ZikrItemCard), findsNWidgets(2));
+      expect(find.byType(ZikrItemCard), findsOneWidget);
     });
 
     testWidgets('shows the empty message for an empty category', (
@@ -124,6 +129,135 @@ void main() {
         isNotNull,
       );
     });
+  });
+
+  group('ZikrListView scroll behavior', () {
+    testWidgets('does not scroll at 320x640 without safe-area insets', (
+      tester,
+    ) async {
+      await _expectFixedViewport(tester, const Size(320, 640));
+    });
+
+    testWidgets('does not scroll at 320x640 with safe-area insets', (
+      tester,
+    ) async {
+      await _expectFixedViewport(tester, const Size(320, 640), topInset: 47);
+    });
+
+    testWidgets('does not scroll at 400x900 without safe-area insets', (
+      tester,
+    ) async {
+      await _expectFixedViewport(tester, const Size(400, 900));
+    });
+
+    testWidgets('does not scroll at 400x900 with safe-area insets', (
+      tester,
+    ) async {
+      await _expectFixedViewport(tester, const Size(400, 900), topInset: 47);
+    });
+
+    testWidgets(
+      'loading, empty, and error states stay fixed in every viewport',
+      (tester) async {
+        const viewports = <({Size size, double topInset})>[
+          (size: Size(320, 640), topInset: 0),
+          (size: Size(320, 640), topInset: 47),
+          (size: Size(400, 900), topInset: 0),
+          (size: Size(400, 900), topInset: 47),
+        ];
+
+        for (final viewport in viewports) {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpAndSettle();
+          await sl.reset();
+          sl.registerSingleton<VolumeButtonsService>(volumeButtons);
+
+          final loading = await _pumpView(
+            tester,
+            _Config(hangLoading: true),
+            settle: false,
+            viewportSize: viewport.size,
+            topInset: viewport.topInset,
+            bottomInset: viewport.topInset == 0 ? 0 : 34,
+            textScale: 1.5,
+          );
+          expectNoExtraScroll(
+            tester,
+            reason: 'reader loading state must not scroll',
+          );
+          loading.azkarRepo.finishLoad();
+          await tester.pumpAndSettle();
+
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpAndSettle();
+          await sl.reset();
+          sl.registerSingleton<VolumeButtonsService>(volumeButtons);
+          await _pumpView(
+            tester,
+            _Config(azkar: const []),
+            viewportSize: viewport.size,
+            topInset: viewport.topInset,
+            bottomInset: viewport.topInset == 0 ? 0 : 34,
+            textScale: 1.5,
+          );
+          expectNoExtraScroll(
+            tester,
+            reason: 'reader empty state must not scroll',
+          );
+
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpAndSettle();
+          await sl.reset();
+          sl.registerSingleton<VolumeButtonsService>(volumeButtons);
+          await _pumpView(
+            tester,
+            _Config(loadFailure: true),
+            viewportSize: viewport.size,
+            topInset: viewport.topInset,
+            bottomInset: viewport.topInset == 0 ? 0 : 34,
+            textScale: 1.5,
+          );
+          expectNoExtraScroll(
+            tester,
+            reason: 'reader error state must not scroll',
+          );
+        }
+      },
+    );
+
+    testWidgets(
+      'long zikr scrolls inside its card while the screen stays fixed',
+      (
+        tester,
+      ) async {
+        final longText = List.filled(45, 'سبحان الله').join(' ');
+        await _pumpView(
+          tester,
+          _Config(azkar: [ZikrEntity(id: 1, text: longText, count: 1)]),
+          viewportSize: const Size(400, 640),
+        );
+
+        final scrollables = tester.stateList<ScrollableState>(
+          find.byType(Scrollable),
+        );
+        expect(scrollables, hasLength(2));
+        final outerPosition = scrollables.first.position;
+        final innerPosition = scrollables.last.position;
+        expect(innerPosition.maxScrollExtent, greaterThan(0));
+        expect(outerPosition.extentAfter, 0);
+
+        final innerScrollable = find.descendant(
+          of: find.byType(ZikrItemCardContent),
+          matching: find.byType(Scrollable),
+        );
+        await tester.drag(innerScrollable, const Offset(0, -400));
+        await tester.pumpAndSettle();
+
+        expect(innerPosition.pixels, greaterThan(0));
+        expect(outerPosition.pixels, 0);
+        expect(outerPosition.extentAfter, 0);
+      },
+    );
   });
 
   group('ZikrListView counting', () {
@@ -170,7 +304,7 @@ void main() {
       },
     );
 
-    testWidgets('completing a card scrolls to the next one and shows a toast', (
+    testWidgets('completing a zikr focuses the next one and shows a toast', (
       tester,
     ) async {
       final h = await _pumpView(
@@ -183,15 +317,25 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byType(ZikrItemCardContent).first);
+      await tester.tap(find.byType(ZikrCounter));
       await tester.pumpAndSettle();
 
-      expect(_remaining(tester, 0), 0);
+      expect(_remaining(tester, 0), 1);
+      expect(
+        tester
+            .widget<ZikrItemCardContent>(
+              find.byType(ZikrItemCardContent),
+            )
+            .zikr
+            .text,
+        'الحمد لله',
+      );
       expect(tester.takeException(), isNull);
       expect(find.text(AppStrings.azkarCompletedMessage), findsNothing);
 
-      await tester.tap(find.byType(ZikrItemCardContent).last);
+      await tester.tap(find.byType(ZikrCounter));
       await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 600));
 
       // All azkar are complete and the completion listener has run. The toast
       // itself is asserted in the first completion test; AppToast debounces
@@ -200,29 +344,41 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     });
 
-    testWidgets('auto-scroll searches for an off-screen next card', (
-      tester,
-    ) async {
-      final h = await _pumpView(
+    testWidgets(
+      'navigation reaches distant azkar without scrolling the screen',
+      (
         tester,
-        _Config(
-          azkar: List.generate(
-            30,
-            (i) => ZikrEntity(id: i + 1, text: 'ذكر $i', count: 1),
+      ) async {
+        await _pumpView(
+          tester,
+          _Config(
+            azkar: List.generate(
+              30,
+              (i) => ZikrEntity(id: i + 1, text: 'ذكر $i', count: 1),
+            ),
           ),
-        ),
-      );
+        );
 
-      for (var i = 0; i < 12; i++) {
-        volumeButtons.emit(VolumeButtonDirection.up);
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      await tester.pumpAndSettle();
+        expect(find.byType(ZikrItemCard), findsOneWidget);
+        expectNoExtraScroll(tester, reason: 'reader screen must not scroll');
 
-      expect(tester.takeException(), isNull);
-      expect((h.cubit.state as AzkarLoaded).firstIncompleteIndex, 12);
-      await tester.pump(const Duration(seconds: 3));
-    });
+        for (var index = 0; index < 12; index++) {
+          await tester.tap(find.text(AppStrings.nextZikr));
+          await tester.pumpAndSettle();
+        }
+
+        expect(
+          tester
+              .widget<ZikrItemCardContent>(
+                find.byType(ZikrItemCardContent),
+              )
+              .zikr
+              .text,
+          'ذكر 12',
+        );
+        expectNoExtraScroll(tester, reason: 'reader screen must not scroll');
+      },
+    );
 
     testWidgets('completion with volume up closes the screen', (tester) async {
       await _pumpView(
@@ -598,9 +754,18 @@ Future<_Harness> _pumpView(
   WidgetTester tester,
   _Config config, {
   bool settle = true,
+  Size viewportSize = const Size(400, 900),
+  double topInset = 0,
+  double bottomInset = 0,
+  double textScale = 1,
 }) async {
-  tester.view.physicalSize = const Size(400, 900);
+  tester.view.physicalSize = viewportSize;
   tester.view.devicePixelRatio = 1;
+  tester.view.padding = FakeViewPadding(
+    top: topInset,
+    bottom: bottomInset,
+  );
+  addTearDown(tester.view.reset);
 
   final azkarRepo = _FakeAzkarRepository(config);
   final customRepo = _FakeCustomCategoryRepository(config);
@@ -683,7 +848,10 @@ Future<_Harness> _pumpView(
         builder: (context, child) {
           AppSize.init(context);
           return MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            data: MediaQuery.of(context).copyWith(
+              disableAnimations: true,
+              textScaler: TextScaler.linear(textScale),
+            ),
             child: Directionality(
               textDirection: TextDirection.rtl,
               child: child!,
@@ -707,6 +875,22 @@ Future<_Harness> _pumpView(
   }
 
   return h;
+}
+
+Future<void> _expectFixedViewport(
+  WidgetTester tester,
+  Size size, {
+  double topInset = 0,
+}) async {
+  await _pumpView(
+    tester,
+    _Config(),
+    viewportSize: size,
+    topInset: topInset,
+    bottomInset: topInset == 0 ? 0 : 34,
+    textScale: 1.5,
+  );
+  expectNoExtraScroll(tester, reason: 'reader screen must not scroll');
 }
 
 AppIconButton _actionButton(WidgetTester tester, String tooltip) =>

@@ -20,5 +20,9 @@ void main() {
         '${AppStrings.chooseTasbeeh}: سبحان الله',
       );
     });
+
+    test('formats the completed azkar count', () {
+      expect(AppStrings.readAzkarCount(1, 13), 'قرأت 1 من 13');
+    });
   });
 }

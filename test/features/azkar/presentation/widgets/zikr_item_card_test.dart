@@ -5,6 +5,7 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
+import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/zikr_progress.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/zikr_badge.dart';
@@ -48,7 +49,11 @@ void main() {
       final decrement = tester.widget<AppIconButton>(
         find.widgetWithIcon(AppIconButton, AppIcons.minus),
       );
+      final reset = tester.widget<AppPressable>(
+        find.byKey(const ValueKey('count_reset_button')),
+      );
       expect(decrement.onPressed, isNull);
+      expect(reset.onPressed, isNull);
     });
 
     testWidgets('reset is enabled after the first repetition', (tester) async {
@@ -61,10 +66,16 @@ void main() {
       final decrement = tester.widget<AppIconButton>(
         find.widgetWithIcon(AppIconButton, AppIcons.minus),
       );
+      final reset = tester.widget<AppPressable>(
+        find.byKey(const ValueKey('count_reset_button')),
+      );
       expect(decrement.onPressed, isNotNull);
+      expect(reset.onPressed, isNotNull);
     });
 
-    testWidgets('reset and copy actions share the same size', (tester) async {
+    testWidgets('decrement and reset actions share the same size', (
+      tester,
+    ) async {
       await _pumpCard(
         tester,
         zikr: const ZikrEntity(id: 1, text: 'سبحان الله', count: 33),
@@ -74,11 +85,11 @@ void main() {
       final decrement = tester.getSize(
         find.widgetWithIcon(AppIconButton, AppIcons.minus),
       );
-      final copy = tester.getSize(
-        find.widgetWithIcon(AppIconButton, AppIcons.copy),
+      final reset = tester.getSize(
+        find.byKey(const ValueKey('count_reset_button')),
       );
 
-      expect(decrement, copy);
+      expect(decrement, reset);
       expect(decrement, Size.square(AppSize.w48));
     });
 
@@ -106,6 +117,35 @@ void main() {
 
       expect(find.byType(ZikrBadge), findsNothing);
     });
+
+    testWidgets('long zikr text scrolls inside the card', (tester) async {
+      final longText = List.filled(45, 'سبحان الله').join(' ');
+      await _pumpCard(
+        tester,
+        zikr: ZikrEntity(id: 1, text: longText, count: 33),
+        completedCount: 0,
+        fontSize: 32,
+      );
+
+      final scrollable = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byType(ZikrItemCardContent),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(scrollable.position.maxScrollExtent, greaterThan(0));
+
+      await tester.drag(
+        find.descendant(
+          of: find.byType(ZikrItemCardContent),
+          matching: find.byType(Scrollable),
+        ),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+
+      expect(scrollable.position.pixels, greaterThan(0));
+    });
   });
 }
 
@@ -113,19 +153,24 @@ Future<void> _pumpCard(
   WidgetTester tester, {
   required ZikrEntity zikr,
   required int completedCount,
-}) => tester.pumpWidget(
-  MaterialApp(
-    theme: AppTheme.light,
-    builder: (context, child) {
-      AppSize.init(context);
-      return Directionality(
-        textDirection: TextDirection.rtl,
-        child: child!,
-      );
-    },
-    home: Scaffold(
-      body: SingleChildScrollView(
-        child: ZikrItemCardContent(
+  double fontSize = 20,
+}) async {
+  tester.view.physicalSize = const Size(400, 640);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      builder: (context, child) {
+        AppSize.init(context);
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: child!,
+        );
+      },
+      home: Scaffold(
+        body: ZikrItemCardContent(
           zikr: zikr,
           progress: ZikrProgress(
             completedCount: completedCount,
@@ -134,10 +179,10 @@ Future<void> _pumpCard(
             isCompleted: completedCount >= zikr.count,
             canReset: completedCount > 0,
           ),
-          fontSize: 20,
+          fontSize: fontSize,
           onReset: () {},
         ),
       ),
     ),
-  ),
-);
+  );
+}

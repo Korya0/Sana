@@ -70,6 +70,10 @@ class AppStrings {
   static const String zikrCopyError = 'تعذّر نسخ الذكر';
   static const String zikrVirtue = 'فضل الذكر';
   static const String zikrVirtueHint = 'اكتب فضل الذكر (اختياري)';
+  static const String previousZikr = 'السابق';
+  static const String nextZikr = 'التالي';
+  static String readAzkarCount(int completed, int total) =>
+      'قرأت ${counterValue(completed)} من ${counterValue(total)}';
   static String zikrCopyText({
     required String categoryTitle,
     required String zikrText,
