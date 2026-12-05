@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -13,21 +14,40 @@ import 'package:sana/features/azkar/domain/use_cases/save_tasbeeh_item_use_case.
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/card_action_menu.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/counter_ring.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/reading_item_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/tasbeeh/tasbeeh_item_card.dart';
 
 import 'azkar_widget_test_harness.dart';
 
 void main() {
   group('TasbeehItemCard', () {
-    testWidgets('renders the text, counter and action menu', (tester) async {
+    testWidgets('renders the reading card, counter and item actions', (
+      tester,
+    ) async {
       final item = _item();
       await _pump(tester, item);
 
       expect(find.text(item.text), findsOneWidget);
       expect(find.byType(CounterRing), findsOneWidget);
-      expect(find.byType(CardActionMenu), findsOneWidget);
+      expect(find.byType(ReadingItemCard), findsOneWidget);
+      expect(find.text(AppStrings.copyZikrText), findsOneWidget);
+      expect(find.text(AppStrings.editTasbeeh), findsNothing);
+      expect(find.text(AppStrings.deleteTasbeeh), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ReadingItemCard),
+          matching: find.byIcon(AppIcons.edit),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ReadingItemCard),
+          matching: find.byIcon(AppIcons.delete),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('shows the remaining count in the ring', (tester) async {
@@ -36,10 +56,12 @@ void main() {
       expect(find.byKey(const ValueKey('counter_8')), findsOneWidget);
     });
 
-    testWidgets('tapping the card increments its counter', (tester) async {
+    testWidgets('tapping the circular counter increments its value', (
+      tester,
+    ) async {
       final cubit = await _pump(tester, _item(count: 2, target: 10));
 
-      await tester.tap(find.text('سبحان الله'));
+      await tester.tap(find.byType(CounterRing));
       await tester.pumpAndSettle();
 
       expect(_count(cubit), 3);
@@ -52,13 +74,9 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.minus));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('count_decrement_action')));
-      await tester.pumpAndSettle();
       expect(_count(cubit), 2);
 
-      await tester.tap(find.byIcon(AppIcons.minus));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('count_reset_action')));
+      await tester.tap(find.byKey(const ValueKey('count_reset_button')));
       await tester.pumpAndSettle();
       expect(_count(cubit), 0);
     });
@@ -80,18 +98,43 @@ void main() {
         reduceMotion: true,
       );
 
-      await tester.tap(find.text('سبحان الله'));
+      await tester.tap(find.byType(CounterRing));
       await tester.pumpAndSettle();
 
       expect(_count(cubit), 9999);
     });
 
+    testWidgets('copy action copies the tasbeeh text', (tester) async {
+      String? clipboardText;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            final arguments = call.arguments as Map<Object?, Object?>;
+            clipboardText = arguments['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
+      final item = _item();
+      await _pump(tester, item);
+
+      await tester.tap(find.text(AppStrings.copyZikrText));
+      await tester.pumpAndSettle();
+
+      expect(clipboardText, item.text);
+    });
+
     testWidgets('edit action saves the updated text', (tester) async {
       final cubit = await _pump(tester, _item(count: 2, target: 10));
 
-      await tester.tap(find.byIcon(AppIcons.info));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(AppStrings.editTasbeeh));
+      await tester.tap(find.byIcon(AppIcons.edit));
       await tester.pumpAndSettle();
 
       final fields = find.byType(TextField);
@@ -113,9 +156,12 @@ void main() {
     ) async {
       final cubit = await _pump(tester, _item(count: 2, target: 10));
 
-      await tester.tap(find.byIcon(AppIcons.info));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(AppStrings.deleteTasbeeh));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ReadingItemCard),
+          matching: find.byIcon(AppIcons.delete),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text(AppStrings.deleteTasbeehDialogTitle), findsOneWidget);

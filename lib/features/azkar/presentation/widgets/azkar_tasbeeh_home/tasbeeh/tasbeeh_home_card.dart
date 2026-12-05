@@ -41,12 +41,6 @@ class _TasbeehHomeCardBody extends StatefulWidget {
 }
 
 class _TasbeehHomeCardBodyState extends State<_TasbeehHomeCardBody> {
-  static const List<String> _presets = [
-    AppStrings.tasbeehPresetSubhanAllah,
-    AppStrings.tasbeehPresetIstighfar,
-    AppStrings.tasbeehPresetAlhamdulillah,
-  ];
-
   String? _lastZikr;
 
   Future<void> _openAdd(BuildContext context) async {
@@ -109,7 +103,7 @@ class _TasbeehHomeCardBodyState extends State<_TasbeehHomeCardBody> {
         TasbeehLoaded(:final items, :final recentItems) => () {
           final recentItem = items.isNotEmpty ? recentItems.first : null;
           return TasbeehCard(
-            presets: _presets,
+            presets: TasbeehCard.initialPresets,
             selectedZikr: recentItem?.text,
             count: recentItem?.currentCount ?? 0,
             target: recentItem?.targetCount,
@@ -129,7 +123,9 @@ class _TasbeehHomeCardBodyState extends State<_TasbeehHomeCardBody> {
         ),
         TasbeehInitial() || TasbeehLoading() => _lastZikr != null
             ? TasbeehCountingSkeleton(zikr: _lastZikr!)
-            : const TasbeehInitialSkeleton(presets: _presets),
+            : const TasbeehInitialSkeleton(
+                presets: TasbeehCard.initialPresets,
+              ),
       };
     },
   );

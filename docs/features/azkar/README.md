@@ -317,6 +317,13 @@ flowchart LR
 - **Date:** 2026-12-05
 - **Status:** In progress; awaiting unit and widget tests before confirmation.
 
+### D-038: Tasbeeh screen reuses the shared start and reading cards
+- **Decision:** Use the home tasbeeh card unchanged for the tasbeeh screen's empty state, titled "السبحة" with the hint "اختر ذكر", three preset chips, and the create action. In the loaded state, use the same reading-card surface as the azkar reader, with copy, an outlined counter/decrement/reset pill, and icon-only edit/delete actions inside the card. Keep the create and list actions. The tasbeeh item has no virtue field, so no virtue section is shown. The screen does not scroll; long text scrolls inside the card.
+- **Reason:** The developer wants the tasbeeh screen to follow the home start card and azkar reading experience while retaining its current item-management entry points.
+- **Supersedes:** The tasbeeh screen's standalone preset-grid start state and menu-based counter adjustments. D-031's label is shortened from "السبحة المخصصة" to "السبحة".
+- **Date:** 2026-12-06
+- **Status:** In progress; awaiting unit/widget tests and visual verification.
+
 ## Screenshots
 
 Full gallery: [`screenshots/azkar/`](../../../screenshots/azkar/). Each frame is named after the screen/state and suffixed `_light` or `_dark`.

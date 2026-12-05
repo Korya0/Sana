@@ -68,6 +68,7 @@ class AppStrings {
   // Azkar sharing
   static const String copyZikrText = 'نسخ النص';
   static const String zikrCopyError = 'تعذّر نسخ الذكر';
+  static const String tasbeehCopyError = 'تعذّر نسخ السبحة';
   static const String zikrVirtue = 'فضل الذكر';
   static const String zikrVirtueHint = 'اكتب فضل الذكر (اختياري)';
   static const String previousZikr = 'السابق';
@@ -166,7 +167,7 @@ class AppStrings {
 
   // Tasbeeh
   static const String tasbeehTitle = 'السبحة';
-  static const String chooseOrAddCustomTasbeeh = 'السبحة المخصصة';
+  static const String chooseOrAddCustomTasbeeh = 'السبحة';
   static const String tasbeehPresetIstighfar = 'أستغفر الله';
   static const String tasbeehPresetAlhamdulillah = 'الحمد للّه';
   static const String tasbeehPresetSubhanAllah = 'سبحان الله';
@@ -176,7 +177,7 @@ class AppStrings {
   static const String continueCounting = 'متابعة التسبيح';
   static const String addTasbeeh = 'إنشاء سبحة';
   static const String tasbeehChange = 'تغيير';
-  static const String tasbeehHint = 'اختر ذكرًا وابدأ العدّ';
+  static const String tasbeehHint = 'اختر ذكر';
   static const String editTasbeeh = 'تعديل السبحة';
   static const String deleteTasbeeh = 'حذف السبحة';
   static const String deleteTasbeehDialogTitle = 'حذف السبحة';

@@ -54,12 +54,22 @@ class ZikrActionChip extends StatelessWidget {
                   color: context.color.iconNeutral,
                 ),
                 AppGap.w(AppSize.p8),
-                Text(
-                  label,
-                  maxLines: AppConstants.maxOneLine,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.font12W700Primary(context),
-                ),
+                if (expand)
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: AppConstants.maxOneLine,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.font12W700Primary(context),
+                    ),
+                  )
+                else
+                  Text(
+                    label,
+                    maxLines: AppConstants.maxOneLine,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.font12W700Primary(context),
+                  ),
               ],
             ),
           ),

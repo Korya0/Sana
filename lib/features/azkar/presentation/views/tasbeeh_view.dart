@@ -6,7 +6,6 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
@@ -16,11 +15,11 @@ import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.da
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/azkar/presentation/utils/haptic_feedback.dart';
 import 'package:sana/features/azkar/presentation/utils/tasbeeh_actions_flow.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/tasbeeh_preset_grid.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/reading_settings_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/volume_counter_binding.dart';
 import 'package:sana/features/azkar/presentation/widgets/tasbeeh/tasbeeh_loaded_body.dart';
-import 'package:sana/features/azkar/presentation/widgets/tasbeeh/tasbeeh_preset_grid_skeleton.dart';
+import 'package:sana/features/azkar/presentation/widgets/tasbeeh/tasbeeh_reader_skeleton.dart';
 
 class TasbeehView extends StatelessWidget {
   const TasbeehView({super.key, this.initialSelectedItemId});
@@ -113,6 +112,7 @@ class TasbeehView extends StatelessWidget {
           onDown: () => unawaited(_handleVolumeDown(context)),
           child: Scaffold(
             body: CustomScrollView(
+              physics: const NeverScrollableScrollPhysics(),
               slivers: [
                 CommonSliverAppBar(
                   title: AppStrings.tasbeehTitle,
@@ -135,38 +135,43 @@ class TasbeehView extends StatelessWidget {
                       builder: (context, state) => switch (state) {
                         TasbeehLoaded(:final items, :final selectedItem)
                             when items.isNotEmpty && selectedItem != null =>
-                          SliverMainAxisGroup(
-                            slivers: [
-                              TasbeehLoadedBody(
-                                selectedItem: selectedItem,
-                                onAdd: () => unawaited(_openAdd(context)),
-                                onOpenList: () => unawaited(
-                                  _openOptions(
-                                    context,
-                                    showReadingSettings: false,
+                          TasbeehLoadedBody(
+                            selectedItem: selectedItem,
+                            fillHeight: fillHeight,
+                            onAdd: () => unawaited(_openAdd(context)),
+                            onOpenList: () => unawaited(
+                              _openOptions(
+                                context,
+                                showReadingSettings: false,
+                              ),
+                            ),
+                          ),
+                        TasbeehLoaded() => SliverToBoxAdapter(
+                          child: SizedBox(
+                            height: fillHeight,
+                            child: Padding(
+                              padding: AppSize.shp.copyWith(
+                                top: AppSize.p8,
+                                bottom: AppSize.sbp,
+                              ),
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: AppSize.contentMaxWidth,
+                                  ),
+                                  child: TasbeehCard(
+                                    presets: TasbeehCard.initialPresets,
+                                    onCreateTasbeeh: () =>
+                                        unawaited(_openAdd(context)),
+                                    onChangeTasbeeh: _noop,
+                                    onPresetSelected: (text) =>
+                                        unawaited(_addPreset(context, text)),
+                                    onCount: _noop,
                                   ),
                                 ),
                               ),
-                              // Bottom gap shared with the empty branch
-                              SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),
-                            ],
-                          ),
-                        TasbeehLoaded() => SliverMainAxisGroup(
-                          slivers: [
-                            SliverPadding(
-                              padding: AppSize.shp,
-                              sliver: SliverToBoxAdapter(
-                                child: TasbeehPresetGrid(
-                                  onSelect: (text) =>
-                                      unawaited(_addPreset(context, text)),
-                                  onCustomTap: () =>
-                                      unawaited(_openAdd(context)),
-                                ),
-                              ),
                             ),
-                            // Bottom gap
-                            SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),
-                          ],
+                          ),
                         ),
                         TasbeehError(:final message) => SliverFillRemaining(
                           hasScrollBody: false,
@@ -180,16 +185,8 @@ class TasbeehView extends StatelessWidget {
                         ),
                         // Loading
                         TasbeehInitial() ||
-                        TasbeehLoading() => SliverMainAxisGroup(
-                          slivers: [
-                            SliverPadding(
-                              padding: AppSize.shp,
-                              sliver: const SliverToBoxAdapter(
-                                child: TasbeehPresetGridSkeleton(),
-                              ),
-                            ),
-                            SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),
-                          ],
+                        TasbeehLoading() => SliverToBoxAdapter(
+                          child: TasbeehReaderSkeleton(fillHeight: fillHeight),
                         ),
                       },
                     );
@@ -203,3 +200,5 @@ class TasbeehView extends StatelessWidget {
     ),
   );
 }
+
+void _noop() {}

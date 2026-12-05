@@ -69,12 +69,13 @@ void main() {
     expect(find.text(AppStrings.manageCustomAzkar), findsOneWidget);
   });
 
-  testWidgets('renders the tasbeeh content without title', (tester) async {
+  testWidgets('renders the tasbeeh title and initial content', (tester) async {
     await _pump(tester);
 
     expect(find.byType(TasbeehHomeCard), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehTitle), findsNothing);
+    expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
     expect(find.text(AppStrings.chooseOrAddCustomTasbeeh), findsOneWidget);
+    expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
   });
 
   testWidgets('places the tasbeeh section above the azkar categories', (

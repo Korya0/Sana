@@ -22,8 +22,9 @@ import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settin
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/azkar/presentation/views/tasbeeh_view.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_card.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/counter_ring.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/tasbeeh_options_bottom_sheet.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/tasbeeh_preset_grid.dart';
 import 'package:sana/features/azkar/presentation/widgets/tasbeeh/tasbeeh_item_card.dart';
 
 import '../../../../helpers/fake_volume_buttons_service.dart';
@@ -51,6 +52,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
     expect(find.text(AppStrings.tasbeehListTitle), findsOneWidget);
+    expectNoExtraScroll(tester, reason: 'tasbeeh reader state must not scroll');
 
     // Open the list and choose a different tasbeeh.
     await tester.tap(find.text(AppStrings.tasbeehListTitle));
@@ -79,15 +81,13 @@ void main() {
     expect(_selectedItem(tester).currentCount, 0);
     expect(find.byKey(const ValueKey('counter_33')), findsOneWidget);
 
-    // Counter adjustments now live behind the minus icon of the card menu.
-    final minus = find.descendant(
-      of: find.byType(TasbeehItemCard),
-      matching: find.byIcon(AppIcons.minus),
-    );
-    expect(minus, findsOneWidget);
+    final counter = find.byType(CounterRing);
+    expect(counter, findsOneWidget);
+    expect(find.byIcon(AppIcons.minus), findsOneWidget);
+    expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
 
-    // Tapping the card counts one repetition.
-    await tester.tap(find.text('الحمد لله'));
+    // Tapping the circular counter counts one repetition.
+    await tester.tap(counter);
     await tester.pumpAndSettle();
     expect(_selectedCount(tester), 1);
     expect(find.byKey(const ValueKey('counter_32')), findsOneWidget);
@@ -101,33 +101,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(_selectedCount(tester), 1);
 
-    // Decrement through the menu.
-    await tester.tap(minus);
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey('count_decrement_action')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('count_reset_action')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('count_decrement_action')));
+    // Decrement directly from the counter controls.
+    await tester.tap(find.byIcon(AppIcons.minus));
     await tester.pumpAndSettle();
     expect(_selectedCount(tester), 0);
 
-    // Count up again and reset fully through the menu.
+    // Count up again and reset fully from the counter controls.
     for (var index = 0; index < 3; index++) {
-      await tester.tap(find.text('الحمد لله'));
+      await tester.tap(counter);
       await tester.pumpAndSettle();
     }
     expect(_selectedCount(tester), 3);
 
-    await tester.tap(minus);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('count_reset_action')));
+    await tester.tap(find.byKey(const ValueKey('count_reset_button')));
     await tester.pumpAndSettle();
     expect(_selectedCount(tester), 0);
 
     for (var index = 0; index < 33; index++) {
-      await tester.tap(find.text('الحمد لله'));
+      await tester.tap(counter);
       await tester.pumpAndSettle();
     }
 
@@ -135,7 +126,7 @@ void main() {
     expect(find.byKey(const ValueKey('counter_done')), findsOneWidget);
 
     // A tap after completion starts a fresh target cycle.
-    await tester.tap(find.text('الحمد لله'));
+    await tester.tap(counter);
     await tester.pumpAndSettle();
     expect(_selectedCount(tester), 1);
     expect(find.byKey(const ValueKey('counter_32')), findsOneWidget);
@@ -148,19 +139,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('an empty list shows the preset grid and adds a preset', (
+  testWidgets('an empty list shows the home tasbeeh card and adds a preset', (
     tester,
   ) async {
     repository.items = [];
     await _pumpView(tester);
 
-    expect(find.byType(TasbeehPresetGrid), findsOneWidget);
-    expect(find.text(AppStrings.chooseOrAddCustomTasbeeh), findsOneWidget);
+    expect(find.byType(TasbeehCard), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TasbeehCard),
+        matching: find.text(AppStrings.chooseOrAddCustomTasbeeh),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
+    expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
+    expectNoExtraScroll(
+      tester,
+      reason: 'tasbeeh initial state must not scroll',
+    );
 
     await tester.tap(find.text(AppStrings.tasbeehPresetSubhanAllah));
     await tester.pumpAndSettle();
 
-    expect(find.byType(TasbeehPresetGrid), findsNothing);
+    expect(find.byType(TasbeehCard), findsNothing);
     expect(find.byType(TasbeehItemCard), findsOneWidget);
     expect(_selectedItem(tester).text, AppStrings.tasbeehPresetSubhanAllah);
   });
@@ -171,10 +174,15 @@ void main() {
     repository.items = [];
     await _pumpView(tester);
 
-    await tester.tap(find.text(AppStrings.chooseOrAddCustomTasbeeh));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TasbeehCard),
+        matching: find.text(AppStrings.addTasbeeh),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
+    expect(find.text(AppStrings.addTasbeeh), findsNWidgets(2));
     expect(find.text(AppStrings.tasbeehName), findsOneWidget);
 
     await tester.enterText(
@@ -228,10 +236,26 @@ void main() {
 
     expect(find.byType(TasbeehItemCard), findsOneWidget);
   });
+
+  testWidgets('the loaded screen fits a narrow viewport without scrolling', (
+    tester,
+  ) async {
+    await _pumpView(tester, size: const Size(320, 640));
+
+    expect(find.byType(TasbeehItemCard), findsOneWidget);
+    expectNoExtraScroll(
+      tester,
+      reason: 'narrow tasbeeh screen must not scroll',
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
 
-Future<void> _pumpView(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(800, 1200);
+Future<void> _pumpView(
+  WidgetTester tester, {
+  Size size = const Size(800, 1200),
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);

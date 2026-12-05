@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/buttons/app_icon_button.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/counter_ring.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
 import 'package:sana/features/azkar/domain/extensions/tasbeeh_item_list_extensions.dart';
 import 'package:sana/features/azkar/domain/repositories/tasbeeh_repository.dart';
@@ -41,6 +42,7 @@ void main() {
         ],
         child: TasbeehLoadedBody(
           selectedItem: item,
+          fillHeight: 1200,
           onAdd: () {},
           onOpenList: () {},
         ),
@@ -49,21 +51,16 @@ void main() {
     );
 
     expect(find.text('سبحان الله'), findsOneWidget);
-    final menu = find.byIcon(AppIcons.minus);
-    expect(menu, findsOneWidget);
+    expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
+    expect(find.text(AppStrings.tasbeehListTitle), findsOneWidget);
+    expect(find.byIcon(AppIcons.minus), findsOneWidget);
+    expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
 
-    await tester.tap(menu);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('count_decrement_action')), findsOneWidget);
-    expect(find.byKey(const ValueKey('count_reset_action')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('count_decrement_action')));
+    await tester.tap(find.byIcon(AppIcons.minus));
     await tester.pumpAndSettle();
     expect(_count(cubit), 1);
 
-    await tester.tap(menu);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('count_reset_action')));
+    await tester.tap(find.byKey(const ValueKey('count_reset_button')));
     await tester.pumpAndSettle();
     expect(_count(cubit), 0);
   });
@@ -93,6 +90,7 @@ void main() {
         ],
         child: TasbeehLoadedBody(
           selectedItem: item,
+          fillHeight: 1200,
           onAdd: () {},
           onOpenList: () {},
         ),
@@ -100,16 +98,11 @@ void main() {
       size: const Size(800, 1200),
     );
 
-    // At zero the count menu cannot be opened: its minus trigger is disabled.
-    final menuTrigger = find.byWidgetPredicate(
-      (widget) => widget is AppIconButton && widget.icon == AppIcons.minus,
-    );
-    expect(menuTrigger, findsOneWidget);
-    expect(tester.widget<AppIconButton>(menuTrigger).onPressed, isNull);
-    expect(find.byKey(const ValueKey('count_reset_action')), findsNothing);
+    expect(find.byIcon(AppIcons.minus), findsOneWidget);
+    expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
     expect(_count(cubit), 0);
 
-    await tester.tap(find.text('سبحان الله'));
+    await tester.tap(find.byType(CounterRing));
     await tester.pumpAndSettle();
     expect(_count(cubit), 1);
   });

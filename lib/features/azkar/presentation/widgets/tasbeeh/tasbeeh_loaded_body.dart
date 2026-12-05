@@ -13,49 +13,52 @@ class TasbeehLoadedBody extends StatelessWidget {
     required this.selectedItem,
     required this.onAdd,
     required this.onOpenList,
+    required this.fillHeight,
     super.key,
   });
 
   final TasbeehItemEntity selectedItem;
   final VoidCallback onAdd;
   final VoidCallback onOpenList;
+  final double fillHeight;
 
   @override
   Widget build(BuildContext context) => SliverToBoxAdapter(
-    child: Align(
-      alignment: AlignmentDirectional.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
-        child: Padding(
-          padding: AppSize.shp.copyWith(top: AppSize.p8, bottom: AppSize.p16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Flexible(
-                    child: AppTextButton(
-                      icon: AppIcons.add,
-                      label: AppStrings.addTasbeeh,
-                      onPressed: onAdd,
+    child: SizedBox(
+      height: fillHeight,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+          child: Padding(
+            padding: AppSize.shp.copyWith(top: AppSize.p8, bottom: AppSize.sbp),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: AppTextButton(
+                        icon: AppIcons.add,
+                        label: AppStrings.addTasbeeh,
+                        onPressed: onAdd,
+                      ),
                     ),
-                  ),
-                  Flexible(
-                    child: AppTextButton(
-                      icon: AppIcons.list,
-                      label: AppStrings.tasbeehListTitle,
-                      onPressed: onOpenList,
+                    Flexible(
+                      child: AppTextButton(
+                        icon: AppIcons.list,
+                        label: AppStrings.tasbeehListTitle,
+                        onPressed: onOpenList,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              AppGap.h(AppSize.p8),
-              const AppDivider(),
-              AppGap.h(AppSize.p16),
-              TasbeehItemCard(item: selectedItem),
-            ],
+                  ],
+                ),
+                AppGap.h(AppSize.p8),
+                const AppDivider(),
+                AppGap.h(AppSize.p8),
+                Expanded(child: TasbeehItemCard(item: selectedItem)),
+              ],
+            ),
           ),
         ),
       ),

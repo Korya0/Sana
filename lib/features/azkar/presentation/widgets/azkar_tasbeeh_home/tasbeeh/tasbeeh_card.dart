@@ -19,6 +19,12 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 /// Home tasbeeh card supporting initial preset chips and active counting state.
 class TasbeehCard extends StatefulWidget {
+  static const List<String> initialPresets = [
+    AppStrings.tasbeehPresetSubhanAllah,
+    AppStrings.tasbeehPresetIstighfar,
+    AppStrings.tasbeehPresetAlhamdulillah,
+  ];
+
   const TasbeehCard({
     required this.presets,
     required this.onCreateTasbeeh,

@@ -2,7 +2,7 @@
 
 > **Status:** In progress
 > **Created:** 2026-11-15
-> **Revised:** 2026-12-05 — reminder requirements were added on 2026-11-28, and the reading screen was redesigned as a focused card flow.
+> **Revised:** 2026-12-06 — reminder requirements were added on 2026-11-28; the azkar reader and tasbeeh screen now share focused reading-card patterns.
 > **Note:** Per project rules, `[x]` means implemented and verified in the running app by the developer. The reminder and shared-settings requirements remain unverified.
 
 ## Goal
@@ -60,7 +60,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 ### Tasbeeh card on the home screen
 - [x] A full-width tasbeeh card appears above the azkar categories.
 - [x] The saved tasbeeh card shows a bead-arc gauge with its count and one centered text action.
-- [x] When I have no saved tasbeeh items, the card shows a bead-arc gauge with no reserved space for a hidden count and no "Continue"/"All" buttons. The gauge itself is not tappable; its prompt is a text button "السبحة المخصصة" with an add icon that opens the custom-tasbeeh sheet, followed by three compact light-bordered preset chips centered: الحمد لله، أستغفر الله، سبحان الله. *(Change 2026-11-19: replaced the old prompt plus two-button row.)*
+- [ ] When I have no saved tasbeeh items, the home card and tasbeeh screen share the same initial card: the title is "السبحة", the hint is "اختر ذكر", the three preset chips are shown, and "إنشاء سبحة" opens the custom-tasbeeh form.
 - [x] When I have saved tasbeeh items, the card shows the most recently used item's text on up to two lines, its count inside the bead-arc gauge, and no remaining-count line.
 - [x] On first appearance, the saved-tasbeeh count counts up from zero to the saved value, and the bead gauge fills bead by bead; both are skipped when motion is reduced.
 - [x] A saved free tasbeeh with a zero count shows an inactive (empty) bead gauge; after the first count the arc is full.
@@ -71,8 +71,11 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 ### Tasbeeh screen
 - [x] The tasbeeh has its own screen.
-- [x] When I have no saved tasbeeh items, the screen offers three preset chips (الحمد لله، أستغفر الله، سبحان الله) and the "السبحة المخصصة" prompt (see D-021).
+- [ ] When I have no saved tasbeeh items, the screen reuses the initial home tasbeeh card with the same title, hint, preset chips, and create action.
 - [x] Below the app bar, the "قائمة السبح" action opens a sheet listing saved tasbeeh items; "إنشاء سبحة" opens the create form.
+- [ ] The loaded screen itself does not scroll; long tasbeeh text scrolls only inside the reading card.
+- [ ] The loaded screen reuses the reading card layout, with a copy chip, a centered text area, and the counter controls below; the tasbeeh entity has no virtue field, so it shows no virtue section.
+- [ ] Edit and delete appear as icon-only actions inside the reading card.
 - [ ] The app bar 3-dot icon opens the shared inline settings section (font size, haptics, volume-button counting).
 
 ### Counter
@@ -83,7 +86,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] After reaching a target, the next tap starts a new counting cycle at one.
 - [x] I can count freely without a target.
 - [x] A target count accepts at most four digits, and free counting stops at 9999.
-- [x] A two-part menu in the card shows minus = decrement one and a refresh icon with `0` = full reset; each action is visible with its own label.
+- [ ] The circular counter, decrement control, and full-reset control appear together in an outlined pill beside the counting hint.
 
 ### Managing tasbeeh items
 - [x] Each tasbeeh item keeps its own independent counter.
@@ -92,7 +95,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] Counts and targets are still there after closing and reopening the app.
 - [x] The bottom sheet provides item actions to edit or delete a saved tasbeeh.
 - [x] I can edit the target of a tasbeeh item.
-- [x] I can decrement or fully reset the counter from the tasbeeh card's two-part menu. No dialog is shown. *(Confirmed personally by the developer.)*
+- [ ] I can decrement or fully reset the counter directly from the counter pill; neither action opens a menu or dialog.
 
 > **Change (2026-11-20):** reset controls in both cards use two visible actions (minus = decrement one, refresh with `0` = full reset). The old tap/long-press difference, a tasbeeh confirmation dialog and an extra app-bar reset icon were rejected.
 - [x] I can edit my custom tasbeeh items.
