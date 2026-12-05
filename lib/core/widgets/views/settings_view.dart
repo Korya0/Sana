@@ -12,6 +12,7 @@ import 'package:sana/core/widgets/cards/app_section_card.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_dropdown_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
+import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
@@ -85,6 +86,7 @@ class SettingsView extends StatelessWidget {
             ),
           ],
         ),
+        bottomNavigationBar: const AppScreenBottomInset(),
       );
     },
   );

@@ -137,10 +137,7 @@ class _ZikrListContentState extends State<ZikrListContent> {
       child: SizedBox(
         height: fillHeight,
         child: Padding(
-          padding: AppSize.shp.copyWith(
-            top: AppSize.p8,
-            bottom: AppSize.sbp,
-          ),
+          padding: AppSize.shp.copyWith(top: AppSize.p8),
           child: Column(
             children: [
               _ZikrProgressHeader(

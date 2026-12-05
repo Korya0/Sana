@@ -74,7 +74,6 @@ class _QiblaLoadingSkeletonState extends State<QiblaLoadingSkeleton>
 
           // Compass
           const Expanded(child: Center(child: _CompassSkeleton())),
-          AppGap.h(AppSize.sbp),
         ],
       ),
     );

@@ -11,7 +11,8 @@ Strings and wording are in [`03_text.md`](03_text.md).
 
 ## 1. Screen shell
 
-**Every route-level screen uses `CustomScrollView`.** There is one template:
+**Every app-owned route-level screen uses `CustomScrollView`.** There is one
+template:
 
 ```dart
 Scaffold(
@@ -23,9 +24,9 @@ Scaffold(
         itemCount: items.length,
         itemBuilder: (context, index) => ItemCard(item: items[index]),
       ),
-      SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),
     ],
   ),
+  bottomNavigationBar: const AppScreenBottomInset(),
 )
 ```
 
@@ -37,7 +38,7 @@ Scaffold(
   body: CustomScrollView(
     slivers: [
       SliverSafeArea(
-        bottom: false, // the bottom gap comes from the last sliver
+        bottom: false, // the fixed bottom inset handles the screen edge
         sliver: AppSliverGrid.extent(
           padding: AppSize.shp.copyWith(top: AppSize.stp),
           maxCrossAxisExtent: AppSize.categoryTileMaxExtent,
@@ -45,9 +46,9 @@ Scaffold(
           itemBuilder: (context, index) => ItemCard(item: items[index]),
         ),
       ),
-      SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),
     ],
   ),
+  bottomNavigationBar: const AppScreenBottomInset(),
 )
 ```
 
@@ -74,6 +75,7 @@ collapse/floating behaviour.
 | Screen with app bar | `CommonSliverAppBar` (automatic) |
 | Screen without app bar | `SliverSafeArea` — first sliver |
 | Dialog / bottom sheet | `SafeArea` **outside** is fine — there is no screen viewport to protect |
+| Quran reader | `QuranLibraryScreen` owns its full-screen layout and safe area |
 
 ### The only scroll decision: section contract
 
@@ -127,12 +129,17 @@ screen; see **Exceptions** below.
 - Never set a background color on `Scaffold` or on a root container — the theme
   owns it.
 - **Root Column → `.stretch`. Inner Columns → `.start` only.**
-- Screen-edge gutters use `AppSize.shp` / `AppSize.stp` / `AppSize.sbp`; padding
-  inside a card, sheet or tile uses a plain `p*` token (see
+- Horizontal/top screen gutters use `AppSize.shp` / `AppSize.stp`; screen-bottom
+  spacing uses `AppScreenBottomInset` (`AppSize.sbp`). Azkar/tasbeeh counter
+  readers use `AppSize.p32` in that inset. The Quran reader is library-managed
+  and keeps its own full-screen layout.
+  Padding inside a card, sheet or tile uses a plain `p*` token (see
   [`../design_system/02_tokens.md`](../design_system/02_tokens.md) §2).
-- Every scrolling sliver list ends with its own bottom gap, so the last item
-  clears the screen edge - `AppGap.h(AppSize.sbp)`. It is the **only** bottom
-  gap: never add a second gap or a larger token to clear a FAB or anything else.
+- Every app-owned route-level screen except the Quran reader reserves its
+  bottom clearance in `Scaffold.bottomNavigationBar` with
+  `AppScreenBottomInset`. This keeps the gap fixed at the screen edge across
+  loaded, loading and error states; never append a bottom gap after the last
+  sliver item.
 - Overscroll is off app-wide: `AppScrollBehavior` (set on `MaterialApp` in
   `SanaApp`) clamps the physics and drops the glow / stretch indicator. Never
   re-enable it locally.
@@ -286,10 +293,12 @@ flutter analyze   # must print: No issues found!
 ### Pre-submit checklist
 
 - [ ] No background color on `Scaffold` or a root container
-- [ ] **Every route screen is `Scaffold → CustomScrollView`** (only dialogs may scroll differently)
+- [ ] **Every app-owned route screen except the Quran reader is
+      `Scaffold → CustomScrollView`** (overlays may scroll differently)
 - [ ] **No `ListView` / `GridView` anywhere** — dynamic lists use `AppSliverList`, grids use `AppSliverGrid`
 - [ ] **No `SafeArea` / `Padding` / `Container` wrapping `CustomScrollView`** — use `SliverSafeArea` and `padding:` on the sliver
-- [ ] **Screen-edge padding is `shp` / `stp` / `sbp`, never a raw `p*`**
+- [ ] **Screen-edge padding is `shp` / `stp`; the fixed bottom inset is
+      `AppScreenBottomInset` (`sbp`), or `p32` for azkar/tasbeeh readers**
 - [ ] Top spacing is a `SliverPadding` inside `slivers`, not a wrapper outside the scroll view
 - [ ] Root Column is `.stretch`; inner Columns `.start` or `.center`
 - [ ] **`CrossAxisAlignment.end` used nowhere**
@@ -298,6 +307,7 @@ flutter analyze   # must print: No issues found!
 - [ ] No physical `left`/`right`; no `Alignment.centerRight`
 - [ ] No `TextAlign.right` / `TextAlign.left`
 - [ ] Tap surfaces follow [`04_tap.md`](04_tap.md) — fade only (cards: content; buttons: whole), 48×48 floor, one semantic node
-- [ ] The scrolling list ends with its own bottom gap
+- [ ] The screen-bottom inset is fixed in `Scaffold.bottomNavigationBar`, not
+      appended after the last item
 - [ ] No hardcoded Arabic text
 - [ ] Dynamic `Text` has `maxLines` + `overflow` (see [`02_widgets.md`](02_widgets.md) §5)

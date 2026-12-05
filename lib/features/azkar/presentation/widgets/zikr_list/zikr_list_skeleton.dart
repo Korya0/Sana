@@ -36,10 +36,7 @@ class ZikrListSkeleton extends StatelessWidget {
       hasScrollBody: false,
       child: IgnorePointer(
         child: Padding(
-          padding: AppSize.shp.copyWith(
-            top: AppSize.p8,
-            bottom: AppSize.sbp,
-          ),
+          padding: AppSize.shp.copyWith(top: AppSize.p8),
           child: Column(
             children: [
               Row(

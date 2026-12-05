@@ -23,7 +23,7 @@ class TasbeehReaderSkeleton extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     height: fillHeight,
     child: Padding(
-      padding: AppSize.shp.copyWith(top: AppSize.p8, bottom: AppSize.sbp),
+      padding: AppSize.shp.copyWith(top: AppSize.p8),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),

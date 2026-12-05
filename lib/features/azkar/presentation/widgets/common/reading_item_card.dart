@@ -60,9 +60,9 @@ class ReadingItemCard extends StatelessWidget {
                 child: leadingActions!,
               )
             else if (showBadge)
-              PositionedDirectional(
+              Positioned(
                 top: AppSize.p8,
-                start: AppSize.p8,
+                left: AppSize.p8,
                 child: const ZikrBadge(),
               ),
             Positioned.fill(

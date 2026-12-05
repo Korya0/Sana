@@ -5,6 +5,7 @@ import 'package:sana/core/router/app_route_observer.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/router/features/azkar_tasbeeh_router.dart';
 import 'package:sana/core/router/features/quran_router.dart';
+import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
 import 'package:sana/core/widgets/navigation/main_view.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/core/widgets/views/home_view.dart';
@@ -21,6 +22,7 @@ abstract final class AppRouter {
       body: CustomScrollView(
         slivers: [
           SliverSafeArea(
+            bottom: false,
             sliver: SliverFillRemaining(
               hasScrollBody: false,
               child: AppStateView.error(
@@ -31,6 +33,7 @@ abstract final class AppRouter {
           ),
         ],
       ),
+      bottomNavigationBar: const AppScreenBottomInset(),
     ),
     routes: [
       // Azkar tasbeeh feature

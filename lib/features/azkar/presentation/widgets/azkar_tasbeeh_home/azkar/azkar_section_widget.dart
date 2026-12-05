@@ -136,10 +136,7 @@ class AzkarSectionWidget extends StatelessWidget {
             },
           );
 
-          final paddedContent = Padding(
-            padding: AppSize.shp.copyWith(bottom: AppSize.p4),
-            child: content,
-          );
+          final paddedContent = Padding(padding: AppSize.shp, child: content);
 
           return fillsViewport
               ? SliverFillRemaining(

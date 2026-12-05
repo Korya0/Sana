@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,6 +21,7 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/overlays/custom_confirmation_dialog.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
+import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
 import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
 import 'package:sana/features/azkar/domain/extensions/custom_category_id_extension.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
@@ -275,6 +275,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
               unawaited(closeWithGuard());
             },
             child: Scaffold(
+              bottomNavigationBar: const AppScreenBottomInset(),
               body: Form(
                 key: _formKey,
                 child: CustomScrollView(
@@ -363,10 +364,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                     // Bottom gap that also clears the keyboard inset.
                     SliverPadding(
                       padding: EdgeInsetsDirectional.only(
-                        bottom: max(
-                          AppSize.sbp,
-                          AppSize.keyboardHeight(context),
-                        ),
+                        bottom: AppSize.keyboardHeight(context),
                       ),
                     ),
                   ],

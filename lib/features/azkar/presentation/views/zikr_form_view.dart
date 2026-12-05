@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
@@ -12,6 +11,7 @@ import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/inputs/app_text_area_field.dart';
 import 'package:sana/core/widgets/inputs/app_text_field.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
+import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/presentation/utils/unsaved_changes_guard.dart';
 
@@ -150,6 +150,7 @@ class _ZikrFormViewState extends State<ZikrFormView>
       unawaited(closeWithGuard());
     },
     child: Scaffold(
+      bottomNavigationBar: const AppScreenBottomInset(),
       body: Form(
         key: _formKey,
         child: CustomScrollView(
@@ -238,10 +239,7 @@ class _ZikrFormViewState extends State<ZikrFormView>
             ),
             SliverPadding(
               padding: EdgeInsetsDirectional.only(
-                bottom: max(
-                  AppSize.sbp,
-                  AppSize.keyboardHeight(context),
-                ),
+                bottom: AppSize.keyboardHeight(context),
               ),
             ),
           ],

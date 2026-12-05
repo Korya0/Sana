@@ -10,6 +10,7 @@ import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
+import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
@@ -116,8 +117,9 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
                             AppStrings.qiblaPermissionStep2,
                           ],
                           buttonLabel: AppStrings.qiblaAllow,
-                          onPressed:
-                              context.read<QiblaCubit>().requestPermission,
+                          onPressed: context
+                              .read<QiblaCubit>()
+                              .requestPermission,
                           fillHeight: fillHeight,
                         ),
                         QiblaCompass() => QiblaCompassContent(state: state),
@@ -142,8 +144,9 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
                             AppStrings.qiblaFailedStep2,
                           ],
                           buttonLabel: AppStrings.qiblaOpenLocationSettings,
-                          onPressed:
-                              context.read<QiblaCubit>().openLocationSettings,
+                          onPressed: context
+                              .read<QiblaCubit>()
+                              .openLocationSettings,
                           fillHeight: fillHeight,
                         ),
                         QiblaUnsupported() => AppStateView(
@@ -163,6 +166,7 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
           ),
         ],
       ),
+      bottomNavigationBar: const AppScreenBottomInset(),
     ),
   );
 }

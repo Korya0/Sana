@@ -9,6 +9,7 @@ import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/zikr_progress.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/zikr_badge.dart';
+import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_action_chip.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_item_card.dart';
 
 void main() {
@@ -106,6 +107,26 @@ void main() {
       );
 
       expect(find.byType(ZikrBadge), findsOneWidget);
+    });
+
+    testWidgets('custom zikr badge is opposite the copy action', (
+      tester,
+    ) async {
+      await _pumpCard(
+        tester,
+        zikr: const ZikrEntity(
+          id: 2,
+          text: 'ذكر مخصص',
+          count: 3,
+          isUserAdded: true,
+        ),
+        completedCount: 0,
+      );
+
+      final badge = tester.getRect(find.byType(ZikrBadge));
+      final copyAction = tester.getRect(find.byType(ZikrActionChip));
+
+      expect(badge.right, lessThan(copyAction.left));
     });
 
     testWidgets('built-in zikr does not show the badge', (tester) async {

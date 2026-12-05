@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
-import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/slivers/app_sliver_list.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 import 'package:sana/features/azkar/domain/extensions/custom_category_id_extension.dart';
@@ -78,9 +77,6 @@ class CustomAzkarListSection extends StatelessWidget {
             );
           },
         ),
-        // Bottom breathing room; the app bar owns the create action when
-        // the list is not empty.
-        SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),
       ],
     ),
   );

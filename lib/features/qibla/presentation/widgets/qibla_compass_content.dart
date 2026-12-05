@@ -41,8 +41,6 @@ class QiblaCompassContent extends StatelessWidget {
             isFacing: qibla.isFacing,
           ),
         ),
-
-        AppGap.h(AppSize.sbp),
       ],
     );
   }

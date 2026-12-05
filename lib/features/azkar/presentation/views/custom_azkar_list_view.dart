@@ -9,6 +9,7 @@ import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
+import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_state.dart';
@@ -63,8 +64,8 @@ class CustomAzkarListView extends StatelessWidget {
               final fillHeight = sliverConstraints.remainingPaintExtent;
               return BlocBuilder<CustomAzkarCubit, CustomAzkarState>(
                 builder: (context, state) => switch (state) {
-                  CustomAzkarLoading() ||
-                  CustomAzkarInitial() => const _DelayedCustomAzkarListSkeleton(),
+                  CustomAzkarLoading() || CustomAzkarInitial() =>
+                    const _DelayedCustomAzkarListSkeleton(),
                   CustomAzkarError(:final message) => SliverFillRemaining(
                     hasScrollBody: false,
                     child: AppStateView.error(
@@ -91,7 +92,7 @@ class CustomAzkarListView extends StatelessWidget {
                       // keeping the sliver structure intact.
                       final extra =
                           (constraints.crossAxisExtent -
-                                  AppSize.contentMaxWidth) /
+                              AppSize.contentMaxWidth) /
                           2;
                       final horizontal = extra > 0 ? extra : 0.0;
                       return SliverPadding(
@@ -106,6 +107,7 @@ class CustomAzkarListView extends StatelessWidget {
           ),
         ],
       ),
+      bottomNavigationBar: const AppScreenBottomInset(),
     ),
   );
 }

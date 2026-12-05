@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_reading_section.dart';
 
 class HomeView extends StatelessWidget {
@@ -25,8 +25,8 @@ class HomeView extends StatelessWidget {
             ),
           ),
         ),
-        SliverToBoxAdapter(child: AppGap.h(AppSize.sbp)),
       ],
     ),
+    bottomNavigationBar: const AppScreenBottomInset(),
   );
 }

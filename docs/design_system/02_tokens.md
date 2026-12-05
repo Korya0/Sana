@@ -85,7 +85,7 @@ Radius    r4  r8  r12  r16  r18  r24  r26   + circularRadius (= 99, fully rounds
 | Family | Prefix | Feeds |
 |---|---|---|
 | Icon / element sizes | `icon16`…`icon48` | icon and element dimensions |
-| Padding | `p4`…`p48` | the most-used family — **`AppGap` and every `EdgeInsets`** |
+| Padding | `p2`…`p48` | the most-used family — **`AppGap` and every `EdgeInsets`** |
 | Font sizes | `f11`…`f48` | `AppTextStyles` only — never `TextStyle(fontSize:)` |
 | Heights | `h18`…`h200` | widget dimensions — `height:`, `minHeight:` |
 | Widths | `w4`…`w88` | widget dimensions — `width:`, `minWidth:` |
@@ -97,7 +97,7 @@ Radius    r4  r8  r12  r16  r18  r24  r26   + circularRadius (= 99, fully rounds
 |---|---|---|
 | `AppSize.shp` | `EdgeInsets.symmetric(horizontal: p16)` | the screen's horizontal padding |
 | `AppSize.stp` | `p16` | the top padding above a screen's content |
-| `AppSize.sbp` | `p12` | the bottom inset of a screen or a scrolling list |
+| `AppSize.sbp` | `p12` | the fixed bottom inset of a screen |
 
 `AppSize.keyboardHeight(context)` reads the keyboard inset — use it instead of
 `MediaQuery.viewInsetsOf` in a widget. `AppSize.appBarInset(context)` returns the
@@ -110,13 +110,14 @@ Padding is classified by **what it touches**, never by its value:
 
 | Padding sits | Token | Example |
 |---|---|---|
-| Between content and the screen edge (the gutter) | `shp` sides · `stp` top · `sbp` bottom | `SliverPadding(padding: AppSize.shp)` · `AppSize.shp.copyWith(top: AppSize.stp)` |
+| Between content and the screen edge (the gutter) | `shp` sides · `stp` top · fixed `sbp` bottom inset; fixed azkar/tasbeeh counter readers use `p32`; Quran reader owns its full-screen layout | `SliverPadding(padding: AppSize.shp)` · `Scaffold(bottomNavigationBar: AppScreenBottomInset())` |
 | Inside a surface — card, sheet, tile, field, dialog | `p*` | `EdgeInsets.all(AppSize.p16)` inside `AppSectionCard` |
 
 - A raw `p16` on the screen edge is a bug even when the value matches today: it
   stops following `shp` the moment the standard gutter changes.
-- `shp` and `stp` go into `padding:`; `sbp` may also be the closing gap of a
-  scrolling list (`AppGap.h(AppSize.sbp)`) — see [`../ui/01_layout.md`](../ui/01_layout.md).
+- `shp` and `stp` go into screen-content `padding:`; `sbp` is reserved for the
+  fixed `Scaffold.bottomNavigationBar` inset, not a trailing list spacer. See
+  [`../ui/01_layout.md`](../ui/01_layout.md).
 - Inside a surface the value is chosen per design and stays a plain `p*`: a card
   is not the screen, so a field's inner padding must never become `shp`.
 
@@ -246,8 +247,8 @@ flutter analyze   # must print: No issues found!
 Pre-submit checklist:
 
 - [ ] No raw number in a widget — `AppSize.*` for pixels, `AppConstants.*` otherwise
-- [ ] Every screen-edge padding uses `shp` / `stp` / `sbp`; only padding inside a
-      surface uses a plain `p*`
+- [ ] Screen-edge padding uses `shp` / `stp`; fixed screen-bottom spacing uses
+      `AppScreenBottomInset` (`sbp`), except azkar/tasbeeh readers (`p32`)
 - [ ] No `const` default or `const` widget uses an `AppSize` token
 - [ ] Every `AppGap.h()` / `AppGap.w()` takes a `p*` token — never `h*`, `w*`, icon or font
 - [ ] Empty spacing is `AppGap`, not `SizedBox`
