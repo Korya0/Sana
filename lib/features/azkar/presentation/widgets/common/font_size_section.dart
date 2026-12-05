@@ -51,98 +51,93 @@ class _FontSizeSectionState extends State<FontSizeSection> {
         const minSize = AzkarTasbeehSettingsEntity.minFontSize;
         const maxSize = AzkarTasbeehSettingsEntity.maxFontSize;
 
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Preview text — grows with the raw font size so the maximum
-            // (32 * lineHeightZikr) can never overflow the card.
-            ConstrainedBox(
-              constraints: BoxConstraints(minHeight: AppSize.h64),
-              child: Container(
-                key: const ValueKey('font-size-preview-card'),
-                width: double.infinity,
-                alignment: Alignment.center,
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSize.p8,
-                  vertical: AppSize.p8,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: context.color.dividerColor,
-                    width: AppSize.borderWidth,
-                  ),
-                  borderRadius: BorderRadius.circular(AppSize.r12),
-                ),
-                child: Text(
-                  AppStrings.tasbeehPresetSubhanAllah,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.fontZW700Primary(
-                    context,
-                    currentSize,
+        return Container(
+          key: const ValueKey('font-size-preview-card'),
+          width: double.infinity,
+          padding: EdgeInsets.all(AppSize.p8),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: context.color.dividerColor,
+              width: AppSize.borderWidth,
+            ),
+            borderRadius: BorderRadius.circular(AppSize.r12),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Preview text — grows with the raw font size so the maximum
+              // (32 * lineHeightZikr) can never overflow the card.
+              ConstrainedBox(
+                constraints: BoxConstraints(minHeight: AppSize.h64),
+                child: Center(
+                  child: Text(
+                    AppStrings.tasbeehPresetSubhanAllah,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.fontZW700Primary(
+                      context,
+                      currentSize,
+                    ),
                   ),
                 ),
               ),
-            ),
-            AppGap.h(AppSize.p16),
-
-            // Slider
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                thumbShape: FontSizeThumbShape(
+              AppGap.h(AppSize.p8),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  thumbShape: FontSizeThumbShape(
+                    min: minSize,
+                    max: maxSize,
+                    radius: AppSize.r18,
+                    backgroundColor: context.color.iconNeutral,
+                    textStyle: AppTextStyles.font14W700OnPrimary(context),
+                  ),
+                  overlayShape: RoundSliderOverlayShape(
+                    overlayRadius: AppSize.r26,
+                  ),
+                ),
+                child: Slider(
+                  value: currentSize.clamp(minSize, maxSize),
                   min: minSize,
                   max: maxSize,
-                  radius: AppSize.r18,
-                  backgroundColor: context.color.iconNeutral,
-                  textStyle: AppTextStyles.font14W700OnPrimary(context),
-                ),
-                overlayShape: RoundSliderOverlayShape(
-                  overlayRadius: AppSize.r26,
+                  divisions: AppConstants.fontSizeSliderDivisions,
+                  activeColor: context.color.iconNeutral,
+                  inactiveColor: context.color.surfaceDisabled,
+                  onChanged: (value) =>
+                      setState(() => _pendingFontSize = value),
+                  onChangeEnd: (value) {
+                    setState(() => _pendingFontSize = null);
+                    cubit.previewFontSize(value);
+                    unawaited(cubit.saveSettings());
+                  },
                 ),
               ),
-              child: Slider(
-                value: currentSize.clamp(minSize, maxSize),
-                min: minSize,
-                max: maxSize,
-                divisions: AppConstants.fontSizeSliderDivisions,
-                activeColor: context.color.iconNeutral,
-                inactiveColor: context.color.surfaceDisabled,
-                onChanged: (value) => setState(() => _pendingFontSize = value),
-                onChangeEnd: (value) {
-                  setState(() => _pendingFontSize = null);
-                  cubit.previewFontSize(value);
-                  unawaited(cubit.saveSettings());
-                },
-              ),
-            ),
-
-            // Range labels
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    AppStrings.fontSmall,
-                    maxLines: AppConstants.maxOneLine,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.start,
-                    style: AppTextStyles.font12W500Secondary(context),
-                  ),
-                ),
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
+              Row(
+                children: [
+                  Expanded(
                     child: Text(
-                      AppStrings.fontLarge,
+                      AppStrings.fontSmall,
                       maxLines: AppConstants.maxOneLine,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.start,
                       style: AppTextStyles.font12W500Secondary(context),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Text(
+                        AppStrings.fontLarge,
+                        maxLines: AppConstants.maxOneLine,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.start,
+                        style: AppTextStyles.font12W500Secondary(context),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         );
       },
     );

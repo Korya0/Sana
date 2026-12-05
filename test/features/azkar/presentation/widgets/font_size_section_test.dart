@@ -23,18 +23,42 @@ void main() {
       expect(find.byType(Slider), findsOneWidget);
     });
 
-    testWidgets('renders the preview in an outlined card without a fill', (
+    testWidgets('groups the preview and size controls in one outlined card', (
       tester,
     ) async {
       await _pump(tester, _FakeRepository());
 
-      final card = tester.widget<Container>(
-        find.byKey(const ValueKey('font-size-preview-card')),
-      );
+      final cardFinder = find.byKey(const ValueKey('font-size-preview-card'));
+      final card = tester.widget<Container>(cardFinder);
       final decoration = card.decoration! as BoxDecoration;
 
       expect(decoration.border, isNotNull);
       expect(decoration.color, isNull);
+      expect(
+        find.descendant(
+          of: cardFinder,
+          matching: find.text(AppStrings.tasbeehPresetSubhanAllah),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: cardFinder, matching: find.byType(Slider)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: cardFinder,
+          matching: find.text(AppStrings.fontSmall),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: cardFinder,
+          matching: find.text(AppStrings.fontLarge),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('dragging the slider saves the new size', (tester) async {
