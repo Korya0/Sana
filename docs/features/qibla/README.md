@@ -68,7 +68,7 @@ flowchart LR
 - **Phone not level:** Message card shows the same shared `AppStrings.qiblaFlatSurfaceGuidance` text with a "place the phone flat" title (`lib/features/qibla/presentation/widgets/message_card.dart`). Tone color is red.
 - **Offline:** Feature works fully offline; no offline notice or banner shown.
 - **Returning from settings:** Permission is rechecked when the app resumes; if granted, tracking restarts automatically without an extra tap (`lib/features/qibla/presentation/cubits/qibla/qibla_cubit.dart`).
-- **No scrolling on fitting state screens:** The permission, denied, failed and unsupported states no longer scroll when all content fits. `SliverLayoutBuilder` passes `remainingPaintExtent` as `fillHeight` to `AppStateView`; previously the full-screen height double-counted the app bar and produced 56–103px of extra scroll (`docs/ui/05_scroll.md`).
+- **No scrolling on fitting state screens:** The permission, denied, failed and unsupported states no longer scroll when all content fits. `SliverLayoutBuilder` passes `remainingPaintExtent` as `fillHeight` to `AppStateView`; previously the full-screen height double-counted the app bar and produced 56–103px of extra scroll (`docs/rules/ui/05_scroll.md`).
 
 ## Decisions
 

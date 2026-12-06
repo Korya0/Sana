@@ -80,7 +80,7 @@
 ## Verification
 
 - Unit and widget tests cover the model, budget, service, store and every notification state view.
-- Scroll tests confirm no unnecessary scrolling at `320×640` and `400×900`, including at text scale 1.5, in line with `docs/ui/05_scroll.md`.
+- Scroll tests confirm no unnecessary scrolling at `320×640` and `400×900`, including at text scale 1.5, in line with `docs/rules/ui/05_scroll.md`.
 - Integration tests cover scheduling, cancellation and rescheduling on a real device (`SM A226B`).
 
 ## Notes

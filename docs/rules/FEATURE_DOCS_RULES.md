@@ -394,7 +394,7 @@ Put this block in `CLAUDE.md` (or the equivalent) at the project root so it appl
 
 ```markdown
 ## Documentation
-- Follow `docs/FEATURE_DOCS_RULES.md` for all feature docs. Write everything in English, including decisions.
+- Follow `docs/rules/FEATURE_DOCS_RULES.md` for all feature docs. Write everything in English, including decisions.
 - Before modifying any feature: read `docs/features/<feature_name>/README.md` (and `spec.md` if it exists).
 - After any change affecting behavior, flow, or decisions: update the docs in the same task and update "Last reviewed".
 - After any UI change (layout, sizing, color, new/removed widget): ask the developer to capture an updated screenshot and store it under `screenshots/<feature_name>/` (see Section 6.7).
