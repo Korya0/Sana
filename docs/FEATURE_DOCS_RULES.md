@@ -41,15 +41,15 @@ flowchart LR
   A[Spec drafted<br/>spec.md] --> B[Implementation<br/>check requirements]
   B --> C[Done — awaiting<br/>production confirmation]
   C --> D[Production confirmed<br/>by developer]
-  D --> E[Goals moved to README.md<br/>spec.md stays — never deleted]
+  D --> E[Goals moved to README.md<br/>spec.md may be deleted]
 ```
 
 | Stage | Document | Lifetime |
 |---|---|---|
-| Before and during development | `spec.md` (requirements + checklist) | **Permanent — never deleted** |
+| Before and during development | `spec.md` (requirements + checklist) | **Optional after closing** |
 | After production | `README.md` (permanent docs) | **Permanent** |
 
-> **spec.md is never deleted.** When a feature reaches production, set the spec status to `Done (awaiting production confirmation)`, then to `Production` once confirmed. The spec stays as a permanent record alongside `README.md`.
+> **`spec.md` may be deleted after a feature is closed.** When a feature reaches production, first move its still-valid content into `README.md` (Goal, Out of Scope, decisions, Behavior Matrix, known risks). Then either keep the spec (set its status to `Done (awaiting production confirmation)` → `Production`) or delete it. Never delete a spec whose unique content has not been merged.
 
 Small features (a simple screen, a minor tweak) can skip `spec.md` and go straight to a short `README.md`.
 
@@ -70,7 +70,7 @@ A feature that was already partly built can still get a spec (see Section 6.4).
 
 ```
 docs/features/<feature_name>/
-├── spec.md          <- permanent: status changes from Draft → In progress → Done → Production
+├── spec.md          <- optional after closing: Draft → In progress → Done → Production, then kept or deleted
 ├── README.md        <- required, permanent
 ├── flows.md         <- optional: many or complex flows
 └── decisions.md     <- optional: too many decisions for README
@@ -208,10 +208,10 @@ When **all requirements are checked** and the **developer confirms the feature i
    - Real decisions made during implementation go into **Decisions** (see Section 8).
    - Any requirement that was dropped or deferred goes into **Tech Debt / Incomplete**.
 2. **Update the spec status** from `Done (awaiting production confirmation)` → `Production (confirmed YYYY-MM-DD)`.
-3. **Keep `spec.md` permanently.** It is a historical record and must never be deleted. Set `Status: Production (confirmed YYYY-MM-DD)` in the spec header and leave all checked requirements in place.
+3. **Decide the spec's fate.** Either keep it (set `Status: Production (confirmed YYYY-MM-DD)` in the header and leave all checked requirements in place) or delete it after the merge in step 1. Deletion of a closed spec is allowed.
 4. **Upload or update screenshots** for every screen or state that changed, stored under `screenshots/<feature_name>/` at the repository root (see Section 6.7).
 
-> **spec.md is a permanent file.** The README is the living docs; the spec is the permanent requirements record. Both coexist forever.
+> **Only `README.md` is permanent.** The spec can coexist with it or be deleted once its content lives in the README.
 
 ### 6.6 Creating a spec from the developer's notes (Notion, docs, chat)
 
@@ -408,7 +408,7 @@ Put this block in `CLAUDE.md` (or the equivalent) at the project root so it appl
 - Do not write Goal, Out of Scope, or Open Questions from code alone. Leave them "Pending" and ask me.
 - When I give you requirements from Notion or elsewhere, convert them following Section 6.6. Suggest extra requirements only when I ask. Research feasibility questions before answering, and list your own assumptions at the end of the reply.
 - If a feature is already partly built, create its spec from the existing code, list what is still missing as `[ ]`, and ask me to confirm the Goal and Out of Scope. Set the README status to `In development` while the spec exists.
-- When all requirements are done and I confirm the feature is in production: move Goal and Out of Scope into README "Purpose & Scope", record real decisions, then update the spec status to `Production (confirmed YYYY-MM-DD)`. **Never delete `spec.md`.** It is a permanent record.
+- When all requirements are done and I confirm the feature is in production: move Goal and Out of Scope into README "Purpose & Scope", record real decisions, then either keep the spec with status `Production (confirmed YYYY-MM-DD)` or delete it after its content is merged into README.
 
 ## Writing rules
 - Never invent content for a section without real information; delete the section instead.
@@ -451,7 +451,7 @@ Put this block in `CLAUDE.md` (or the equivalent) at the project root so it appl
 - [ ] Goal and Out of Scope are in README "Purpose & Scope".
 - [ ] Real decisions from implementation are recorded.
 - [ ] Developer confirmed production.
-- [ ] Spec status updated to `Production (confirmed YYYY-MM-DD)`. **`spec.md` is never deleted.**
+- [ ] Spec kept with status `Production (confirmed YYYY-MM-DD)`, or deleted after merging its content into README.md.
 - [ ] Screenshots up to date in `screenshots/<feature_name>/` and referenced in the feature README.
 
 ---
