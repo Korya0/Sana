@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source_impl.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -10,14 +11,17 @@ import 'package:sana/core/constants/app_durations.dart';
 void main() {
   late StreamController<MagnetometerEvent> magnetometerController;
   late StreamController<AccelerometerEvent> accelerometerController;
+  late _RecordingLogger logger;
   late CompassLocalDataSourceImpl dataSource;
 
   setUp(() {
     magnetometerController = StreamController<MagnetometerEvent>();
     accelerometerController = StreamController<AccelerometerEvent>();
+    logger = _RecordingLogger();
     dataSource = CompassLocalDataSourceImpl(
       magnetometerStream: magnetometerController.stream,
       accelerometerStream: accelerometerController.stream,
+      logger: logger,
     );
   });
 
@@ -117,6 +121,17 @@ void main() {
     await error;
   });
 
+  test('onCompassChanged forwards accelerometer errors and logs them', () async {
+    final stream = dataSource.onCompassChanged();
+    final error = expectLater(stream, emitsError(isA<StateError>()));
+    await Future<void>.delayed(Duration.zero);
+
+    accelerometerController.addError(StateError('acc read failed'));
+
+    await error;
+    expect(logger.errorCount, 1);
+  });
+
   test('onCompassChanged cancels both subscriptions', () async {
     final subscription = dataSource.onCompassChanged().listen((_) {});
     await Future<void>.delayed(Duration.zero);
@@ -142,4 +157,13 @@ void main() {
     expect(data, isA<CompassSensorData>());
     expect(data.tilt, lessThan(AppConstants.qiblaTiltTolerance));
   });
+}
+
+class _RecordingLogger extends AppLogger {
+  int errorCount = 0;
+
+  @override
+  void error(String message, {Object? error, StackTrace? stackTrace}) {
+    errorCount++;
+  }
 }

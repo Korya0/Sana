@@ -339,6 +339,78 @@ void main() {
       expect(state.isModified, isTrue);
       expect(state.azkar.single.count, 5);
     });
+
+    test('selectNextZikr and selectPreviousZikr move the selection', () async {
+      final cubit = _createCubit(
+        _FakeAzkarRepository(
+          azkar: const [
+            ZikrEntity(id: 1, text: 'أ', count: 5),
+            ZikrEntity(id: 2, text: 'ب', count: 5),
+            ZikrEntity(id: 3, text: 'ج', count: 5),
+          ],
+        ),
+        _FakeCustomCategoryRepository(),
+      );
+      await cubit.loadAzkar('morning', categoryTitle: 'أذكار الصباح');
+
+      cubit.selectNextZikr();
+      expect((cubit.state as AzkarLoaded).currentIndex, 1);
+
+      cubit.selectPreviousZikr();
+      expect((cubit.state as AzkarLoaded).currentIndex, 0);
+
+      cubit.selectPreviousZikr();
+      expect((cubit.state as AzkarLoaded).currentIndex, 0);
+    });
+
+    test('selectNextZikr wraps to the first incomplete zikr', () async {
+      final cubit = _createCubit(
+        _FakeAzkarRepository(
+          azkar: const [
+            ZikrEntity(id: 1, text: 'أ', count: 5),
+            ZikrEntity(id: 2, text: 'ب', count: 5),
+          ],
+        ),
+        _FakeCustomCategoryRepository(),
+      );
+      await cubit.loadAzkar('morning', categoryTitle: 'أذكار الصباح');
+
+      cubit.selectNextZikr();
+      expect((cubit.state as AzkarLoaded).currentIndex, 1);
+
+      cubit.selectNextZikr();
+      expect((cubit.state as AzkarLoaded).currentIndex, 0);
+    });
+
+    test('completing the selected zikr advances the selection', () async {
+      final cubit = _createCubit(
+        _FakeAzkarRepository(
+          azkar: const [
+            ZikrEntity(id: 1, text: 'أ', count: 1),
+            ZikrEntity(id: 2, text: 'ب', count: 1),
+          ],
+        ),
+        _FakeCustomCategoryRepository(),
+      );
+      await cubit.loadAzkar('morning', categoryTitle: 'أذكار الصباح');
+
+      cubit.incrementZikr(1);
+
+      expect((cubit.state as AzkarLoaded).currentIndex, 1);
+    });
+
+    test('selection methods ignore unloaded states', () {
+      final cubit = _createCubit(
+        _FakeAzkarRepository(azkar: const []),
+        _FakeCustomCategoryRepository(),
+      );
+
+      cubit
+        ..selectNextZikr()
+        ..selectPreviousZikr();
+
+      expect(cubit.state, isA<AzkarInitial>());
+    });
   });
 }
 

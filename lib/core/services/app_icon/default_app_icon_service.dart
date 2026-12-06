@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
+import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/services/app_icon/app_icon_constants.dart';
 import 'package:sana/core/services/app_icon/app_icon_platform.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
 import 'package:sana/core/utils/app_logger.dart';
@@ -30,17 +30,21 @@ class AppIconServiceImpl implements AppIconService {
     try {
       await _platform.setVariant(variant);
       return const Success<void>(null);
-    } on MissingPluginException {
-      // Expected on a build without the native bridge.
+    } on MissingPluginException catch (error, stackTrace) {
+      _logger.warning(
+        'AppIconService: native bridge unavailable',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return const Success<void>(null);
     } on PlatformException catch (error, stackTrace) {
       _logger.error(
-        AppIconConstants.switchFailureMessage,
+        AppStrings.appIconSwitchError,
         error: error,
         stackTrace: stackTrace,
       );
       return const FailureResult<void>(
-        GeneralFailure(message: AppIconConstants.switchFailureMessage),
+        GeneralFailure(message: AppStrings.appIconSwitchError),
       );
     } finally {
       _isSwitching = false;

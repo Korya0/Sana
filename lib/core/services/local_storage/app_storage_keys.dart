@@ -1,6 +1,9 @@
 class AppStorageKeys {
   AppStorageKeys._();
 
+  // Box
+  static const String boxName = 'app_storage';
+
   // Appearance
   static const String themeMode = 'theme_mode';
 
@@ -14,6 +17,7 @@ class AppStorageKeys {
   static const String customAzkarUnreadable = 'custom_azkar_unreadable';
   static const String tasbeehItems = 'tasbeeh_items';
   static const String tasbeehItemsUnreadable = 'tasbeeh_items_unreadable';
+  static const String azkarReminders = 'azkar_reminders';
 
   // Qibla
   static const String qiblaHelpSeen = 'qibla_help_seen';

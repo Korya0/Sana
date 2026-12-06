@@ -1,5 +1,6 @@
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_map_keys.dart';
+import 'package:sana/core/utils/angle_utils.dart';
 
 class QiblaEntity {
   const QiblaEntity({
@@ -32,8 +33,7 @@ class QiblaEntity {
   // Angle difference
   double get angleDifference {
     if (phoneHeading == null) return 0.0;
-    final diff = direction - phoneHeading!;
-    return ((diff % 360) + 540) % 360 - 180;
+    return AngleUtils.shortestTurn(direction - phoneHeading!);
   }
 
   // Remaining degrees

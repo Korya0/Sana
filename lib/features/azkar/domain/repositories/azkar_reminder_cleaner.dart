@@ -1,4 +1,6 @@
+import 'package:sana/core/error/result.dart';
+
 abstract interface class AzkarReminderCleaner {
   // Delete by category
-  Future<void> deleteByCategory(String categoryId);
+  Future<Result<void>> deleteByCategory(String categoryId);
 }

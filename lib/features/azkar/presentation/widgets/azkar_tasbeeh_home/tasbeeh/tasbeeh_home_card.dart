@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
@@ -117,8 +116,8 @@ class _TasbeehHomeCardBodyState extends State<_TasbeehHomeCardBody> {
                   ),
           );
         }(),
-        TasbeehError() => AppStateStrip(
-          message: AppStrings.tasbeehLoadError,
+        TasbeehError(:final message) => AppStateStrip(
+          message: message,
           onRetry: () => unawaited(cubit.loadItems()),
         ),
         TasbeehInitial() || TasbeehLoading() => _lastZikr != null

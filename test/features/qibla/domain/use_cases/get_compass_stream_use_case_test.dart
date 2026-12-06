@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
@@ -9,19 +10,22 @@ void main() {
   test('delegates and emits compass data', () async {
     final repository = _FakeRepository();
 
-    final data = await GetCompassStreamUseCase(repository)().first;
+    final result = await GetCompassStreamUseCase(repository)().first;
 
-    expect(data.heading, 33.0);
-    expect(data.tilt, 4.0);
+    final success = result as Success<CompassSensorData>;
+    expect(success.data.heading, 33.0);
+    expect(success.data.tilt, 4.0);
     expect(repository.callCount, 1);
   });
 
-  test('forwards stream errors', () async {
+  test('passes failure results through', () async {
     final repository = _FakeRepository(failing: true);
 
-    final errors = GetCompassStreamUseCase(repository)().toList();
+    final result = await GetCompassStreamUseCase(repository)().first;
 
-    await expectLater(errors, throwsA(isA<StateError>()));
+    final failure = result as FailureResult<CompassSensorData>;
+    expect(failure.failure, isA<SensorFailure>());
+    expect(failure.failure.message, 'stream failure');
     expect(repository.callCount, 1);
   });
 }
@@ -33,13 +37,15 @@ class _FakeRepository implements QiblaRepository {
   int callCount = 0;
 
   @override
-  Stream<CompassSensorData> getCompassStream() {
+  Stream<Result<CompassSensorData>> getCompassStream() {
     callCount++;
     if (failing) {
-      return Stream.error(StateError('stream failure'));
+      return Stream.value(
+        const Result.failure(SensorFailure(message: 'stream failure')),
+      );
     }
     return Stream.value(
-      const CompassSensorData(heading: 33, tilt: 4),
+      const Result.success(CompassSensorData(heading: 33, tilt: 4)),
     );
   }
 
@@ -69,7 +75,7 @@ class _FakeRepository implements QiblaRepository {
       );
 
   @override
-  Stream<QiblaLocation> getLocationStream() => const Stream.empty();
+  Stream<Result<QiblaLocation>> getLocationStream() => const Stream.empty();
 
   @override
   Future<Result<void>> openAppSettings() async => const Result.success(null);

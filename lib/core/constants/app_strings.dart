@@ -4,6 +4,7 @@ class AppStrings {
   // App
   static const String appName = 'سَـنَـا';
   static const String pageNotFound = 'تعذّر فتح الصفحة';
+  static const String appIconSwitchError = 'تعذّر تغيير أيقونة التطبيق';
 
   // Navigation
   static const String homeTab = 'الرئيسية';
@@ -266,6 +267,9 @@ class AppStrings {
       'اختر «السماح» ثم ارجع إلى التطبيق.';
   static const String notificationOpenSettings = 'فتح إعدادات الإشعارات';
   static const String exactAlarmAction = 'فتح إعدادات التنبيهات الدقيقة';
+
+  // Clipboard
+  static const String clipboardCopyError = 'تعذّر نسخ النص';
 
   // States
   static const String errorWidgetTitle = 'عذرًا، حدث خطأ';

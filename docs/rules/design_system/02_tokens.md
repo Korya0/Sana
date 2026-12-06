@@ -75,21 +75,21 @@ Every value is **scaled** by `_shortestSide / 375` and clamped into a
 device.
 
 ```
-Icon      icon16  icon24  icon32  icon48
-Padding   p2  p4  p8  p12  p16  p20  p24  p32  p40  p48
+Icon      icon16  icon20  icon24  icon32  icon40  icon48
+Padding   p2  p4  p6  p8  p12  p16  p20  p24  p32  p40  p48
 Font      f10  f11  f12  f13  f14  f16  f20  f24  f32  f48
-Height    h18  h40  h48  h52  h56  h64  h88  h100  h135  h150  h200
-Width     w4  w24  w40  w48  w52  w88
-Radius    r4  r8  r12  r16  r18  r24  r26   + circularRadius (= 99, fully rounds)
+Height    h10  h18  h30  h40  h44  h48  h52  h56  h64  h72  h75  h88  h100  h120  h135  h150  h200
+Width     w4  w8  w24  w40  w48  w52  w72  w88  w140
+Radius    r4  r5  r8  r12  r16  r18  r24  r26   + circularRadius (= 99, fully rounds)
 ```
 
 | Family | Prefix | Feeds |
 |---|---|---|
 | Icon / element sizes | `icon16`…`icon48` | icon and element dimensions |
 | Padding | `p2`…`p48` | the most-used family — **`AppGap` and every `EdgeInsets`** |
-| Font sizes | `f11`…`f48` | `AppTextStyles` only — never `TextStyle(fontSize:)` |
+| Font sizes | `f10`…`f48` | `AppTextStyles` only — never `TextStyle(fontSize:)` |
 | Heights | `h18`…`h200` | widget dimensions — `height:`, `minHeight:` |
-| Widths | `w4`…`w88` | widget dimensions — `width:`, `minWidth:` |
+| Widths | `w4`…`w140` | widget dimensions — `width:`, `minWidth:` |
 | Radii | `r4`…`r26` + `circularRadius` | `BorderRadius.circular(AppSize.r16)` |
 
 ### Composite padding tokens
@@ -128,7 +128,7 @@ Padding is classified by **what it touches**, never by its value:
 Borders    borderWidth (1) · dividerThickness (1)
 Strokes    progressStrokeWidth (4) · progressStrokeWidthLarge (8)
 Reorder    reorderScrollThreshold (80)
-Layout     contentMaxWidth (640, unscaled) · categoryTileMaxExtent (100, unscaled)
+Layout     contentMaxWidth (640, unscaled)
 Overlay    tooltipRadius (8, unscaled — used by AppTheme before AppSize.init)
 ```
 
@@ -193,7 +193,9 @@ spacing.
 - **Durations are not here.** They live in `AppDurations` as value tokens:
   `AppDurations.ms200`, `AppDurations.s2` (mirroring `AppSize.p16`). Never name a
   duration after its use case.
-- Purpose-named values are used in exactly one place: `apiTimeout`.
+- Purpose-named values are used in exactly one place: `marqueeSpeedPxPerSecond`.
+- A default that belongs to an entity lives on the entity (e.g.
+  `AzkarTasbeehSettingsEntity.defaultFontSize`), not in `AppConstants`.
 - **Never put API data here** — no URLs, ids or names. If the backend will send
   it, it is not a constant.
 

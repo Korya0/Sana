@@ -19,10 +19,10 @@ abstract interface class QiblaRepository {
   Future<Result<QiblaEntity>> calculateQiblaDirection();
 
   // Compass stream
-  Stream<CompassSensorData> getCompassStream();
+  Stream<Result<CompassSensorData>> getCompassStream();
 
   // Location stream
-  Stream<QiblaLocation> getLocationStream();
+  Stream<Result<QiblaLocation>> getLocationStream();
 
   // App settings
   Future<Result<void>> openAppSettings();

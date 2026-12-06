@@ -27,8 +27,14 @@ void main() {
     });
 
     test('AzkarCategoriesLoaded stores isPartial when set', () {
-      const state = AzkarCategoriesLoaded([], isPartial: true);
+      const state = AzkarCategoriesLoaded([], isPartial: true, message: 'boom');
       expect(state.isPartial, isTrue);
+      expect(state.message, 'boom');
+    });
+
+    test('AzkarCategoriesLoaded message is optional', () {
+      const state = AzkarCategoriesLoaded([]);
+      expect(state.message, isNull);
     });
 
     test('AzkarCategoriesLoaded can hold an empty list', () {

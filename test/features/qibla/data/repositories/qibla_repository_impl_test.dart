@@ -106,6 +106,18 @@ void main() {
     expect(logger.errorCount, 1);
   });
 
+  test('calculateQiblaDirection passes an existing Failure without logging',
+      () async {
+    locationDataSource.error = const LocationFailure(message: 'from below');
+
+    final result = await repository.calculateQiblaDirection();
+
+    final failure = result as FailureResult<QiblaEntity>;
+    expect(failure.failure, isA<LocationFailure>());
+    expect(failure.failure.message, 'from below');
+    expect(logger.errorCount, 0);
+  });
+
   test('getCurrentLocation returns the data source model', () async {
     final result = await repository.getCurrentLocation();
 
@@ -189,19 +201,57 @@ void main() {
   });
 
   test('getCompassStream passes through sensor data', () async {
-    final data = await repository.getCompassStream().first;
+    final result = await repository.getCompassStream().first;
 
-    expect(data.heading, 12.0);
-    expect(data.tilt, 3.0);
+    final success = result as Success<CompassSensorData>;
+    expect(success.data.heading, 12.0);
+    expect(success.data.tilt, 3.0);
     expect(compassDataSource.streamCalls, 1);
   });
 
-  test('getLocationStream passes through locations', () async {
-    final data = await repository.getLocationStream().first;
+  test('getCompassStream converts errors to SensorFailure and logs', () async {
+    compassDataSource.stream = Stream.error(StateError('sensor read failed'));
 
-    expect(data.latitude, 30.0444);
-    expect(data.heading, 45);
+    final result = await repository.getCompassStream().first;
+
+    final failure = result as FailureResult<CompassSensorData>;
+    expect(failure.failure, isA<SensorFailure>());
+    expect(failure.failure.message, AppStrings.qiblaUnsupportedMessage);
+    expect(logger.errorCount, 1);
+  });
+
+  test('getCompassStream passes an existing Failure without logging',
+      () async {
+    compassDataSource.stream = Stream.error(
+      const SensorFailure(message: 'from below'),
+    );
+
+    final result = await repository.getCompassStream().first;
+
+    final failure = result as FailureResult<CompassSensorData>;
+    expect(failure.failure.message, 'from below');
+    expect(logger.errorCount, 0);
+  });
+
+  test('getLocationStream passes through locations', () async {
+    final result = await repository.getLocationStream().first;
+
+    final success = result as Success<LocationModel>;
+    expect(success.data.latitude, 30.0444);
+    expect(success.data.heading, 45);
     expect(locationDataSource.streamCalls, 1);
+  });
+
+  test('getLocationStream converts errors to LocationFailure and logs',
+      () async {
+    locationDataSource.stream = Stream.error(StateError('gps stream failed'));
+
+    final result = await repository.getLocationStream().first;
+
+    final failure = result as FailureResult<QiblaLocation>;
+    expect(failure.failure, isA<LocationFailure>());
+    expect(failure.failure.message, AppStrings.qiblaFailedTitle);
+    expect(logger.errorCount, 1);
   });
 
   test('openAppSettings delegates to the shared service', () async {
@@ -309,6 +359,7 @@ class _FakeLocationDataSource implements LocationLocalDataSource {
 
   LocationModel location;
   Object? error;
+  Stream<LocationModel>? stream;
   int callCount = 0;
   int streamCalls = 0;
 
@@ -322,13 +373,14 @@ class _FakeLocationDataSource implements LocationLocalDataSource {
   @override
   Stream<LocationModel> onLocationChanged() {
     streamCalls++;
-    return Stream.value(location);
+    return stream ?? Stream.value(location);
   }
 }
 
 class _FakeCompassDataSource implements CompassLocalDataSource {
   bool hasSensor = true;
   Object? error;
+  Stream<CompassSensorData>? stream;
   int hasSensorCalls = 0;
   int streamCalls = 0;
 
@@ -342,9 +394,10 @@ class _FakeCompassDataSource implements CompassLocalDataSource {
   @override
   Stream<CompassSensorData> onCompassChanged() {
     streamCalls++;
-    return Stream.value(
-      const CompassSensorData(heading: 12, tilt: 3),
-    );
+    return stream ??
+        Stream.value(
+          const CompassSensorData(heading: 12, tilt: 3),
+        );
   }
 }
 

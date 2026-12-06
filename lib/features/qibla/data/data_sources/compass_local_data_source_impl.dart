@@ -2,20 +2,24 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sensors_plus/sensors_plus.dart';
-import 'package:sana/core/constants/app_durations.dart';
 
 class CompassLocalDataSourceImpl implements CompassLocalDataSource {
   CompassLocalDataSourceImpl({
     Stream<MagnetometerEvent>? magnetometerStream,
     Stream<AccelerometerEvent>? accelerometerStream,
+    AppLogger logger = const AppLogger(),
   }) : _magnetometerStream = magnetometerStream ?? magnetometerEventStream(),
-       _accelerometerStream = accelerometerStream ?? accelerometerEventStream();
+       _accelerometerStream = accelerometerStream ?? accelerometerEventStream(),
+       _logger = logger;
 
   final Stream<MagnetometerEvent> _magnetometerStream;
   final Stream<AccelerometerEvent> _accelerometerStream;
+  final AppLogger _logger;
 
   // Sensor availability
   @override
@@ -25,7 +29,12 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
         AppDurations.ms600,
       );
       return true;
-    } catch (_) {
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'CompassLocalDataSource: hasCompassSensor failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return false;
     }
   }
@@ -103,11 +112,21 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
 
     controller = StreamController<CompassSensorData>(
       onListen: () {
-        accSub = _accelerometerStream.listen((event) {
-          accX = event.x;
-          accY = event.y;
-          accZ = event.z;
-        });
+        accSub = _accelerometerStream.listen(
+          (event) {
+            accX = event.x;
+            accY = event.y;
+            accZ = event.z;
+          },
+          onError: (error, stackTrace) {
+            _logger.error(
+              'CompassLocalDataSource: accelerometer stream failed',
+              error: error,
+              stackTrace: stackTrace,
+            );
+            controller.addError(error, stackTrace);
+          },
+        );
 
         magSub = _magnetometerStream.listen(
           updateHeading,

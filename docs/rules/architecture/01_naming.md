@@ -46,7 +46,7 @@ allowed only when it clarifies the technology (`FirebaseAnalyticsServiceImpl`,
 | Storage abstraction | `Store` suffix; impls are prefixed by the storage technology | `NotificationStore` → `KeyValueNotificationStore` |
 | Capability interface | role suffix instead of `Repository` | `AzkarReminderCleaner` |
 | Constant / theme class | `App` prefix | `AppSize`, `AppTextStyles` |
-| Service constants | `<Service>Constants` beside the service; `AppConstants` only for values shared across features | `NotificationConstants`, `AppIconConstants` |
+| Service constants | `<Service>Constants` beside the service; `AppConstants` scope follows `design_system/02_tokens.md` (app-wide constants, per-feature numeric groups allowed) | `NotificationConstants`, `AppIconConstants` |
 | ThemeExtension | `App` prefix for new classes | `AppColors` |
 | DI function | `setup<Name>Dependencies(GetIt sl)` | `setupQiblaDependencies(sl)` |
 | Route class | `PascalCase` | `AppRouter`, `AppRoutes` |

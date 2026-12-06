@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
@@ -94,6 +96,26 @@ void main() {
       final state = cubit.state as AzkarTasbeehSettingsError;
       expect(state.message, 'تعذّر حفظ الإعدادات');
       expect(state.settings?.fontSize, 26);
+    });
+
+    test('a failed save keeps a newer change to another field', () async {
+      final repository = _FakeRepository(
+        settings: AzkarTasbeehSettingsEntity(fontSize: 26),
+      )..pendingSave = Completer<Result<void>>();
+      final cubit = _createCubit(repository);
+      await cubit.loadSettings();
+      cubit.previewFontSize(30);
+
+      final saving = cubit.saveSettings();
+      cubit.previewHapticFeedbackEnabled(false);
+      repository.pendingSave!.complete(
+        const Result.failure(CacheFailure(message: 'تعذّر حفظ الإعدادات')),
+      );
+      await saving;
+
+      final state = cubit.state as AzkarTasbeehSettingsError;
+      expect(state.settings?.fontSize, 26);
+      expect(state.settings?.hapticFeedbackEnabled, isFalse);
     });
 
     test('previewHapticFeedbackEnabled updates state without saving', () {
@@ -195,6 +217,7 @@ class _FakeRepository implements AzkarTasbeehSettingsRepository {
   final bool saveFailure;
   int updateCalls = 0;
   AzkarTasbeehSettingsEntity? saved;
+  Completer<Result<void>>? pendingSave;
 
   @override
   Future<Result<AzkarTasbeehSettingsEntity>> getAzkarTasbeehSettings() async {
@@ -211,6 +234,8 @@ class _FakeRepository implements AzkarTasbeehSettingsRepository {
     AzkarTasbeehSettingsEntity settings,
   ) async {
     updateCalls++;
+    final pending = pendingSave;
+    if (pending != null) return pending.future;
     if (saveFailure) {
       return const Result.failure(
         CacheFailure(message: 'تعذّر حفظ الإعدادات'),

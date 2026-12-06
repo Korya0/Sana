@@ -15,7 +15,7 @@ import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zik
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_skeleton.dart';
 import 'package:sana/core/constants/app_durations.dart';
 
-class ZikrListContent extends StatefulWidget {
+class ZikrListContent extends StatelessWidget {
   const ZikrListContent({
     required this.onRetry,
     required this.categoryKey,
@@ -26,96 +26,43 @@ class ZikrListContent extends StatefulWidget {
   final VoidCallback onRetry;
 
   @override
-  State<ZikrListContent> createState() => _ZikrListContentState();
-}
-
-class _ZikrListContentState extends State<ZikrListContent> {
-  int? _selectedIndex;
-
-  int _currentIndex(AzkarLoaded state) {
-    final selectedIndex = _selectedIndex;
-    if (selectedIndex == null || selectedIndex >= state.azkar.length) {
-      return state.firstIncompleteIndex ?? state.azkar.length - 1;
-    }
-    return selectedIndex;
-  }
-
-  void _selectPrevious(int index) {
-    if (index == 0) return;
-    setState(() => _selectedIndex = index - 1);
-  }
-
-  void _selectNext(AzkarLoaded state, int index) {
-    if (index < state.azkar.length - 1) {
-      setState(() => _selectedIndex = index + 1);
-      return;
-    }
-
-    final firstIncompleteIndex = state.firstIncompleteIndex;
-    if (firstIncompleteIndex != null && firstIncompleteIndex != index) {
-      setState(() => _selectedIndex = firstIncompleteIndex);
-    }
-  }
-
-  void _handleAzkarStateChanged(AzkarState state) {
-    if (state is! AzkarLoaded) return;
-
-    final selectedIndex = _selectedIndex;
-    final firstIncompleteIndex =
-        state.firstIncompleteIndex ?? state.azkar.length - 1;
-    if (selectedIndex == null || selectedIndex >= state.azkar.length) {
-      setState(() => _selectedIndex = firstIncompleteIndex);
-      return;
-    }
-
-    final selectedZikr = state.azkar[selectedIndex];
-    if (state.getProgressFor(selectedZikr.id).isCompleted &&
-        selectedIndex != firstIncompleteIndex) {
-      setState(() => _selectedIndex = firstIncompleteIndex);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) => SliverLayoutBuilder(
     builder: (context, sliverConstraints) {
       // Full-screen minHeight inside a SliverFillRemaining double-counts the
       // app bar; pass the real remaining extent to the state views instead.
       final fillHeight = sliverConstraints.remainingPaintExtent;
-      return BlocListener<AzkarCubit, AzkarState>(
-        listenWhen: (_, current) => current is AzkarLoaded,
-        listener: (context, state) => _handleAzkarStateChanged(state),
-        child: BlocBuilder<AzkarCubit, AzkarState>(
-          buildWhen: (previous, current) {
-            if (previous.runtimeType != current.runtimeType) return true;
-            if (previous is AzkarLoaded && current is AzkarLoaded) {
-              return previous.firstIncompleteIndex !=
-                      current.firstIncompleteIndex ||
-                  previous.counters != current.counters ||
-                  !identical(previous.azkar, current.azkar) ||
-                  previous.azkar.length != current.azkar.length;
-            }
-            return false;
-          },
-          builder: (context, state) => switch (state) {
-            AzkarLoading() || AzkarInitial() => const ZikrListSkeleton(),
-            AzkarError(:final message) => SliverFillRemaining(
-              hasScrollBody: false,
-              child: AppStateView.error(
-                message: message,
-                onRetry: widget.onRetry,
-                fillHeight: fillHeight,
-              ),
+      return BlocBuilder<AzkarCubit, AzkarState>(
+        buildWhen: (previous, current) {
+          if (previous.runtimeType != current.runtimeType) return true;
+          if (previous is AzkarLoaded && current is AzkarLoaded) {
+            return previous.firstIncompleteIndex !=
+                    current.firstIncompleteIndex ||
+                previous.counters != current.counters ||
+                previous.selectedIndex != current.selectedIndex ||
+                !identical(previous.azkar, current.azkar) ||
+                previous.azkar.length != current.azkar.length;
+          }
+          return false;
+        },
+        builder: (context, state) => switch (state) {
+          AzkarLoading() || AzkarInitial() => const ZikrListSkeleton(),
+          AzkarError(:final message) => SliverFillRemaining(
+            hasScrollBody: false,
+            child: AppStateView.error(
+              message: message,
+              onRetry: onRetry,
+              fillHeight: fillHeight,
             ),
-            AzkarEmpty() => SliverFillRemaining(
-              hasScrollBody: false,
-              child: AppStateView.empty(
-                message: AppStrings.azkarEmpty,
-                fillHeight: fillHeight,
-              ),
+          ),
+          AzkarEmpty() => SliverFillRemaining(
+            hasScrollBody: false,
+            child: AppStateView.empty(
+              message: AppStrings.azkarEmpty,
+              fillHeight: fillHeight,
             ),
-            AzkarLoaded() => _loadedSliver(context, state, fillHeight),
-          },
-        ),
+          ),
+          AzkarLoaded() => _loadedSliver(context, state, fillHeight),
+        },
       );
     },
   );
@@ -125,14 +72,9 @@ class _ZikrListContentState extends State<ZikrListContent> {
     AzkarLoaded state,
     double fillHeight,
   ) {
-    final index = _currentIndex(state);
+    final cubit = context.read<AzkarCubit>();
+    final index = state.currentIndex;
     final zikr = state.azkar[index];
-    final completedCount = state.azkar
-        .where(
-          (item) => (state.counters[item.id] ?? 0) >= item.count,
-        )
-        .length;
-    final listProgress = completedCount / state.azkar.length;
 
     return SliverToBoxAdapter(
       child: SizedBox(
@@ -143,15 +85,15 @@ class _ZikrListContentState extends State<ZikrListContent> {
             children: [
               _ZikrProgressHeader(
                 total: state.azkar.length,
-                listProgress: listProgress,
-                completedCount: completedCount,
+                listProgress: state.listProgress,
+                completedCount: state.completedCount,
                 canGoPrevious: index > 0,
                 canGoNext:
                     index < state.azkar.length - 1 ||
                     (state.firstIncompleteIndex != null &&
                         state.firstIncompleteIndex != index),
-                onPrevious: () => _selectPrevious(index),
-                onNext: () => _selectNext(state, index),
+                onPrevious: cubit.selectPreviousZikr,
+                onNext: cubit.selectNextZikr,
               ),
               AppGap.h(AppSize.p12),
               Expanded(

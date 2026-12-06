@@ -30,4 +30,30 @@ void main() {
   test('returns null for an empty list', () {
     expect(<TasbeehItemEntity>[].byId('a'), isNull);
   });
+
+  test('sorts items by most recently used without mutating the source', () {
+    final source = [
+      TasbeehItemEntity(
+        id: 'a',
+        text: 'أ',
+        currentCount: 0,
+        lastUsedAt: date.subtract(const Duration(days: 1)),
+      ),
+      TasbeehItemEntity(
+        id: 'b',
+        text: 'ب',
+        currentCount: 0,
+        lastUsedAt: date,
+      ),
+    ];
+
+    final sorted = source.sortedByRecentUse();
+
+    expect(sorted.map((item) => item.id), ['b', 'a']);
+    expect(source.map((item) => item.id), ['a', 'b']);
+  });
+
+  test('returns an empty list when there is nothing to sort', () {
+    expect(<TasbeehItemEntity>[].sortedByRecentUse(), isEmpty);
+  });
 }

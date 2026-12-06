@@ -123,15 +123,19 @@ abstract class VersionedListStore<T> {
       return null;
     }
 
-    final parsed = switch (decoded) {
-      {'version': final int version, 'items': final List<dynamic> items} => (
-        version,
-        items,
-      ),
-      {'items': final List<dynamic> items} => (1, items),
-      final List<dynamic> legacy => (1, legacy),
-      _ => null,
-    };
+    final (int, List<dynamic>)? parsed;
+    if (decoded is List<dynamic>) {
+      parsed = (1, decoded);
+    } else if (decoded is Map<String, dynamic> &&
+        decoded[itemsKey] is List<dynamic>) {
+      final version = decoded[versionKey];
+      parsed = (
+        version is int ? version : 1,
+        decoded[itemsKey] as List<dynamic>,
+      );
+    } else {
+      parsed = null;
+    }
     if (parsed == null) {
       _logger.error('$logScope: unexpected storage shape');
       return null;

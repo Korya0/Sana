@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
@@ -114,11 +115,11 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
       !_weekdays.containsAll(_initialWeekdays);
 
   // Delete
-  void _delete() {
-    unawaited(
-      context.read<AzkarRemindersCubit>().deleteByCategory(widget.categoryId),
-    );
-    context.popOnce();
+  Future<void> _delete() async {
+    final cubit = context.read<AzkarRemindersCubit>();
+    final result = await cubit.deleteByCategory(widget.categoryId);
+    if (!mounted) return;
+    if (result is Success<void>) context.popOnce();
   }
 
   @override
@@ -183,7 +184,7 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
                 isNested: widget.showBackButton,
                 onDismiss: () =>
                     context.popOnce(widget.showBackButton ? true : null),
-                onDelete: _delete,
+                onDelete: () => unawaited(_delete()),
                 isDeleteEnabled: hasExisting,
                 onSave: _save,
                 isSaveEnabled: isSaveEnabled,

@@ -47,6 +47,42 @@ void main() {
       expect(progress.canReset, isFalse);
     });
 
+    test('currentIndex falls back to the first incomplete zikr', () {
+      expect(state().currentIndex, 0);
+      expect(state(counters: {1: 3, 2: 0}).currentIndex, 1);
+      expect(state(counters: {1: 3, 2: 5}).currentIndex, 1);
+    });
+
+    test('currentIndex keeps a valid manual selection', () {
+      final selected = state().copyWith(selectedIndex: () => 1);
+
+      expect(selected.currentIndex, 1);
+    });
+
+    test('currentIndex ignores an out-of-range selection', () {
+      final selected = state().copyWith(selectedIndex: () => 9);
+
+      expect(selected.currentIndex, 0);
+    });
+
+    test('normalizedSelection snaps away from a completed zikr', () {
+      final completed = state(
+        counters: {1: 3, 2: 0},
+      ).copyWith(selectedIndex: () => 0);
+
+      expect(completed.normalizedSelection().selectedIndex, 1);
+    });
+
+    test('normalizedSelection keeps an incomplete manual selection', () {
+      final selected = state().copyWith(selectedIndex: () => 1);
+
+      expect(identical(selected.normalizedSelection(), selected), isTrue);
+    });
+
+    test('normalizedSelection fills a missing selection', () {
+      expect(state().normalizedSelection().selectedIndex, 0);
+    });
+
     test('copyWith keeps the original values for omitted fields', () {
       final original = state();
       final copy = original.copyWith(resolvedTitle: 'جديد', isModified: true);
@@ -56,6 +92,13 @@ void main() {
       expect(copy.azkar, original.azkar);
       expect(copy.counters, original.counters);
       expect(copy.isCustom, original.isCustom);
+    });
+
+    test('copyWith replaces the selection', () {
+      final original = state().copyWith(selectedIndex: () => 1);
+
+      expect(original.selectedIndex, 1);
+      expect(original.copyWith().selectedIndex, 1);
     });
   });
 }

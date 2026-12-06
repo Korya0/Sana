@@ -4,11 +4,17 @@ import 'package:sana/core/app_cubit/theme/theme_state.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/services/local_storage/hive_key_value_store.dart';
 import 'package:sana/core/services/local_storage/app_storage_keys.dart';
+import 'package:sana/core/utils/app_logger.dart';
 
 final class ThemeCubit extends Cubit<ThemeState> {
-  ThemeCubit(this._storage) : super(const ThemeInitial());
+  ThemeCubit(
+    this._storage, {
+    AppLogger logger = const AppLogger(),
+  }) : _logger = logger,
+       super(const ThemeInitial());
 
   final HiveKeyValueStore _storage;
+  final AppLogger _logger;
 
   ThemeMode get currentMode => switch (state) {
     ThemeInitial() => ThemeMode.system,
@@ -34,7 +40,19 @@ final class ThemeCubit extends Cubit<ThemeState> {
       ThemeMode.dark => AppConstants.themeDark,
       ThemeMode.system => AppConstants.themeSystem,
     };
-    await _storage.write(AppStorageKeys.themeMode, value);
+
+    try {
+      await _storage.write(AppStorageKeys.themeMode, value);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'ThemeCubit: changeTheme failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return;
+    }
+
+    if (isClosed) return;
     emit(ThemeChanged(mode));
   }
 

@@ -46,8 +46,6 @@ class AppActionToolbar extends StatelessWidget {
   );
 }
 
-/// Shared bordered container used by [AppActionToolbar] and multi-row grid
-/// panels that adopt the same inset-hairline frame.
 class AppActionToolbarContainer extends StatelessWidget {
   const AppActionToolbarContainer({
     required this.child,

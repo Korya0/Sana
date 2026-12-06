@@ -25,6 +25,7 @@ import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
 import 'package:sana/features/qibla/presentation/widgets/loading_skeleton.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
+import 'package:sana/core/widgets/views/app_fade_through_switcher.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
@@ -46,7 +47,7 @@ void main() {
       await _pumpState(tester, state);
 
       expect(find.byType(QiblaLoadingSkeleton), findsOneWidget);
-      expect(find.byType(QiblaStateSwitcher), findsOneWidget);
+      expect(find.byType(AppFadeThroughSwitcher), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -496,10 +497,10 @@ class _IdleRepository implements QiblaRepository {
       const Success(QiblaLocation(latitude: 0.0, longitude: 0.0));
 
   @override
-  Stream<CompassSensorData> getCompassStream() => const Stream.empty();
+  Stream<Result<CompassSensorData>> getCompassStream() => const Stream.empty();
 
   @override
-  Stream<QiblaLocation> getLocationStream() => const Stream.empty();
+  Stream<Result<QiblaLocation>> getLocationStream() => const Stream.empty();
 
   @override
   Future<Result<void>> openAppSettings() async => const Success(null);

@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:sana/core/services/volume_buttons/volume_buttons_constants.dart';
 import 'package:sana/core/services/volume_buttons/volume_buttons_service.dart';
 import 'package:sana/core/utils/app_logger.dart';
 
@@ -8,10 +9,10 @@ class VolumeButtonsServiceImpl implements VolumeButtonsService {
     _channel.setMethodCallHandler(_handleMethodCall);
   }
 
-  static const String _channelName = 'sana/volume_buttons';
-
   final AppLogger _logger;
-  final MethodChannel _channel = const MethodChannel(_channelName);
+  final MethodChannel _channel = const MethodChannel(
+    VolumeButtonsConstants.channelName,
+  );
 
   ValueChanged<VolumeButtonDirection>? _onButton;
 
@@ -39,9 +40,16 @@ class VolumeButtonsServiceImpl implements VolumeButtonsService {
   // Sends the native enable flag without blocking the caller.
   Future<void> _setEnabled(bool enabled) async {
     try {
-      await _channel.invokeMethod<void>('setEnabled', enabled);
-    } on MissingPluginException {
-      // Expected on platforms without the native bridge.
+      await _channel.invokeMethod<void>(
+        VolumeButtonsConstants.methodSetEnabled,
+        enabled,
+      );
+    } on MissingPluginException catch (error, stackTrace) {
+      _logger.warning(
+        'VolumeButtons: native bridge unavailable',
+        error: error,
+        stackTrace: stackTrace,
+      );
     } on PlatformException catch (error, stackTrace) {
       _logger.error(
         'VolumeButtons: setEnabled failed',
@@ -53,11 +61,11 @@ class VolumeButtonsServiceImpl implements VolumeButtonsService {
 
   // Handles native -> Dart volume button events.
   Future<Object?> _handleMethodCall(MethodCall call) async {
-    if (call.method != 'onVolumeButton') return null;
+    if (call.method != VolumeButtonsConstants.methodOnVolumeButton) return null;
 
     final direction = switch (call.arguments) {
-      'up' => VolumeButtonDirection.up,
-      'down' => VolumeButtonDirection.down,
+      VolumeButtonsConstants.directionUp => VolumeButtonDirection.up,
+      VolumeButtonsConstants.directionDown => VolumeButtonDirection.down,
       _ => null,
     };
     if (direction != null) _onButton?.call(direction);

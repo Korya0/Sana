@@ -82,8 +82,8 @@ class _FakeRepository implements QiblaRepository {
       const Result.success(QiblaLocation(latitude: 0, longitude: 0));
 
   @override
-  Stream<CompassSensorData> getCompassStream() => const Stream.empty();
+  Stream<Result<CompassSensorData>> getCompassStream() => const Stream.empty();
 
   @override
-  Stream<QiblaLocation> getLocationStream() => const Stream.empty();
+  Stream<Result<QiblaLocation>> getLocationStream() => const Stream.empty();
 }

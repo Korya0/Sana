@@ -82,19 +82,46 @@ class AzkarTasbeehSettingsCubit extends Cubit<AzkarTasbeehSettingsState> {
     final current = state;
     if (current is! AzkarTasbeehSettingsLoaded) return;
 
-    final result = await _updateSettings(current.settings);
+    final attempted = current.settings;
+    final result = await _updateSettings(attempted);
     if (isClosed) return;
 
     if (result is FailureResult<void>) {
       emit(
         AzkarTasbeehSettingsError(
           result.failure.message,
-          settings: _persisted,
+          settings: _revertUnchangedFields(attempted),
         ),
       );
       return;
     }
 
-    _persisted = current.settings;
+    _persisted = attempted;
+  }
+
+  // Reverts only the fields still holding the failed values.
+  AzkarTasbeehSettingsEntity _revertUnchangedFields(
+    AzkarTasbeehSettingsEntity attempted,
+  ) {
+    final persisted = _persisted;
+    final latest = state;
+    final current = latest is AzkarTasbeehSettingsLoaded
+        ? latest.settings
+        : attempted;
+    if (persisted == null) return current;
+
+    return current.copyWith(
+      fontSize: current.fontSize == attempted.fontSize
+          ? persisted.fontSize
+          : null,
+      hapticFeedbackEnabled:
+          current.hapticFeedbackEnabled == attempted.hapticFeedbackEnabled
+          ? persisted.hapticFeedbackEnabled
+          : null,
+      volumeButtonCountEnabled:
+          current.volumeButtonCountEnabled == attempted.volumeButtonCountEnabled
+          ? persisted.volumeButtonCountEnabled
+          : null,
+    );
   }
 }

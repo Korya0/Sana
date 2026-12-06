@@ -3,13 +3,6 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/constants/app_durations.dart';
 
-/// Sequential fade-through between states: the outgoing child fades out over
-/// the first half of [duration] and the incoming child fades in over the second
-/// half. Both curves sit in `Interval(0.5, 1)` because [AnimatedSwitcher] runs
-/// the outgoing animation backwards, which lines the two halves up end to end.
-///
-/// The child must carry a distinct key per state, or the switcher will not
-/// animate.
 class AppFadeThroughSwitcher extends StatelessWidget {
   const AppFadeThroughSwitcher({
     required this.child,

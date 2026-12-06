@@ -36,19 +36,46 @@ class _FakePlatform implements LocationPlatform {
 }
 
 void main() {
-  test('getCurrentLocation returns LocationFailure when GPS cannot determine position', () async {
-    final platform = _FakePlatform()..error = Exception('no fix');
-    final service = LocationServiceImpl(
-      logger: const AppLogger(),
-      platform: platform,
-    );
+  test(
+    'getCurrentLocation returns LocationFailure when GPS cannot determine position',
+    () async {
+      final platform = _FakePlatform()..error = Exception('no fix');
+      final logger = _RecordingLogger();
+      final service = LocationServiceImpl(logger: logger, platform: platform);
 
-    final result = await service.getCurrentLocation();
+      final result = await service.getCurrentLocation();
 
-    expect(result, isA<FailureResult<LocationFix>>());
-    expect(
-      (result as FailureResult<LocationFix>).failure,
-      isA<LocationFailure>(),
-    );
-  });
+      expect(result, isA<FailureResult<LocationFix>>());
+      expect(
+        (result as FailureResult<LocationFix>).failure,
+        isA<LocationFailure>(),
+      );
+      expect(logger.errors, hasLength(1));
+    },
+  );
+
+  test(
+    'getCurrentLocation passes an existing Failure without logging',
+    () async {
+      const failure = LocationFailure(message: 'from below');
+      final platform = _FakePlatform()..error = failure;
+      final logger = _RecordingLogger();
+      final service = LocationServiceImpl(logger: logger, platform: platform);
+
+      final result = await service.getCurrentLocation();
+
+      expect(result, isA<FailureResult<LocationFix>>());
+      expect((result as FailureResult<LocationFix>).failure, same(failure));
+      expect(logger.errors, isEmpty);
+    },
+  );
+}
+
+class _RecordingLogger extends AppLogger {
+  final List<String> errors = [];
+
+  @override
+  void error(String message, {Object? error, StackTrace? stackTrace}) {
+    errors.add(message);
+  }
 }

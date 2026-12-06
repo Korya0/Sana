@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
+import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/use_cases/calculate_qibla_direction_use_case.dart';
 import 'package:sana/features/qibla/domain/use_cases/check_compass_sensor_use_case.dart';
 import 'package:sana/features/qibla/domain/use_cases/check_location_permission_use_case.dart';
@@ -25,6 +28,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
     required GetLocationStreamUseCase getLocationStream,
     required OpenAppSettingsUseCase openAppSettings,
     required OpenLocationSettingsUseCase openLocationSettings,
+    AppLogger logger = const AppLogger(),
   }) : _checkCompassSensor = checkCompassSensor,
        _checkLocationPermission = checkLocationPermission,
        _requestLocationPermission = requestLocationPermission,
@@ -33,6 +37,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
        _getLocationStream = getLocationStream,
        _openAppSettings = openAppSettings,
        _openLocationSettings = openLocationSettings,
+       _logger = logger,
        super(const QiblaInitial()) {
     WidgetsBinding.instance.addObserver(this);
   }
@@ -45,9 +50,10 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
   final GetLocationStreamUseCase _getLocationStream;
   final OpenAppSettingsUseCase _openAppSettings;
   final OpenLocationSettingsUseCase _openLocationSettings;
+  final AppLogger _logger;
 
-  StreamSubscription<CompassSensorData>? _compassSubscription;
-  StreamSubscription<dynamic>? _locationSubscription;
+  StreamSubscription<Result<CompassSensorData>>? _compassSubscription;
+  StreamSubscription<Result<QiblaLocation>>? _locationSubscription;
 
   // Initialize
   Future<void> initialize() async {
@@ -171,8 +177,14 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
 
   void _listenToSensors() {
     _compassSubscription = _getCompassStream().listen(
-      (sensorData) {
+      (result) {
         if (isClosed) return;
+        final sensorData = switch (result) {
+          Success(data: final data) => data,
+          FailureResult() => null,
+        };
+        if (sensorData == null) return;
+
         final currentState = state;
         if (currentState is! QiblaCompass) return;
 
@@ -192,22 +204,30 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
           ),
         );
       },
-      onError: (_) {
-        // Non-fatal errors
+      onError: (error, stackTrace) {
+        // Failures are logged where they are created
+        if (error is Failure) return;
+        _logger.error(
+          'QiblaCubit: compass stream failed',
+          error: error,
+          stackTrace: stackTrace,
+        );
       },
     );
   }
 
   void _listenToLocationUpdates() {
     _locationSubscription = _getLocationStream().listen(
-      (_) async {
+      (result) async {
         if (isClosed) return;
-        final result = await _calculateQiblaDirection();
+        if (result is FailureResult) return;
+
+        final qiblaResult = await _calculateQiblaDirection();
         if (isClosed) return;
 
         final currentState = state;
         if (currentState is! QiblaCompass) return;
-        if (result case Success(data: final newQibla)) {
+        if (qiblaResult case Success(data: final newQibla)) {
           final current = currentState.entity;
           final merged = newQibla.copyWith(
             phoneHeading: current.phoneHeading,
@@ -224,7 +244,15 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
           );
         }
       },
-      onError: (_) {},
+      onError: (error, stackTrace) {
+        // Failures are logged where they are created
+        if (error is Failure) return;
+        _logger.error(
+          'QiblaCubit: location stream failed',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      },
     );
   }
 

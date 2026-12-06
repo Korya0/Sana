@@ -1,7 +1,31 @@
 import 'package:flutter/foundation.dart';
 
+abstract interface class AppLoggerSink {
+  void send(
+    String level,
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+  });
+}
+
+final class NoopAppLoggerSink implements AppLoggerSink {
+  const NoopAppLoggerSink();
+
+  @override
+  void send(
+    String level,
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+  }) {}
+}
+
 class AppLogger {
-  const AppLogger();
+  const AppLogger({AppLoggerSink sink = const NoopAppLoggerSink()})
+    : _sink = sink;
+
+  final AppLoggerSink _sink;
 
   void debug(String message) {
     _log('DEBUG', message);
@@ -15,12 +39,24 @@ class AppLogger {
     _log('SUCCESS', message);
   }
 
-  void warning(String message) {
-    _log('WARNING', message);
+  void warning(String message, {Object? error, StackTrace? stackTrace}) {
+    _log(
+      'WARNING',
+      message,
+      error: error,
+      stackTrace: stackTrace,
+      report: true,
+    );
   }
 
   void error(String message, {Object? error, StackTrace? stackTrace}) {
-    _log('ERROR', message, error: error, stackTrace: stackTrace);
+    _log(
+      'ERROR',
+      message,
+      error: error,
+      stackTrace: stackTrace,
+      report: true,
+    );
   }
 
   void _log(
@@ -28,12 +64,16 @@ class AppLogger {
     String message, {
     Object? error,
     StackTrace? stackTrace,
+    bool report = false,
   }) {
-    if (!kDebugMode) return;
+    if (kDebugMode) {
+      debugPrint('[$level] $message');
 
-    debugPrint('[$level] $message');
+      if (error != null) debugPrint('Error: $error');
+      if (stackTrace != null) debugPrint('StackTrace: $stackTrace');
+    }
 
-    if (error != null) debugPrint('Error: $error');
-    if (stackTrace != null) debugPrint('StackTrace: $stackTrace');
+    if (!report) return;
+    _sink.send(level, message, error: error, stackTrace: stackTrace);
   }
 }

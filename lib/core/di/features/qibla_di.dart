@@ -23,7 +23,7 @@ void setupQiblaDependencies(GetIt sl) {
       () => LocationLocalDataSourceImpl(sl()),
     )
     ..registerLazySingleton<CompassLocalDataSource>(
-      () => CompassLocalDataSourceImpl(),
+      () => CompassLocalDataSourceImpl(logger: sl()),
     )
     // Repository
     ..registerLazySingleton<QiblaRepository>(
@@ -55,6 +55,7 @@ void setupQiblaDependencies(GetIt sl) {
         getLocationStream: sl(),
         openAppSettings: sl(),
         openLocationSettings: sl(),
+        logger: sl(),
       ),
     );
 }

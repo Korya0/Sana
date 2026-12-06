@@ -57,6 +57,7 @@ void main() {
 
     expect(result, isA<Success<void>>());
     expect(logger.errors, isEmpty);
+    expect(logger.warnings, hasLength(1));
   });
 
   test('skips a second switch while the first one is running', () async {
@@ -110,9 +111,15 @@ class _FakePlatform implements AppIconPlatform {
 
 class _RecordingLogger extends AppLogger {
   final List<String> errors = [];
+  final List<String> warnings = [];
 
   @override
   void error(String message, {Object? error, StackTrace? stackTrace}) {
     errors.add(message);
+  }
+
+  @override
+  void warning(String message, {Object? error, StackTrace? stackTrace}) {
+    warnings.add(message);
   }
 }

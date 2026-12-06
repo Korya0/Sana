@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/router/app_route_args.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 import 'package:sana/features/azkar/presentation/views/azkar_tasbeeh_home_view.dart';
@@ -17,8 +18,7 @@ final List<RouteBase> azkarTasbeehRoutes = [
     name: AppRoutes.zikrListView,
     builder: (context, state) {
       final categoryKey = state.pathParameters[AppRoutes.categoryParam] ?? '';
-      final extra = state.extra;
-      final categoryTitle = extra is String ? extra : AppStrings.azkarHeader;
+      final categoryTitle = state.extraOf<String>() ?? AppStrings.azkarHeader;
 
       return ZikrListView(
         categoryKey: categoryKey,
@@ -31,24 +31,17 @@ final List<RouteBase> azkarTasbeehRoutes = [
   GoRoute(
     path: AppRoutes.zikrFormView,
     name: AppRoutes.zikrFormView,
-    builder: (context, state) {
-      final args = state.extra;
-      if (args is! ZikrFormViewArgs) {
-        throw StateError('ZikrFormView requires typed route arguments.');
-      }
-      return ZikrFormView(args: args);
-    },
+    builder: (context, state) =>
+        ZikrFormView(args: state.requireExtra<ZikrFormViewArgs>()),
   ),
 
   // Custom azkar category form
   GoRoute(
     path: AppRoutes.customAzkarFormView,
     name: AppRoutes.customAzkarFormView,
-    builder: (context, state) {
-      final extra = state.extra;
-      final initialCategory = extra is CustomCategoryEntity ? extra : null;
-      return CustomAzkarFormView(initialCategory: initialCategory);
-    },
+    builder: (context, state) => CustomAzkarFormView(
+      initialCategory: state.extraOf<CustomCategoryEntity>(),
+    ),
   ),
 
   // Custom azkar list
@@ -62,11 +55,8 @@ final List<RouteBase> azkarTasbeehRoutes = [
   GoRoute(
     path: AppRoutes.tasbeehView,
     name: AppRoutes.tasbeehView,
-    builder: (context, state) {
-      final extra = state.extra;
-      final selectedItemId = extra is String ? extra : null;
-      return TasbeehView(initialSelectedItemId: selectedItemId);
-    },
+    builder: (context, state) =>
+        TasbeehView(initialSelectedItemId: state.extraOf<String>()),
   ),
 ];
 

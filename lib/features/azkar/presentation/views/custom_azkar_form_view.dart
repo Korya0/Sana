@@ -280,6 +280,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                 key: _formKey,
                 child: CustomScrollView(
                   slivers: [
+                    // Header
                     CommonSliverAppBar(
                       title: _isEditing
                           ? AppStrings.editAzkar
@@ -298,6 +299,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                         ),
                       ],
                     ),
+                    // Body
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: AppSize.shp.copyWith(top: AppSize.stp),

@@ -11,12 +11,19 @@ class AzkarCategoriesLoading extends AzkarCategoriesState {}
 
 class AzkarCategoriesLoaded extends AzkarCategoriesState {
   // Creates state
-  const AzkarCategoriesLoaded(this.categories, {this.isPartial = false});
+  const AzkarCategoriesLoaded(
+    this.categories, {
+    this.isPartial = false,
+    this.message,
+  });
 
   final List<AzkarCategoryEntity> categories;
 
   // True when the built-in list failed and only local categories are shown.
   final bool isPartial;
+
+  // Failure message when the list is partial.
+  final String? message;
 }
 
 class AzkarCategoriesEmpty extends AzkarCategoriesState {}

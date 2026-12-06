@@ -23,7 +23,6 @@ class TasbeehCubit extends Cubit<TasbeehState> {
   final GetTasbeehItemsUseCase _getTasbeehItems;
   final SaveTasbeehItemUseCase _saveTasbeehItem;
   final DeleteTasbeehItemUseCase _deleteTasbeehItem;
-  static final RegExp _whitespace = RegExp(r'\s+');
 
   // Loads items
   Future<void> loadItems({String? selectedItemId}) async {
@@ -267,14 +266,12 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     if (selectedItemId != null && items.byId(selectedItemId) != null) {
       return selectedItemId;
     }
-    final sorted = List<TasbeehItemEntity>.of(items)
-      ..sort((a, b) => b.lastUsedAt.compareTo(a.lastUsedAt));
+    final sorted = items.sortedByRecentUse();
     return sorted.first.id;
   }
 
-  // collapses repeated whitespace
-  String _normalizeText(String text) =>
-      text.trim().replaceAll(_whitespace, ' ');
+  // Normalizes text
+  String _normalizeText(String text) => AppValidators.collapseWhitespace(text);
 
   // Validates a tasbeeh before it reaches storage.
   String? _validateText(String text, {String? exceptId}) {

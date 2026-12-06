@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -21,6 +22,7 @@ import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 
 void main() {
   late _FakeRepository repository;
+  late _RecordingLogger logger;
   late _TestableQiblaCubit cubit;
 
   setUpAll(() {
@@ -29,6 +31,7 @@ void main() {
 
   setUp(() {
     repository = _FakeRepository();
+    logger = _RecordingLogger();
     cubit = _TestableQiblaCubit(
       checkCompassSensor: CheckCompassSensorUseCase(repository),
       checkLocationPermission: CheckLocationPermissionUseCase(repository),
@@ -38,6 +41,7 @@ void main() {
       getLocationStream: GetLocationStreamUseCase(repository),
       openAppSettings: OpenAppSettingsUseCase(repository),
       openLocationSettings: OpenLocationSettingsUseCase(repository),
+      logger: logger,
     );
     repository.enqueueQibla(_qibla());
   });
@@ -168,7 +172,9 @@ void main() {
       (state) => state is QiblaCompass && state.heading == 180.0,
     );
     repository.compassController.add(
-      const CompassSensorData(heading: 180.0, tilt: 9.0, isLowAccuracy: true),
+      const Success(
+        CompassSensorData(heading: 180.0, tilt: 9.0, isLowAccuracy: true),
+      ),
     );
     final updated = (await next) as QiblaCompass;
 
@@ -188,7 +194,9 @@ void main() {
       (state) => state is QiblaCompass && state.heading == 42.0,
     );
     repository.compassController.add(
-      const CompassSensorData(heading: 42.0, tilt: 7.0, isLowAccuracy: true),
+      const Success(
+        CompassSensorData(heading: 42.0, tilt: 7.0, isLowAccuracy: true),
+      ),
     );
     await sensorNext;
 
@@ -199,7 +207,7 @@ void main() {
       (state) => state is QiblaCompass && state.entity.direction == 200.0,
     );
     repository.locationController.add(
-      const QiblaLocation(latitude: 31.0, longitude: 32.0),
+      const Success(QiblaLocation(latitude: 31.0, longitude: 32.0)),
     );
     final updated = (await locationNext) as QiblaCompass;
 
@@ -211,8 +219,42 @@ void main() {
     expect(repository.calculateCalls, 2);
   });
 
-  test('recheckOnResume skips pending states', () async {
-    for (final state in <QiblaState>[
+  test('compass stream failure is not logged again', () async {
+    await cubit.startTracking();
+    expect(cubit.state, isA<QiblaCompass>());
+
+    repository.compassController.add(
+      const FailureResult(SensorFailure(message: 'already logged')),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(logger.errorCount, 0);
+    expect(cubit.state, isA<QiblaCompass>());
+  });
+
+  test('raw compass stream error is logged', () async {
+    await cubit.startTracking();
+
+    repository.compassController.addError(StateError('raw failure'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(logger.errorCount, 1);
+  });
+
+  test('location stream failure is not logged again', () async {
+    await cubit.startTracking();
+    final calculateCalls = repository.calculateCalls;
+
+    repository.locationController.add(
+      const FailureResult(LocationFailure(message: 'already logged')),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(logger.errorCount, 0);
+    expect(repository.calculateCalls, calculateCalls);
+  });
+
+  test('recheckOnResume skips pending states', () async {    for (final state in <QiblaState>[
       const QiblaInitial(),
       const QiblaPermission(),
       const QiblaLoading(),
@@ -298,7 +340,7 @@ void main() {
     await cubit.openLocationSettings();
     cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
     repository.compassController.add(
-      const CompassSensorData(heading: 90.0, tilt: 0.0),
+      const Success(CompassSensorData(heading: 90.0, tilt: 0.0)),
     );
     await Future<void>.delayed(const Duration(milliseconds: 1));
 
@@ -343,6 +385,7 @@ class _TestableQiblaCubit extends QiblaCubit {
     required super.getLocationStream,
     required super.openAppSettings,
     required super.openLocationSettings,
+    super.logger,
   });
 
   void setTestState(QiblaState state) => emit(state);
@@ -358,10 +401,10 @@ class _FakeRepository implements QiblaRepository {
 
   final List<QiblaEntity> _qiblaQueue = <QiblaEntity>[];
   QiblaEntity? _lastQibla;
-  final StreamController<CompassSensorData> compassController =
-      StreamController<CompassSensorData>.broadcast();
-  final StreamController<QiblaLocation> locationController =
-      StreamController<QiblaLocation>.broadcast();
+  final StreamController<Result<CompassSensorData>> compassController =
+      StreamController<Result<CompassSensorData>>.broadcast();
+  final StreamController<Result<QiblaLocation>> locationController =
+      StreamController<Result<QiblaLocation>>.broadcast();
 
   int hasSensorCalls = 0;
   int checkPermissionCalls = 0;
@@ -414,10 +457,12 @@ class _FakeRepository implements QiblaRepository {
       const Success(QiblaLocation(latitude: 30.0, longitude: 31.0));
 
   @override
-  Stream<CompassSensorData> getCompassStream() => compassController.stream;
+  Stream<Result<CompassSensorData>> getCompassStream() =>
+      compassController.stream;
 
   @override
-  Stream<QiblaLocation> getLocationStream() => locationController.stream;
+  Stream<Result<QiblaLocation>> getLocationStream() =>
+      locationController.stream;
 
   @override
   Future<Result<void>> openAppSettings() async {
@@ -429,5 +474,14 @@ class _FakeRepository implements QiblaRepository {
   Future<Result<void>> openLocationSettings() async {
     openLocationSettingsCalls++;
     return const Success(null);
+  }
+}
+
+class _RecordingLogger extends AppLogger {
+  int errorCount = 0;
+
+  @override
+  void error(String message, {Object? error, StackTrace? stackTrace}) {
+    errorCount++;
   }
 }

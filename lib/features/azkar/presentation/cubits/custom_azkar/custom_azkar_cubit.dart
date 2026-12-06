@@ -108,7 +108,9 @@ class CustomAzkarCubit extends Cubit<CustomAzkarState> {
     }
 
     final custom = await _getCustomCategoriesUseCase();
+    if (isClosed) return const Result.success(null);
     final builtIn = await _getCategoriesUseCase();
+    if (isClosed) return const Result.success(null);
     final takenNames = <String>{};
     if (custom is Success<List<CustomCategoryEntity>>) {
       takenNames.addAll(
@@ -150,8 +152,10 @@ class CustomAzkarCubit extends Cubit<CustomAzkarState> {
 
     switch (result) {
       case Success():
-        await reminderCleaner?.deleteByCategory(id);
+        final cleanup = await reminderCleaner?.deleteByCategory(id);
+        if (isClosed) return result;
         await _refreshCategories(showLoading: false, emitError: false);
+        return cleanup ?? result;
       case FailureResult():
         // The caller shows the failure; keep the loaded list visible.
         break;

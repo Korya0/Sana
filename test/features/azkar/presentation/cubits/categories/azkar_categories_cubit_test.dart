@@ -131,6 +131,7 @@ void main() {
 
         final state = cubit.state as AzkarCategoriesLoaded;
         expect(state.isPartial, isTrue);
+        expect(state.message, 'تعذّر التحميل');
         expect(state.categories.single.key, 'custom_1');
       },
     );

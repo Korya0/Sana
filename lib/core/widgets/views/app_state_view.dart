@@ -14,7 +14,6 @@ import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 import 'package:sana/core/widgets/views/app_fade_through_switcher.dart';
 import 'package:sana/core/constants/app_durations.dart';
 
-// Where the state is shown
 enum AppStateVariant { screen, sheet, dialog, inline }
 
 // Motion timing
@@ -512,7 +511,6 @@ class _AnimatedStateState extends State<_AnimatedState>
   );
 }
 
-// Fade with an optional upward slide
 class _Reveal extends StatelessWidget {
   const _Reveal({
     required this.animation,
@@ -676,7 +674,6 @@ class _StateSteps extends StatelessWidget {
   );
 }
 
-// Slim compact error strip for home sections
 class AppStateStrip extends StatelessWidget {
   const AppStateStrip({
     required this.message,

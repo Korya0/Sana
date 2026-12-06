@@ -19,6 +19,7 @@ class AzkarLoaded extends AzkarState {
     required this.azkar,
     required this.counters,
     required this.resolvedTitle,
+    this.selectedIndex,
     this.isCustom = false,
     this.isModified = false,
   });
@@ -26,6 +27,7 @@ class AzkarLoaded extends AzkarState {
   final List<ZikrEntity> azkar;
   final Map<int, int> counters;
   final String resolvedTitle;
+  final int? selectedIndex;
   final bool isCustom;
   final bool isModified;
 
@@ -34,6 +36,40 @@ class AzkarLoaded extends AzkarState {
 
   // Checks progress
   bool get hasStarted => counters.values.any((count) => count > 0);
+
+  // Counts completed azkar
+  int get completedCount =>
+      azkar.where((item) => (counters[item.id] ?? 0) >= item.count).length;
+
+  // Returns list progress
+  double get listProgress => completedCount / azkar.length;
+
+  // Returns the index shown to the user
+  int get currentIndex {
+    if (azkar.isEmpty) return 0;
+    final selected = selectedIndex;
+    if (selected == null || selected >= azkar.length) {
+      return firstIncompleteIndex ?? azkar.length - 1;
+    }
+    return selected;
+  }
+
+  // Snaps the selection after progress or list changes
+  AzkarLoaded normalizedSelection() {
+    if (azkar.isEmpty) return this;
+    final fallback = firstIncompleteIndex ?? azkar.length - 1;
+    final selected = selectedIndex;
+    if (selected == null || selected >= azkar.length) {
+      return copyWith(selectedIndex: () => fallback);
+    }
+
+    final zikr = azkar[selected];
+    final isCompleted = (counters[zikr.id] ?? 0) >= zikr.count;
+    if (isCompleted && selected != fallback) {
+      return copyWith(selectedIndex: () => fallback);
+    }
+    return this;
+  }
 
   // Returns progress for a zikr
   ZikrProgress getProgressFor(int id) {
@@ -66,12 +102,14 @@ class AzkarLoaded extends AzkarState {
     String? resolvedTitle,
     bool? isCustom,
     bool? isModified,
+    int? Function()? selectedIndex,
   }) => AzkarLoaded(
     azkar: azkar ?? this.azkar,
     counters: counters ?? this.counters,
     resolvedTitle: resolvedTitle ?? this.resolvedTitle,
     isCustom: isCustom ?? this.isCustom,
     isModified: isModified ?? this.isModified,
+    selectedIndex: selectedIndex != null ? selectedIndex() : this.selectedIndex,
   );
 }
 

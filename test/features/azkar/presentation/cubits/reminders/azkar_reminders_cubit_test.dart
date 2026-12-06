@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
@@ -13,6 +14,7 @@ import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminder
 
 class _FakeRepository implements AzkarReminderRepository {
   final List<AzkarReminderEntity> items = <AzkarReminderEntity>[];
+  bool deleteByCategoryFailure = false;
 
   @override
   Result<List<AzkarReminderEntity>> load() => Success(List.unmodifiable(items));
@@ -33,6 +35,11 @@ class _FakeRepository implements AzkarReminderRepository {
 
   @override
   Future<Result<void>> deleteByCategory(String categoryId) async {
+    if (deleteByCategoryFailure) {
+      return const Result.failure(
+        CacheFailure(message: 'تعذّر حذف التذكير'),
+      );
+    }
     items.removeWhere((item) => item.categoryId == categoryId);
     return const Success(null);
   }
@@ -288,9 +295,27 @@ void main() {
       now: now,
     );
 
-    await cubit.deleteByCategory('morning');
+    final result = await cubit.deleteByCategory('morning');
 
+    expect(result, isA<Success<void>>());
     expect(platform.cancelled, ['azkar_morning']);
     expect(repository.items, isEmpty);
+  });
+
+  test('deleteByCategory reports a repository failure', () async {
+    await cubit.save(
+      categoryId: 'morning',
+      categoryName: 'Morning',
+      hour: 8,
+      minute: 0,
+      weekdays: const {1},
+      now: now,
+    );
+    repository.deleteByCategoryFailure = true;
+
+    final result = await cubit.deleteByCategory('morning');
+
+    expect(result, isA<FailureResult<void>>());
+    expect(cubit.state, isA<AzkarRemindersFailure>());
   });
 }

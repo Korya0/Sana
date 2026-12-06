@@ -23,7 +23,6 @@ int tasbeehFilledDots({required int count, int? target}) {
 int tasbeehFreeModeCount(int count) =>
     count >= AppConstants.tasbeehFreeModeReset ? 0 : count;
 
-/// 33-dot tasbeeh ring with entry count-up, dot pop, and round-complete pulse.
 class TasbeehDotRing extends StatefulWidget {
   const TasbeehDotRing({
     required this.count,
@@ -196,7 +195,6 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
   }
 }
 
-/// Paints the 33-dot tasbeeh ring.
 class TasbeehDotRingPainter extends CustomPainter {
   const TasbeehDotRingPainter({
     required this.filled,

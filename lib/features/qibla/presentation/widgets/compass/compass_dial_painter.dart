@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
+import 'package:sana/core/utils/angle_utils.dart';
 
 class CompassDialPainter extends CustomPainter {
   CompassDialPainter({
@@ -16,7 +17,6 @@ class CompassDialPainter extends CustomPainter {
   });
 
   static const _half = 0.5;
-  static const _fullTurn = 360.0;
   static const _halfTurn = 180.0;
   static const _degreesToRadians = math.pi / _halfTurn;
   static const _tickAngleStepDegrees = 5.0;
@@ -46,10 +46,9 @@ class CompassDialPainter extends CustomPainter {
     final center = Offset(size.width * _half, size.height * _half);
     final radius = size.width * _half;
     final needleRad = (qiblaDirection - heading) * _degreesToRadians;
-    final needleOffsetDegrees =
-        ((qiblaDirection - heading) % _fullTurn + _fullTurn + _halfTurn) %
-            _fullTurn -
-        _halfTurn;
+    final needleOffsetDegrees = AngleUtils.shortestTurn(
+      qiblaDirection - heading,
+    );
 
     canvas.save();
     canvas.translate(center.dx, center.dy);

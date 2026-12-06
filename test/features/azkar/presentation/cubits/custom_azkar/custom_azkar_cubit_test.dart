@@ -128,6 +128,30 @@ void main() {
       expect(cleaner.deleted, ['custom_1']);
     });
 
+    test(
+      'delete returns the reminder cleanup failure after refreshing the list',
+      () async {
+        final cleaner = _FakeReminderCleaner()..failure = true;
+        final cubit = _createCubit(
+          _FakeCustomCategoryRepository(
+            categories: const [
+              CustomCategoryEntity(id: 'custom_1', name: 'قسمي', azkar: []),
+            ],
+          ),
+          reminderCleaner: cleaner,
+        );
+
+        final deleted = await cubit.deleteCustomCategory('custom_1');
+
+        expect(deleted, isA<FailureResult<void>>());
+        expect(
+          (deleted as FailureResult<void>).failure.message,
+          'تعذّر حذف التذكير',
+        );
+        expect(cubit.state, isA<CustomAzkarEmpty>());
+      },
+    );
+
     test('delete failure keeps the current list and returns the failure', () async {
       final cubit = _createCubit(
         _FakeCustomCategoryRepository(
@@ -164,10 +188,15 @@ CustomAzkarCubit _createCubit(
 
 class _FakeReminderCleaner implements AzkarReminderCleaner {
   final List<String> deleted = <String>[];
+  bool failure = false;
 
   @override
-  Future<void> deleteByCategory(String categoryId) async =>
-      deleted.add(categoryId);
+  Future<Result<void>> deleteByCategory(String categoryId) async {
+    deleted.add(categoryId);
+    return failure
+        ? const Result.failure(CacheFailure(message: 'تعذّر حذف التذكير'))
+        : const Result.success(null);
+  }
 }
 
 class _FakeAzkarRepository implements AzkarRepository {

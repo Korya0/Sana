@@ -37,11 +37,7 @@ class TasbeehLoaded extends TasbeehState {
   bool get canResetSelected => selectedItem?.canReset ?? false;
 
   // Returns recent items
-  List<TasbeehItemEntity> get recentItems {
-    final sorted = List<TasbeehItemEntity>.of(items)
-      ..sort((a, b) => b.lastUsedAt.compareTo(a.lastUsedAt));
-    return sorted;
-  }
+  List<TasbeehItemEntity> get recentItems => items.sortedByRecentUse();
 
   // Copies state
   TasbeehLoaded copyWith({

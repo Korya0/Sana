@@ -10,6 +10,7 @@ import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
+import 'package:sana/core/widgets/views/app_fade_through_switcher.dart';
 import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
@@ -100,7 +101,7 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
               return SliverFillRemaining(
                 hasScrollBody: false,
                 child: BlocBuilder<QiblaCubit, QiblaState>(
-                  builder: (context, state) => QiblaStateSwitcher(
+                  builder: (context, state) => AppFadeThroughSwitcher(
                     child: KeyedSubtree(
                       key: ValueKey(switch (state) {
                         QiblaInitial() || QiblaLoading() => QiblaLoading,

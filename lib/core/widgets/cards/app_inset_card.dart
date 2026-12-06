@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/utils/context_extension.dart';
 
-/// App-wide card surface with an inset hairline border (`AppSize.p4` margin)
-/// so the outer container edge remains visible around the border.
 class AppInsetCard extends StatelessWidget {
   const AppInsetCard({
     required this.child,

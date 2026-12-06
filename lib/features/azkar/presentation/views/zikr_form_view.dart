@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/router/app_route_args.dart';
 import 'package:sana/core/utils/app_validators.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
@@ -15,7 +16,7 @@ import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/presentation/utils/unsaved_changes_guard.dart';
 
-class ZikrFormViewArgs {
+class ZikrFormViewArgs extends AppRouteArgs {
   const ZikrFormViewArgs({
     required this.generateNextId,
     required this.onSave,
@@ -155,6 +156,7 @@ class _ZikrFormViewState extends State<ZikrFormView>
         key: _formKey,
         child: CustomScrollView(
           slivers: [
+            // Header
             CommonSliverAppBar(
               title: widget.args.initialZikr == null
                   ? AppStrings.addZikr
@@ -168,6 +170,7 @@ class _ZikrFormViewState extends State<ZikrFormView>
                 ),
               ],
             ),
+            // Body
             SliverToBoxAdapter(
               child: Padding(
                 padding: AppSize.shp.copyWith(top: AppSize.stp),

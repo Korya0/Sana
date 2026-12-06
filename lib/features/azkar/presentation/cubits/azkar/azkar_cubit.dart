@@ -63,7 +63,7 @@ class AzkarCubit extends Cubit<AzkarState> {
             resolvedTitle: resolvedTitle,
             isCustom: isCustom,
             isModified: isModified,
-          ),
+          ).normalizedSelection(),
         );
       case FailureResult(:final failure):
         emit(AzkarError(failure.message));
@@ -88,12 +88,38 @@ class AzkarCubit extends Cubit<AzkarState> {
         counters: {...currentState.counters, zikrId: newCount},
       ),
     );
+    _normalizeSelection();
 
     if (newCount >= zikr.count) {
       return const CounterCompleted();
     }
 
     return const CounterIncremented();
+  }
+
+  // Selects the previous zikr
+  void selectPreviousZikr() {
+    final current = state;
+    if (current is! AzkarLoaded) return;
+    final index = current.currentIndex;
+    if (index == 0) return;
+    emit(current.copyWith(selectedIndex: () => index - 1));
+  }
+
+  // Selects the next zikr, wrapping to the first incomplete one
+  void selectNextZikr() {
+    final current = state;
+    if (current is! AzkarLoaded) return;
+    final index = current.currentIndex;
+    if (index < current.azkar.length - 1) {
+      emit(current.copyWith(selectedIndex: () => index + 1));
+      return;
+    }
+
+    final firstIncompleteIndex = current.firstIncompleteIndex;
+    if (firstIncompleteIndex != null && firstIncompleteIndex != index) {
+      emit(current.copyWith(selectedIndex: () => firstIncompleteIndex));
+    }
   }
 
   // Decrements zikr without going below zero
@@ -112,6 +138,7 @@ class AzkarCubit extends Cubit<AzkarState> {
         counters: {...currentState.counters, zikrId: currentCount - 1},
       ),
     );
+    _normalizeSelection();
 
     return true;
   }
@@ -126,6 +153,7 @@ class AzkarCubit extends Cubit<AzkarState> {
         counters: {...currentState.counters, zikrId: 0},
       ),
     );
+    _normalizeSelection();
   }
 
   // Applies updates
@@ -153,6 +181,7 @@ class AzkarCubit extends Cubit<AzkarState> {
         isModified: isModified,
       ),
     );
+    _normalizeSelection();
   }
 
   // Applies a saved category
@@ -185,6 +214,15 @@ class AzkarCubit extends Cubit<AzkarState> {
   // Deletes category
   Future<Result<void>> deleteCustomCategory(String categoryKey) =>
       _deleteCustomCategoryUseCase(categoryKey);
+
+  // Keeps the selection on a valid zikr after progress changes
+  void _normalizeSelection() {
+    final current = state;
+    if (current is! AzkarLoaded) return;
+    final normalized = current.normalizedSelection();
+    if (identical(normalized, current)) return;
+    emit(normalized);
+  }
 
   // Resolves title
   Future<String> _resolveTitle(String categoryKey, String fallback) async {

@@ -178,8 +178,8 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
 
   // Delete by category
   @override
-  Future<void> deleteByCategory(String categoryId) async {
-    if (isClosed) return;
+  Future<Result<void>> deleteByCategory(String categoryId) async {
+    if (isClosed) return const Result.success(null);
     emit(AzkarRemindersLoading(reminders: state.reminders));
 
     final targets = state.reminders
@@ -187,11 +187,11 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
         .toList();
     for (final item in targets) {
       await notificationService.cancel(item.notificationId);
-      if (isClosed) return;
+      if (isClosed) return const Result.success(null);
     }
 
     final result = await repository.deleteByCategory(categoryId);
-    if (isClosed) return;
+    if (isClosed) return result;
     switch (result) {
       case Success():
         emit(
@@ -204,6 +204,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
       case FailureResult(:final failure):
         _fail(failure.message);
     }
+    return result;
   }
 
   // Permission

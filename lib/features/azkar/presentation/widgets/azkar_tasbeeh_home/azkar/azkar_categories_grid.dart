@@ -31,7 +31,6 @@ import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_a
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_bottom_sheet.dart';
 import 'package:sana/core/constants/app_durations.dart';
 
-/// Azkar categories as a three-up grid inside [AppActionToolbarContainer].
 class AzkarCategoriesGrid extends StatelessWidget {
   const AzkarCategoriesGrid({
     required this.categories,
@@ -274,8 +273,6 @@ class AzkarCategoriesGrid extends StatelessWidget {
   }
 }
 
-/// One category: icon over a two-line label, top aligned so every icon and
-/// every first label line sit at the same height across the grid.
 class _AzkarCategoryCell extends StatelessWidget {
   const _AzkarCategoryCell({
     required this.category,

@@ -30,6 +30,7 @@ class AzkarCategoriesCubit extends Cubit<AzkarCategoriesState> {
     emit(AzkarCategoriesLoading());
 
     final customResult = await _getCustomCategoriesUseCase();
+    if (isClosed) return;
     final categoriesResult = await _getCategoriesUseCase();
     if (isClosed) return;
 
@@ -76,7 +77,13 @@ class AzkarCategoriesCubit extends Cubit<AzkarCategoriesState> {
         if (localCategories.isEmpty) {
           emit(AzkarCategoriesError(failure.message));
         } else {
-          emit(AzkarCategoriesLoaded(localCategories, isPartial: true));
+          emit(
+            AzkarCategoriesLoaded(
+              localCategories,
+              isPartial: true,
+              message: failure.message,
+            ),
+          );
         }
     }
   }

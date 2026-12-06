@@ -113,10 +113,13 @@ void main() {
         .setMockMethodCallHandler(channel, (call) async {
           throw MissingPluginException();
         });
-    final service = VolumeButtonsServiceImpl(const _SilentLogger());
+    final logger = _RecordingLogger();
+    final service = VolumeButtonsServiceImpl(logger);
 
     service.attach((_) {});
     await Future<void>.delayed(Duration.zero);
+
+    expect(logger.warnings, hasLength(1));
   });
 }
 
@@ -135,4 +138,13 @@ class _SilentLogger extends AppLogger {
 
   @override
   void error(String message, {Object? error, StackTrace? stackTrace}) {}
+}
+
+class _RecordingLogger extends AppLogger {
+  final List<String> warnings = [];
+
+  @override
+  void warning(String message, {Object? error, StackTrace? stackTrace}) {
+    warnings.add(message);
+  }
 }

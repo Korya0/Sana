@@ -39,6 +39,7 @@ class CustomAzkarListView extends StatelessWidget {
     child: Scaffold(
       body: CustomScrollView(
         slivers: [
+          // Header
           BlocSelector<CustomAzkarCubit, CustomAzkarState, bool>(
             selector: (state) =>
                 state is CustomAzkarLoaded && state.categories.isNotEmpty,
@@ -57,6 +58,7 @@ class CustomAzkarListView extends StatelessWidget {
                   : null,
             ),
           ),
+          // Body
           SliverLayoutBuilder(
             builder: (context, sliverConstraints) {
               // The error state must fit the space below the app bar instead

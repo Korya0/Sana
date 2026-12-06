@@ -30,8 +30,18 @@ void main() {
           .direction,
       100,
     );
-    expect((await repository.getCompassStream().first).heading, 10);
-    expect((await repository.getLocationStream().first).latitude, 20);
+    expect(
+      ((await repository.getCompassStream().first) as Success<CompassSensorData>)
+          .data
+          .heading,
+      10,
+    );
+    expect(
+      ((await repository.getLocationStream().first) as Success<QiblaLocation>)
+          .data
+          .latitude,
+      20,
+    );
     expect(await repository.openAppSettings(), isA<Success<void>>());
     expect(await repository.openLocationSettings(), isA<Success<void>>());
   });
@@ -80,13 +90,13 @@ class _FakeRepository implements QiblaRepository {
       );
 
   @override
-  Stream<CompassSensorData> getCompassStream() => Stream.value(
-    const CompassSensorData(heading: 10, tilt: 0),
+  Stream<Result<CompassSensorData>> getCompassStream() => Stream.value(
+    const Result.success(CompassSensorData(heading: 10, tilt: 0)),
   );
 
   @override
-  Stream<QiblaLocation> getLocationStream() => Stream.value(
-    const QiblaLocation(latitude: 20, longitude: 30),
+  Stream<Result<QiblaLocation>> getLocationStream() => Stream.value(
+    const Result.success(QiblaLocation(latitude: 20, longitude: 30)),
   );
 
   @override

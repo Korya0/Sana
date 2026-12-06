@@ -189,6 +189,7 @@ void main() {
         await _pump(tester, cubit);
 
         expect(find.byType(AppStateStrip), findsOneWidget);
+        expect(find.text('تعذّر التحميل'), findsOneWidget);
         expect(find.byType(AzkarCategoriesGrid), findsOneWidget);
         expect(find.text('قسمي'), findsOneWidget);
       },

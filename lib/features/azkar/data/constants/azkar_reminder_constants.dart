@@ -1,7 +1,6 @@
 import 'package:sana/features/azkar/domain/extensions/custom_category_id_extension.dart';
 
 abstract final class AzkarReminderConstants {
-  static const String storageKey = 'azkar_reminders';
   static const String owner = 'azkar';
   static const String notificationIdPrefix = 'azkar_';
   static const int maxCategoriesWithReminder = 5;

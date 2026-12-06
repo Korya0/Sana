@@ -12,7 +12,11 @@ import 'package:sana/features/quran/presentation/widgets/quran_reading_section.d
 GoRouter _router() => GoRouter(
   initialLocation: '/',
   routes: [
-    GoRoute(path: '/', builder: (context, state) => const HomeView()),
+    GoRoute(
+      path: '/',
+      builder: (context, state) =>
+          const HomeView(readingSection: QuranReadingSection()),
+    ),
     GoRoute(
       path: AppRoutes.quranReaderView,
       name: AppRoutes.quranReaderView,

@@ -128,7 +128,7 @@ class _SilentLogger extends AppLogger {
   const _SilentLogger();
 
   @override
-  void warning(String message) {}
+  void warning(String message, {Object? error, StackTrace? stackTrace}) {}
 
   @override
   void error(String message, {Object? error, StackTrace? stackTrace}) {}

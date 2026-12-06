@@ -18,7 +18,6 @@ import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasb
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sana/core/constants/app_durations.dart';
 
-/// Home tasbeeh card supporting initial preset chips and active counting state.
 class TasbeehCard extends StatefulWidget {
   static const List<String> initialPresets = [
     AppStrings.tasbeehPresetSubhanAllah,
@@ -124,7 +123,6 @@ class _TasbeehCardState extends State<TasbeehCard>
   }
 }
 
-/// Initial loading skeleton (L2): real header, bones for guide line and chips.
 class TasbeehInitialSkeleton extends StatelessWidget {
   const TasbeehInitialSkeleton({required this.presets, super.key});
 
@@ -162,7 +160,6 @@ class TasbeehInitialSkeleton extends StatelessWidget {
   );
 }
 
-/// In-use loading skeleton (U2): real header and empty ring, bones for zikr and button.
 class TasbeehCountingSkeleton extends StatelessWidget {
   const TasbeehCountingSkeleton({required this.zikr, super.key});
 

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
-import 'package:sana/features/quran/presentation/widgets/quran_reading_section.dart';
 
 class HomeView extends StatelessWidget {
-  const HomeView({super.key});
+  const HomeView({required this.readingSection, super.key});
+
+  final Widget readingSection;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -20,7 +21,7 @@ class HomeView extends StatelessWidget {
                 constraints: const BoxConstraints(
                   maxWidth: AppSize.contentMaxWidth,
                 ),
-                child: const QuranReadingSection(),
+                child: readingSection,
               ),
             ),
           ),

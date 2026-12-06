@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
+import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/features/azkar/data/constants/azkar_reminder_constants.dart';
 import 'package:sana/features/azkar/data/data_sources/azkar_reminder_local_data_source.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
@@ -14,7 +15,7 @@ class AzkarReminderLocalDataSourceImpl
   // Load
   @override
   List<AzkarReminderEntity> load() {
-    final raw = _store.read<String>(AzkarReminderConstants.storageKey);
+    final raw = _store.read<String>(AppStorageKeys.azkarReminders);
     if (raw == null || raw.isEmpty) return const [];
 
     final decoded = jsonDecode(raw) as List<dynamic>;
@@ -54,7 +55,7 @@ class AzkarReminderLocalDataSourceImpl
   // Save
   @override
   Future<void> save(List<AzkarReminderEntity> reminders) => _store.write(
-        AzkarReminderConstants.storageKey,
+        AppStorageKeys.azkarReminders,
         jsonEncode(
           reminders
               .map(

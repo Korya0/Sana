@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
+import 'package:sana/core/utils/angle_utils.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_kaaba_icon.dart';
@@ -25,7 +26,6 @@ class QiblaCompassDial extends StatefulWidget {
 
 class _QiblaCompassDialState extends State<QiblaCompassDial> {
   static const _half = 0.5;
-  static const _fullTurn = 360.0;
   static const _halfTurn = 180.0;
   static const _ringRadiusRatio = 0.92;
   static const _directionDeadbandDegrees = 0.8;
@@ -49,9 +49,7 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
     super.didUpdateWidget(oldWidget);
     final target = widget.phoneHeading ?? AppConstants.progressStart;
     // Shortest turn
-    final delta =
-        ((target - _animatedHeading + _fullTurn + _halfTurn) % _fullTurn) -
-        _halfTurn;
+    final delta = AngleUtils.shortestTurn(target - _animatedHeading);
     _animatedHeading += delta;
 
     final absOffset = _computeAbsOffset(widget.direction, target);
@@ -67,13 +65,8 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
     }
   }
 
-  double _computeAbsOffset(double qiblaDirection, double heading) {
-    final diff =
-        ((qiblaDirection - heading) % _fullTurn + _fullTurn + _halfTurn) %
-            _fullTurn -
-        _halfTurn;
-    return diff.abs();
-  }
+  double _computeAbsOffset(double qiblaDirection, double heading) =>
+      AngleUtils.shortestTurn(qiblaDirection - heading).abs();
 
   @override
   Widget build(BuildContext context) {
@@ -106,8 +99,7 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
             curve: Curves.easeOutCubic,
             builder: (context, animatedVal, _) {
               // Normalized heading
-              final normalizedHeading =
-                  ((animatedVal % _fullTurn) + _fullTurn) % _fullTurn;
+              final normalizedHeading = AngleUtils.normalize(animatedVal);
 
               return Stack(
                 alignment: Alignment.center,

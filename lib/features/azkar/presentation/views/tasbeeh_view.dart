@@ -115,6 +115,7 @@ class TasbeehView extends StatelessWidget {
             body: CustomScrollView(
               physics: const NeverScrollableScrollPhysics(),
               slivers: [
+                // Header
                 CommonSliverAppBar(
                   title: AppStrings.tasbeehTitle,
                   isPinned: true,
@@ -127,6 +128,7 @@ class TasbeehView extends StatelessWidget {
                     ),
                   ],
                 ),
+                // Body
                 SliverLayoutBuilder(
                   builder: (context, sliverConstraints) {
                     // Use the real space below the pinned app bar so the error

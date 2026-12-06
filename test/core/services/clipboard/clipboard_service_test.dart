@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/clipboard/clipboard_service.dart';
@@ -65,6 +66,7 @@ void main() {
         (result as FailureResult<void>).failure,
         isA<UnknownFailure>(),
       );
+      expect(result.failure.message, AppStrings.clipboardCopyError);
     },
   );
 }

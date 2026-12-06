@@ -53,7 +53,11 @@ class AzkarSection extends StatelessWidget {
               state is AzkarCategoriesLoading;
           final content = AppFadeThroughSwitcher(
             child: switch (state) {
-              AzkarCategoriesLoaded(:final categories, :final isPartial) =>
+              AzkarCategoriesLoaded(
+                :final categories,
+                :final isPartial,
+                :final message,
+              ) =>
                 KeyedSubtree(
                   key: const ValueKey('grid'),
                   child: Column(
@@ -61,7 +65,7 @@ class AzkarSection extends StatelessWidget {
                     children: [
                       if (isPartial) ...[
                         AppStateStrip(
-                          message: AppStrings.azkarLoadError,
+                          message: message ?? AppStrings.azkarLoadError,
                           onRetry: () => unawaited(
                             context
                                 .read<AzkarCategoriesCubit>()
@@ -104,7 +108,7 @@ class AzkarSection extends StatelessWidget {
                   ),
                 ),
               ),
-              AzkarCategoriesError() => KeyedSubtree(
+              AzkarCategoriesError(:final message) => KeyedSubtree(
                 key: const ValueKey('error'),
                 child: Center(
                   child: ConstrainedBox(
@@ -116,6 +120,7 @@ class AzkarSection extends StatelessWidget {
                       child: AppStateView(
                         icon: AppIcons.error,
                         title: AppStrings.azkarLoadError,
+                        message: message,
                         buttonLabel: AppStrings.tryAgain,
                         onPressed: () => unawaited(
                           context.read<AzkarCategoriesCubit>().loadCategories(),

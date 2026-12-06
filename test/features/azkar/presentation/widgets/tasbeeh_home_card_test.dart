@@ -205,7 +205,7 @@ void main() {
         .read<TasbeehCubit>();
     await cubit.loadItems();
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.tasbeehLoadError), findsOneWidget);
+    expect(find.text('load failed'), findsOneWidget);
 
     openAll();
     await tester.pumpAndSettle();
@@ -223,7 +223,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AppStateStrip), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehLoadError), findsOneWidget);
+    expect(find.text('load failed'), findsOneWidget);
     expectNoExtraScroll(tester, reason: 'home tasbeeh error must not scroll');
 
     repository.loadFailure = false;

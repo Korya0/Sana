@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
+import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/features/azkar/data/constants/azkar_reminder_constants.dart';
 import 'package:sana/features/azkar/data/data_sources/azkar_reminder_local_data_source_impl.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
@@ -38,7 +39,7 @@ void main() {
   );
 
   List<dynamic> storedJson() => jsonDecode(
-        store.values[AzkarReminderConstants.storageKey] as String,
+        store.values[AppStorageKeys.azkarReminders] as String,
       ) as List<dynamic>;
 
   test('returns an empty list when nothing is stored', () {
@@ -75,7 +76,7 @@ void main() {
   });
 
   test('loads a payload written with the legacy camelCase keys', () {
-    store.values[AzkarReminderConstants.storageKey] = jsonEncode([
+    store.values[AppStorageKeys.azkarReminders] = jsonEncode([
       <String, Object>{
         'categoryId': 'morning',
         'categoryName': 'Morning',
@@ -97,7 +98,7 @@ void main() {
   });
 
   test('prefers the new snake_case keys over the legacy ones', () {
-    store.values[AzkarReminderConstants.storageKey] = jsonEncode([
+    store.values[AppStorageKeys.azkarReminders] = jsonEncode([
       <String, Object>{
         'category_id': 'new',
         'categoryId': 'old',
@@ -119,7 +120,7 @@ void main() {
   });
 
   test('mixes legacy and current keys field by field', () {
-    store.values[AzkarReminderConstants.storageKey] = jsonEncode([
+    store.values[AppStorageKeys.azkarReminders] = jsonEncode([
       <String, Object>{
         'category_id': 'morning',
         'categoryName': 'Morning',

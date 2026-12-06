@@ -11,6 +11,7 @@ import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/core/widgets/views/home_view.dart';
 import 'package:sana/core/widgets/views/settings_view.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
+import 'package:sana/features/quran/presentation/widgets/quran_reading_section.dart';
 
 abstract final class AppRouter {
   AppRouter._();
@@ -63,7 +64,9 @@ abstract final class AppRouter {
               GoRoute(
                 path: AppRoutes.homeView,
                 name: AppRoutes.homeView,
-                builder: (context, state) => const HomeView(),
+                builder: (context, state) => const HomeView(
+                  readingSection: QuranReadingSection(),
+                ),
               ),
             ],
           ),

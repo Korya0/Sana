@@ -115,7 +115,6 @@ class _QiblaLoadingSkeletonState extends State<QiblaLoadingSkeleton>
   }
 }
 
-// Same size as the real message card, painted as blocks
 class _CardSkeleton extends StatelessWidget {
   const _CardSkeleton();
 
@@ -230,7 +229,6 @@ class _Block extends StatelessWidget {
   );
 }
 
-// Solid disc, inner disc, badge and centre dot
 class _CompassSkeleton extends StatelessWidget {
   const _CompassSkeleton();
 
@@ -292,24 +290,4 @@ class _CompassSkeletonPainter extends CustomPainter {
   @override
   bool shouldRepaint(_CompassSkeletonPainter oldDelegate) =>
       oldDelegate.color != color || oldDelegate.background != background;
-}
-
-// Cross-fade between state views, wrap the body with a key per state type
-class QiblaStateSwitcher extends StatelessWidget {
-  const QiblaStateSwitcher({required this.child, super.key});
-
-  final Widget child;
-
-  // Builds switcher
-  @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: context.shouldReduceMotion
-        ? Duration.zero
-        : AppDurations.ms200,
-    layoutBuilder: (current, previous) => Stack(
-      fit: StackFit.passthrough,
-      children: [...previous, ?current],
-    ),
-    child: child,
-  );
 }

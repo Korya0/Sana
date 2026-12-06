@@ -8,4 +8,11 @@ extension TasbeehItemListExtensions on List<TasbeehItemEntity> {
     }
     return null;
   }
+
+  // Orders items by most recently used
+  List<TasbeehItemEntity> sortedByRecentUse() {
+    final sorted = List<TasbeehItemEntity>.of(this)
+      ..sort((a, b) => b.lastUsedAt.compareTo(a.lastUsedAt));
+    return sorted;
+  }
 }

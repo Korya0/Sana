@@ -20,6 +20,8 @@ class LocationServiceImpl implements LocationService {
   Future<Result<bool>> checkPermission() async {
     try {
       return Result.success(await platform.hasPermission());
+    } on Failure catch (failure) {
+      return Result.failure(failure);
     } on Object catch (error, stackTrace) {
       logger.error(
         'LocationServiceImpl: checkPermission failed',
@@ -37,6 +39,8 @@ class LocationServiceImpl implements LocationService {
   Future<Result<bool>> requestPermission() async {
     try {
       return Result.success(await platform.requestPermission());
+    } on Failure catch (failure) {
+      return Result.failure(failure);
     } on Object catch (error, stackTrace) {
       logger.error(
         'LocationServiceImpl: requestPermission failed',
@@ -54,6 +58,8 @@ class LocationServiceImpl implements LocationService {
   Future<Result<LocationFix>> getCurrentLocation() async {
     try {
       return Result.success(await platform.getCurrentPosition());
+    } on Failure catch (failure) {
+      return Result.failure(failure);
     } on Object catch (error, stackTrace) {
       logger.error(
         'LocationServiceImpl: getCurrentLocation failed',
@@ -76,6 +82,8 @@ class LocationServiceImpl implements LocationService {
     try {
       await platform.openAppSettings();
       return const Result.success(null);
+    } on Failure catch (failure) {
+      return Result.failure(failure);
     } on Object catch (error, stackTrace) {
       logger.error(
         'LocationServiceImpl: openAppSettings failed',
@@ -94,6 +102,8 @@ class LocationServiceImpl implements LocationService {
     try {
       await platform.openLocationSettings();
       return const Result.success(null);
+    } on Failure catch (failure) {
+      return Result.failure(failure);
     } on Object catch (error, stackTrace) {
       logger.error(
         'LocationServiceImpl: openLocationSettings failed',

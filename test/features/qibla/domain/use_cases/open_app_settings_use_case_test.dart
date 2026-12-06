@@ -68,10 +68,10 @@ class _FakeRepository implements QiblaRepository {
       );
 
   @override
-  Stream<CompassSensorData> getCompassStream() => const Stream.empty();
+  Stream<Result<CompassSensorData>> getCompassStream() => const Stream.empty();
 
   @override
-  Stream<QiblaLocation> getLocationStream() => const Stream.empty();
+  Stream<Result<QiblaLocation>> getLocationStream() => const Stream.empty();
 
   @override
   Future<Result<void>> openLocationSettings() async =>

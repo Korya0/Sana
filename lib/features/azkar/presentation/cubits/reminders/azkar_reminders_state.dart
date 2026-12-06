@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
 
-/// Conditions the azkar reminders feature can be in.
 @immutable
 sealed class AzkarRemindersState {
   // Creates state
