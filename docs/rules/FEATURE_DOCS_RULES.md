@@ -1,6 +1,6 @@
 # Feature Documentation Rules
 
-This file defines **how** we document app features inside `docs/features/`, from the first requirements draft to the final permanent docs.
+This file defines **how** we document app features inside `docs/modules/`, from the first requirements draft to the final permanent docs.
 
 Goal: let any developer (or AI assistant) understand a feature quickly without reading all the code, especially the **goals**, **decisions**, **flows**, and **non-obvious behavior**.
 
@@ -59,7 +59,8 @@ A feature that was already partly built can still get a spec (see Section 6.4).
 
 ## 4. The Rule
 
-- Every feature has its own folder: `docs/features/<feature_name>/` (lowercase `snake_case`).
+- Every feature has its own folder: `docs/modules/features/<feature_name>/` (lowercase `snake_case`).
+- Shared services documented the same way live in `docs/modules/services/<service_name>/` (mirroring `lib/core/services/`).
 - **Start with a single `README.md`.** Split into more files only when it exceeds roughly 300 lines or a section becomes self-contained.
 - Every change that affects a feature's **behavior**, **flow**, or **decisions** must update its docs **in the same PR/task**.
 - Cosmetic-only changes (colors, spacing, variable renames) don't require doc updates.
@@ -69,7 +70,7 @@ A feature that was already partly built can still get a spec (see Section 6.4).
 ## 5. Folder Structure
 
 ```
-docs/features/<feature_name>/
+docs/modules/features/<feature_name>/
 ├── spec.md          <- optional after closing: Draft → In progress → Done → Production, then kept or deleted
 ├── README.md        <- required, permanent
 ├── flows.md         <- optional: many or complex flows
@@ -127,7 +128,7 @@ Pending: proposed wording, awaiting developer confirmation.
 - [ ] Verify complete responsiveness across supported screen sizes, orientations, and text scaling for every feature screen and state, including dialogs and bottom sheets.
 - [ ] Verify complete animation and motion behavior, including transitions and gesture-driven interactions, across every feature screen and state.
 - [ ] Capture screenshots for every feature screen and state, including dialogs and bottom sheets, covering all possible cases, and store them under `screenshots/<feature_name>/` at the repository root.
-- [ ] Organize and reference the feature screenshots in the root `README.md` and the feature `docs/features/<feature_name>/README.md`.
+- [ ] Organize and reference the feature screenshots in the root `README.md` and the feature `docs/modules/features/<feature_name>/README.md`.
 - [ ] Review all related docs and READMEs before closing the feature.
 
 ---
@@ -159,7 +160,7 @@ Decided by the developer; not part of this spec for now.
     - `[ ] Verify complete responsiveness across supported screen sizes, orientations, and text scaling for every feature screen and state, including dialogs and bottom sheets.`
     - `[ ] Verify complete animation and motion behavior, including transitions and gesture-driven interactions, across every feature screen and state.`
     - `[ ] Capture screenshots for every feature screen and state, including dialogs and bottom sheets, covering all possible cases, and store them under \`screenshots/<feature_name>/\` at the repository root.`
-    - `[ ] Organize and reference the feature screenshots in the root \`README.md\` and the feature \`docs/features/<feature_name>/README.md\`.`
+    - `[ ] Organize and reference the feature screenshots in the root \`README.md\` and the feature \`docs/modules/features/<feature_name>/README.md\`.`
     - `[ ] Review all related docs and READMEs before closing the feature.`
 
 ### 6.2 What is a requirement (and what is not)
@@ -235,7 +236,7 @@ Whenever a screen, bottom sheet, dialog, or visible state changes (layout, color
 1. **Ask the developer to capture a screenshot** of the affected screen/state.
 2. **Store it under `screenshots/<feature_name>/<screen_or_state_name>.png`** at the repository root.
 3. **Replace the old screenshot** if one already exists for that screen — never accumulate stale images alongside new ones.
-4. **Reference it** in `docs/features/<feature_name>/README.md` under a `## Screenshots` section. If the section doesn't exist yet, add it.
+4. **Reference it** in `docs/modules/features/<feature_name>/README.md` under a `## Screenshots` section. If the section doesn't exist yet, add it.
 
 > **This applies to every UI-touching task, cosmetic or behavioral.** A change that is too small to need a doc update still needs an updated screenshot if the screen looks different.
 
@@ -395,12 +396,12 @@ Put this block in `CLAUDE.md` (or the equivalent) at the project root so it appl
 ```markdown
 ## Documentation
 - Follow `docs/rules/FEATURE_DOCS_RULES.md` for all feature docs. Write everything in English, including decisions.
-- Before modifying any feature: read `docs/features/<feature_name>/README.md` (and `spec.md` if it exists).
+- Before modifying any feature: read `docs/modules/features/<feature_name>/README.md` (and `spec.md` if it exists).
 - After any change affecting behavior, flow, or decisions: update the docs in the same task and update "Last reviewed".
 - After any UI change (layout, sizing, color, new/removed widget): ask the developer to capture an updated screenshot and store it under `screenshots/<feature_name>/` (see Section 6.7).
 
 ## New features (spec-first)
-- For a non-trivial new feature: draft `docs/features/<name>/spec.md` first. Ask me every Open Question before implementing; do not choose answers yourself.
+- For a non-trivial new feature: draft `docs/modules/features/<name>/spec.md` first. Ask me every Open Question before implementing; do not choose answers yourself.
 - Write specs using the layout in Section 6.1: Parts grouped by screen, one-line requirements, a Shared Part when needed, Out of Scope with short reasons, and Open Questions with bold labels.
 - Requirements describe user-visible behavior only, never implementation details (caching, guards, write queues, clamping). Those go in the README under Edge Cases or Data & Storage.
 - Limitations and known gaps go under Out of Scope, not Requirements.
@@ -432,7 +433,7 @@ Put this block in `CLAUDE.md` (or the equivalent) at the project root so it appl
 - [ ] Are decision dates real or `unknown`?
 - [ ] Is there duplicated content between sections?
 - [ ] Did I remove empty sections?
-- [ ] Is the feature listed in the index `docs/features/README.md`?
+- [ ] Is the feature listed in the index `docs/modules/README.md`?
 - [ ] Did I change any screen's appearance? -> Asked developer to capture and store a screenshot (Section 6.7).
 
 ### When writing or updating a spec
@@ -456,17 +457,24 @@ Put this block in `CLAUDE.md` (or the equivalent) at the project root so it appl
 
 ---
 
-## 13. Feature Index
+## 13. Module Index
 
-The index lives in a separate file: `docs/features/README.md` (a list of features with a one-line description and status). Don't put the index in this file, to keep rules and listings separate.
+The index lives in a separate file: `docs/modules/README.md` (a list of features and services with a one-line description and status). Don't put the index in this file, to keep rules and listings separate.
 
 Example:
 
 ```markdown
-# Features
+# Modules
 
-| Feature | Description | Status |
-|---|---|---|
-| [azkar](azkar/README.md) | Azkar and tasbeeh | Stable |
-| [new_feature](new_feature/spec.md) | Short description | In development |
+## Features
+
+| Feature | Status | README | Spec |
+|---|---|---|---|
+| azkar | Stable | [README](features/azkar/README.md) | [Spec](features/azkar/spec.md) |
+
+## Services
+
+| Service | Status | README | Spec |
+|---|---|---|---|
+| location | Stable | [README](services/location/README.md) | [Spec](services/location/spec.md) |
 ```

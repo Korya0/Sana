@@ -205,13 +205,13 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [ ] Permission and error content appears directly on the reminder sheet beneath its header, without an extra card.
 
 ### System behavior
-- [ ] The app asks for notification and exact alarm permissions using the shared flow in `docs/features/notifications/spec.md`.
+- [ ] The app asks for notification and exact alarm permissions using the shared flow in `docs/modules/services/notifications/spec.md`.
 - [ ] The reminder sheet keeps its title and close/back header visible while requesting notification permission, after permission is denied, and in error states.
-- [ ] Reminders follow the shared scheduling and presentation rules in `docs/features/notifications/spec.md`.
+- [ ] Reminders follow the shared scheduling and presentation rules in `docs/modules/services/notifications/spec.md`.
 - [ ] At most five eligible azkar categories can have reminders, whether custom or from the four eligible built-in categories, chosen freely by the user.
 - [ ] Each eligible category has at most one reminder schedule (one time across the selected weekdays).
 - [ ] The user selects which days of the week a reminder repeats on (from Saturday to Friday; selecting all seven repeats every day).
-- [ ] The app follows the battery-optimization guidance in `docs/features/notifications/spec.md`.
+- [ ] The app follows the battery-optimization guidance in `docs/modules/services/notifications/spec.md`.
 
 ---
 
@@ -225,14 +225,14 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] Verify complete responsiveness across supported screen sizes, orientations, and text scaling for every azkar screen and state, including dialogs and bottom sheets. *(Confirmed personally by the developer in full, 2026-11-21.)*
 - [x] Verify complete animation and motion behavior, including transitions and gesture-driven interactions, across every azkar screen and state. *(Developer-approved in this revision; keep evidence/screenshots as needed during final closure.)*
 - [x] Capture screenshots for every azkar screen and state, including dialogs and bottom sheets, covering all possible cases, and store them under `screenshots/azkar/` at the repository root. *(Confirmed personally by the developer in full, 2026-11-21.)*
-- [x] Organize and reference the azkar screenshots in the root `README.md` and `docs/features/azkar/README.md`. *(Confirmed personally by the developer in full, 2026-11-21.)*
+- [x] Organize and reference the azkar screenshots in the root `README.md` and `docs/modules/features/azkar/README.md`. *(Confirmed personally by the developer in full, 2026-11-21.)*
 - [x] Review all related docs and READMEs before closing the feature. *(Confirmed personally by the developer in full, 2026-11-21.)*
 
 ---
 
 ## Shared notification service integration
 
-Azkar reminders are wired to the shared `NotificationService` defined in `docs/features/notifications/spec.md`.
+Azkar reminders are wired to the shared `NotificationService` defined in `docs/modules/services/notifications/spec.md`.
 
 - [ ] Azkar reminders are built on the shared notification service instead of a feature-owned notification implementation.
 - [ ] Azkar does not define its own permission, scheduling or presentation rules for notifications.
@@ -257,4 +257,4 @@ Decided by the developer; not part of this spec for now.
 
 ## Open Questions
 
-None. Notification behavior is defined in `docs/features/notifications/spec.md`.
+None. Notification behavior is defined in `docs/modules/services/notifications/spec.md`.

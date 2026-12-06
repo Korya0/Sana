@@ -44,7 +44,7 @@ Let users open the existing Quran library from the Home screen using a start-rea
 - [x] Verify complete responsiveness across supported screen sizes, orientations, and text scaling for every feature screen and state, including dialogs and bottom sheets. (Developer-confirmed closure 2026-11-30; scroll/error fit covered by widget tests.)
 - [x] Verify complete animation and motion behavior, including transitions and gesture-driven interactions, across every feature screen and state. (Developer-confirmed closure 2026-11-30.)
 - [x] Capture screenshots for every feature screen and state, including dialogs and bottom sheets, covering all possible cases, and store them under `screenshots/quran/` at the repository root. (Developer provided 6 closure screenshots on 2026-11-30: reader, index/list, tasmee — light/dark; organized under `screenshots/quran/{reader,index,tasmee}/`.)
-- [x] Organize and reference the feature screenshots in the root `README.md` and the feature `docs/features/quran/README.md`. (Gallery added to both READMEs.)
+- [x] Organize and reference the feature screenshots in the root `README.md` and the feature `docs/modules/features/quran/README.md`. (Gallery added to both READMEs.)
 - [x] Review all related docs and READMEs before closing the feature. (Docs updated for home migration, testing, local library maintenance, screenshot gallery, and stable closure.)
 
 ## Out of Scope

@@ -43,7 +43,7 @@ call them — they never hold feature code themselves.
 - Exception for a single-screen pushed feature: it may declare its `GoRoute`
   inline in `app_router.dart` with no `<feature>_router.dart` file, no
   `<feature>TabRoute`, and no `StatefulShellBranch`. Qibla is the example (see
-  `docs/features/qibla/README.md`, decision D-004).
+  `docs/modules/features/qibla/README.md`, decision D-004).
 - Keep names in step: `azkar_tasbeeh_router.dart` exports `azkarTasbeehRoutes` and
   `azkarTasbeehTabRoute`. The DI file keeps the slice name — `azkar_di.dart`.
 

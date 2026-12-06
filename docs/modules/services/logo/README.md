@@ -200,14 +200,14 @@ The implementation plan files that were under `plans/` were executed and removed
 
 ## Screenshots
 
-Full gallery: [`screenshots/logo/`](../../../screenshots/logo/). Each frame is named after the surface and suffixed `_light` or `_dark`.
+Full gallery: [`screenshots/logo/`](../../../../screenshots/logo/). Each frame is named after the surface and suffixed `_light` or `_dark`.
 
 ### App icon
 
 <table>
   <tr>
-    <td align="center"><b>App icon — light</b><br><img src="../../../screenshots/logo/app_icon_light.png" width="220"></td>
-    <td align="center"><b>App icon — dark</b><br><img src="../../../screenshots/logo/app_icon_dark.png" width="220"></td>
+    <td align="center"><b>App icon — light</b><br><img src="../../../../screenshots/logo/app_icon_light.png" width="220"></td>
+    <td align="center"><b>App icon — dark</b><br><img src="../../../../screenshots/logo/app_icon_dark.png" width="220"></td>
   </tr>
 </table>
 
@@ -215,8 +215,8 @@ Full gallery: [`screenshots/logo/`](../../../screenshots/logo/). Each frame is n
 
 <table>
   <tr>
-    <td align="center"><b>Splash — light</b><br><img src="../../../screenshots/logo/splash_light.png" width="220"></td>
-    <td align="center"><b>Splash — dark</b><br><img src="../../../screenshots/logo/splash_dark.png" width="220"></td>
+    <td align="center"><b>Splash — light</b><br><img src="../../../../screenshots/logo/splash_light.png" width="220"></td>
+    <td align="center"><b>Splash — dark</b><br><img src="../../../../screenshots/logo/splash_dark.png" width="220"></td>
   </tr>
 </table>
 
@@ -224,7 +224,7 @@ Full gallery: [`screenshots/logo/`](../../../screenshots/logo/). Each frame is n
 
 <table>
   <tr>
-    <td align="center"><b>Notification — light</b><br><img src="../../../screenshots/logo/notification_light.png" width="220"></td>
-    <td align="center"><b>Notification — dark</b><br><img src="../../../screenshots/logo/notification_dark.png" width="220"></td>
+    <td align="center"><b>Notification — light</b><br><img src="../../../../screenshots/logo/notification_light.png" width="220"></td>
+    <td align="center"><b>Notification — dark</b><br><img src="../../../../screenshots/logo/notification_dark.png" width="220"></td>
   </tr>
 </table>

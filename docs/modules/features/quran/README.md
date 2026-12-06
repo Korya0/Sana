@@ -59,14 +59,14 @@ The reader remains the existing `QuranView`, now declared as a top-level pushed 
 
 ## Screenshots
 
-Full gallery: [`screenshots/quran/`](../../../screenshots/quran/). Captured by the developer on 2026-11-30 for feature closure. Each frame is named after the screen/state and suffixed `_light` or `_dark`.
+Full gallery: [`screenshots/quran/`](../../../../screenshots/quran/). Captured by the developer on 2026-11-30 for feature closure. Each frame is named after the screen/state and suffixed `_light` or `_dark`.
 
 ### Quran reader
 
 <table>
   <tr>
-    <td align="center"><b>Reader — light</b><br><img src="../../../screenshots/quran/reader/reader_light.jpeg" width="220"></td>
-    <td align="center"><b>Reader — dark</b><br><img src="../../../screenshots/quran/reader/reader_dark.jpeg" width="220"></td>
+    <td align="center"><b>Reader — light</b><br><img src="../../../../screenshots/quran/reader/reader_light.jpeg" width="220"></td>
+    <td align="center"><b>Reader — dark</b><br><img src="../../../../screenshots/quran/reader/reader_dark.jpeg" width="220"></td>
   </tr>
 </table>
 
@@ -76,8 +76,8 @@ The main Quran reading screen as opened from Home, showing the app-styled top ba
 
 <table>
   <tr>
-    <td align="center"><b>Index list — light</b><br><img src="../../../screenshots/quran/index/index_light.jpeg" width="220"></td>
-    <td align="center"><b>Index list — dark</b><br><img src="../../../screenshots/quran/index/index_dark.jpeg" width="220"></td>
+    <td align="center"><b>Index list — light</b><br><img src="../../../../screenshots/quran/index/index_light.jpeg" width="220"></td>
+    <td align="center"><b>Index list — dark</b><br><img src="../../../../screenshots/quran/index/index_dark.jpeg" width="220"></td>
   </tr>
 </table>
 
@@ -87,8 +87,8 @@ The Quran index/list sheet opened from the reader, used for navigating surahs/ju
 
 <table>
   <tr>
-    <td align="center"><b>Tasmee — light</b><br><img src="../../../screenshots/quran/tasmee/tasmee_light.jpeg" width="220"></td>
-    <td align="center"><b>Tasmee — dark</b><br><img src="../../../screenshots/quran/tasmee/tasmee_dark.jpeg" width="220"></td>
+    <td align="center"><b>Tasmee — light</b><br><img src="../../../../screenshots/quran/tasmee/tasmee_light.jpeg" width="220"></td>
+    <td align="center"><b>Tasmee — dark</b><br><img src="../../../../screenshots/quran/tasmee/tasmee_dark.jpeg" width="220"></td>
   </tr>
 </table>
 

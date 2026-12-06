@@ -46,7 +46,7 @@ Pending: proposed wording, awaiting developer confirmation.
 - [x] A full integration test suite covers permission, success, denial, service-off and no-fix flows.
 - [x] Verify the service on a real device after the extraction from Qibla.
 - [x] Verify that Qibla still recalculates direction on a fresh location each time it opens.
-- [x] No new screenshots are captured because the permission screens are unchanged; the existing Qibla permission-state screenshots under `screenshots/qibla/` are referenced from `docs/features/location/README.md` instead.
+- [x] No new screenshots are captured because the permission screens are unchanged; the existing Qibla permission-state screenshots under `screenshots/qibla/` are referenced from `docs/modules/services/location/README.md` instead.
 - [x] Review all related docs and READMEs before closing the service.
 
 ---
