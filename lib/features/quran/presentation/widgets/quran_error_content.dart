@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 
-class QuranErrorWidget extends StatelessWidget {
-  const QuranErrorWidget({
+class QuranErrorContent extends StatelessWidget {
+  const QuranErrorContent({
     required this.message,
     super.key,
     this.onRetry,

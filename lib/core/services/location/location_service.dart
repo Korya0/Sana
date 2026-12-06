@@ -1,5 +1,5 @@
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/services/location/location_result.dart';
+import 'package:sana/core/services/location/location_fix.dart';
 
 abstract interface class LocationService {
   // Permission status
@@ -9,10 +9,10 @@ abstract interface class LocationService {
   Future<Result<bool>> requestPermission();
 
   // Current location
-  Future<Result<LocationResult>> getCurrentLocation();
+  Future<Result<LocationFix>> getCurrentLocation();
 
   // Location stream
-  Stream<LocationResult> watchLocation();
+  Stream<LocationFix> watchLocation();
 
   // App settings
   Future<Result<void>> openAppSettings();

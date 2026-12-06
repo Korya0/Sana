@@ -3,7 +3,7 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/default_location_service.dart';
 import 'package:sana/core/services/location/location_platform.dart';
-import 'package:sana/core/services/location/location_result.dart';
+import 'package:sana/core/services/location/location_fix.dart';
 import 'package:sana/core/utils/app_logger.dart';
 
 class _FakePlatform implements LocationPlatform {
@@ -16,9 +16,9 @@ class _FakePlatform implements LocationPlatform {
   Future<bool> requestPermission() async => true;
 
   @override
-  Future<LocationResult> getCurrentPosition() async {
+  Future<LocationFix> getCurrentPosition() async {
     if (error != null) throw error!;
-    return LocationResult(
+    return LocationFix(
       latitude: 21.4225,
       longitude: 39.8262,
       takenAt: DateTime.utc(2026, 11, 28),
@@ -26,7 +26,7 @@ class _FakePlatform implements LocationPlatform {
   }
 
   @override
-  Stream<LocationResult> watchPosition() => const Stream.empty();
+  Stream<LocationFix> watchPosition() => const Stream.empty();
 
   @override
   Future<void> openAppSettings() async {}
@@ -38,16 +38,16 @@ class _FakePlatform implements LocationPlatform {
 void main() {
   test('getCurrentLocation returns LocationFailure when GPS cannot determine position', () async {
     final platform = _FakePlatform()..error = Exception('no fix');
-    final service = DefaultLocationService(
+    final service = LocationServiceImpl(
       logger: const AppLogger(),
       platform: platform,
     );
 
     final result = await service.getCurrentLocation();
 
-    expect(result, isA<FailureResult<LocationResult>>());
+    expect(result, isA<FailureResult<LocationFix>>());
     expect(
-      (result as FailureResult<LocationResult>).failure,
+      (result as FailureResult<LocationFix>).failure,
       isA<LocationFailure>(),
     );
   });

@@ -6,7 +6,7 @@ import 'package:sana/core/services/app_icon/app_icon_service.dart';
 import 'package:sana/core/services/app_icon/default_app_icon_service.dart';
 import 'package:sana/core/services/app_icon/method_channel_app_icon_platform.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
-import 'package:sana/core/services/local_storage/app_local_storage.dart';
+import 'package:sana/core/services/local_storage/hive_key_value_store.dart';
 import 'package:sana/core/services/location/default_location_service.dart';
 import 'package:sana/core/services/location/geolocator_location_platform.dart';
 import 'package:sana/core/services/location/location_service.dart';
@@ -24,13 +24,13 @@ import 'package:sana/core/utils/app_logger.dart';
 final GetIt sl = GetIt.instance;
 
 Future<void> setupCoreDependencies(GetIt sl) async {
-  final localStorage = await AppLocalStorage.open();
+  final localStorage = await HiveKeyValueStore.open();
 
   // Logging
   sl.registerLazySingleton<AppLogger>(() => const AppLogger());
 
   // Storage
-  sl.registerSingleton<AppLocalStorage>(localStorage);
+  sl.registerSingleton<HiveKeyValueStore>(localStorage);
   sl.registerSingleton<AppKeyValueStore>(localStorage);
 
   // Notifications
@@ -51,7 +51,7 @@ Future<void> setupCoreDependencies(GetIt sl) async {
 
   // Location
   sl.registerLazySingleton<LocationService>(
-    () => DefaultLocationService(
+    () => LocationServiceImpl(
       logger: sl<AppLogger>(),
       platform: const GeolocatorLocationPlatform(),
     ),
@@ -64,14 +64,14 @@ Future<void> setupCoreDependencies(GetIt sl) async {
 
   // Volume buttons
   sl.registerLazySingleton<VolumeButtonsService>(
-    () => DefaultVolumeButtonsService(sl<AppLogger>()),
+    () => VolumeButtonsServiceImpl(sl<AppLogger>()),
   );
 
   // App icon
   sl
     ..registerLazySingleton<AppIconPlatform>(MethodChannelAppIconPlatform.new)
     ..registerLazySingleton<AppIconService>(
-      () => DefaultAppIconService(
+      () => AppIconServiceImpl(
         platform: sl<AppIconPlatform>(),
         logger: sl<AppLogger>(),
       ),
@@ -79,6 +79,6 @@ Future<void> setupCoreDependencies(GetIt sl) async {
 
   // Cubits
   sl.registerLazySingleton<ThemeCubit>(
-    () => ThemeCubit(sl<AppLocalStorage>())..loadSavedTheme(),
+    () => ThemeCubit(sl<HiveKeyValueStore>())..loadSavedTheme(),
   );
 }

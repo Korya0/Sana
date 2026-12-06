@@ -8,7 +8,6 @@ import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_help_dialog.dart';
-import 'package:sana/features/qibla/data/models/location_model.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -27,8 +26,7 @@ import 'package:sana/features/qibla/presentation/widgets/loading_skeleton.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
-import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart'
-    as compass_widget;
+import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 
 import '../widgets/widget_test_harness.dart';
@@ -75,7 +73,7 @@ void main() {
     await _pumpState(tester, _facingState());
 
     expect(find.byType(QiblaCompassContent), findsOneWidget);
-    expect(find.byType(compass_widget.QiblaCompass), findsOneWidget);
+    expect(find.byType(QiblaCompassDial), findsOneWidget);
     expect(find.text(AppStrings.qiblaFacing), findsOneWidget);
     final painter = tester
         .widget<CustomPaint>(
@@ -348,7 +346,7 @@ void main() {
 }
 
 QiblaCompass _facingState() => const QiblaCompass(
-  qiblaEntity: QiblaEntity(
+  entity: QiblaEntity(
     direction: 0.0,
     distanceKm: 1000.0,
     location: QiblaLocation(latitude: 21.0, longitude: 39.0),
@@ -494,14 +492,14 @@ class _IdleRepository implements QiblaRepository {
       );
 
   @override
-  Future<Result<LocationModel>> getCurrentLocation() async =>
-      const Success(LocationModel(latitude: 0.0, longitude: 0.0));
+  Future<Result<QiblaLocation>> getCurrentLocation() async =>
+      const Success(QiblaLocation(latitude: 0.0, longitude: 0.0));
 
   @override
   Stream<CompassSensorData> getCompassStream() => const Stream.empty();
 
   @override
-  Stream<LocationModel> getLocationStream() => const Stream.empty();
+  Stream<QiblaLocation> getLocationStream() => const Stream.empty();
 
   @override
   Future<Result<void>> openAppSettings() async => const Success(null);

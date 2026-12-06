@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class ColorsLight {
-  ColorsLight._();
+class AppColorsLight {
+  AppColorsLight._();
 
   // Screen background
   static const Color scaffoldBackgroundColor = Color(0xFFF5F6F8);

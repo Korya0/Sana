@@ -9,6 +9,7 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/tasbeeh_bead_arc.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class TasbeehBeadCounter extends StatelessWidget {
   const TasbeehBeadCounter({
@@ -122,7 +123,7 @@ class TasbeehBeadCounter extends StatelessWidget {
 
     return AppPressable(
       onPressed: onPressed,
-      tapCooldown: AppConstants.tapCooldown120ms,
+      tapCooldown: AppDurations.ms120,
       child: gauge,
     );
   }
@@ -137,7 +138,7 @@ class _CountUpNumber extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = AppTextStyles.font24W700Primary(context);
 
-    if (context.reduceMotion) {
+    if (context.shouldReduceMotion) {
       return Text(AppStrings.counterValue(value), style: style);
     }
 
@@ -146,7 +147,7 @@ class _CountUpNumber extends StatelessWidget {
         begin: AppConstants.progressStart,
         end: value.toDouble(),
       ),
-      duration: AppConstants.tasbeehCountUp1500ms,
+      duration: AppDurations.ms1500,
       curve: Curves.easeOutCubic,
       builder: (context, animated, child) => Text(
         AppStrings.counterValue(animated.round()),

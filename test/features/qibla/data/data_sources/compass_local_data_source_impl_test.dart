@@ -5,6 +5,7 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source_impl.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 void main() {
   late StreamController<MagnetometerEvent> magnetometerController;
@@ -51,7 +52,7 @@ void main() {
 
     expect(hasSensor, isFalse);
     expect(
-      AppConstants.qiblaCompassProbeTimeout600ms,
+      AppDurations.ms600,
       const Duration(milliseconds: 600),
     );
   });

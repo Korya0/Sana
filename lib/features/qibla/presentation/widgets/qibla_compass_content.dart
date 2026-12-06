@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
-import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart'
-    as compass_widget;
+import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 import 'package:sana/features/qibla/presentation/widgets/message_card.dart';
 
 class QiblaCompassContent extends StatelessWidget {
@@ -16,7 +15,7 @@ class QiblaCompassContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final qibla = state.qiblaEntity;
+    final qibla = state.entity;
 
     return Column(
       children: [
@@ -35,7 +34,7 @@ class QiblaCompassContent extends StatelessWidget {
 
         // Compass dial
         Expanded(
-          child: compass_widget.QiblaCompass(
+          child: QiblaCompassDial(
             direction: qibla.direction,
             phoneHeading: qibla.phoneHeading,
             isFacing: qibla.isFacing,

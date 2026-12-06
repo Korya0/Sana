@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
-import 'package:sana/core/theme/extensions/assets_extension.dart';
-import 'package:sana/core/theme/extensions/color_extension.dart';
+import 'package:sana/core/theme/extensions/app_colors.dart';
 
 enum AppSizeClass { compact, medium, expanded, large }
 
 extension ContextExtension on BuildContext {
-  MyColors get color => Theme.of(this).extension<MyColors>()!;
-  MyAssets get assets => Theme.of(this).extension<MyAssets>()!;
+  AppColors get color => Theme.of(this).extension<AppColors>()!;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
 
   // System UI
@@ -38,7 +36,7 @@ extension ContextExtension on BuildContext {
   }
 
   // Motion
-  bool get reduceMotion => MediaQuery.maybeDisableAnimationsOf(this) ?? false;
+  bool get shouldReduceMotion => MediaQuery.maybeDisableAnimationsOf(this) ?? false;
 
   // Text Scaling
   Widget preventTextScaling(Widget child) => MediaQuery(

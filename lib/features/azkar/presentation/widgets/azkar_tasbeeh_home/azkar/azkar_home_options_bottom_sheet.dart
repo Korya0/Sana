@@ -26,7 +26,7 @@ class AzkarHomeOptionsBottomSheet extends StatelessWidget {
       onDismiss: () => context.popOnce(),
       children: [
         OptionTile(
-          icon: AppIcons.adhkar,
+          icon: AppIcons.azkar,
           label: AppStrings.manageCustomAzkar,
           onPressed: () => context.popOnce(AzkarHomeOption.manageCustomAzkar),
         ),

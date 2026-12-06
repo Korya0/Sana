@@ -1,6 +1,8 @@
 import 'package:sana/core/services/notifications/app_notification.dart';
 
 abstract final class NotificationBudget {
+  NotificationBudget._();
+
   static const int totalLimit = 30;
 
   static bool canAdd({

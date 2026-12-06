@@ -1,14 +1,14 @@
 import 'package:flutter/services.dart';
-import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class AppHaptics {
   const AppHaptics._();
 
-  static Future<void> light() => HapticFeedback.vibrate();
+  static Future<void> lightImpact() => HapticFeedback.vibrate();
 
-  static Future<void> doubleTap() async {
+  static Future<void> doubleTapImpact() async {
     await HapticFeedback.vibrate();
-    await Future<void>.delayed(AppConstants.hapticGap200ms);
+    await Future<void>.delayed(AppDurations.ms200);
     await HapticFeedback.vibrate();
   }
 }

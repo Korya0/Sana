@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/app_cubit/theme/theme_state.dart';
 import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/services/local_storage/app_local_storage.dart';
+import 'package:sana/core/services/local_storage/hive_key_value_store.dart';
 import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 
 final class ThemeCubit extends Cubit<ThemeState> {
   ThemeCubit(this._storage) : super(const ThemeInitial());
 
-  final AppLocalStorage _storage;
+  final HiveKeyValueStore _storage;
 
   ThemeMode get currentMode => switch (state) {
     ThemeInitial() => ThemeMode.system,

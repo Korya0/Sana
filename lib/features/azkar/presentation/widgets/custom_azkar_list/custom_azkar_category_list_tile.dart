@@ -51,7 +51,7 @@ class CustomAzkarCategoryListTile extends StatelessWidget {
             ),
             child: Center(
               child: Icon(
-                AppIcons.adhkar,
+                AppIcons.azkar,
                 size: AppSize.icon24,
                 color: context.color.iconBrand,
               ),

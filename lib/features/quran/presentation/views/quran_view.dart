@@ -23,7 +23,7 @@ import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
 import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
-import 'package:sana/features/quran/presentation/widgets/quran_error_widget.dart';
+import 'package:sana/features/quran/presentation/widgets/quran_error_content.dart';
 
 class QuranView extends StatelessWidget {
   const QuranView({super.key, this.initialShortcut});
@@ -62,7 +62,7 @@ class _QuranViewContent extends StatelessWidget {
               sliver: SliverLayoutBuilder(
                 builder: (context, constraints) => SliverFillRemaining(
                   hasScrollBody: false,
-                  child: QuranErrorWidget(
+                  child: QuranErrorContent(
                     message: message,
                     fillHeight: constraints.remainingPaintExtent,
                     onRetry: () => context.read<QuranCubit>().retry(),

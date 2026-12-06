@@ -28,16 +28,16 @@ class QuranReadingSection extends StatelessWidget {
         AppGap.h(AppSize.p8),
         AppActionToolbar(
           direction: Axis.horizontal,
-          spreadHorizontally: true,
+          shouldSpreadHorizontally: true,
           items: [
-            _QuickActionItemWidget(
+            _QuickActionItem(
               width: AppSize.w88,
               icon: AppIcons.play,
               label: AppStrings.quranStartReading,
               iconColor: iconColor,
               onPressed: () => context.push(AppRoutes.quranReaderView),
             ),
-            _QuickActionItemWidget(
+            _QuickActionItem(
               width: AppSize.w52,
               iconWidget: QuranLibraryIcon(
                 type: QuranLibraryIconType.menu,
@@ -48,10 +48,10 @@ class QuranReadingSection extends StatelessWidget {
               iconColor: iconColor,
               onPressed: () => _openReader(
                 context,
-                QuranLibraryShortcut.quranIndex,
+                QuranLibraryShortcut.tab,
               ),
             ),
-            _QuickActionItemWidget(
+            _QuickActionItem(
               width: AppSize.w52,
               icon: AppIcons.search,
               label: AppStrings.quranSearch,
@@ -61,7 +61,7 @@ class QuranReadingSection extends StatelessWidget {
                 QuranLibraryShortcut.quranSearch,
               ),
             ),
-            _QuickActionItemWidget(
+            _QuickActionItem(
               width: AppSize.w52,
               icon: AppIcons.bookmark,
               label: AppStrings.quranBookmarks,
@@ -82,8 +82,8 @@ class QuranReadingSection extends StatelessWidget {
   }
 }
 
-class _QuickActionItemWidget extends StatelessWidget {
-  const _QuickActionItemWidget({
+class _QuickActionItem extends StatelessWidget {
+  const _QuickActionItem({
     required this.width,
     required this.label,
     required this.iconColor,

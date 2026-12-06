@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class RollingNumberText extends StatefulWidget {
   const RollingNumberText({
     required this.value,
     required this.style,
-    required this.animate,
+    required this.isAnimated,
     super.key,
   });
 
   final String value;
   final TextStyle style;
-  final bool animate;
+  final bool isAnimated;
 
   @override
   State<RollingNumberText> createState() => _RollingNumberTextState();
@@ -29,7 +30,7 @@ class _RollingNumberTextState extends State<RollingNumberText>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: AppConstants.animationFast200ms,
+      duration: AppDurations.ms200,
     )..addStatusListener(_handleStatus);
     _incoming = widget.value;
   }
@@ -52,11 +53,11 @@ class _RollingNumberTextState extends State<RollingNumberText>
 
     final changed = oldWidget.value != widget.value;
     if (changed) {
-      _outgoing = widget.animate ? _incoming : null;
+      _outgoing = widget.isAnimated ? _incoming : null;
       _incoming = widget.value;
     }
 
-    if (!widget.animate) {
+    if (!widget.isAnimated) {
       _controller.stop();
       _outgoing = null;
       return;
@@ -79,7 +80,7 @@ class _RollingNumberTextState extends State<RollingNumberText>
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.animate) {
+    if (!widget.isAnimated) {
       return _DigitText(value: widget.value, style: widget.style);
     }
 

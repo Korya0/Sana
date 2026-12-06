@@ -9,6 +9,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/progress_ring.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/rolling_number_text.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class CounterRing extends StatefulWidget {
   const CounterRing({
@@ -57,7 +58,7 @@ class _CounterRingState extends State<CounterRing>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: AppConstants.animationNormal300ms,
+      duration: AppDurations.ms300,
     );
     final progress = _progress;
     _animation = _animate(progress, progress);
@@ -67,9 +68,9 @@ class _CounterRingState extends State<CounterRing>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduceMotion = context.reduceMotion;
-    if (reduceMotion == _reduceMotion) return;
-    _reduceMotion = reduceMotion;
+    final shouldReduceMotion = context.shouldReduceMotion;
+    if (shouldReduceMotion == _reduceMotion) return;
+    _reduceMotion = shouldReduceMotion;
     if (_reduceMotion && _controller.isAnimating) {
       _controller.value = AppConstants.progressComplete;
     }
@@ -111,7 +112,7 @@ class _CounterRingState extends State<CounterRing>
 
   @override
   Widget build(BuildContext context) {
-    final animate = !_reduceMotion;
+    final isAnimated = !_reduceMotion;
     final isCompleted = _isCompleted;
     final display = _displayValue;
     final size = widget.dimension ?? AppSize.h56;
@@ -159,8 +160,8 @@ class _CounterRingState extends State<CounterRing>
             FittedBox(
               fit: BoxFit.scaleDown,
               child: AnimatedSwitcher(
-                duration: animate
-                    ? AppConstants.animationFast200ms
+                duration: isAnimated
+                    ? AppDurations.ms200
                     : Duration.zero,
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeOutCubic,
@@ -181,7 +182,7 @@ class _CounterRingState extends State<CounterRing>
                             (display > AppConstants.counterCompactLimit
                                 ? AppTextStyles.font20W700Brand(context)
                                 : AppTextStyles.font24W700Brand(context)),
-                        animate: animate,
+                        isAnimated: isAnimated,
                       ),
               ),
             ),

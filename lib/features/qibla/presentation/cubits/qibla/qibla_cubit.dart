@@ -154,7 +154,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
       case Success(data: final qibla):
         emit(
           QiblaCompass(
-            qiblaEntity: qibla,
+            entity: qibla,
             heading: qibla.phoneHeading,
             tilt: qibla.tilt,
             isLowAccuracy: qibla.isLowAccuracy,
@@ -176,7 +176,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
         final currentState = state;
         if (currentState is! QiblaCompass) return;
 
-        final current = currentState.qiblaEntity;
+        final current = currentState.entity;
         final updated = current.copyWith(
           phoneHeading: sensorData.heading,
           tilt: sensorData.tilt,
@@ -185,7 +185,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
 
         emit(
           QiblaCompass(
-            qiblaEntity: updated,
+            entity: updated,
             heading: sensorData.heading,
             tilt: sensorData.tilt,
             isLowAccuracy: sensorData.isLowAccuracy,
@@ -208,7 +208,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
         final currentState = state;
         if (currentState is! QiblaCompass) return;
         if (result case Success(data: final newQibla)) {
-          final current = currentState.qiblaEntity;
+          final current = currentState.entity;
           final merged = newQibla.copyWith(
             phoneHeading: current.phoneHeading,
             tilt: current.tilt,
@@ -216,7 +216,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
           );
           emit(
             QiblaCompass(
-              qiblaEntity: merged,
+              entity: merged,
               heading: current.phoneHeading,
               tilt: current.tilt,
               isLowAccuracy: current.isLowAccuracy,

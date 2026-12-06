@@ -2,14 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/services/location/location_result.dart';
+import 'package:sana/core/services/location/location_fix.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/features/qibla/data/data_sources/location_local_data_source_impl.dart';
 import 'package:sana/features/qibla/data/models/location_model.dart';
 
 class _FakeLocationService implements LocationService {
-  Result<LocationResult> current = Success(
-    LocationResult(
+  Result<LocationFix> current = Success(
+    LocationFix(
       latitude: 30.0444,
       longitude: 31.2357,
       heading: 45,
@@ -24,11 +24,11 @@ class _FakeLocationService implements LocationService {
   Future<Result<bool>> requestPermission() async => const Success(true);
 
   @override
-  Future<Result<LocationResult>> getCurrentLocation() async => current;
+  Future<Result<LocationFix>> getCurrentLocation() async => current;
 
   @override
-  Stream<LocationResult> watchLocation() => Stream.value(
-        LocationResult(
+  Stream<LocationFix> watchLocation() => Stream.value(
+        LocationFix(
           latitude: 21.4225,
           longitude: 39.8262,
           heading: 90,

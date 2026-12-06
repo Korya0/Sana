@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class TasbeehBeadArc extends StatefulWidget {
   const TasbeehBeadArc({
@@ -35,7 +36,7 @@ class _TasbeehBeadArcState extends State<TasbeehBeadArc>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: AppConstants.tasbeehGaugeFill1400ms,
+      duration: AppDurations.ms1400,
     );
     _progress = _animate(AppConstants.progressStart, _target);
     unawaited(_controller.forward(from: AppConstants.progressStart));
@@ -45,9 +46,9 @@ class _TasbeehBeadArcState extends State<TasbeehBeadArc>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduceMotion = context.reduceMotion;
-    if (reduceMotion == _reduceMotion) return;
-    _reduceMotion = reduceMotion;
+    final shouldReduceMotion = context.shouldReduceMotion;
+    if (shouldReduceMotion == _reduceMotion) return;
+    _reduceMotion = shouldReduceMotion;
     if (_reduceMotion) _controller.value = AppConstants.progressComplete;
   }
 

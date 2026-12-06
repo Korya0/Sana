@@ -18,7 +18,11 @@ void main() {
   testWidgets('painter receives direction and facing values', (tester) async {
     await pumpQiblaWidget(
       tester,
-      const QiblaCompass(direction: 135.0, phoneHeading: 0.0, isFacing: false),
+      const QiblaCompassDial(
+        direction: 135.0,
+        phoneHeading: 0.0,
+        isFacing: false,
+      ),
     );
 
     final painter = _painter(tester);
@@ -33,13 +37,21 @@ void main() {
   ) async {
     await pumpQiblaWidget(
       tester,
-      const QiblaCompass(direction: 135.0, phoneHeading: 0.0, isFacing: false),
+      const QiblaCompassDial(
+        direction: 135.0,
+        phoneHeading: 0.0,
+        isFacing: false,
+      ),
     );
     final before = tester.getTopLeft(find.byType(CompassKaabaIcon));
 
     await pumpQiblaWidget(
       tester,
-      const QiblaCompass(direction: 0.0, phoneHeading: 0.0, isFacing: true),
+      const QiblaCompassDial(
+        direction: 0.0,
+        phoneHeading: 0.0,
+        isFacing: true,
+      ),
     );
     final after = tester.getTopLeft(find.byType(CompassKaabaIcon));
     final painter = _painter(tester);
@@ -53,13 +65,21 @@ void main() {
   testWidgets('shortest angular turn across zero', (tester) async {
     await pumpQiblaWidget(
       tester,
-      const QiblaCompass(direction: 0.0, phoneHeading: 350.0, isFacing: false),
+      const QiblaCompassDial(
+        direction: 0.0,
+        phoneHeading: 350.0,
+        isFacing: false,
+      ),
     );
     expect(_painter(tester).heading, closeTo(350.0, 0.5));
 
     await pumpQiblaWidget(
       tester,
-      const QiblaCompass(direction: 0.0, phoneHeading: 10.0, isFacing: false),
+      const QiblaCompassDial(
+        direction: 0.0,
+        phoneHeading: 10.0,
+        isFacing: false,
+      ),
     );
 
     expect(_painter(tester).heading, closeTo(10.0, 0.5));
@@ -68,12 +88,20 @@ void main() {
   testWidgets('shortest angular turn across zero in reverse', (tester) async {
     await pumpQiblaWidget(
       tester,
-      const QiblaCompass(direction: 0.0, phoneHeading: 10.0, isFacing: false),
+      const QiblaCompassDial(
+        direction: 0.0,
+        phoneHeading: 10.0,
+        isFacing: false,
+      ),
     );
 
     await pumpQiblaWidget(
       tester,
-      const QiblaCompass(direction: 0.0, phoneHeading: 350.0, isFacing: false),
+      const QiblaCompassDial(
+        direction: 0.0,
+        phoneHeading: 350.0,
+        isFacing: false,
+      ),
     );
 
     expect(_painter(tester).heading, closeTo(350.0, 0.5));
@@ -82,7 +110,11 @@ void main() {
   testWidgets('null heading stays at zero', (tester) async {
     await pumpQiblaWidget(
       tester,
-      const QiblaCompass(direction: 45.0, phoneHeading: null, isFacing: false),
+      const QiblaCompassDial(
+        direction: 45.0,
+        phoneHeading: null,
+        isFacing: false,
+      ),
     );
 
     final painter = _painter(tester);
@@ -93,7 +125,11 @@ void main() {
   testWidgets('compass fits a small screen', (tester) async {
     await pumpQiblaWidget(
       tester,
-      const QiblaCompass(direction: 120.0, phoneHeading: 60.0, isFacing: true),
+      const QiblaCompassDial(
+        direction: 120.0,
+        phoneHeading: 60.0,
+        isFacing: true,
+      ),
       size: const Size(320, 640),
       textScaler: const TextScaler.linear(1.5),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class AppMarqueeText extends StatelessWidget {
   const AppMarqueeText({
@@ -36,7 +37,7 @@ class AppMarqueeText extends StatelessWidget {
         );
       }
 
-      return _MarqueeScrollerWidget(
+      return _MarqueeScroller(
         text: text,
         style: style,
         contentWidth: textWidth,
@@ -62,8 +63,8 @@ class AppMarqueeText extends StatelessWidget {
   }
 }
 
-class _MarqueeScrollerWidget extends StatefulWidget {
-  const _MarqueeScrollerWidget({
+class _MarqueeScroller extends StatefulWidget {
+  const _MarqueeScroller({
     required this.text,
     required this.style,
     required this.contentWidth,
@@ -76,10 +77,10 @@ class _MarqueeScrollerWidget extends StatefulWidget {
   final double viewportWidth;
 
   @override
-  State<_MarqueeScrollerWidget> createState() => _MarqueeScrollerWidgetState();
+  State<_MarqueeScroller> createState() => _MarqueeScrollerWidgetState();
 }
 
-class _MarqueeScrollerWidgetState extends State<_MarqueeScrollerWidget>
+class _MarqueeScrollerWidgetState extends State<_MarqueeScroller>
     with SingleTickerProviderStateMixin {
   final _scroll = ScrollController();
   late final _controller = AnimationController(vsync: this)
@@ -97,7 +98,7 @@ class _MarqueeScrollerWidgetState extends State<_MarqueeScrollerWidget>
   }
 
   @override
-  void didUpdateWidget(covariant _MarqueeScrollerWidget oldWidget) {
+  void didUpdateWidget(covariant _MarqueeScroller oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.contentWidth != widget.contentWidth ||
         oldWidget.viewportWidth != widget.viewportWidth) {
@@ -114,7 +115,7 @@ class _MarqueeScrollerWidgetState extends State<_MarqueeScrollerWidget>
 
   // One loop = pause + linear travel of one cycle.
   void _start() {
-    final pauseMs = AppConstants.marqueePause2s.inMilliseconds;
+    final pauseMs = AppDurations.s2.inMilliseconds;
     final travelMs = (_cycle / AppConstants.marqueeSpeedPxPerSecond * 1000)
         .round();
     final safeTravelMs = travelMs < 1 ? 1 : travelMs;
@@ -143,10 +144,10 @@ class _MarqueeScrollerWidgetState extends State<_MarqueeScrollerWidget>
         mainAxisSize: MainAxisSize.min,
         children: [
           // Two copies + one cycle = seamless wrap
-          _MarqueeLabelWidget(text: widget.text, style: widget.style),
+          _MarqueeLabel(text: widget.text, style: widget.style),
           AppGap.w(_gap),
           ExcludeSemantics(
-            child: _MarqueeLabelWidget(text: widget.text, style: widget.style),
+            child: _MarqueeLabel(text: widget.text, style: widget.style),
           ),
         ],
       ),
@@ -154,8 +155,8 @@ class _MarqueeScrollerWidgetState extends State<_MarqueeScrollerWidget>
   );
 }
 
-class _MarqueeLabelWidget extends StatelessWidget {
-  const _MarqueeLabelWidget({required this.text, required this.style});
+class _MarqueeLabel extends StatelessWidget {
+  const _MarqueeLabel({required this.text, required this.style});
 
   final String text;
   final TextStyle style;

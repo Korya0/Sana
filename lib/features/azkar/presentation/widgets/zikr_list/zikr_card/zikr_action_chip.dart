@@ -12,13 +12,13 @@ class ZikrActionChip extends StatelessWidget {
     required this.label,
     required this.onPressed,
     super.key,
-    this.expand = false,
+    this.isExpanded = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
-  final bool expand;
+  final bool isExpanded;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +29,7 @@ class ZikrActionChip extends StatelessWidget {
 
     return Container(
       height: height,
-      width: expand ? double.infinity : null,
+      width: isExpanded ? double.infinity : null,
       decoration: BoxDecoration(
         borderRadius: radius,
         border: Border.all(
@@ -45,7 +45,7 @@ class ZikrActionChip extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSize.p8),
             child: Row(
-              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisSize: isExpanded ? MainAxisSize.max : MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
@@ -54,7 +54,7 @@ class ZikrActionChip extends StatelessWidget {
                   color: context.color.iconNeutral,
                 ),
                 AppGap.w(AppSize.p8),
-                if (expand)
+                if (isExpanded)
                   Flexible(
                     child: Text(
                       label,

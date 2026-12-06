@@ -5,7 +5,7 @@ import 'package:sana/core/app_cubit/theme/theme_cubit.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/app_icon/app_icon_platform.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
-import 'package:sana/core/services/local_storage/app_local_storage.dart';
+import 'package:sana/core/services/local_storage/hive_key_value_store.dart';
 import 'package:sana/core/widgets/app_icon_binding.dart';
 
 void main() {
@@ -137,7 +137,7 @@ class _FakeAppIconService implements AppIconService {
   }
 }
 
-class _FakeStorage implements AppLocalStorage {
+class _FakeStorage implements HiveKeyValueStore {
   final Map<String, Object?> _values = {};
 
   @override

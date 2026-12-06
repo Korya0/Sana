@@ -7,7 +7,7 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/colors/colors_dark.dart';
 import 'package:sana/core/theme/colors/colors_light.dart';
 import 'package:sana/core/services/notifications/app_notification.dart'
-    show AppNotification, notificationPlatformId;
+    show AppNotification, resolveNotificationPlatformId;
 import 'package:sana/core/services/notifications/notification_constants.dart';
 import 'package:sana/core/services/notifications/notification_navigation.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
@@ -107,12 +107,12 @@ class LocalNotificationPlatform implements NotificationPlatform {
   // Cancel
   @override
   Future<void> cancel(String id) =>
-      _plugin.cancel(id: notificationPlatformId(id));
+      _plugin.cancel(id: resolveNotificationPlatformId(id));
 
   // Accent by device theme
   Color get _accent => _deviceBrightness() == Brightness.dark
-      ? ColorsDark.primary
-      : ColorsLight.primary;
+      ? AppColorsDark.primary
+      : AppColorsLight.primary;
 
   // Android plugin
   AndroidFlutterLocalNotificationsPlugin get _android =>

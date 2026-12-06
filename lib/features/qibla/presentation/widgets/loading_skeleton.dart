@@ -8,9 +8,9 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/widgets/message_card.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
-// Shimmer timing
-const int _shimmerMs = 1400;
+// Shimmer sweep geometry
 const double _sweepEnd = 0.8;
 const double _bandWidthFactor = 0.5;
 const double _bandPeakAlpha = 0.75;
@@ -36,7 +36,7 @@ class _QiblaLoadingSkeletonState extends State<QiblaLoadingSkeleton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: _shimmerMs),
+    duration: AppDurations.ms1400,
   );
 
   @override
@@ -44,7 +44,7 @@ class _QiblaLoadingSkeletonState extends State<QiblaLoadingSkeleton>
     super.didChangeDependencies();
 
     // Static skeleton under reduce motion
-    if (context.reduceMotion) {
+    if (context.shouldReduceMotion) {
       _controller
         ..stop()
         ..value = AppConstants.progressStart;
@@ -78,7 +78,7 @@ class _QiblaLoadingSkeletonState extends State<QiblaLoadingSkeleton>
       ),
     );
 
-    if (context.reduceMotion) return content;
+    if (context.shouldReduceMotion) return content;
 
     // One band over the whole screen
     final isRtl = Directionality.of(context) == TextDirection.rtl;
@@ -303,9 +303,9 @@ class QiblaStateSwitcher extends StatelessWidget {
   // Builds switcher
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: context.reduceMotion
+    duration: context.shouldReduceMotion
         ? Duration.zero
-        : AppConstants.animationFast200ms,
+        : AppDurations.ms200,
     layoutBuilder: (current, previous) => Stack(
       fit: StackFit.passthrough,
       children: [...previous, ?current],

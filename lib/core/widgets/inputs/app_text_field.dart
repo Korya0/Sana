@@ -11,6 +11,7 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/inputs/field_label.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class AppTextField extends StatefulWidget {
   const AppTextField({
@@ -39,7 +40,7 @@ class AppTextField extends StatefulWidget {
     this.isOptional = false,
     this.maxLength,
     this.minHeight,
-    this.expands = false,
+    this.canExpand = false,
     this.showCharacterCount = false,
   });
 
@@ -67,7 +68,7 @@ class AppTextField extends StatefulWidget {
   final bool isOptional;
   final int? maxLength;
   final double? minHeight;
-  final bool expands;
+  final bool canExpand;
   final bool showCharacterCount;
 
   @override
@@ -154,7 +155,7 @@ class _AppTextFieldState extends State<AppTextField> {
                   );
                   final fieldHeight =
                       widget.minHeight ??
-                      (widget.expands
+                      (widget.canExpand
                           ? AppSize.h75
                           : (widget.maxLines == AppConstants.maxOneLine
                               ? singleLineHeight
@@ -164,7 +165,7 @@ class _AppTextFieldState extends State<AppTextField> {
                     height: fieldHeight,
                     constraints: widget.minHeight != null
                         ? BoxConstraints(minHeight: widget.minHeight!)
-                        : (widget.expands
+                        : (widget.canExpand
                             ? BoxConstraints(minHeight: AppSize.h75)
                             : null),
                     decoration: BoxDecoration(
@@ -176,7 +177,7 @@ class _AppTextFieldState extends State<AppTextField> {
                       ),
                     ),
                     child: Row(
-                      crossAxisAlignment: widget.expands
+                      crossAxisAlignment: widget.canExpand
                           ? CrossAxisAlignment.start
                           : CrossAxisAlignment.center,
                       children: [
@@ -238,7 +239,7 @@ class _AppTextFieldState extends State<AppTextField> {
                                 obscureText: widget.obscureText,
                                 autofocus: widget.autofocus,
                                 maxLines: widget.maxLines,
-                                expands: widget.expands,
+                                expands: widget.canExpand,
                                 maxLength: widget.maxLength,
                                 maxLengthEnforcement: widget.maxLength != null
                                     ? MaxLengthEnforcement.enforced
@@ -279,7 +280,7 @@ class _AppTextFieldState extends State<AppTextField> {
                                   isDense: true,
                                   contentPadding: EdgeInsets.symmetric(
                                     horizontal: widget.leading == null
-                                        ? (widget.expands
+                                        ? (widget.canExpand
                                               ? AppSize.p12
                                               : AppSize.p16)
                                         : 0,
@@ -359,17 +360,17 @@ class _FieldErrorText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.reduceMotion) return Text(errorText, style: style);
+    if (context.shouldReduceMotion) return Text(errorText, style: style);
     return Text(errorText, style: style)
         .animate(key: ValueKey(errorText))
         .fadeIn(
-          duration: AppConstants.animationFast200ms,
+          duration: AppDurations.ms200,
           curve: Curves.easeOut,
         )
         .slideY(
           begin: 0.2,
           end: 0,
-          duration: AppConstants.animationFast200ms,
+          duration: AppDurations.ms200,
           curve: Curves.easeOut,
         );
   }

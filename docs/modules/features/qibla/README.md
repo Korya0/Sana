@@ -46,11 +46,11 @@ flowchart LR
 ## State & UI
 
 - **States:** sealed `QiblaState` variants: `QiblaInitial` → `QiblaPermission` → `QiblaLoading` → `QiblaCompass` / `QiblaDenied` / `QiblaFailed` / `QiblaUnsupported`. The view switches on the state type.
-- **Skeleton loading:** The loading state (`QiblaLoadingSkeleton`) uses a custom `ShaderMask` shimmer sweep over placeholder blocks matching the exact `QiblaMessageCard` height (via a hidden `Visibility(visible: false, maintainSize: true)` copy) and `QiblaCompass` dial geometry, skipping animation when `context.reduceMotion` is `true`. `QiblaStateSwitcher` cross-fades between states over `200ms`.
+- **Skeleton loading:** The loading state (`QiblaLoadingSkeleton`) uses a custom `ShaderMask` shimmer sweep over placeholder blocks matching the exact `QiblaMessageCard` height (via a hidden `Visibility(visible: false, maintainSize: true)` copy) and `QiblaCompassDial` dial geometry, skipping animation when `context.shouldReduceMotion` is `true`. `QiblaStateSwitcher` cross-fades between states over `200ms`.
 - **Message card:** Single card at the top shows current action (turn left/right, remaining degrees, facing confirmation, low accuracy, level guidance) with a leading vertical status bar (start/right in RTL, next to the leading indicator) in grey, red, or brand green/gold that fills bottom-to-top over 200ms on state changes. The leading slot (start/right in RTL) cross-fades in 180ms between remaining degrees, a checkmark (scaling 80%→100% in 200ms when facing), and a red error icon. Message text cross-fades in 180ms and is throttled to change at most once every 300ms; titles use similar lengths so card height stays consistent without hardcoding. Entering either the facing (`success`) or warning (`error`) state triggers `AppHaptics.doubleTap()` once.
 - **Compass dial:** Fixed brand-colored ring with `CompassKaabaIcon` anchored at the top and uniform dimmed ticks around the ring. From any starting angle, ticks ahead of the needle toward the Kaaba light up in the brand color while turning in the right direction, and fade back to their default dim color if the user turns away. No cardinal direction labels.
 - **Facing confirmation:** Within the facing tolerance (see Glossary), the card shows `AppStrings.qiblaFacing`, the checkmark scales in, the side bar fills with brand color, and `AppHaptics.doubleTap()` triggers once.
-- **Help dialog (`QiblaHelpDialog`):** 3-step illustrated dialog (`_FlatPhoneIllustration`, `_RotatingPhoneIllustration`, `_FacingPhoneIllustration`) shown automatically on first entry into `QiblaCompass` and on demand from the app bar info icon (`AppIcons.info`). All animations respect `context.reduceMotion`.
+- **Help dialog (`QiblaHelpDialog`):** 3-step illustrated dialog (`_FlatPhoneIllustration`, `_RotatingPhoneIllustration`, `_FacingPhoneIllustration`) shown automatically on first entry into `QiblaCompass` and on demand from the app bar info icon (`AppIcons.info`). All animations respect `context.shouldReduceMotion`.
 - **Visual style:** Night mode uses a black background with gold brand accents; no glow or bloom is used. The message card keeps a consistent surface across states — its leading indicator, title color, and leading status bar reflect the current state.
 
 ## Data & Storage
@@ -116,7 +116,7 @@ flowchart LR
 
 ### D-013: Custom ShaderMask skeleton matching real card height
 - **Decision:** Replace `Skeletonizer` in `QiblaLoadingSkeleton` with a custom `ShaderMask` shimmer sweep over a `Visibility(visible: false, maintainSize: true)` `QiblaMessageCard` + custom dial painter, and wrap state transitions in `QiblaStateSwitcher` (`200ms` cross-fade).
-- **Reason:** Matches the redesigned message card and compass dial geometry cleanly while respecting `context.reduceMotion`. [Confirmed]
+- **Reason:** Matches the redesigned message card and compass dial geometry cleanly while respecting `context.shouldReduceMotion`. [Confirmed]
 - **Rejected alternatives:** Keeping `Skeletonizer` over the new animated `QiblaMessageCard` and `CustomPaint` dial.
 - **Date:** 2026-12-04
 - **Status:** Active

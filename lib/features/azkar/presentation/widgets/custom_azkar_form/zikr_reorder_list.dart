@@ -12,6 +12,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/zikr_form_item_tile.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/zikr_reorder_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/zikr_reorder_drag_listener.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class ZikrReorderList extends StatefulWidget {
   const ZikrReorderList({
@@ -111,7 +112,7 @@ class _ZikrReorderListState extends State<ZikrReorderList>
       return;
     }
     // Keeps compact layout until the drop animation settles.
-    _exitTimer = Timer(AppConstants.animationNormal300ms, _exitReorderMode);
+    _exitTimer = Timer(AppDurations.ms300, _exitReorderMode);
   }
 
   void _exitReorderMode() {
@@ -141,7 +142,7 @@ class _ZikrReorderListState extends State<ZikrReorderList>
         .settingsOrDefault
         .hapticFeedbackEnabled;
     if (!enabled) return;
-    unawaited(AppHaptics.light());
+    unawaited(AppHaptics.lightImpact());
   }
 
   void _handlePointerDown(PointerDownEvent event) {
@@ -202,11 +203,11 @@ class _ZikrReorderListState extends State<ZikrReorderList>
     final fingerY = pointer.dy;
 
     final dt = _lastTick == Duration.zero
-        ? AppConstants.reorderTickFallback16ms
+        ? AppDurations.ms16
         : elapsed - _lastTick;
     _lastTick = elapsed;
-    final tick = dt > AppConstants.reorderTickMax50ms
-        ? AppConstants.reorderTickMax50ms
+    final tick = dt > AppDurations.ms50
+        ? AppDurations.ms50
         : dt;
     final step =
         AppConstants.reorderSpeedPxPerSecond *

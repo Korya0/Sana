@@ -5,8 +5,7 @@ import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart'
     as qibla_state;
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
-import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart'
-    as compass_widget;
+import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 import 'package:sana/features/qibla/presentation/widgets/message_card.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
 
@@ -32,7 +31,7 @@ void main() {
   testWidgets('forwards entity values to card and painter', (tester) async {
     final entity = _entity(phoneHeading: 42.0);
     final state = qibla_state.QiblaCompass(
-      qiblaEntity: entity,
+      entity: entity,
       heading: 42.0,
       tilt: 0.0,
       isLowAccuracy: false,
@@ -46,12 +45,12 @@ void main() {
     expect(card.tone, state.guidanceTone);
     final painter = _painter(tester);
     expect(painter.qiblaDirection, 135.0);
-    expect(find.byType(compass_widget.QiblaCompass), findsOneWidget);
+    expect(find.byType(QiblaCompassDial), findsOneWidget);
   });
 
   testWidgets('handles a missing phone heading', (tester) async {
     final state = qibla_state.QiblaCompass(
-      qiblaEntity: _entity(phoneHeading: null, direction: 90.0),
+      entity: _entity(phoneHeading: null, direction: 90.0),
     );
 
     await pumpQiblaWidget(tester, QiblaCompassContent(state: state));
@@ -66,7 +65,7 @@ void main() {
 
   testWidgets('shows the facing message', (tester) async {
     final state = qibla_state.QiblaCompass(
-      qiblaEntity: _entity(phoneHeading: 0.0, direction: 0.0),
+      entity: _entity(phoneHeading: 0.0, direction: 0.0),
     );
 
     await pumpQiblaWidget(tester, QiblaCompassContent(state: state));
@@ -78,7 +77,7 @@ void main() {
 
   testWidgets('fits a scaled small screen', (tester) async {
     final state = qibla_state.QiblaCompass(
-      qiblaEntity: _entity(phoneHeading: 10.0),
+      entity: _entity(phoneHeading: 10.0),
     );
 
     await pumpQiblaWidget(

@@ -64,7 +64,7 @@ void main() {
         await platform.zonedSchedule(_notification(), DateTime(2030), true);
 
         final android = plugin.details!.android!;
-        expect(android.color, ColorsLight.primary);
+        expect(android.color, AppColorsLight.primary);
         expect(android.color!.toARGB32(), 0xFF2E7D32);
         final icon = android.largeIcon! as DrawableResourceAndroidBitmap;
         expect(icon.data, NotificationConstants.largeIcon);
@@ -84,7 +84,7 @@ void main() {
       await platform.zonedSchedule(_notification(), DateTime(2030), false);
 
       final android = plugin.details!.android!;
-      expect(android.color, ColorsDark.primary);
+      expect(android.color, AppColorsDark.primary);
       expect(android.color!.toARGB32(), 0xFFD4AF37);
       expect(plugin.mode, AndroidScheduleMode.inexactAllowWhileIdle);
     });
@@ -97,7 +97,7 @@ void main() {
 
       await platform.cancel('n1');
 
-      expect(plugin.cancelled, <int>[notificationPlatformId('n1')]);
+      expect(plugin.cancelled, <int>[resolveNotificationPlatformId('n1')]);
     });
   });
 }

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
@@ -16,6 +15,7 @@ import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azka
 import 'package:sana/features/azkar/presentation/utils/open_custom_azkar_form.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_list/custom_azkar_list_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_list/custom_azkar_list_skeleton.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class CustomAzkarListView extends StatelessWidget {
   const CustomAzkarListView({super.key});
@@ -79,7 +79,7 @@ class CustomAzkarListView extends StatelessWidget {
                   CustomAzkarEmpty() => SliverFillRemaining(
                     hasScrollBody: false,
                     child: AppStateView(
-                      icon: AppIcons.adhkar,
+                      icon: AppIcons.azkar,
                       title: AppStrings.noCustomAzkarYet,
                       buttonLabel: AppStrings.addCustomAzkar,
                       onPressed: () => unawaited(_openCreate(context)),
@@ -122,7 +122,7 @@ class _DelayedCustomAzkarListSkeleton extends StatefulWidget {
 
 class _DelayedCustomAzkarListSkeletonState
     extends State<_DelayedCustomAzkarListSkeleton> {
-  static const _delay = AppConstants.customAzkarSkeletonDelay150ms;
+  static const _delay = AppDurations.ms150;
   bool _showSkeleton = false;
   Timer? _timer;
 

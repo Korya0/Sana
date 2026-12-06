@@ -28,7 +28,7 @@ void main() {
     ) async {
       await _pump(tester, _FakeRepository());
 
-      final cardFinder = find.byKey(const ValueKey('font-size-preview-card'));
+      final cardFinder = find.byKey(const ValueKey('font_size_preview_card'));
       final card = tester.widget<Container>(cardFinder);
       final decoration = card.decoration! as BoxDecoration;
 

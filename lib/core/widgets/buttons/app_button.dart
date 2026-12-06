@@ -15,22 +15,22 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     super.key,
     this.variant = AppButtonVariant.primary,
-    this.expand = false,
-    this.compact = false,
+    this.isExpanded = false,
+    this.isCompact = false,
     this.icon,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
-  final bool expand;
-  final bool compact;
+  final bool isExpanded;
+  final bool isCompact;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final baseHeight = compact ? AppSize.h40 : AppSize.h48;
-    final height = !compact && baseHeight < AppConstants.minTapTarget
+    final baseHeight = isCompact ? AppSize.h40 : AppSize.h48;
+    final height = !isCompact && baseHeight < AppConstants.minTapTarget
         ? AppConstants.minTapTarget
         : baseHeight;
     final enabled = onPressed != null;
@@ -38,13 +38,13 @@ class AppButton extends StatelessWidget {
     final isDestructive = variant == AppButtonVariant.destructive;
     final isFilled = isPrimary || isDestructive;
     final labelStyle = isFilled
-        ? (compact
+        ? (isCompact
                   ? AppTextStyles.font12W700OnPrimary(context)
                   : AppTextStyles.font14W700OnPrimary(context))
               .copyWith(
                 color: isDestructive ? AppColorsCommon.white : null,
               )
-        : compact
+        : isCompact
         ? AppTextStyles.font12W700Brand(context)
         : AppTextStyles.font14W700Brand(context);
 
@@ -77,15 +77,15 @@ class AppButton extends StatelessWidget {
       child: AppPressable(
         onPressed: onPressed,
         child: Container(
-          width: expand ? double.infinity : null,
+          width: isExpanded ? double.infinity : null,
           height: height,
           decoration: decoration,
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: compact ? AppSize.p12 : AppSize.p16,
+              horizontal: isCompact ? AppSize.p12 : AppSize.p16,
             ),
             child: Center(
-              widthFactor: expand ? null : 1,
+              widthFactor: isExpanded ? null : 1,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

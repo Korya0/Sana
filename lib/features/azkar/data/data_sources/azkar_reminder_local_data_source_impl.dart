@@ -19,22 +19,37 @@ class AzkarReminderLocalDataSourceImpl
 
     final decoded = jsonDecode(raw) as List<dynamic>;
     return decoded
-        .map(
-          (item) => AzkarReminderEntity(
-            categoryId: item[AzkarReminderConstants.keyCategoryId] as String,
-            categoryName:
-                item[AzkarReminderConstants.keyCategoryName] as String,
-            notificationId:
-                item[AzkarReminderConstants.keyNotificationId] as String,
-            hour: item[AzkarReminderConstants.keyHour] as int,
-            minute: item[AzkarReminderConstants.keyMinute] as int,
-            weekdays: (item[AzkarReminderConstants.keyWeekdays] as List<dynamic>)
+        .map((item) {
+          final json = item as Map<String, dynamic>;
+          return AzkarReminderEntity(
+            categoryId: _read<String>(
+              json,
+              AzkarReminderConstants.keyCategoryId,
+              AzkarReminderConstants.legacyKeyCategoryId,
+            ),
+            categoryName: _read<String>(
+              json,
+              AzkarReminderConstants.keyCategoryName,
+              AzkarReminderConstants.legacyKeyCategoryName,
+            ),
+            notificationId: _read<String>(
+              json,
+              AzkarReminderConstants.keyNotificationId,
+              AzkarReminderConstants.legacyKeyNotificationId,
+            ),
+            hour: json[AzkarReminderConstants.keyHour] as int,
+            minute: json[AzkarReminderConstants.keyMinute] as int,
+            weekdays: (json[AzkarReminderConstants.keyWeekdays] as List<dynamic>)
                 .map((day) => day as int)
                 .toSet(),
-          ),
-        )
+          );
+        })
         .toList();
   }
+
+  // Reads the current key first, falling back to the legacy camelCase key.
+  static T _read<T>(Map<String, dynamic> json, String key, String legacyKey) =>
+      (json[key] ?? json[legacyKey]) as T;
 
   // Save
   @override

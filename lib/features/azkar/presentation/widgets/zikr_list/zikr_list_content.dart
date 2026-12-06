@@ -13,6 +13,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_state.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_item_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_skeleton.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class ZikrListContent extends StatefulWidget {
   const ZikrListContent({
@@ -155,9 +156,9 @@ class _ZikrListContentState extends State<ZikrListContent> {
               AppGap.h(AppSize.p12),
               Expanded(
                 child: AnimatedSwitcher(
-                  duration: context.reduceMotion
+                  duration: context.shouldReduceMotion
                       ? Duration.zero
-                      : AppConstants.qiblaCrossFade180ms,
+                      : AppDurations.ms180,
                   layoutBuilder: (current, previous) => Stack(
                     fit: StackFit.expand,
                     children: [...previous, ?current],
@@ -223,9 +224,9 @@ class _ZikrProgressHeader extends StatelessWidget {
                 begin: AppConstants.progressStart,
                 end: listProgress,
               ),
-              duration: context.reduceMotion
+              duration: context.shouldReduceMotion
                   ? Duration.zero
-                  : AppConstants.qiblaBarFill400ms,
+                  : AppDurations.ms400,
               curve: Curves.easeOutCubic,
               builder: (context, value, _) {
                 final litDots = value * AppConstants.tasbeehDotCount;

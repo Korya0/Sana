@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/features/qibla/data/models/location_model.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -20,7 +19,7 @@ void main() {
       isTrue,
     );
     expect(
-      (await repository.getCurrentLocation() as Success<LocationModel>)
+      (await repository.getCurrentLocation() as Success<QiblaLocation>)
           .data
           .latitude,
       20,
@@ -67,8 +66,8 @@ class _FakeRepository implements QiblaRepository {
       const Result.success(true);
 
   @override
-  Future<Result<LocationModel>> getCurrentLocation() async =>
-      const Result.success(LocationModel(latitude: 20, longitude: 30));
+  Future<Result<QiblaLocation>> getCurrentLocation() async =>
+      const Result.success(QiblaLocation(latitude: 20, longitude: 30));
 
   @override
   Future<Result<QiblaEntity>> calculateQiblaDirection() async =>
@@ -86,8 +85,8 @@ class _FakeRepository implements QiblaRepository {
   );
 
   @override
-  Stream<LocationModel> getLocationStream() => Stream.value(
-    const LocationModel(latitude: 20, longitude: 30),
+  Stream<QiblaLocation> getLocationStream() => Stream.value(
+    const QiblaLocation(latitude: 20, longitude: 30),
   );
 
   @override

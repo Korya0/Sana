@@ -45,7 +45,7 @@ class CustomAzkarListSkeleton extends StatelessWidget {
                   AppGap.h(AppSize.p8),
                   AppPrimaryButton(
                     label: AppStrings.addCustomAzkar,
-                    expand: true,
+                    isExpanded: true,
                     onPressed: () {},
                   ),
                 ],

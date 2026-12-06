@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/features/quran/presentation/widgets/quran_error_widget.dart';
+import 'package:sana/features/quran/presentation/widgets/quran_error_content.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
   tester.view.physicalSize = const Size(400, 900);
@@ -32,15 +32,15 @@ void main() {
   ) async {
     await _pump(
       tester,
-      const QuranErrorWidget(
+      const QuranErrorContent(
         message: AppStrings.quranInitError,
         onRetry: null,
         fillHeight: 800,
       ),
     );
 
-    final error = tester.widget<QuranErrorWidget>(
-      find.byType(QuranErrorWidget),
+    final error = tester.widget<QuranErrorContent>(
+      find.byType(QuranErrorContent),
     );
     expect(error.fillHeight, 800);
   });
@@ -50,7 +50,7 @@ void main() {
   ) async {
     await _pump(
       tester,
-      const QuranErrorWidget(
+      const QuranErrorContent(
         message: AppStrings.quranInitError,
         fillHeight: 900,
       ),

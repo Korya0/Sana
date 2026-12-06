@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 /// Sequential fade-through between states: the outgoing child fades out over
 /// the first half of [duration] and the incoming child fades in over the second
@@ -13,7 +14,7 @@ class AppFadeThroughSwitcher extends StatelessWidget {
   const AppFadeThroughSwitcher({
     required this.child,
     super.key,
-    this.duration = AppConstants.animationFast200ms,
+    this.duration = AppDurations.ms200,
   });
 
   final Widget child;
@@ -21,7 +22,7 @@ class AppFadeThroughSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: context.reduceMotion ? Duration.zero : duration,
+    duration: context.shouldReduceMotion ? Duration.zero : duration,
     switchInCurve: const Interval(
       AppConstants.fadeThroughHalfInterval,
       AppConstants.progressComplete,

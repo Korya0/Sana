@@ -11,6 +11,7 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class QiblaMessageCard extends StatefulWidget {
   const QiblaMessageCard({
@@ -54,7 +55,7 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
     if (oldWidget.tone != widget.tone &&
         (widget.tone == QiblaGuidanceTone.success ||
             widget.tone == QiblaGuidanceTone.error)) {
-      unawaited(AppHaptics.doubleTap());
+      unawaited(AppHaptics.doubleTapImpact());
     }
 
     if (oldWidget.tone != widget.tone) {
@@ -71,7 +72,7 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
   void _scheduleTextUpdate() {
     final now = DateTime.now();
     final elapsed = now.difference(_lastTextChangeTime);
-    const throttle = AppConstants.qiblaTextThrottle300ms;
+    const throttle = AppDurations.ms300;
 
     if (elapsed >= throttle) {
       _pendingTextTimer?.cancel();
@@ -132,7 +133,7 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
             child: Row(
               children: [
                 // Leading icon or degrees
-                _LeadingSlotWidget(
+                _LeadingSlot(
                   tone: widget.tone,
                   remainingDegrees: widget.remainingDegrees,
                   transitionEpoch: _leadingEpoch,
@@ -140,7 +141,7 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
                 AppGap.w(AppSize.p12),
                 // Message text
                 Expanded(
-                  child: _MessageTextWidget(
+                  child: _MessageText(
                     title: _displayedTitle,
                     subtitle: _displayedSubtitle,
                     tone: _displayedTone,
@@ -156,7 +157,7 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
             bottom: AppConstants.progressStart,
             start: AppConstants.progressStart,
             width: AppSize.w8,
-            child: _FillingBarWidget(color: barColor),
+            child: _FillingBar(color: barColor),
           ),
         ],
       ),
@@ -164,16 +165,16 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
   }
 }
 
-class _FillingBarWidget extends StatefulWidget {
-  const _FillingBarWidget({required this.color});
+class _FillingBar extends StatefulWidget {
+  const _FillingBar({required this.color});
 
   final Color color;
 
   @override
-  State<_FillingBarWidget> createState() => _FillingBarWidgetState();
+  State<_FillingBar> createState() => _FillingBarWidgetState();
 }
 
-class _FillingBarWidgetState extends State<_FillingBarWidget>
+class _FillingBarWidgetState extends State<_FillingBar>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late Color _from;
@@ -184,20 +185,20 @@ class _FillingBarWidgetState extends State<_FillingBarWidget>
     _from = widget.color;
     _controller = AnimationController(
       vsync: this,
-      duration: AppConstants.qiblaBarFill400ms,
+      duration: AppDurations.ms400,
       value: AppConstants.progressComplete,
     );
   }
 
   @override
-  void didUpdateWidget(_FillingBarWidget oldWidget) {
+  void didUpdateWidget(_FillingBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.color == widget.color) return;
     // Continue from what is showing now if a fill is still running
     _from = _controller.isCompleted
         ? oldWidget.color
         : Color.lerp(_from, oldWidget.color, _controller.value)!;
-    if (context.reduceMotion) {
+    if (context.shouldReduceMotion) {
       _controller.value = AppConstants.progressComplete;
     } else {
       unawaited(_controller.forward(from: AppConstants.progressStart));
@@ -252,8 +253,8 @@ class _BarPainter extends CustomPainter {
       oldDelegate.progress != progress;
 }
 
-class _LeadingSlotWidget extends StatelessWidget {
-  const _LeadingSlotWidget({
+class _LeadingSlot extends StatelessWidget {
+  const _LeadingSlot({
     required this.tone,
     required this.remainingDegrees,
     required this.transitionEpoch,
@@ -265,9 +266,9 @@ class _LeadingSlotWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = context.reduceMotion
+    final duration = context.shouldReduceMotion
         ? Duration.zero
-        : AppConstants.qiblaCrossFade180ms;
+        : AppDurations.ms180;
     final childKey = ValueKey((tone, transitionEpoch));
 
     return SizedBox(
@@ -277,7 +278,7 @@ class _LeadingSlotWidget extends StatelessWidget {
         child: AnimatedSwitcher(
           duration: duration,
           child: switch (tone) {
-            QiblaGuidanceTone.success => _FacingCheckmarkWidget(
+            QiblaGuidanceTone.success => _FacingCheckmark(
               key: childKey,
             ),
             QiblaGuidanceTone.error => Icon(
@@ -304,14 +305,14 @@ class _LeadingSlotWidget extends StatelessWidget {
   }
 }
 
-class _FacingCheckmarkWidget extends StatefulWidget {
-  const _FacingCheckmarkWidget({super.key});
+class _FacingCheckmark extends StatefulWidget {
+  const _FacingCheckmark({super.key});
 
   @override
-  State<_FacingCheckmarkWidget> createState() => _FacingCheckmarkWidgetState();
+  State<_FacingCheckmark> createState() => _FacingCheckmarkWidgetState();
 }
 
-class _FacingCheckmarkWidgetState extends State<_FacingCheckmarkWidget>
+class _FacingCheckmarkWidgetState extends State<_FacingCheckmark>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -320,7 +321,7 @@ class _FacingCheckmarkWidgetState extends State<_FacingCheckmarkWidget>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: AppConstants.animationFast200ms,
+      duration: AppDurations.ms200,
     );
     unawaited(_controller.forward());
   }
@@ -328,7 +329,7 @@ class _FacingCheckmarkWidgetState extends State<_FacingCheckmarkWidget>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (context.reduceMotion) {
+    if (context.shouldReduceMotion) {
       _controller.value = AppConstants.progressComplete;
     }
   }
@@ -353,8 +354,8 @@ class _FacingCheckmarkWidgetState extends State<_FacingCheckmarkWidget>
   );
 }
 
-class _MessageTextWidget extends StatelessWidget {
-  const _MessageTextWidget({
+class _MessageText extends StatelessWidget {
+  const _MessageText({
     required this.title,
     required this.subtitle,
     required this.tone,
@@ -368,9 +369,9 @@ class _MessageTextWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = context.reduceMotion
+    final duration = context.shouldReduceMotion
         ? Duration.zero
-        : AppConstants.qiblaCrossFade180ms;
+        : AppDurations.ms180;
     final titleStyle = switch (tone) {
       QiblaGuidanceTone.success => AppTextStyles.font16W700Brand(context),
       QiblaGuidanceTone.error => AppTextStyles.font16W700Error(context),

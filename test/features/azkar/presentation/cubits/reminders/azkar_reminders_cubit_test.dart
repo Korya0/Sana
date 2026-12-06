@@ -135,7 +135,7 @@ void main() {
 
     expect(repository.items, hasLength(1));
     expect(cubit.state.reminders, hasLength(1));
-    expect(cubit.state.status, AzkarRemindersStatus.ready);
+    expect(cubit.state, isA<AzkarRemindersReady>());
   });
 
   test('save rejects a sixth category', () async {
@@ -160,7 +160,7 @@ void main() {
     );
 
     expect(repository.items, hasLength(5));
-    expect(cubit.state.status, AzkarRemindersStatus.failure);
+    expect(cubit.state, isA<AzkarRemindersFailure>());
   });
 
   test('canOpenReminderFor blocks a sixth category but allows existing ones', () async {
@@ -191,7 +191,7 @@ void main() {
     );
 
     expect(repository.items, isEmpty);
-    expect(cubit.state.status, AzkarRemindersStatus.failure);
+    expect(cubit.state, isA<AzkarRemindersFailure>());
   });
 
   test('delete cancels the shared schedule and removes the reminder', () async {
@@ -204,9 +204,9 @@ void main() {
       now: now,
     );
 
-    await cubit.delete('azkar-morning');
+    await cubit.delete('azkar_morning');
 
-    expect(platform.cancelled, ['azkar-morning']);
+    expect(platform.cancelled, ['azkar_morning']);
     expect(repository.items, isEmpty);
   });
 
@@ -215,7 +215,7 @@ void main() {
 
     await cubit.preparePermission();
 
-    expect(cubit.state.status, AzkarRemindersStatus.permissionRequired);
+    expect(cubit.state, isA<AzkarRemindersPermissionRequired>());
   });
 
   test('resumed lifecycle rechecks permission after settings', () async {
@@ -224,7 +224,7 @@ void main() {
     cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
     await Future<void>.delayed(Duration.zero);
 
-    expect(cubit.state.status, AzkarRemindersStatus.permissionRequired);
+    expect(cubit.state, isA<AzkarRemindersPermissionRequired>());
   });
 
   test('save refuses to schedule when notification permission is missing',
@@ -241,13 +241,13 @@ void main() {
     );
 
     expect(repository.items, isEmpty);
-    expect(cubit.state.status, AzkarRemindersStatus.permissionRequired);
+    expect(cubit.state, isA<AzkarRemindersPermissionRequired>());
   });
 
   test('requestPermission emits ready when permission is granted', () async {
     await cubit.requestPermission();
 
-    expect(cubit.state.status, AzkarRemindersStatus.ready);
+    expect(cubit.state, isA<AzkarRemindersReady>());
   });
 
   test('requestPermission emits failure when permission is denied', () async {
@@ -255,7 +255,7 @@ void main() {
 
     await cubit.requestPermission();
 
-    expect(cubit.state.status, AzkarRemindersStatus.failure);
+    expect(cubit.state, isA<AzkarRemindersFailure>());
   });
 
   test(
@@ -263,18 +263,18 @@ void main() {
     () async {
       platform.permissionGranted = false;
       await cubit.requestPermission();
-      expect(cubit.state.status, AzkarRemindersStatus.failure);
+      expect(cubit.state, isA<AzkarRemindersFailure>());
 
       cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
       await Future<void>.delayed(Duration.zero);
 
-      expect(cubit.state.status, AzkarRemindersStatus.failure);
+      expect(cubit.state, isA<AzkarRemindersFailure>());
 
       platform.permissionGranted = true;
       cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
       await Future<void>.delayed(Duration.zero);
 
-      expect(cubit.state.status, AzkarRemindersStatus.ready);
+      expect(cubit.state, isA<AzkarRemindersReady>());
     },
   );
 
@@ -290,7 +290,7 @@ void main() {
 
     await cubit.deleteByCategory('morning');
 
-    expect(platform.cancelled, ['azkar-morning']);
+    expect(platform.cancelled, ['azkar_morning']);
     expect(repository.items, isEmpty);
   });
 }

@@ -35,14 +35,14 @@ import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categor
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_grid.dart';
-import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_section_widget.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_skeleton.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
 
 import '../../../../helpers/scroll_assertions.dart';
 
 void main() {
-  group('AzkarSectionWidget', () {
+  group('AzkarSection', () {
     setUp(() {
       sl.registerLazySingleton<AzkarRemindersCubit>(
         () => AzkarRemindersCubit(
@@ -239,7 +239,7 @@ Future<void> _pump(WidgetTester tester, AzkarCategoriesCubit cubit) async {
           BlocProvider.value(value: azkarTasbeehSettingsCubit),
         ],
         child: const Scaffold(
-          body: CustomScrollView(slivers: [AzkarSectionWidget()]),
+          body: CustomScrollView(slivers: [AzkarSection()]),
         ),
       ),
     ),

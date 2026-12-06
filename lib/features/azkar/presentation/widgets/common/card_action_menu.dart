@@ -167,7 +167,7 @@ class _CardActionMenuState extends State<CardActionMenu> {
                 top: _menuTop,
                 child: AppOverlayMotion.popupTransition(
                   context,
-                  _CardActionMenuOverlayWidget(
+                  _CardActionMenuOverlay(
                     showCountActions: _showCountActions,
                     showItemActions: _showItemActions,
                     onDecrement: () => _run(widget.onDecrement),
@@ -238,8 +238,8 @@ class _CardActionMenuState extends State<CardActionMenu> {
   );
 }
 
-class _CardActionMenuOverlayWidget extends StatelessWidget {
-  const _CardActionMenuOverlayWidget({
+class _CardActionMenuOverlay extends StatelessWidget {
+  const _CardActionMenuOverlay({
     required this.showCountActions,
     required this.showItemActions,
     required this.onDecrement,

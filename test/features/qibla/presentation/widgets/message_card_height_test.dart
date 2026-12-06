@@ -22,7 +22,7 @@ QiblaEntity _entity({
 );
 
 Widget _card(QiblaEntity entity) {
-  final state = QiblaCompass(qiblaEntity: entity);
+  final state = QiblaCompass(entity: entity);
   return QiblaMessageCard(
     title: state.guidanceTitle,
     subtitle: state.guidanceSubtitle,

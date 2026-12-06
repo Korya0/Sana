@@ -46,7 +46,7 @@ void main() {
 
     expect(
       tester.widget<Dialog>(find.byType(Dialog)).backgroundColor,
-      ColorsLight.secondaryScaffoldBackgroundColor,
+      AppColorsLight.secondaryScaffoldBackgroundColor,
     );
 
     mode.value = ThemeMode.dark;
@@ -54,7 +54,7 @@ void main() {
 
     expect(
       tester.widget<Dialog>(find.byType(Dialog)).backgroundColor,
-      ColorsDark.secondaryScaffoldBackgroundColor,
+      AppColorsDark.secondaryScaffoldBackgroundColor,
     );
   });
 }

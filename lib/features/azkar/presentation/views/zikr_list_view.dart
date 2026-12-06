@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
@@ -24,9 +23,10 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/utils/haptic_feedback.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_sheet.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/volume_counter_binding.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_content.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class ZikrListView extends StatefulWidget {
   const ZikrListView({
@@ -202,7 +202,7 @@ class _ZikrListViewState extends State<ZikrListView> {
       context: context,
       child: BlocProvider<AzkarRemindersCubit>.value(
         value: sl<AzkarRemindersCubit>(),
-        child: AzkarReminderFormSheet(
+        child: AzkarReminderFormBottomSheet(
           categoryId: widget.categoryKey,
           categoryName: widget.categoryTitle,
           showBackButton: true,
@@ -291,7 +291,7 @@ class _ZikrListViewState extends State<ZikrListView> {
               );
 
               _completionTimer?.cancel();
-              _completionTimer = Timer(AppConstants.animationSlower500ms, () {
+              _completionTimer = Timer(AppDurations.ms500, () {
                 if (!mounted || !context.mounted) return;
                 final route = ModalRoute.of(context);
                 if (route != null && !route.isCurrent) return;

@@ -4,7 +4,8 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/services/location/location_platform.dart';
-import 'package:sana/core/services/location/location_result.dart';
+import 'package:sana/core/services/location/location_fix.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class GeolocatorLocationPlatform implements LocationPlatform {
   const GeolocatorLocationPlatform();
@@ -20,7 +21,7 @@ class GeolocatorLocationPlatform implements LocationPlatform {
 
   // Current position
   @override
-  Future<LocationResult> getCurrentPosition() async {
+  Future<LocationFix> getCurrentPosition() async {
     final isEnabled = await Geolocator.isLocationServiceEnabled();
     if (!isEnabled) {
       throw const LocationFailure(message: AppStrings.qiblaFailedTitle);
@@ -29,7 +30,7 @@ class GeolocatorLocationPlatform implements LocationPlatform {
     final position = await Geolocator.getCurrentPosition(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
-        timeLimit: AppConstants.qiblaLocationTimeout12s,
+        timeLimit: AppDurations.s12,
       ),
     );
     return _toResult(position);
@@ -37,7 +38,7 @@ class GeolocatorLocationPlatform implements LocationPlatform {
 
   // Position stream
   @override
-  Stream<LocationResult> watchPosition() => Geolocator.getPositionStream(
+  Stream<LocationFix> watchPosition() => Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
           distanceFilter: AppConstants.qiblaLocationDistanceFilter10m,
@@ -53,7 +54,7 @@ class GeolocatorLocationPlatform implements LocationPlatform {
   Future<void> openLocationSettings() => Geolocator.openLocationSettings();
 
   // Mapping
-  LocationResult _toResult(Position position) => LocationResult(
+  LocationFix _toResult(Position position) => LocationFix(
         latitude: position.latitude,
         longitude: position.longitude,
         heading: position.heading,

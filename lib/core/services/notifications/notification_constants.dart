@@ -1,4 +1,6 @@
 abstract final class NotificationConstants {
+  NotificationConstants._();
+
   static const String channelId = 'azkar_reminders';
   static const String storageKey = 'active_notifications';
   static const String payloadSeparator = ':';

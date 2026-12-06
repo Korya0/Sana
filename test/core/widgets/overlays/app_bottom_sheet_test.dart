@@ -43,7 +43,7 @@ void main() {
 
     expect(
       _sheetBackgrounds(tester),
-      contains(ColorsLight.secondaryScaffoldBackgroundColor),
+      contains(AppColorsLight.secondaryScaffoldBackgroundColor),
     );
 
     mode.value = ThemeMode.dark;
@@ -51,7 +51,7 @@ void main() {
 
     expect(
       _sheetBackgrounds(tester),
-      contains(ColorsDark.secondaryScaffoldBackgroundColor),
+      contains(AppColorsDark.secondaryScaffoldBackgroundColor),
     );
   });
 }

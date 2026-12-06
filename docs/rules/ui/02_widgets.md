@@ -103,7 +103,7 @@ There is no icon color, tone or custom action parameter. The same layout is used
 - Tokens only: `AppSize`, `AppConstants`, `AppTextStyles`, `context.color`. No literal sizes, colors or durations.
 - All text from `AppStrings`. Steps are plain sentences, no numbering inside the string.
 - Layout is start-aligned and follows the text direction (RTL ready).
-- Motion is optional and short. Skip all of it when `context.reduceMotion` is `true`.
+- Motion is optional and short. Skip all of it when `context.shouldReduceMotion` is `true`.
 - Use the wrapper that matches the intent when one exists; otherwise call `AppStateView` directly.
 
 ```dart
@@ -180,7 +180,7 @@ not exported.
 
 - Isolate each UI state — **loading, success, empty, error** — in its own
   widget, in the feature's `widgets/` folder.
-- **Loading:** build a custom shimmer skeleton matching the exact layout and dimensions of the loaded UI (using `Visibility(visible: false, maintainSize: true, ...)` where height depends on dynamic text, and a single `ShaderMask` sweep animation that stops when `context.reduceMotion` is `true`). Use `AnimatedSwitcher` (`200ms` cross-fade, skipped under `reduceMotion`) when transitioning between state views. Legacy screens may still use `Skeletonizer` until migrated.
+- **Loading:** build a custom shimmer skeleton matching the exact layout and dimensions of the loaded UI (using `Visibility(visible: false, maintainSize: true, ...)` where height depends on dynamic text, and a single `ShaderMask` sweep animation that stops when `context.shouldReduceMotion` is `true`). Use `AnimatedSwitcher` (`200ms` cross-fade, skipped under `shouldReduceMotion`) when transitioning between state views. Legacy screens may still use `Skeletonizer` until migrated.
 - **Error:** `AppStateView.error` for a full-screen failure; `AppToast` for a minor one.
 - **Empty:** `AppStateView.empty`.
 - Both share one `AppStateView` implementation, so icon, title, message, steps and action stay aligned across every state.

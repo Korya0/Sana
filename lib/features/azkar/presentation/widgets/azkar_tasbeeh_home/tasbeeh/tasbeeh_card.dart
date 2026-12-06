@@ -16,6 +16,7 @@ import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/core/widgets/toolbars/app_action_toolbar.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_dot_ring.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 /// Home tasbeeh card supporting initial preset chips and active counting state.
 class TasbeehCard extends StatefulWidget {
@@ -54,7 +55,7 @@ class _TasbeehCardState extends State<TasbeehCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _entry = AnimationController(
     vsync: this,
-    duration: AppConstants.tasbeehEnterCard260ms,
+    duration: AppDurations.ms260,
   );
   bool _entryDone = false;
   bool _started = false;
@@ -72,7 +73,7 @@ class _TasbeehCardState extends State<TasbeehCard>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    if (context.reduceMotion) {
+    if (context.shouldReduceMotion) {
       _entry.value = AppConstants.progressComplete;
       _entryDone = true;
     } else {
@@ -95,11 +96,11 @@ class _TasbeehCardState extends State<TasbeehCard>
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = context.reduceMotion;
+    final shouldReduceMotion = context.shouldReduceMotion;
     final initial = _InitialBody(
       key: const ValueKey('tasbeeh_initial'),
       presets: widget.presets,
-      entry: reduceMotion ? null : _entry,
+      entry: shouldReduceMotion ? null : _entry,
       onCreate: widget.onCreateTasbeeh,
       onPresetSelected: widget.onPresetSelected,
     );
@@ -108,7 +109,7 @@ class _TasbeehCardState extends State<TasbeehCard>
       zikr: widget.selectedZikr ?? widget.presets.firstOrNull ?? '',
       count: widget.count,
       target: widget.target,
-      startCountUp: _entryDone,
+      shouldStartCountUp: _entryDone,
       onChange: widget.onChangeTasbeeh,
       onCount: widget.onCount,
     );
@@ -214,8 +215,8 @@ class TasbeehCountingSkeleton extends StatelessWidget {
                         AppGap.h(AppSize.p12),
                         const AppPrimaryButton(
                           label: AppStrings.continueCounting,
-                          expand: true,
-                          compact: true,
+                          isExpanded: true,
+                          isCompact: true,
                           onPressed: _noop,
                         ),
                       ],
@@ -424,8 +425,8 @@ class _PresetChip extends StatelessWidget {
     if (entry == null) return chip;
 
     final start =
-        (index * AppConstants.tasbeehChipStagger40ms.inMilliseconds) /
-        AppConstants.tasbeehEnterCard260ms.inMilliseconds;
+        (index * AppDurations.ms40.inMilliseconds) /
+        AppDurations.ms260.inMilliseconds;
     final interval = Interval(
       start,
       math.min(start + AppConstants.tasbeehChipIntervalSpan, 1.0),
@@ -456,7 +457,7 @@ class _CountingBody extends StatelessWidget {
     required this.onCount,
     super.key,
     this.target,
-    this.startCountUp = true,
+    this.shouldStartCountUp = true,
   });
 
   final String zikr;
@@ -464,7 +465,7 @@ class _CountingBody extends StatelessWidget {
   final int? target;
   final VoidCallback onChange;
   final VoidCallback onCount;
-  final bool startCountUp;
+  final bool shouldStartCountUp;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -482,7 +483,7 @@ class _CountingBody extends StatelessWidget {
           TasbeehDotRing(
             count: count,
             target: target,
-            startCountUp: startCountUp,
+            shouldStartCountUp: shouldStartCountUp,
           ),
           AppGap.w(AppSize.p16),
           Expanded(
@@ -494,8 +495,8 @@ class _CountingBody extends StatelessWidget {
                 AppGap.h(AppSize.p12),
                 AppPrimaryButton(
                   label: AppStrings.continueCounting,
-                  expand: true,
-                  compact: true,
+                  isExpanded: true,
+                  isCompact: true,
                   onPressed: onCount,
                 ),
               ],
@@ -514,14 +515,14 @@ class _ZikrName extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: context.reduceMotion
-        ? AppConstants.tasbeehReduceMotion120ms
-        : AppConstants.tasbeehFillDot220ms,
+    duration: context.shouldReduceMotion
+        ? AppDurations.ms120
+        : AppDurations.ms220,
     switchInCurve: Curves.easeOutCubic,
     switchOutCurve: Curves.easeIn,
     transitionBuilder: (child, animation) => FadeTransition(
       opacity: animation,
-      child: context.reduceMotion
+      child: context.shouldReduceMotion
           ? child
           : AnimatedBuilder(
               animation: animation,
@@ -564,7 +565,7 @@ class _StateSwitcherState extends State<_StateSwitcher>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: AppConstants.tasbeehSwitchState280ms,
+    duration: AppDurations.ms280,
     value: AppConstants.progressComplete,
   );
   Widget? _outgoing;
@@ -592,11 +593,11 @@ class _StateSwitcherState extends State<_StateSwitcher>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.showSecond == widget.showSecond) return;
 
-    if (context.reduceMotion) {
-      _controller.duration = AppConstants.tasbeehReduceMotion120ms;
+    if (context.shouldReduceMotion) {
+      _controller.duration = AppDurations.ms120;
       _outgoing = null;
     } else {
-      _controller.duration = AppConstants.tasbeehSwitchState280ms;
+      _controller.duration = AppDurations.ms280;
       _outgoing = oldWidget.showSecond ? oldWidget.second : oldWidget.first;
     }
     _switching = true;
@@ -618,7 +619,7 @@ class _StateSwitcherState extends State<_StateSwitcher>
   Widget build(BuildContext context) {
     final current = widget.showSecond ? widget.second : widget.first;
     final outgoing = _outgoing;
-    final reduceMotion = context.reduceMotion;
+    final shouldReduceMotion = context.shouldReduceMotion;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -639,7 +640,7 @@ class _StateSwitcherState extends State<_StateSwitcher>
                 child: IgnorePointer(
                   child: Opacity(
                     opacity: leaving,
-                    child: reduceMotion
+                    child: shouldReduceMotion
                         ? outgoing
                         : Transform.translate(
                             offset: Offset(
@@ -653,7 +654,7 @@ class _StateSwitcherState extends State<_StateSwitcher>
               ),
             Opacity(
               opacity: t,
-              child: reduceMotion
+              child: shouldReduceMotion
                   ? current
                   : Transform.translate(
                       offset: Offset(

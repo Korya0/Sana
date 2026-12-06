@@ -38,10 +38,10 @@ void main() {
     testWidgets('reduced motion reaches the target without animating', (
       tester,
     ) async {
-      await _pump(tester, progress: 0.6, reduceMotion: true);
+      await _pump(tester, progress: 0.6, shouldReduceMotion: true);
       final reducedMotionPainter = _painter(tester);
 
-      await _pump(tester, progress: 0.6, reduceMotion: false);
+      await _pump(tester, progress: 0.6, shouldReduceMotion: false);
       await tester.pumpAndSettle();
       final animatedPainter = _painter(tester);
 
@@ -63,7 +63,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required double progress,
   bool rtl = true,
-  bool reduceMotion = false,
+  bool shouldReduceMotion = false,
 }) async {
   tester.view.physicalSize = const Size(400, 900);
   tester.view.devicePixelRatio = 1;
@@ -76,7 +76,7 @@ Future<void> _pump(
         AppSize.init(context);
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(
-            disableAnimations: reduceMotion,
+            disableAnimations: shouldReduceMotion,
           ),
           child: Directionality(
             textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,

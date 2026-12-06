@@ -1,5 +1,4 @@
 import 'package:sana/core/error/result.dart';
-import 'package:sana/features/qibla/data/models/location_model.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 
@@ -14,7 +13,7 @@ abstract interface class QiblaRepository {
   Future<Result<bool>> requestLocationPermission();
 
   // Current location
-  Future<Result<LocationModel>> getCurrentLocation();
+  Future<Result<QiblaLocation>> getCurrentLocation();
 
   // Qibla direction
   Future<Result<QiblaEntity>> calculateQiblaDirection();
@@ -23,7 +22,7 @@ abstract interface class QiblaRepository {
   Stream<CompassSensorData> getCompassStream();
 
   // Location stream
-  Stream<LocationModel> getLocationStream();
+  Stream<QiblaLocation> getLocationStream();
 
   // App settings
   Future<Result<void>> openAppSettings();

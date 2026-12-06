@@ -1,5 +1,5 @@
 enum QuranLibraryShortcut {
-  quranIndex(0),
+  tab(0),
   quranSearch(1),
   quranBookmarks(2);
 

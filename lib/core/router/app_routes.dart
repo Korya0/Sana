@@ -1,4 +1,6 @@
 abstract final class AppRoutes {
+  AppRoutes._();
+
   // Main tabs
   static const String homeView = '/home';
   static const String adhkarView = '/azkar';

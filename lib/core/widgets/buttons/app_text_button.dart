@@ -12,7 +12,7 @@ class AppTextButton extends StatelessWidget {
     super.key,
     this.textStyle,
     this.padding,
-    this.expand = false,
+    this.isExpanded = false,
     this.icon,
   });
 
@@ -20,7 +20,7 @@ class AppTextButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final TextStyle? textStyle;
   final EdgeInsetsGeometry? padding;
-  final bool expand;
+  final bool isExpanded;
   final IconData? icon;
 
   @override
@@ -47,7 +47,7 @@ class AppTextButton extends StatelessWidget {
       child: AppPressable(
         onPressed: onPressed,
         child: SizedBox(
-          width: expand ? double.infinity : null,
+          width: isExpanded ? double.infinity : null,
           height: height,
           child: Padding(
             padding: safePadding,

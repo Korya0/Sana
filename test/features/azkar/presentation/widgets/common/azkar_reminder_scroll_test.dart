@@ -12,7 +12,7 @@ import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
 import 'package:sana/features/azkar/domain/repositories/azkar_reminder_repository.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_sheet.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_bottom_sheet.dart';
 
 class _FakeRepository implements AzkarReminderRepository {
   @override
@@ -129,7 +129,7 @@ void main() {
           _pump(
             BlocProvider<AzkarRemindersCubit>.value(
               value: cubit,
-              child: const AzkarReminderFormSheet(
+              child: const AzkarReminderFormBottomSheet(
                 categoryId: 'morning',
                 categoryName: 'Morning',
               ),

@@ -1,4 +1,4 @@
-# Tokens & Constants — AppSize, AppConstants, Validators
+# Tokens & Constants — AppSize, AppDurations, AppConstants, Validators
 
 **Single source of truth** for every number in `lib/core/`. Read it before
 adding a pixel value, a limit or a regex.
@@ -8,7 +8,8 @@ Colors, text styles and assets are in [`01_theme.md`](01_theme.md).
 | File | Owns |
 |---|---|
 | `core/constants/app_sizes.dart` | every pixel value in the app |
-| `core/constants/app_constants.dart` | everything that is not a pixel — durations, limits, keys |
+| `core/constants/app_constants.dart` | everything that is not a pixel or a duration — limits, keys, ratios |
+| `core/constants/app_durations.dart` | every `Duration` value in the app |
 | `core/utils/app_validators.dart` | input rules: lengths, regexes and error messages |
 | `core/utils/context_extension.dart` | `BuildContext` sugar |
 
@@ -16,8 +17,8 @@ Colors, text styles and assets are in [`01_theme.md`](01_theme.md).
 
 ## 1. 🚨 The one rule that matters most
 
-> **Never write a number in a widget. Every pixel is `AppSize.*`; every other
-> threshold is `AppConstants.*`.**
+> **Never write a number in a widget. Every pixel is `AppSize.*`, every
+> duration is `AppDurations.*`, and every other threshold is `AppConstants.*`.**
 
 ```dart
 // ✅
@@ -46,12 +47,12 @@ BorderRadius.circular(16)
 TextStyle(fontSize: 16)
 ```
 
-- **Only pixels live here.** A percentage, a ratio, an opacity or a duration is
-  **not** a size — it goes in `AppConstants`.
+- **Only pixels live here.** A percentage, a ratio or an opacity is **not** a
+  size — it goes in `AppConstants`; a duration goes in `AppDurations`.
 - Tap-target and single-line field heights use
   `max(AppSize.h48, AppConstants.minTapTarget)`; `AppSize.h48` alone falls below
   48 on small screens.
-- `expands: true` requires `minHeight` from `AppSize.*`, otherwise the field has
+- `canExpand: true` requires `minHeight` from `AppSize.*`, otherwise the field has
   unbounded height inside a `mainAxisSize.min` column.
 - `AppSize` values are **getters, not constants** (they scale with
   `_shortestSide`). Two consequences:
@@ -189,10 +190,10 @@ spacing.
 
 - **Nothing here is a pixel.** Anything in px, dp or a corner radius belongs to
   `AppSize`.
-- Durations carry their unit in the name: `animationFast200ms`,
-  `locationTimeout5s`, `remoteConfigFetchInterval12h`.
-- Purpose-named values are used in exactly one place: `splashDelay1500ms`,
-  `apiTimeout`.
+- **Durations are not here.** They live in `AppDurations` as value tokens:
+  `AppDurations.ms200`, `AppDurations.s2` (mirroring `AppSize.p16`). Never name a
+  duration after its use case.
+- Purpose-named values are used in exactly one place: `apiTimeout`.
 - **Never put API data here** — no URLs, ids or names. If the backend will send
   it, it is not a constant.
 
@@ -227,12 +228,11 @@ validator: (v) => v!.trim().isEmpty ? 'required' : null,
 | Member | Use for |
 |---|---|
 | `context.color` | every theme color |
-| `context.assets` | every theme-aware asset |
 | `context.systemUiOverlay(child)` | match the system navigation bar with the theme — used once in `SanaApp` |
 | `context.unfocus()` | dismiss the keyboard on submit and on a tap outside a field |
 | `context.popOnce()` | pop only while the route is still top-most (guards double taps) |
 | `context.preventTextScaling(child)` | pin text scale at 1 — applied once in `SanaApp`, never in a screen |
-| `context.reduceMotion` | skip animations when the user asked for less motion |
+| `context.shouldReduceMotion` | skip animations when the user asked for less motion |
 | `context.sizeClass` | width-class layout decisions |
 | `context.isDark` | **not for widgets** — read `context.color.*` and let the theme decide |
 
@@ -246,7 +246,7 @@ flutter analyze   # must print: No issues found!
 
 Pre-submit checklist:
 
-- [ ] No raw number in a widget — `AppSize.*` for pixels, `AppConstants.*` otherwise
+- [ ] No raw number in a widget — `AppSize.*` for pixels, `AppDurations.*` for durations, `AppConstants.*` otherwise
 - [ ] Screen-edge padding uses `shp` / `stp`; fixed screen-bottom spacing uses
       `AppScreenBottomInset` (`sbp`), except azkar/tasbeeh readers (`p32`)
 - [ ] No `const` default or `const` widget uses an `AppSize` token

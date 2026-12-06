@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/features/qibla/data/models/location_model.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -105,8 +104,8 @@ void main() {
     expect(state.heading, 10.0);
     expect(state.tilt, 1.0);
     expect(state.isLowAccuracy, isFalse);
-    expect(state.qiblaEntity.direction, 135.0);
-    expect(state.qiblaEntity.distanceKm, 1200.0);
+    expect(state.entity.direction, 135.0);
+    expect(state.entity.distanceKm, 1200.0);
     expect(repository.calculateCalls, 1);
   });
 
@@ -149,7 +148,7 @@ void main() {
     await cubit.requestPermission();
 
     expect(cubit.state, isA<QiblaCompass>());
-    expect((cubit.state as QiblaCompass).qiblaEntity.direction, 135.0);
+    expect((cubit.state as QiblaCompass).entity.direction, 135.0);
   });
 
   test('startTracking emits failed with failure message', () async {
@@ -176,11 +175,11 @@ void main() {
     expect(updated.heading, 180.0);
     expect(updated.tilt, 9.0);
     expect(updated.isLowAccuracy, isTrue);
-    expect(updated.qiblaEntity.phoneHeading, 180.0);
-    expect(updated.qiblaEntity.tilt, 9.0);
-    expect(updated.qiblaEntity.isLowAccuracy, isTrue);
-    expect(updated.qiblaEntity.direction, 135.0);
-    expect(updated.qiblaEntity.distanceKm, 1200.0);
+    expect(updated.entity.phoneHeading, 180.0);
+    expect(updated.entity.tilt, 9.0);
+    expect(updated.entity.isLowAccuracy, isTrue);
+    expect(updated.entity.direction, 135.0);
+    expect(updated.entity.distanceKm, 1200.0);
   });
 
   test('location stream recomputes and keeps sensor values', () async {
@@ -197,17 +196,17 @@ void main() {
       _qibla(direction: 200.0, phoneHeading: 0.0, tilt: 0.0),
     );
     final locationNext = cubit.stream.firstWhere(
-      (state) => state is QiblaCompass && state.qiblaEntity.direction == 200.0,
+      (state) => state is QiblaCompass && state.entity.direction == 200.0,
     );
     repository.locationController.add(
-      const LocationModel(latitude: 31.0, longitude: 32.0),
+      const QiblaLocation(latitude: 31.0, longitude: 32.0),
     );
     final updated = (await locationNext) as QiblaCompass;
 
-    expect(updated.qiblaEntity.direction, 200.0);
-    expect(updated.qiblaEntity.phoneHeading, 42.0);
-    expect(updated.qiblaEntity.tilt, 7.0);
-    expect(updated.qiblaEntity.isLowAccuracy, isTrue);
+    expect(updated.entity.direction, 200.0);
+    expect(updated.entity.phoneHeading, 42.0);
+    expect(updated.entity.tilt, 7.0);
+    expect(updated.entity.isLowAccuracy, isTrue);
     expect(updated.heading, 42.0);
     expect(repository.calculateCalls, 2);
   });
@@ -328,7 +327,7 @@ QiblaEntity _qibla({
 );
 
 QiblaCompass _compassState() => QiblaCompass(
-  qiblaEntity: _qibla(),
+  entity: _qibla(),
   heading: 10.0,
   tilt: 1.0,
   isLowAccuracy: false,
@@ -361,8 +360,8 @@ class _FakeRepository implements QiblaRepository {
   QiblaEntity? _lastQibla;
   final StreamController<CompassSensorData> compassController =
       StreamController<CompassSensorData>.broadcast();
-  final StreamController<LocationModel> locationController =
-      StreamController<LocationModel>.broadcast();
+  final StreamController<QiblaLocation> locationController =
+      StreamController<QiblaLocation>.broadcast();
 
   int hasSensorCalls = 0;
   int checkPermissionCalls = 0;
@@ -411,14 +410,14 @@ class _FakeRepository implements QiblaRepository {
   }
 
   @override
-  Future<Result<LocationModel>> getCurrentLocation() async =>
-      const Success(LocationModel(latitude: 30.0, longitude: 31.0));
+  Future<Result<QiblaLocation>> getCurrentLocation() async =>
+      const Success(QiblaLocation(latitude: 30.0, longitude: 31.0));
 
   @override
   Stream<CompassSensorData> getCompassStream() => compassController.stream;
 
   @override
-  Stream<LocationModel> getLocationStream() => locationController.stream;
+  Stream<QiblaLocation> getLocationStream() => locationController.stream;
 
   @override
   Future<Result<void>> openAppSettings() async {

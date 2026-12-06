@@ -56,7 +56,7 @@ class AppTextAreaField extends StatelessWidget {
       isRequired: isRequired,
       isOptional: isOptional,
       maxLines: null,
-      expands: true,
+      canExpand: true,
       showCharacterCount: true,
     );
   }

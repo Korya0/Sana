@@ -7,6 +7,7 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 import 'package:toastification/toastification.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 enum AppToastType { info, success, error }
 
@@ -27,7 +28,7 @@ class AppToast {
     // Debounce identical toasts
     if (_lastToastTime != null &&
         _lastMessage == message &&
-        now.difference(_lastToastTime!) < AppConstants.toastDuration2s) {
+        now.difference(_lastToastTime!) < AppDurations.s2) {
       return;
     }
     _lastToastTime = now;
@@ -45,7 +46,7 @@ class AppToast {
     _activeToast = toastification.showCustom(
       context: context,
       alignment: Alignment.topCenter,
-      autoCloseDuration: AppConstants.toastDuration2s,
+      autoCloseDuration: AppDurations.s2,
       animationDuration: AppOverlayMotion.toastAnimationDuration(context),
       animationBuilder: AppOverlayMotion.toastTransition,
       builder: (context, _) => _ToastCard(

@@ -36,7 +36,7 @@ is the source of truth for shared app-owned overlay motion:
 
 Dialog and sheet routes use Flutter's `AnimationStyle`; toast and anchored-menu
 transitions use the same curves. These shared transitions become
-zero-duration when `context.reduceMotion` is enabled. Tooltip, dropdown and
+zero-duration when `context.shouldReduceMotion` is enabled. Tooltip, dropdown and
 time-picker appearance is themed centrally, but their route transitions remain
 framework-owned.
 

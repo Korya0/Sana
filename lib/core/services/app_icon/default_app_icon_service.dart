@@ -6,8 +6,8 @@ import 'package:sana/core/services/app_icon/app_icon_platform.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
 import 'package:sana/core/utils/app_logger.dart';
 
-class DefaultAppIconService implements AppIconService {
-  DefaultAppIconService({
+class AppIconServiceImpl implements AppIconService {
+  AppIconServiceImpl({
     required AppIconPlatform platform,
     required AppLogger logger,
   }) : _platform = platform,
@@ -16,7 +16,7 @@ class DefaultAppIconService implements AppIconService {
   final AppIconPlatform _platform;
   final AppLogger _logger;
 
-  bool _switching = false;
+  bool _isSwitching = false;
 
   @override
   bool get isSupported => _platform.isSupported;
@@ -24,9 +24,9 @@ class DefaultAppIconService implements AppIconService {
   // Switches the enabled launcher alias; one switch runs at a time.
   @override
   Future<Result<void>> apply(AppIconVariant variant) async {
-    if (!isSupported || _switching) return const Success<void>(null);
+    if (!isSupported || _isSwitching) return const Success<void>(null);
 
-    _switching = true;
+    _isSwitching = true;
     try {
       await _platform.setVariant(variant);
       return const Success<void>(null);
@@ -43,7 +43,7 @@ class DefaultAppIconService implements AppIconService {
         GeneralFailure(message: AppIconConstants.switchFailureMessage),
       );
     } finally {
-      _switching = false;
+      _isSwitching = false;
     }
   }
 }

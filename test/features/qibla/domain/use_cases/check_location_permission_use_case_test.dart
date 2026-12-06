@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/features/qibla/data/models/location_model.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -61,8 +60,8 @@ class _FakeRepository implements QiblaRepository {
       const Result.success(true);
 
   @override
-  Future<Result<LocationModel>> getCurrentLocation() async =>
-      const Result.success(LocationModel(latitude: 0, longitude: 0));
+  Future<Result<QiblaLocation>> getCurrentLocation() async =>
+      const Result.success(QiblaLocation(latitude: 0, longitude: 0));
 
   @override
   Future<Result<QiblaEntity>> calculateQiblaDirection() async =>
@@ -78,7 +77,7 @@ class _FakeRepository implements QiblaRepository {
   Stream<CompassSensorData> getCompassStream() => const Stream.empty();
 
   @override
-  Stream<LocationModel> getLocationStream() => const Stream.empty();
+  Stream<QiblaLocation> getLocationStream() => const Stream.empty();
 
   @override
   Future<Result<void>> openAppSettings() async => const Result.success(null);

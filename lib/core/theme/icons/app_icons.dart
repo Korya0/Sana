@@ -7,7 +7,7 @@ class AppIcons {
 
   // Navigation
   static const IconData home = SolarIconsBold.home;
-  static const IconData adhkar = SolarIconsBold.notebookBookmark;
+  static const IconData azkar = SolarIconsBold.notebookBookmark;
   static const IconData quran = SolarIconsBold.bookBookmark;
   static const IconData settings = SolarIconsBold.settingsMinimalistic;
 

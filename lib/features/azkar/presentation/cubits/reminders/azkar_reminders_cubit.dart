@@ -19,7 +19,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
   AzkarRemindersCubit({
     required this.repository,
     required this.notificationService,
-  }) : super(const AzkarRemindersState()) {
+  }) : super(const AzkarRemindersInitial()) {
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -42,38 +42,28 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
   // Load
   void load() {
     if (isClosed) return;
-    emit(state.copyWith(status: AzkarRemindersStatus.loading));
+    final reminders = state.reminders;
+    emit(AzkarRemindersLoading(reminders: reminders));
     final result = repository.load();
     switch (result) {
       case Success(:final data):
-        emit(
-          state.copyWith(
-            status: AzkarRemindersStatus.ready,
-            reminders: data,
-            clearMessage: true,
-          ),
-        );
+        emit(AzkarRemindersReady(data));
       case FailureResult(:final failure):
-        emit(
-          state.copyWith(
-            status: AzkarRemindersStatus.failure,
-            message: failure.message,
-          ),
-        );
+        emit(AzkarRemindersFailure(failure.message, reminders: reminders));
     }
   }
 
   // Permission state
   Future<void> preparePermission() async {
     if (isClosed) return;
-    emit(state.copyWith(status: AzkarRemindersStatus.loading));
+    emit(AzkarRemindersLoading(reminders: state.reminders));
 
     final granted = await notificationService.hasNotificationPermission();
     if (isClosed) return;
     emit(
       granted
-          ? state.copyWith(status: AzkarRemindersStatus.ready)
-          : state.copyWith(status: AzkarRemindersStatus.permissionRequired),
+          ? AzkarRemindersReady(state.reminders)
+          : AzkarRemindersPermissionRequired(reminders: state.reminders),
     );
   }
 
@@ -91,7 +81,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
       _fail(AppStrings.azkarReminderSaveError);
       return;
     }
-    emit(state.copyWith(status: AzkarRemindersStatus.loading));
+    emit(AzkarRemindersLoading(reminders: state.reminders));
 
     final loaded = repository.load();
     if (loaded case FailureResult(:final failure)) {
@@ -101,7 +91,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
     final granted = await notificationService.hasNotificationPermission();
     if (isClosed) return;
     if (!granted) {
-      emit(state.copyWith(status: AzkarRemindersStatus.permissionRequired));
+      emit(AzkarRemindersPermissionRequired(reminders: state.reminders));
       return;
     }
 
@@ -152,14 +142,10 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
     switch (saved) {
       case Success():
         emit(
-          state.copyWith(
-            status: AzkarRemindersStatus.ready,
-            reminders: [
-              ...items.where((item) => item.notificationId != id),
-              reminder,
-            ],
-            clearMessage: true,
-          ),
+          AzkarRemindersReady([
+            ...items.where((item) => item.notificationId != id),
+            reminder,
+          ]),
         );
       case FailureResult(:final failure):
         _fail(failure.message);
@@ -169,7 +155,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
   // Delete
   Future<void> delete(String notificationId) async {
     if (isClosed) return;
-    emit(state.copyWith(status: AzkarRemindersStatus.loading));
+    emit(AzkarRemindersLoading(reminders: state.reminders));
 
     await notificationService.cancel(notificationId);
     if (isClosed) return;
@@ -179,12 +165,10 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
     switch (result) {
       case Success():
         emit(
-          state.copyWith(
-            status: AzkarRemindersStatus.ready,
-            reminders: state.reminders
+          AzkarRemindersReady(
+            state.reminders
                 .where((item) => item.notificationId != notificationId)
                 .toList(),
-            clearMessage: true,
           ),
         );
       case FailureResult(:final failure):
@@ -196,7 +180,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
   @override
   Future<void> deleteByCategory(String categoryId) async {
     if (isClosed) return;
-    emit(state.copyWith(status: AzkarRemindersStatus.loading));
+    emit(AzkarRemindersLoading(reminders: state.reminders));
 
     final targets = state.reminders
         .where((item) => item.categoryId == categoryId)
@@ -211,12 +195,10 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
     switch (result) {
       case Success():
         emit(
-          state.copyWith(
-            status: AzkarRemindersStatus.ready,
-            reminders: state.reminders
+          AzkarRemindersReady(
+            state.reminders
                 .where((item) => item.categoryId != categoryId)
                 .toList(),
-            clearMessage: true,
           ),
         );
       case FailureResult(:final failure):
@@ -228,7 +210,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
   Future<void> requestPermission() async {
     if (isClosed) return;
     _isRequestingPermission = true;
-    emit(state.copyWith(status: AzkarRemindersStatus.loading));
+    emit(AzkarRemindersLoading(reminders: state.reminders));
 
     try {
       final result = await notificationService.requestNotificationPermission();
@@ -236,12 +218,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
       switch (result) {
         case Success(data: final granted):
           if (granted) {
-            emit(
-              state.copyWith(
-                status: AzkarRemindersStatus.ready,
-                clearMessage: true,
-              ),
-            );
+            emit(AzkarRemindersReady(state.reminders));
           } else {
             _fail(AppStrings.notificationDeniedTitle);
           }
@@ -273,21 +250,16 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
 
   Future<void> _recheckPermissionOnResume() async {
     if (isClosed) return;
-    final wasDenied =
-        state.status == AzkarRemindersStatus.failure &&
-        state.message == AppStrings.notificationDeniedTitle;
+    final current = state;
+    final wasDenied = current is AzkarRemindersFailure &&
+        current.message == AppStrings.notificationDeniedTitle;
 
     final granted = await notificationService.hasNotificationPermission();
     if (isClosed) return;
 
     if (granted) {
-      if (state.status != AzkarRemindersStatus.ready) {
-        emit(
-          state.copyWith(
-            status: AzkarRemindersStatus.ready,
-            clearMessage: true,
-          ),
-        );
+      if (state is! AzkarRemindersReady) {
+        emit(AzkarRemindersReady(state.reminders));
       }
       return;
     }
@@ -295,7 +267,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
     // Keep the denied guidance visible once denied instead of bouncing back
     // to the rationale sheet when the system permission dialog closes.
     if (!wasDenied) {
-      emit(state.copyWith(status: AzkarRemindersStatus.permissionRequired));
+      emit(AzkarRemindersPermissionRequired(reminders: state.reminders));
     }
   }
 
@@ -308,11 +280,6 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
   // Fail
   void _fail(String message) {
     if (isClosed) return;
-    emit(
-      state.copyWith(
-        status: AzkarRemindersStatus.failure,
-        message: message,
-      ),
-    );
+    emit(AzkarRemindersFailure(message, reminders: state.reminders));
   }
 }

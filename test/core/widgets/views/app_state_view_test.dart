@@ -281,7 +281,7 @@ void main() {
     expect(hasScroll, isTrue);
   });
 
-  testWidgets('reduceMotion completes animations immediately', (tester) async {
+  testWidgets('shouldReduceMotion completes animations immediately', (tester) async {
     await tester.pumpWidget(
       _wrap(
         Scaffold(

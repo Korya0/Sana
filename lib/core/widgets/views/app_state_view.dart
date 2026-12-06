@@ -12,16 +12,12 @@ import 'package:sana/core/widgets/cards/app_inset_card.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 import 'package:sana/core/widgets/views/app_fade_through_switcher.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 // Where the state is shown
 enum AppStateVariant { screen, sheet, dialog, inline }
 
 // Motion timing
-const int _headerMs = 300;
-const int _stepsDelayMs = 100;
-const int _stepStaggerMs = 50;
-const int _stepMs = 200;
-const int _buttonMs = 200;
 const double _headerSlide = 8;
 const double _stepSlide = 6;
 const double _iconStartScale = 0.85;
@@ -278,13 +274,13 @@ class _AnimatedStateState extends State<_AnimatedState>
     super.initState();
     final count = widget.steps.length;
     final stepsEnd = count == 0
-        ? _headerMs
-        : _stepsDelayMs + (count - 1) * _stepStaggerMs + _stepMs;
+        ? AppDurations.ms300.inMilliseconds
+        : AppDurations.ms100.inMilliseconds + (count - 1) * AppDurations.ms50.inMilliseconds + AppDurations.ms200.inMilliseconds;
     _totalMs = _isInline
-        ? _buttonMs
+        ? AppDurations.ms200.inMilliseconds
         : widget.buttonLabel == null
         ? stepsEnd
-        : stepsEnd + _buttonMs;
+        : stepsEnd + AppDurations.ms200.inMilliseconds;
     _controller = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: _totalMs),
@@ -298,7 +294,7 @@ class _AnimatedStateState extends State<_AnimatedState>
     _started = true;
 
     // Only screen and inline move, and never with reduce motion
-    if (context.reduceMotion || !(_isScreen || _isInline)) {
+    if (context.shouldReduceMotion || !(_isScreen || _isInline)) {
       _controller.value = AppConstants.progressComplete;
     } else {
       _controller.forward();
@@ -325,26 +321,26 @@ class _AnimatedStateState extends State<_AnimatedState>
     final animated = _isScreen;
 
     final header = animated
-        ? _window(0, _headerMs, AppOverlayMotion.enterCurve)
+        ? _window(0, AppDurations.ms300.inMilliseconds, AppOverlayMotion.enterCurve)
         : kAlwaysCompleteAnimation;
     final icon = animated
-        ? _window(0, _headerMs, Curves.easeOutBack)
+        ? _window(0, AppDurations.ms300.inMilliseconds, Curves.easeOutBack)
         : kAlwaysCompleteAnimation;
     final stepAnims = [
       for (var i = 0; i < steps.length; i++)
         animated
             ? _window(
-                _stepsDelayMs + i * _stepStaggerMs,
-                _stepsDelayMs + i * _stepStaggerMs + _stepMs,
+                AppDurations.ms100.inMilliseconds + i * AppDurations.ms50.inMilliseconds,
+                AppDurations.ms100.inMilliseconds + i * AppDurations.ms50.inMilliseconds + AppDurations.ms200.inMilliseconds,
                 AppOverlayMotion.enterCurve,
               )
             : kAlwaysCompleteAnimation,
     ];
     final buttonStart = steps.isEmpty
-        ? _headerMs
-        : _stepsDelayMs + (steps.length - 1) * _stepStaggerMs + _stepMs;
+        ? AppDurations.ms300.inMilliseconds
+        : AppDurations.ms100.inMilliseconds + (steps.length - 1) * AppDurations.ms50.inMilliseconds + AppDurations.ms200.inMilliseconds;
     final button = animated
-        ? _window(buttonStart, buttonStart + _buttonMs, Curves.easeOut)
+        ? _window(buttonStart, buttonStart + AppDurations.ms200.inMilliseconds, Curves.easeOut)
         : kAlwaysCompleteAnimation;
 
     final body = switch (widget.variant) {
@@ -386,7 +382,7 @@ class _AnimatedStateState extends State<_AnimatedState>
     // Inline fades as one block
     if (_isInline) {
       return _Reveal(
-        animation: _window(0, _buttonMs, Curves.easeOut),
+        animation: _window(0, AppDurations.ms200.inMilliseconds, Curves.easeOut),
         child: body,
       );
     }
@@ -441,7 +437,7 @@ class _AnimatedStateState extends State<_AnimatedState>
                     child: AppButton(
                       label: widget.buttonLabel!,
                       onPressed: widget.onPressed,
-                      expand: true,
+                      isExpanded: true,
                     ),
                   ),
                 ],
@@ -484,7 +480,7 @@ class _AnimatedStateState extends State<_AnimatedState>
             AppButton(
               label: widget.buttonLabel!,
               onPressed: widget.onPressed,
-              expand: true,
+              isExpanded: true,
             )
           else
             Align(

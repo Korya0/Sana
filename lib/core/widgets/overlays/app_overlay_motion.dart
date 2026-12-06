@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/utils/context_extension.dart';
 
 class AppOverlayMotion {
@@ -7,18 +7,17 @@ class AppOverlayMotion {
 
   static const Curve enterCurve = Curves.easeOutCubic;
   static const Curve exitCurve = Curves.easeInCubic;
-  static const Duration _dialogExitDuration = Duration(milliseconds: 150);
   static const double _popupStartScale = 0.96;
   static const double _toastSlideDistance = 0.08;
 
   static AnimationStyle dialogAnimationStyle(BuildContext context) {
     final duration = _motionDuration(
       context,
-      AppConstants.animationFast200ms,
+      AppDurations.ms200,
     );
     return AnimationStyle(
       duration: duration,
-      reverseDuration: _motionDuration(context, _dialogExitDuration),
+      reverseDuration: _motionDuration(context, AppDurations.ms150),
       curve: enterCurve,
       reverseCurve: exitCurve,
     );
@@ -28,18 +27,18 @@ class AppOverlayMotion {
       AnimationStyle(
         duration: _motionDuration(
           context,
-          AppConstants.animationNormal300ms,
+          AppDurations.ms300,
         ),
         reverseDuration: _motionDuration(
           context,
-          AppConstants.animationFast200ms,
+          AppDurations.ms200,
         ),
         curve: enterCurve,
         reverseCurve: exitCurve,
       );
 
   static Duration toastAnimationDuration(BuildContext context) =>
-      _motionDuration(context, AppConstants.animationFast200ms);
+      _motionDuration(context, AppDurations.ms200);
 
   static Widget toastTransition(
     BuildContext context,
@@ -67,15 +66,15 @@ class AppOverlayMotion {
   }
 
   static Widget popupTransition(BuildContext context, Widget child) {
-    final reduceMotion = context.reduceMotion;
+    final shouldReduceMotion = context.shouldReduceMotion;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(
-        begin: reduceMotion ? 1 : 0,
+        begin: shouldReduceMotion ? 1 : 0,
         end: 1,
       ),
       duration: _motionDuration(
         context,
-        AppConstants.animationFast200ms,
+        AppDurations.ms200,
       ),
       curve: enterCurve,
       builder: (context, progress, child) {
@@ -90,5 +89,5 @@ class AppOverlayMotion {
   }
 
   static Duration _motionDuration(BuildContext context, Duration duration) =>
-      context.reduceMotion ? Duration.zero : duration;
+      context.shouldReduceMotion ? Duration.zero : duration;
 }

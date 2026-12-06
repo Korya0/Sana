@@ -13,8 +13,8 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
-import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart'
-    as compass_widget;
+import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 
 class QiblaHelpDialog extends StatefulWidget {
   const QiblaHelpDialog({super.key});
@@ -52,12 +52,12 @@ class _QiblaHelpDialogState extends State<QiblaHelpDialog> {
   @override
   Widget build(BuildContext context) {
     final color = context.color;
-    final dotDuration = context.reduceMotion
+    final dotDuration = context.shouldReduceMotion
         ? Duration.zero
-        : AppConstants.animationFast200ms;
-    final fadeDuration = context.reduceMotion
+        : AppDurations.ms200;
+    final fadeDuration = context.shouldReduceMotion
         ? Duration.zero
-        : AppConstants.qiblaCrossFade180ms;
+        : AppDurations.ms180;
 
     return Padding(
       padding: EdgeInsets.all(AppSize.p16),
@@ -254,7 +254,7 @@ class _FlatPhoneIllustrationState extends State<_FlatPhoneIllustration>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: AppConstants.animationSlow400ms,
+      duration: AppDurations.ms400,
     );
     _progress = CurvedAnimation(
       parent: _controller,
@@ -266,7 +266,7 @@ class _FlatPhoneIllustrationState extends State<_FlatPhoneIllustration>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (context.reduceMotion) {
+    if (context.shouldReduceMotion) {
       _controller.value = AppConstants.progressComplete;
     }
   }
@@ -376,7 +376,7 @@ class _RotatingPhoneIllustrationState extends State<_RotatingPhoneIllustration>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: AppConstants.qiblaHelpRotate1600ms,
+      duration: AppDurations.ms1600,
     )..addStatusListener(_onStatusChanged);
     unawaited(_controller.forward());
   }
@@ -385,7 +385,7 @@ class _RotatingPhoneIllustrationState extends State<_RotatingPhoneIllustration>
     if (status != AnimationStatus.completed || !mounted) return;
     _completedCycles++;
     if (_completedCycles < AppConstants.qiblaHelpRotateCycles &&
-        !context.reduceMotion) {
+        !context.shouldReduceMotion) {
       unawaited(_controller.forward(from: AppConstants.progressStart));
     }
   }
@@ -393,7 +393,7 @@ class _RotatingPhoneIllustrationState extends State<_RotatingPhoneIllustration>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (context.reduceMotion) {
+    if (context.shouldReduceMotion) {
       _completedCycles = AppConstants.qiblaHelpRotateCycles;
       _controller.value = AppConstants.progressComplete;
     }
@@ -419,10 +419,10 @@ class _RotatingPhoneIllustrationState extends State<_RotatingPhoneIllustration>
         animation: _controller,
         builder: (context, child) {
           final t = _controller.value;
-          final angle = context.reduceMotion
+          final angle = context.shouldReduceMotion
               ? AppConstants.progressStart
               : math.sin(t * 2 * math.pi) * _maxSweepRadians;
-          final arrowAlpha = (_completedCycles > 0 || context.reduceMotion)
+          final arrowAlpha = (_completedCycles > 0 || context.shouldReduceMotion)
               ? AppConstants.opacityFull
               : (t / _arrowFadeEnd).clamp(
                   AppConstants.progressStart,
@@ -569,7 +569,7 @@ class _FacingPhoneIllustrationState extends State<_FacingPhoneIllustration>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: AppConstants.qiblaHelpSwing800ms,
+      duration: AppDurations.ms800,
     );
     _swing = CurvedAnimation(
       parent: _controller,
@@ -581,7 +581,7 @@ class _FacingPhoneIllustrationState extends State<_FacingPhoneIllustration>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (context.reduceMotion) {
+    if (context.shouldReduceMotion) {
       _controller.value = AppConstants.progressComplete;
     }
   }
@@ -622,7 +622,7 @@ class _FacingPhoneIllustrationState extends State<_FacingPhoneIllustration>
                         child: SizedBox(
                           width: AppSize.compassDiameter + AppSize.p8,
                           height: AppSize.compassDiameter + AppSize.p8,
-                          child: compass_widget.QiblaCompass(
+                          child: QiblaCompassDial(
                             direction: _qiblaBearing,
                             phoneHeading: heading,
                             isFacing: isFacing,
@@ -632,7 +632,7 @@ class _FacingPhoneIllustrationState extends State<_FacingPhoneIllustration>
                     ),
                   ),
                 ),
-                if (isFacing) const _FacingBadgeWidget(),
+                if (isFacing) const _FacingBadge(),
               ],
             );
           },
@@ -642,14 +642,14 @@ class _FacingPhoneIllustrationState extends State<_FacingPhoneIllustration>
   }
 }
 
-class _FacingBadgeWidget extends StatefulWidget {
-  const _FacingBadgeWidget();
+class _FacingBadge extends StatefulWidget {
+  const _FacingBadge();
 
   @override
-  State<_FacingBadgeWidget> createState() => _FacingBadgeWidgetState();
+  State<_FacingBadge> createState() => _FacingBadgeWidgetState();
 }
 
-class _FacingBadgeWidgetState extends State<_FacingBadgeWidget>
+class _FacingBadgeWidgetState extends State<_FacingBadge>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -658,7 +658,7 @@ class _FacingBadgeWidgetState extends State<_FacingBadgeWidget>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: AppConstants.animationFast200ms,
+      duration: AppDurations.ms200,
     );
     unawaited(_controller.forward());
   }
@@ -666,7 +666,7 @@ class _FacingBadgeWidgetState extends State<_FacingBadgeWidget>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (context.reduceMotion) {
+    if (context.shouldReduceMotion) {
       _controller.value = AppConstants.progressComplete;
     }
   }

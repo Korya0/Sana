@@ -226,7 +226,7 @@ flowchart LR
 - **Note:** The empty-state `0` is superseded by D-028; the bead-arc gauge itself stands.
 
 ### D-022: Light motion inside the tasbeeh home gauge only
-- **Decision:** The saved-tasbeeh gauge fills bead by bead over about 1.4 s (the leading bead fades in), and its count counts up from zero to the saved value over 1.5 s. The tasbeeh card and its buttons stay still, and all motion is skipped under `context.reduceMotion`. A free tasbeeh at zero shows an inactive bead gauge; after the first count the arc is full. The azkar grid keeps no entrance animation — skeleton loading only.
+- **Decision:** The saved-tasbeeh gauge fills bead by bead over about 1.4 s (the leading bead fades in), and its count counts up from zero to the saved value over 1.5 s. The tasbeeh card and its buttons stay still, and all motion is skipped under `context.shouldReduceMotion`. A free tasbeeh at zero shows an inactive bead gauge; after the first count the arc is full. The azkar grid keeps no entrance animation — skeleton loading only.
 - **Reason:** Motion is limited to the gauge's own data, so it adds polish without animating the actions or the grid, and the count change stays readable.
 - **Rejected alternatives:** Animating the card or its action buttons, a grid entrance animation, looping motion, or keeping the full free-mode arc at zero.
 - **Date:** 2026-11-18

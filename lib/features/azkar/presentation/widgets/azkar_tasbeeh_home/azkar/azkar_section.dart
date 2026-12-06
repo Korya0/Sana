@@ -17,8 +17,8 @@ import 'package:sana/features/azkar/presentation/utils/open_custom_azkar_form.da
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_grid.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_skeleton.dart';
 
-class AzkarSectionWidget extends StatelessWidget {
-  const AzkarSectionWidget({super.key, this.onOptionsPressed});
+class AzkarSection extends StatelessWidget {
+  const AzkarSection({super.key, this.onOptionsPressed});
 
   final VoidCallback? onOptionsPressed;
 
@@ -93,7 +93,7 @@ class AzkarSectionWidget extends StatelessWidget {
                       // The inline variant carries its own 16 padding.
                       padding: EdgeInsets.zero,
                       child: AppStateView(
-                        icon: AppIcons.adhkar,
+                        icon: AppIcons.azkar,
                         title: AppStrings.azkarCategoriesEmptyTitle,
                         message: AppStrings.azkarCategoriesEmptyMessage,
                         buttonLabel: AppStrings.addCustomAzkar,

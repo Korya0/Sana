@@ -95,7 +95,7 @@ void main() {
       final cubit = await _pump(
         tester,
         _item(count: 9999, target: null),
-        reduceMotion: true,
+        shouldReduceMotion: true,
       );
 
       await tester.tap(find.byType(CounterRing));
@@ -186,7 +186,7 @@ TasbeehItemEntity _item({int count = 2, int? target = 10}) => TasbeehItemEntity(
 Future<TasbeehCubit> _pump(
   WidgetTester tester,
   TasbeehItemEntity item, {
-  bool reduceMotion = false,
+  bool shouldReduceMotion = false,
 }) async {
   final repository = _FakeTasbeehRepository([item]);
   final cubit = TasbeehCubit(
@@ -205,7 +205,7 @@ Future<TasbeehCubit> _pump(
         BlocProvider<TasbeehCubit>.value(value: cubit),
         BlocProvider<AzkarTasbeehSettingsCubit>.value(value: settings),
       ],
-      child: reduceMotion
+      child: shouldReduceMotion
           ? Builder(
               builder: (context) => MediaQuery(
                 data: MediaQuery.of(context).copyWith(disableAnimations: true),

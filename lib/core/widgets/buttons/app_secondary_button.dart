@@ -7,12 +7,12 @@ class AppSecondaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     super.key,
-    this.expand = false,
+    this.isExpanded = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
-  final bool expand;
+  final bool isExpanded;
 
   // Builds button
   @override
@@ -20,6 +20,6 @@ class AppSecondaryButton extends StatelessWidget {
     label: label,
     onPressed: onPressed,
     variant: AppButtonVariant.secondary,
-    expand: expand,
+    isExpanded: isExpanded,
   );
 }

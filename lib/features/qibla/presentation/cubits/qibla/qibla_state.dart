@@ -22,39 +22,39 @@ final class QiblaLoading extends QiblaState {
 
 final class QiblaCompass extends QiblaState {
   const QiblaCompass({
-    required this.qiblaEntity,
+    required this.entity,
     this.heading,
     this.tilt,
     this.isLowAccuracy,
   });
 
-  final QiblaEntity qiblaEntity;
+  final QiblaEntity entity;
   final double? heading;
   final double? tilt;
   final bool? isLowAccuracy;
 
   // Guidance title
   String get guidanceTitle {
-    if (qiblaEntity.isFacing) return AppStrings.qiblaFacing;
-    if (qiblaEntity.isLowAccuracy) return AppStrings.qiblaLowAccuracy;
-    if (qiblaEntity.isNotFlat) return AppStrings.qiblaPlaceFlat;
-    return qiblaEntity.angleDifference > 0
+    if (entity.isFacing) return AppStrings.qiblaFacing;
+    if (entity.isLowAccuracy) return AppStrings.qiblaLowAccuracy;
+    if (entity.isNotFlat) return AppStrings.qiblaPlaceFlat;
+    return entity.angleDifference > 0
         ? AppStrings.qiblaTurnRight
         : AppStrings.qiblaTurnLeft;
   }
 
   // Guidance subtitle
   String get guidanceSubtitle {
-    if (qiblaEntity.isFacing) return AppStrings.qiblaHoldInDirection;
-    if (qiblaEntity.isLowAccuracy) return AppStrings.qiblaFlatSurfaceGuidance;
-    if (qiblaEntity.isNotFlat) return AppStrings.qiblaFlatSurfaceGuidance;
+    if (entity.isFacing) return AppStrings.qiblaHoldInDirection;
+    if (entity.isLowAccuracy) return AppStrings.qiblaFlatSurfaceGuidance;
+    if (entity.isNotFlat) return AppStrings.qiblaFlatSurfaceGuidance;
     return AppStrings.qiblaTurnGuidance;
   }
 
   // Guidance tone
   QiblaGuidanceTone get guidanceTone {
-    if (qiblaEntity.isFacing) return QiblaGuidanceTone.success;
-    if (qiblaEntity.isLowAccuracy || qiblaEntity.isNotFlat) {
+    if (entity.isFacing) return QiblaGuidanceTone.success;
+    if (entity.isLowAccuracy || entity.isNotFlat) {
       return QiblaGuidanceTone.error;
     }
     return QiblaGuidanceTone.normal;

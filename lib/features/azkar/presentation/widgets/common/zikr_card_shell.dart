@@ -6,6 +6,7 @@ import 'package:sana/core/widgets/cards/app_section_card.dart';
 import 'package:sana/core/widgets/dividers/custom_app_divider.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/zikr_badge.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class ZikrCardShell extends StatelessWidget {
   const ZikrCardShell({
@@ -16,7 +17,7 @@ class ZikrCardShell extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.isCompleted = false,
-    this.semanticButton = false,
+    this.isSemanticButton = false,
   });
 
   final Widget content;
@@ -25,7 +26,7 @@ class ZikrCardShell extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final bool isCompleted;
-  final bool semanticButton;
+  final bool isSemanticButton;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -44,12 +45,12 @@ class ZikrCardShell extends StatelessWidget {
                 AppSize.p24,
               ),
               child: AnimatedOpacity(
-                duration: AppConstants.animationSlow400ms,
+                duration: AppDurations.ms400,
                 opacity: isCompleted
                     ? AppConstants.opacityMuted
                     : AppConstants.opacityFull,
                 child: AnimatedScale(
-                  duration: AppConstants.animationSlow400ms,
+                  duration: AppDurations.ms400,
                   scale: isCompleted
                       ? AppConstants.scaleCompleted
                       : AppConstants.scaleNormal,
@@ -83,8 +84,8 @@ class ZikrCardShell extends StatelessWidget {
     return AppPressable(
       onPressed: onTap,
       onLongPress: onLongPress,
-      tapCooldown: AppConstants.tapCooldown120ms,
-      semanticButton: semanticButton,
+      tapCooldown: AppDurations.ms120,
+      semanticButton: isSemanticButton,
       disabledOpacity: AppConstants.opacityFull,
       fadeOpacity: AppConstants.opacityFull,
       child: child,

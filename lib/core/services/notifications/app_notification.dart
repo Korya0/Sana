@@ -1,4 +1,4 @@
-int notificationPlatformId(String id) {
+int resolveNotificationPlatformId(String id) {
   var hash = 0x811c9dc5;
   for (final codeUnit in id.codeUnits) {
     hash ^= codeUnit;
@@ -29,5 +29,5 @@ class AppNotification {
   final String? payload;
 
   // Stable numeric id for the platform notification channel
-  int get platformId => notificationPlatformId(id);
+  int get platformId => resolveNotificationPlatformId(id);
 }

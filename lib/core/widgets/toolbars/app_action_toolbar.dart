@@ -8,16 +8,16 @@ class AppActionToolbar extends StatelessWidget {
     required this.items,
     super.key,
     this.direction = Axis.horizontal,
-    this.spreadHorizontally = false,
+    this.shouldSpreadHorizontally = false,
     this.width,
     this.height,
   }) : assert(items.length > 0),
-       assert(!spreadHorizontally || direction == Axis.horizontal),
+       assert(!shouldSpreadHorizontally || direction == Axis.horizontal),
        assert(direction != Axis.vertical || height != null);
 
   final List<Widget> items;
   final Axis direction;
-  final bool spreadHorizontally;
+  final bool shouldSpreadHorizontally;
   final double? width;
   final double? height;
 
@@ -26,17 +26,17 @@ class AppActionToolbar extends StatelessWidget {
     builder: (context, constraints) {
       final resolvedWidth =
           width ??
-          (spreadHorizontally && constraints.hasBoundedWidth
+          (shouldSpreadHorizontally && constraints.hasBoundedWidth
               ? constraints.maxWidth
               : null);
       final shouldSpread =
-          spreadHorizontally &&
+          shouldSpreadHorizontally &&
           (resolvedWidth != null || constraints.hasBoundedWidth);
 
       return AppActionToolbarContainer(
         width: resolvedWidth,
         height: height,
-        child: _ToolbarItemsWidget(
+        child: _ToolbarItems(
           items: items,
           direction: direction,
           shouldSpread: shouldSpread,
@@ -72,8 +72,8 @@ class AppActionToolbarContainer extends StatelessWidget {
   );
 }
 
-class _ToolbarItemsWidget extends StatelessWidget {
-  const _ToolbarItemsWidget({
+class _ToolbarItems extends StatelessWidget {
+  const _ToolbarItems({
     required this.items,
     required this.direction,
     required this.shouldSpread,

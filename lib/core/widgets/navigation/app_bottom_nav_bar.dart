@@ -42,7 +42,7 @@ class AppBottomNavBar extends StatelessWidget {
             children: [
               for (var index = 0; index < tabs.length; index++)
                 Expanded(
-                  child: _NavItemWidget(
+                  child: _NavItem(
                     tab: tabs[index],
                     isActive: index == currentIndex,
                     onTap: () => onTabSelected(index),
@@ -56,8 +56,8 @@ class AppBottomNavBar extends StatelessWidget {
   }
 }
 
-class _NavItemWidget extends StatelessWidget {
-  const _NavItemWidget({
+class _NavItem extends StatelessWidget {
+  const _NavItem({
     required this.tab,
     required this.isActive,
     required this.onTap,

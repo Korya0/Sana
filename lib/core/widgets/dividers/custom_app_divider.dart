@@ -13,7 +13,7 @@ class CustomAppDivider extends StatelessWidget {
     // Lines + stars
     return Row(
       children: [
-        const Expanded(child: _DividerLineWidget(isFirst: true)),
+        const Expanded(child: _DividerLine(isFirst: true)),
         Icon(
           AppIcons.sparkle,
           size: AppSize.p8,
@@ -47,14 +47,14 @@ class CustomAppDivider extends StatelessWidget {
             alpha: AppConstants.opacityFaint,
           ),
         ),
-        const Expanded(child: _DividerLineWidget(isFirst: false)),
+        const Expanded(child: _DividerLine(isFirst: false)),
       ],
     );
   }
 }
 
-class _DividerLineWidget extends StatelessWidget {
-  const _DividerLineWidget({required this.isFirst});
+class _DividerLine extends StatelessWidget {
+  const _DividerLine({required this.isFirst});
 
   final bool isFirst;
 

@@ -92,7 +92,7 @@ Rule: only the surfaces resolved through the enabled launcher alias follow the a
 - **Update over the current build:** the launcher entry moves from `MainActivity` to an alias, so the launcher may drop the existing home-screen shortcut. Component enabled state survives an update, but not clearing app data or a restore to a new device.
 - **Switch failure:** the app keeps the current icon and shows no error; the failure is logged in debug builds only (`AppLogger`). Crashlytics reporting is not wired yet (no Dart Crashlytics SDK).
 - **Unused logo constants:** `AppAssets.logoLight` / `logoDark` are declared but no screen uses them yet; they stay bundled for future in-app SVG use.
-- **Accent per device theme:** green `#2E7D32` in a light device theme, gold `#D4AF37` in a dark one. `flutter_local_notifications` takes a `Color` value, not a resource, so `LocalNotificationPlatform` picks `ColorsLight.primary` or `ColorsDark.primary` from the device brightness when the reminder is scheduled (see D-009). The `notification_accent` color resource with its `values-night` override is also in `res/` for native use. The small icon shape stays one fixed white silhouette.
+- **Accent per device theme:** green `#2E7D32` in a light device theme, gold `#D4AF37` in a dark one. `flutter_local_notifications` takes a `Color` value, not a resource, so `LocalNotificationPlatform` picks `AppColorsLight.primary` or `AppColorsDark.primary` from the device brightness when the reminder is scheduled (see D-009). The `notification_accent` color resource with its `values-night` override is also in `res/` for native use. The small icon shape stays one fixed white silhouette.
 - **Accent timing:** the accent is fixed when a reminder is scheduled; a device theme change while the app is closed shows the new accent only after the next `rescheduleAll` (app start).
 - **Shorebird:** native changes need a full store release, not a code-push patch. Patches work again after that release.
 - **Generated files:** files under `res/` come from `flutter_launcher_icons` and `flutter_native_splash`; change the source images and the config, then regenerate.
@@ -175,7 +175,7 @@ Run this every time a logo, launcher, splash or notification asset changes. `res
 - **Status:** Active
 
 ### D-009: Pick the notification accent in Dart from the device theme
-- **Decision:** `LocalNotificationPlatform` sets `color` from the device brightness at schedule time (`ColorsLight.primary` green, `ColorsDark.primary` gold). The `notification_accent` color resource (`values`, `values-night`) exists but the plugin cannot read it.
+- **Decision:** `LocalNotificationPlatform` sets `color` from the device brightness at schedule time (`AppColorsLight.primary` green, `AppColorsDark.primary` gold). The `notification_accent` color resource (`values`, `values-night`) exists but the plugin cannot read it.
 - **Reason:** `AndroidNotificationDetails.color` accepts a `Color` only. [Confirmed]
 - **Rejected alternatives:** A native color resource only (not reachable from the plugin), patching the plugin.
 - **Date:** 2026-12-04

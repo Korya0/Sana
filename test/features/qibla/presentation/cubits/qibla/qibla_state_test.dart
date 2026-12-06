@@ -35,20 +35,20 @@ void main() {
 
     test('compass keeps entity and sensor values', () {
       const state = QiblaCompass(
-        qiblaEntity: entity,
+        entity: entity,
         heading: 120.0,
         tilt: 12.0,
         isLowAccuracy: true,
       );
 
-      expect(state.qiblaEntity, same(entity));
+      expect(state.entity, same(entity));
       expect(state.heading, 120.0);
       expect(state.tilt, 12.0);
       expect(state.isLowAccuracy, isTrue);
     });
 
     test('compass allows absent sensor values', () {
-      const state = QiblaCompass(qiblaEntity: entity);
+      const state = QiblaCompass(entity: entity);
 
       expect(state.heading, isNull);
       expect(state.tilt, isNull);
@@ -70,7 +70,7 @@ void main() {
 
   group('QiblaCompass guidance', () {
     test('facing shows the facing message', () {
-      final state = QiblaCompass(qiblaEntity: _entity(direction: 0, heading: 0));
+      final state = QiblaCompass(entity: _entity(direction: 0, heading: 0));
 
       expect(state.guidanceTitle, AppStrings.qiblaFacing);
       expect(state.guidanceSubtitle, AppStrings.qiblaHoldInDirection);
@@ -78,7 +78,7 @@ void main() {
 
     test('right turn shows direction and remaining degrees', () {
       final state = QiblaCompass(
-        qiblaEntity: _entity(direction: 90, heading: 0),
+        entity: _entity(direction: 90, heading: 0),
       );
 
       expect(state.guidanceTitle, AppStrings.qiblaTurnRight);
@@ -87,7 +87,7 @@ void main() {
 
     test('left turn shows direction and remaining degrees', () {
       final state = QiblaCompass(
-        qiblaEntity: _entity(direction: 270, heading: 0),
+        entity: _entity(direction: 270, heading: 0),
       );
 
       expect(state.guidanceTitle, AppStrings.qiblaTurnLeft);
@@ -95,7 +95,7 @@ void main() {
     });
 
     test('missing heading yields a zero difference', () {
-      final state = QiblaCompass(qiblaEntity: _entity(direction: 90));
+      final state = QiblaCompass(entity: _entity(direction: 90));
 
       expect(state.guidanceTitle, AppStrings.qiblaTurnLeft);
       expect(state.guidanceSubtitle, AppStrings.qiblaTurnGuidance);
@@ -103,7 +103,7 @@ void main() {
 
     test('low accuracy takes priority over turn guidance', () {
       final state = QiblaCompass(
-        qiblaEntity: _entity(direction: 90, heading: 0, lowAccuracy: true),
+        entity: _entity(direction: 90, heading: 0, lowAccuracy: true),
       );
 
       expect(state.guidanceTitle, AppStrings.qiblaLowAccuracy);
@@ -112,7 +112,7 @@ void main() {
 
     test('tilted phone asks to be placed flat', () {
       final state = QiblaCompass(
-        qiblaEntity: _entity(direction: 90, heading: 0, tilt: 30),
+        entity: _entity(direction: 90, heading: 0, tilt: 30),
       );
 
       expect(state.guidanceTitle, AppStrings.qiblaPlaceFlat);
@@ -121,24 +121,24 @@ void main() {
 
     test('tone distinguishes success, error and normal', () {
       expect(
-        QiblaCompass(qiblaEntity: _entity(direction: 0, heading: 0))
+        QiblaCompass(entity: _entity(direction: 0, heading: 0))
             .guidanceTone,
         QiblaGuidanceTone.success,
       );
       expect(
         QiblaCompass(
-          qiblaEntity: _entity(direction: 90, heading: 0, lowAccuracy: true),
+          entity: _entity(direction: 90, heading: 0, lowAccuracy: true),
         ).guidanceTone,
         QiblaGuidanceTone.error,
       );
       expect(
         QiblaCompass(
-          qiblaEntity: _entity(direction: 90, heading: 0, tilt: 30),
+          entity: _entity(direction: 90, heading: 0, tilt: 30),
         ).guidanceTone,
         QiblaGuidanceTone.error,
       );
       expect(
-        QiblaCompass(qiblaEntity: _entity(direction: 90, heading: 0))
+        QiblaCompass(entity: _entity(direction: 90, heading: 0))
             .guidanceTone,
         QiblaGuidanceTone.normal,
       );

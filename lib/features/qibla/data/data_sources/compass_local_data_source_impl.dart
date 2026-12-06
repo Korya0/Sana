@@ -5,6 +5,7 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class CompassLocalDataSourceImpl implements CompassLocalDataSource {
   CompassLocalDataSourceImpl({
@@ -21,7 +22,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
   Future<bool> hasCompassSensor() async {
     try {
       await _magnetometerStream.first.timeout(
-        AppConstants.qiblaCompassProbeTimeout600ms,
+        AppDurations.ms600,
       );
       return true;
     } catch (_) {

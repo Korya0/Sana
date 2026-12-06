@@ -13,6 +13,8 @@ import 'package:sana/core/widgets/views/settings_view.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
 
 abstract final class AppRouter {
+  AppRouter._();
+
   static final GoRouter router = GoRouter(
     initialLocation: AppRoutes.homeView,
     observers: [AppRouteObserver.instance],

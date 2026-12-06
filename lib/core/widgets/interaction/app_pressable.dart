@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class AppPressable extends StatefulWidget {
   const AppPressable({
@@ -15,9 +16,9 @@ class AppPressable extends StatefulWidget {
     this.excludeChildSemantics = false,
     this.disabledOpacity = AppConstants.opacityFull,
     this.fadeOpacity = AppConstants.opacityPressed,
-    this.fadeIn = AppConstants.pressFadeIn70ms,
-    this.fadeOut = AppConstants.pressFadeOut150ms,
-    this.minVisible = AppConstants.pressMinVisible100ms,
+    this.fadeIn = AppDurations.ms70,
+    this.fadeOut = AppDurations.ms150,
+    this.minVisible = AppDurations.ms100,
     this.tapCooldown = Duration.zero,
   });
 
@@ -45,8 +46,8 @@ class _AppPressableState extends State<AppPressable> {
   Timer? _pendingTimer;
   Timer? _cooldownTimer;
   final Set<int> _pointers = {};
-  bool _multiTouch = false;
-  bool _coolingDown = false;
+  bool _isMultiTouch = false;
+  bool _isCoolingDown = false;
   bool _blockedByCooldown = false;
 
   bool get _canTap => widget.enabled && widget.onPressed != null;
@@ -62,10 +63,10 @@ class _AppPressableState extends State<AppPressable> {
 
   void _handlePointerDown(PointerDownEvent event) {
     if (_pointers.isEmpty && _pressStart == null && _pendingTimer == null) {
-      _multiTouch = false;
+      _isMultiTouch = false;
     }
     _pointers.add(event.pointer);
-    if (_pointers.length > 1) _multiTouch = true;
+    if (_pointers.length > 1) _isMultiTouch = true;
   }
 
   void _handlePointerUp(PointerEvent event) {
@@ -79,7 +80,7 @@ class _AppPressableState extends State<AppPressable> {
     // visible window — fire it now so rapid taps are never lost (counter).
     _flushPending();
 
-    _blockedByCooldown = _coolingDown;
+    _blockedByCooldown = _isCoolingDown;
     _pressStart = DateTime.now();
     setState(() => _pressed = true);
   }
@@ -116,8 +117,8 @@ class _AppPressableState extends State<AppPressable> {
     _pendingTimer = null;
     _pressStart = null;
 
-    if (_multiTouch) {
-      _multiTouch = false;
+    if (_isMultiTouch) {
+      _isMultiTouch = false;
       if (mounted) setState(() => _pressed = false);
       return;
     }
@@ -131,8 +132,8 @@ class _AppPressableState extends State<AppPressable> {
     _pendingTimer = null;
     _pressStart = null;
 
-    final blocked = _multiTouch || _blockedByCooldown;
-    _multiTouch = false;
+    final blocked = _isMultiTouch || _blockedByCooldown;
+    _isMultiTouch = false;
     _blockedByCooldown = false;
 
     if (mounted) setState(() => _pressed = false);
@@ -146,8 +147,8 @@ class _AppPressableState extends State<AppPressable> {
     if (widget.tapCooldown == Duration.zero) return;
 
     _cooldownTimer?.cancel();
-    _coolingDown = true;
-    _cooldownTimer = Timer(widget.tapCooldown, () => _coolingDown = false);
+    _isCoolingDown = true;
+    _cooldownTimer = Timer(widget.tapCooldown, () => _isCoolingDown = false);
   }
 
   void _flushPending() {
@@ -161,7 +162,7 @@ class _AppPressableState extends State<AppPressable> {
     if (!_canTap) return;
 
     _flushPending();
-    _blockedByCooldown = _coolingDown;
+    _blockedByCooldown = _isCoolingDown;
     _pressStart = DateTime.now();
     setState(() => _pressed = true);
     _pendingTimer = Timer(widget.minVisible, _complete);

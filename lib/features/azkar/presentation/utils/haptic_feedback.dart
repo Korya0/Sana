@@ -20,8 +20,8 @@ void playIncrementHapticFeedback(
       .hapticFeedbackEnabled;
   if (!enabled) return;
 
-  unawaited(AppHaptics.light());
-  if (result is CounterCompleted) unawaited(AppHaptics.doubleTap());
+  unawaited(AppHaptics.lightImpact());
+  if (result is CounterCompleted) unawaited(AppHaptics.doubleTapImpact());
 }
 
 // Plays haptics for a successful decrement
@@ -33,5 +33,5 @@ void playDecrementHapticFeedback(BuildContext context) {
       .hapticFeedbackEnabled;
   if (!enabled) return;
 
-  unawaited(AppHaptics.light());
+  unawaited(AppHaptics.lightImpact());
 }

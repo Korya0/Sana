@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class ColorsDark {
-  ColorsDark._();
+class AppColorsDark {
+  AppColorsDark._();
 
   // Screen background
   static const Color scaffoldBackgroundColor = Color(0xFF000000);

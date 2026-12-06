@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/services/location/location_result.dart';
+import 'package:sana/core/services/location/location_fix.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
@@ -268,12 +268,12 @@ class _FakeLocationService implements LocationService {
   }
 
   @override
-  Future<Result<LocationResult>> getCurrentLocation() async => const Result.failure(
+  Future<Result<LocationFix>> getCurrentLocation() async => const Result.failure(
         LocationFailure(message: AppStrings.qiblaFailedTitle),
       );
 
   @override
-  Stream<LocationResult> watchLocation() => const Stream.empty();
+  Stream<LocationFix> watchLocation() => const Stream.empty();
 
   @override
   Future<Result<void>> openAppSettings() async {

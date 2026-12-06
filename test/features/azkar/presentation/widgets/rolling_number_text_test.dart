@@ -18,7 +18,7 @@ void main() {
         builder: (context, text, _) => RollingNumberText(
           value: text,
           style: const TextStyle(fontSize: 20),
-          animate: false,
+          isAnimated: false,
         ),
       ),
     );
@@ -42,7 +42,7 @@ void main() {
         builder: (context, text, _) => RollingNumberText(
           value: text,
           style: const TextStyle(fontSize: 20),
-          animate: true,
+          isAnimated: true,
         ),
       ),
     );

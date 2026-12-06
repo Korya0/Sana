@@ -30,9 +30,6 @@ class AppConstants {
   static const int azkarListSkeletonCount = 2;
   static const int skeletonZikrRepetitions = 3;
   static const double compactNumberScaleThreshold = 1.3;
-  static const Duration customAzkarSkeletonDelay150ms = Duration(
-    milliseconds: 150,
-  );
   static const int fontSizeSliderDivisions = 6;
 
   // Tasbeeh
@@ -45,13 +42,6 @@ class AppConstants {
   static const int tasbeehFreeModeReset = 1000;
   static const double tasbeehMaxDotSize = 9;
   static const double tasbeehMinDotSize = 2;
-  static const Duration tasbeehEnterCard260ms = Duration(milliseconds: 260);
-  static const Duration tasbeehCountUp600ms = Duration(milliseconds: 600);
-  static const Duration tasbeehSwitchState280ms = Duration(milliseconds: 280);
-  static const Duration tasbeehFillDot220ms = Duration(milliseconds: 220);
-  static const Duration tasbeehComplete420ms = Duration(milliseconds: 420);
-  static const Duration tasbeehChipStagger40ms = Duration(milliseconds: 40);
-  static const Duration tasbeehReduceMotion120ms = Duration(milliseconds: 120);
   static const double tasbeehEnterRise = 8;
   static const double tasbeehChipRise = 6;
   static const double tasbeehStateSlide = 12;
@@ -75,24 +65,8 @@ class AppConstants {
   static const double lineHeightZikr = 1.8;
   static const double lineHeightDialog = 1.5;
 
-  // Animations
-  static const Duration hapticGap200ms = Duration(milliseconds: 200);
-  static const Duration animationFast200ms = Duration(milliseconds: 200);
-  static const Duration animationNormal300ms = Duration(milliseconds: 300);
-  static const Duration animationSlow400ms = Duration(milliseconds: 400);
-  static const Duration animationSlower500ms = Duration(milliseconds: 500);
-  static const Duration tasbeehGaugeFill1400ms = Duration(milliseconds: 1400);
-  static const Duration tasbeehCountUp1500ms = Duration(milliseconds: 1500);
-  static const Duration toastDuration2s = Duration(seconds: 2);
-  static const Duration pressFadeIn70ms = Duration(milliseconds: 70);
-  static const Duration pressFadeOut150ms = Duration(milliseconds: 150);
-  static const Duration pressMinVisible100ms = Duration(milliseconds: 100);
-  static const Duration tapCooldown120ms = Duration(milliseconds: 120);
-
   // Reorder auto scroll
   static const double reorderSpeedPxPerSecond = 1200;
-  static const Duration reorderTickFallback16ms = Duration(milliseconds: 16);
-  static const Duration reorderTickMax50ms = Duration(milliseconds: 50);
   static const double reorderScrollEpsilon = 0.5;
 
   // Geometry counts
@@ -100,7 +74,6 @@ class AppConstants {
 
   // Marquee text
   static const double marqueeSpeedPxPerSecond = 28;
-  static const Duration marqueePause2s = Duration(seconds: 2);
   static const double marqueeBlankRatio = 0.1;
 
   // Opacity & scale
@@ -138,20 +111,10 @@ class AppConstants {
   static const double qiblaKaabaLatitude = 21.4225;
   static const double qiblaKaabaLongitude = 39.8262;
   static const double earthRadiusKm = 6371.0;
-  static const Duration qiblaCompassProbeTimeout600ms = Duration(
-    milliseconds: 600,
-  );
-  static const Duration qiblaLocationTimeout12s = Duration(seconds: 12);
   static const int qiblaLocationDistanceFilter10m = 10;
   static const double qiblaMagStrengthMin15uT = 15.0;
   static const double qiblaMagStrengthMax95uT = 95.0;
   static const double qiblaHeadingSmoothing025 = 0.25;
-  static const Duration compassRotation150ms = Duration(milliseconds: 150);
-  static const Duration qiblaCrossFade180ms = Duration(milliseconds: 180);
-  static const Duration qiblaTextThrottle300ms = Duration(milliseconds: 300);
-  static const Duration qiblaBarFill400ms = Duration(milliseconds: 400);
-  static const Duration qiblaHelpRotate1600ms = Duration(milliseconds: 1600);
-  static const Duration qiblaHelpSwing800ms = Duration(milliseconds: 800);
   static const double qiblaCheckmarkStartScale = 0.8;
   static const double qiblaHelpPhoneStartScale = 1.08;
   static const int qiblaHelpPageCount = 3;

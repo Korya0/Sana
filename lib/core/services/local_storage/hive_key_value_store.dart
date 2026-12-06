@@ -1,18 +1,18 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 
-class AppLocalStorage implements AppKeyValueStore {
-  AppLocalStorage._(this._box);
+class HiveKeyValueStore implements AppKeyValueStore {
+  HiveKeyValueStore._(this._box);
 
   static const String _boxName = 'app_storage';
 
   final Box<dynamic> _box;
 
   /// Opens the app box.
-  static Future<AppLocalStorage> open() async {
+  static Future<HiveKeyValueStore> open() async {
     await Hive.initFlutter();
     final box = await Hive.openBox<dynamic>(_boxName);
-    return AppLocalStorage._(box);
+    return HiveKeyValueStore._(box);
   }
 
   // Writes stored value

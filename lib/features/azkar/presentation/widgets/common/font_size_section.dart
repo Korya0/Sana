@@ -52,7 +52,7 @@ class _FontSizeSectionState extends State<FontSizeSection> {
         const maxSize = AzkarTasbeehSettingsEntity.maxFontSize;
 
         return Container(
-          key: const ValueKey('font-size-preview-card'),
+          key: const ValueKey('font_size_preview_card'),
           width: double.infinity,
           padding: EdgeInsets.all(AppSize.p8),
           decoration: BoxDecoration(

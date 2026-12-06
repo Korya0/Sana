@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/theme/colors/colors_dark.dart';
 import 'package:sana/core/theme/colors/colors_light.dart';
 
-class MyColors extends ThemeExtension<MyColors> {
-  const MyColors({
+class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({
     required this.scaffoldBackgroundColor,
     required this.secondaryScaffoldBackgroundColor,
     required this.primary,
@@ -77,7 +77,7 @@ class MyColors extends ThemeExtension<MyColors> {
   final Color textOnSecondary;
 
   @override
-  ThemeExtension<MyColors> copyWith({
+  ThemeExtension<AppColors> copyWith({
     Color? scaffoldBackgroundColor,
     Color? secondaryScaffoldBackgroundColor,
     Color? primary,
@@ -106,7 +106,7 @@ class MyColors extends ThemeExtension<MyColors> {
     Color? textOnPrimary,
     Color? iconOnPrimary,
     Color? textOnSecondary,
-  }) => MyColors(
+  }) => AppColors(
     scaffoldBackgroundColor:
         scaffoldBackgroundColor ?? this.scaffoldBackgroundColor,
     secondaryScaffoldBackgroundColor:
@@ -141,12 +141,12 @@ class MyColors extends ThemeExtension<MyColors> {
   );
 
   @override
-  ThemeExtension<MyColors> lerp(
-    covariant ThemeExtension<MyColors>? other,
+  ThemeExtension<AppColors> lerp(
+    covariant ThemeExtension<AppColors>? other,
     double t,
   ) {
-    if (other is! MyColors) return this;
-    return MyColors(
+    if (other is! AppColors) return this;
+    return AppColors(
       scaffoldBackgroundColor: Color.lerp(
         scaffoldBackgroundColor,
         other.scaffoldBackgroundColor,
@@ -198,67 +198,67 @@ class MyColors extends ThemeExtension<MyColors> {
     );
   }
 
-  static const MyColors light = MyColors(
-    scaffoldBackgroundColor: ColorsLight.scaffoldBackgroundColor,
+  static const AppColors light = AppColors(
+    scaffoldBackgroundColor: AppColorsLight.scaffoldBackgroundColor,
     secondaryScaffoldBackgroundColor:
-        ColorsLight.secondaryScaffoldBackgroundColor,
-    primary: ColorsLight.primary,
-    secondary: ColorsLight.secondary,
-    textPrimary: ColorsLight.textPrimary,
-    textSecondary: ColorsLight.textSecondary,
-    textDisabled: ColorsLight.textDisabled,
-    errorText: ColorsLight.errorText,
-    iconNeutral: ColorsLight.iconNeutral,
-    iconPrimary: ColorsLight.iconPrimary,
-    iconSecondary: ColorsLight.iconSecondary,
-    iconDisabled: ColorsLight.iconDisabled,
-    textBrand: ColorsLight.textBrand,
-    textBrandSecondary: ColorsLight.textBrandSecondary,
-    iconBrand: ColorsLight.iconBrand,
-    iconBrandSecondary: ColorsLight.iconBrandSecondary,
-    surfaceBrand: ColorsLight.surfaceBrand,
-    surfaceBrandSecondary: ColorsLight.surfaceBrandSecondary,
-    surfaceSelected: ColorsLight.surfaceSelected,
-    surfaceDisabled: ColorsLight.surfaceDisabled,
-    borderBrand: ColorsLight.borderBrand,
-    dividerColor: ColorsLight.dividerColor,
-    trackColor: ColorsLight.trackColor,
-    actionPrimary: ColorsLight.actionPrimary,
-    actionSecondary: ColorsLight.actionSecondary,
-    textOnPrimary: ColorsLight.textOnPrimary,
-    iconOnPrimary: ColorsLight.iconOnPrimary,
-    textOnSecondary: ColorsLight.textOnSecondary,
+        AppColorsLight.secondaryScaffoldBackgroundColor,
+    primary: AppColorsLight.primary,
+    secondary: AppColorsLight.secondary,
+    textPrimary: AppColorsLight.textPrimary,
+    textSecondary: AppColorsLight.textSecondary,
+    textDisabled: AppColorsLight.textDisabled,
+    errorText: AppColorsLight.errorText,
+    iconNeutral: AppColorsLight.iconNeutral,
+    iconPrimary: AppColorsLight.iconPrimary,
+    iconSecondary: AppColorsLight.iconSecondary,
+    iconDisabled: AppColorsLight.iconDisabled,
+    textBrand: AppColorsLight.textBrand,
+    textBrandSecondary: AppColorsLight.textBrandSecondary,
+    iconBrand: AppColorsLight.iconBrand,
+    iconBrandSecondary: AppColorsLight.iconBrandSecondary,
+    surfaceBrand: AppColorsLight.surfaceBrand,
+    surfaceBrandSecondary: AppColorsLight.surfaceBrandSecondary,
+    surfaceSelected: AppColorsLight.surfaceSelected,
+    surfaceDisabled: AppColorsLight.surfaceDisabled,
+    borderBrand: AppColorsLight.borderBrand,
+    dividerColor: AppColorsLight.dividerColor,
+    trackColor: AppColorsLight.trackColor,
+    actionPrimary: AppColorsLight.actionPrimary,
+    actionSecondary: AppColorsLight.actionSecondary,
+    textOnPrimary: AppColorsLight.textOnPrimary,
+    iconOnPrimary: AppColorsLight.iconOnPrimary,
+    textOnSecondary: AppColorsLight.textOnSecondary,
   );
 
-  static const MyColors dark = MyColors(
-    scaffoldBackgroundColor: ColorsDark.scaffoldBackgroundColor,
+  static const AppColors dark = AppColors(
+    scaffoldBackgroundColor: AppColorsDark.scaffoldBackgroundColor,
     secondaryScaffoldBackgroundColor:
-        ColorsDark.secondaryScaffoldBackgroundColor,
-    primary: ColorsDark.primary,
-    secondary: ColorsDark.secondary,
-    textPrimary: ColorsDark.textPrimary,
-    textSecondary: ColorsDark.textSecondary,
-    textDisabled: ColorsDark.textDisabled,
-    errorText: ColorsDark.errorText,
-    iconNeutral: ColorsDark.iconNeutral,
-    iconPrimary: ColorsDark.iconPrimary,
-    iconSecondary: ColorsDark.iconSecondary,
-    iconDisabled: ColorsDark.iconDisabled,
-    textBrand: ColorsDark.textBrand,
-    textBrandSecondary: ColorsDark.textBrandSecondary,
-    iconBrand: ColorsDark.iconBrand,
-    iconBrandSecondary: ColorsDark.iconBrandSecondary,
-    surfaceBrand: ColorsDark.surfaceBrand,
-    surfaceBrandSecondary: ColorsDark.surfaceBrandSecondary,
-    surfaceSelected: ColorsDark.surfaceSelected,
-    surfaceDisabled: ColorsDark.surfaceDisabled,
-    borderBrand: ColorsDark.borderBrand,
-    dividerColor: ColorsDark.dividerColor,
-    trackColor: ColorsDark.trackColor,
-    actionPrimary: ColorsDark.actionPrimary,
-    actionSecondary: ColorsDark.actionSecondary,
-    textOnPrimary: ColorsDark.textOnPrimary,
-    iconOnPrimary: ColorsDark.iconOnPrimary,
-    textOnSecondary: ColorsDark.textOnSecondary,
+        AppColorsDark.secondaryScaffoldBackgroundColor,
+    primary: AppColorsDark.primary,
+    secondary: AppColorsDark.secondary,
+    textPrimary: AppColorsDark.textPrimary,
+    textSecondary: AppColorsDark.textSecondary,
+    textDisabled: AppColorsDark.textDisabled,
+    errorText: AppColorsDark.errorText,
+    iconNeutral: AppColorsDark.iconNeutral,
+    iconPrimary: AppColorsDark.iconPrimary,
+    iconSecondary: AppColorsDark.iconSecondary,
+    iconDisabled: AppColorsDark.iconDisabled,
+    textBrand: AppColorsDark.textBrand,
+    textBrandSecondary: AppColorsDark.textBrandSecondary,
+    iconBrand: AppColorsDark.iconBrand,
+    iconBrandSecondary: AppColorsDark.iconBrandSecondary,
+    surfaceBrand: AppColorsDark.surfaceBrand,
+    surfaceBrandSecondary: AppColorsDark.surfaceBrandSecondary,
+    surfaceSelected: AppColorsDark.surfaceSelected,
+    surfaceDisabled: AppColorsDark.surfaceDisabled,
+    borderBrand: AppColorsDark.borderBrand,
+    dividerColor: AppColorsDark.dividerColor,
+    trackColor: AppColorsDark.trackColor,
+    actionPrimary: AppColorsDark.actionPrimary,
+    actionSecondary: AppColorsDark.actionSecondary,
+    textOnPrimary: AppColorsDark.textOnPrimary,
+    iconOnPrimary: AppColorsDark.iconOnPrimary,
+    textOnSecondary: AppColorsDark.textOnSecondary,
   );
 }

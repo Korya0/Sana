@@ -6,6 +6,8 @@ typedef NotificationTargetHandler =
     void Function(String target, GoRouter? router);
 
 abstract final class NotificationNavigation {
+  NotificationNavigation._();
+
   static String? pendingPayload;
 
   static final Map<String, NotificationTargetHandler> _handlers =

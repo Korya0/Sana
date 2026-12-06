@@ -5,9 +5,10 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_kaaba_icon.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
-class QiblaCompass extends StatefulWidget {
-  const QiblaCompass({
+class QiblaCompassDial extends StatefulWidget {
+  const QiblaCompassDial({
     required this.direction,
     required this.phoneHeading,
     required this.isFacing,
@@ -19,10 +20,10 @@ class QiblaCompass extends StatefulWidget {
   final bool isFacing;
 
   @override
-  State<QiblaCompass> createState() => _QiblaCompassState();
+  State<QiblaCompassDial> createState() => _QiblaCompassDialState();
 }
 
-class _QiblaCompassState extends State<QiblaCompass> {
+class _QiblaCompassDialState extends State<QiblaCompassDial> {
   static const _half = 0.5;
   static const _fullTurn = 360.0;
   static const _halfTurn = 180.0;
@@ -44,7 +45,7 @@ class _QiblaCompassState extends State<QiblaCompass> {
   }
 
   @override
-  void didUpdateWidget(QiblaCompass oldWidget) {
+  void didUpdateWidget(QiblaCompassDial oldWidget) {
     super.didUpdateWidget(oldWidget);
     final target = widget.phoneHeading ?? AppConstants.progressStart;
     // Shortest turn
@@ -97,11 +98,11 @@ class _QiblaCompassState extends State<QiblaCompass> {
         height: diameter,
         child: TweenAnimationBuilder<double>(
           tween: Tween<double>(end: targetApproach),
-          duration: AppConstants.compassRotation150ms,
+          duration: AppDurations.ms150,
           curve: Curves.easeOutCubic,
           builder: (context, approachFactor, _) => TweenAnimationBuilder<double>(
             tween: Tween<double>(end: targetHeading),
-            duration: AppConstants.compassRotation150ms,
+            duration: AppDurations.ms150,
             curve: Curves.easeOutCubic,
             builder: (context, animatedVal, _) {
               // Normalized heading

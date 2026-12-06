@@ -16,6 +16,7 @@ import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.da
 import 'package:sana/features/azkar/presentation/widgets/common/tasbeeh_counter_widgets.dart';
 import 'package:sana/features/azkar/presentation/utils/haptic_feedback.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/reading_text_content.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 class TasbeehCounterContent extends StatelessWidget {
   const TasbeehCounterContent({required this.item, super.key});
@@ -64,12 +65,12 @@ class TasbeehCounterContent extends StatelessWidget {
           AppGap.h(textCounterGap),
           Center(
             child: AnimatedOpacity(
-              duration: AppConstants.animationSlow400ms,
+              duration: AppDurations.ms400,
               opacity: isCompleted
                   ? AppConstants.opacityMuted
                   : AppConstants.opacityFull,
               child: AnimatedScale(
-                duration: AppConstants.animationSlow400ms,
+                duration: AppDurations.ms400,
                 scale: isCompleted
                     ? AppConstants.scaleCompleted
                     : AppConstants.scaleNormal,
@@ -80,7 +81,7 @@ class TasbeehCounterContent extends StatelessWidget {
                   onLongPress: !canIncrement
                       ? null
                       : () => unawaited(_handlePress(context)),
-                  tapCooldown: AppConstants.tapCooldown120ms,
+                  tapCooldown: AppDurations.ms120,
                   semanticButton: canIncrement,
                   disabledOpacity: AppConstants.opacityFull,
                   fadeOpacity: AppConstants.opacityFull,

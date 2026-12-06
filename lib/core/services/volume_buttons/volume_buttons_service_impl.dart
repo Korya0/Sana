@@ -2,9 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:sana/core/services/volume_buttons/volume_buttons_service.dart';
 import 'package:sana/core/utils/app_logger.dart';
 
-class DefaultVolumeButtonsService implements VolumeButtonsService {
+class VolumeButtonsServiceImpl implements VolumeButtonsService {
   // Creates service and registers the native callback.
-  DefaultVolumeButtonsService(this._logger) {
+  VolumeButtonsServiceImpl(this._logger) {
     _channel.setMethodCallHandler(_handleMethodCall);
   }
 

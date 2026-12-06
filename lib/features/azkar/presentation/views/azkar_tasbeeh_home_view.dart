@@ -9,7 +9,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/utils/azkar_home_options_flow.dart';
-import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_section_widget.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_home_card.dart';
 
 class AzkarTasbeehHomeView extends StatelessWidget {
@@ -55,7 +55,7 @@ class AzkarTasbeehHomeView extends StatelessWidget {
             ),
 
             // Azkar
-            AzkarSectionWidget(
+            AzkarSection(
               onOptionsPressed: () =>
                   unawaited(AzkarHomeOptionsFlow.open(context)),
             ),

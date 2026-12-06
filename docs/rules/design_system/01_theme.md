@@ -2,7 +2,7 @@
 
 **Single source of truth.** Read this file before adding or changing any color, text style, icon, or asset.
 
-- Colors: `core/theme/colors/` · `core/theme/extensions/color_extension.dart`
+- Colors: `core/theme/colors/` · `core/theme/extensions/app_colors.dart`
 - Typography: `core/theme/fonts/`
 - Icons: `core/theme/icons/app_icons.dart`
 - Assets: `core/constants/app_assets.dart` · `core/theme/extensions/assets_extension.dart`
@@ -27,7 +27,7 @@ color: AppColorsCommon.white;
 
 // Forbidden
 color: Color(0xFFD4AF37);
-color: context.isDark ? ColorsDark.primary : ColorsLight.primary;
+color: context.isDark ? AppColorsDark.primary : AppColorsLight.primary;
 ```
 
 ## 2. Color Naming & Usage
@@ -82,17 +82,15 @@ Do not add `textTertiary`, `iconTertiary`, `textAccent`, `textInverse`, or `icon
 
 ```text
 AppColorsCommon  → Shared colors, identical in both themes
-ColorsLight      → Light palette
-ColorsDark       → Dark palette
-MyColors         → Theme-aware color extension
+AppColorsLight      → Light palette
+AppColorsDark       → Dark palette
+AppColors         → Theme-aware color extension
 context.color.*  → Widget access
 
-AppAssets        → Assets shared by both themes
-MyAssets         → Theme-dependent assets
-context.image.*  → Widget access
+AppAssets        → Shared asset paths (core/constants/app_assets.dart)
 ```
 
-When adding a theme-dependent color, update both palettes and every required `MyColors` location: constructor, field, `copyWith`, `lerp`, `MyColors.light`, and `MyColors.dark`.
+When adding a theme-dependent color, update both palettes and every required `AppColors` location: constructor, field, `copyWith`, `lerp`, `AppColors.light`, and `AppColors.dark`.
 
 `AppTheme` maps Material 3 slots explicitly — including `tertiary` and `surfaceContainerLowest` … `surfaceContainerHighest` — so framework defaults (for example the default purple) never leak into the UI.
 
@@ -142,7 +140,7 @@ These values are approved. Keep them unchanged unless explicitly instructed othe
 - `errorColor`
 - `infoColor`
 
-Define each shared value once. Do not duplicate it in `ColorsLight` and `ColorsDark`.
+Define each shared value once. Do not duplicate it in `AppColorsLight` and `AppColorsDark`.
 
 ## 5. Typography — AppTextStyles
 
@@ -190,10 +188,8 @@ Every style must derive from the appropriate private base (`_app` or `_quran`) a
 ## 7. Assets
 
 - Shared assets: `AppAssets.*` in `core/constants/app_assets.dart`.
-- Theme-dependent assets: `context.image.*` through `MyAssets`.
 - Use existing constants; never hardcode asset paths in widgets.
 - Store assets in the appropriate directory: `assets/images/`, `assets/svgs/`, `assets/audio/`, or `assets/json/`.
-- When adding a theme-dependent asset, update all required `MyAssets` locations, including constructor, field, `copyWith`, `lerp`, and light/dark configurations.
 
 ## 8. Required Comments
 

@@ -7,6 +7,7 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/rolling_number_text.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 /// How many of the 33 dots are filled for [count] and optional [target].
 int tasbeehFilledDots({required int count, int? target}) {
@@ -28,12 +29,12 @@ class TasbeehDotRing extends StatefulWidget {
     required this.count,
     super.key,
     this.target,
-    this.startCountUp = true,
+    this.shouldStartCountUp = true,
   });
 
   final int count;
   final int? target;
-  final bool startCountUp;
+  final bool shouldStartCountUp;
 
   @override
   State<TasbeehDotRing> createState() => _TasbeehDotRingState();
@@ -43,15 +44,15 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
     with TickerProviderStateMixin {
   late final AnimationController _countUp = AnimationController(
     vsync: this,
-    duration: AppConstants.tasbeehCountUp600ms,
+    duration: AppDurations.ms600,
   );
   late final AnimationController _pop = AnimationController(
     vsync: this,
-    duration: AppConstants.tasbeehFillDot220ms,
+    duration: AppDurations.ms220,
   );
   late final AnimationController _pulse = AnimationController(
     vsync: this,
-    duration: AppConstants.tasbeehComplete420ms,
+    duration: AppDurations.ms420,
   );
 
   bool _countUpDone = false;
@@ -71,7 +72,7 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    if (context.reduceMotion) {
+    if (context.shouldReduceMotion) {
       _countUpDone = true;
       _countUp.value = AppConstants.progressComplete;
     }
@@ -81,7 +82,7 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
   @override
   void didUpdateWidget(TasbeehDotRing oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.startCountUp && !_countUpDone && !_countUp.isAnimating) {
+    if (widget.shouldStartCountUp && !_countUpDone && !_countUp.isAnimating) {
       _maybeStartCountUp();
     }
 
@@ -92,19 +93,19 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
     final after = tasbeehFilledDots(count: widget.count, target: widget.target);
 
     // One dot lands: pop it.
-    if (after == before + 1 && !context.reduceMotion) {
+    if (after == before + 1 && !context.shouldReduceMotion) {
       unawaited(_pop.forward(from: 0));
     }
 
     // Round complete: pulse once.
     if (_isComplete && !_pulse.isAnimating && widget.count != oldWidget.count) {
-      if (!context.reduceMotion) unawaited(_pulse.forward(from: 0));
+      if (!context.shouldReduceMotion) unawaited(_pulse.forward(from: 0));
     }
   }
 
   void _maybeStartCountUp() {
-    if (!widget.startCountUp) return;
-    if (context.reduceMotion || widget.count == 0) {
+    if (!widget.shouldStartCountUp) return;
+    if (context.shouldReduceMotion || widget.count == 0) {
       _countUpDone = true;
       return;
     }
@@ -114,7 +115,7 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
   void _onCountUpStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;
     setState(() => _countUpDone = true);
-    if (_isComplete && !context.reduceMotion) {
+    if (_isComplete && !context.shouldReduceMotion) {
       unawaited(_pulse.forward(from: 0));
     }
   }
@@ -130,7 +131,7 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = context.reduceMotion;
+    final shouldReduceMotion = context.shouldReduceMotion;
     final size = AppSize.h88;
 
     return AnimatedBuilder(
@@ -184,7 +185,7 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
                 child: RollingNumberText(
                   value: '$display',
                   style: AppTextStyles.font20W700Brand(context),
-                  animate: !reduceMotion && _countUpDone,
+                  isAnimated: !shouldReduceMotion && _countUpDone,
                 ),
               ),
             ],

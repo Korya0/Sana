@@ -1,5 +1,5 @@
-class LocationResult {
-  const LocationResult({
+class LocationFix {
+  const LocationFix({
     required this.latitude,
     required this.longitude,
     this.heading,

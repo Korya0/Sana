@@ -2,12 +2,12 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_platform.dart';
-import 'package:sana/core/services/location/location_result.dart';
+import 'package:sana/core/services/location/location_fix.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/utils/app_logger.dart';
 
-class DefaultLocationService implements LocationService {
-  const DefaultLocationService({
+class LocationServiceImpl implements LocationService {
+  const LocationServiceImpl({
     required this.logger,
     required this.platform,
   });
@@ -22,7 +22,7 @@ class DefaultLocationService implements LocationService {
       return Result.success(await platform.hasPermission());
     } on Object catch (error, stackTrace) {
       logger.error(
-        'DefaultLocationService: checkPermission failed',
+        'LocationServiceImpl: checkPermission failed',
         error: error,
         stackTrace: stackTrace,
       );
@@ -39,7 +39,7 @@ class DefaultLocationService implements LocationService {
       return Result.success(await platform.requestPermission());
     } on Object catch (error, stackTrace) {
       logger.error(
-        'DefaultLocationService: requestPermission failed',
+        'LocationServiceImpl: requestPermission failed',
         error: error,
         stackTrace: stackTrace,
       );
@@ -51,12 +51,12 @@ class DefaultLocationService implements LocationService {
 
   // Current location
   @override
-  Future<Result<LocationResult>> getCurrentLocation() async {
+  Future<Result<LocationFix>> getCurrentLocation() async {
     try {
       return Result.success(await platform.getCurrentPosition());
     } on Object catch (error, stackTrace) {
       logger.error(
-        'DefaultLocationService: getCurrentLocation failed',
+        'LocationServiceImpl: getCurrentLocation failed',
         error: error,
         stackTrace: stackTrace,
       );
@@ -68,7 +68,7 @@ class DefaultLocationService implements LocationService {
 
   // Location stream
   @override
-  Stream<LocationResult> watchLocation() => platform.watchPosition();
+  Stream<LocationFix> watchLocation() => platform.watchPosition();
 
   // App settings
   @override
@@ -78,7 +78,7 @@ class DefaultLocationService implements LocationService {
       return const Result.success(null);
     } on Object catch (error, stackTrace) {
       logger.error(
-        'DefaultLocationService: openAppSettings failed',
+        'LocationServiceImpl: openAppSettings failed',
         error: error,
         stackTrace: stackTrace,
       );
@@ -96,7 +96,7 @@ class DefaultLocationService implements LocationService {
       return const Result.success(null);
     } on Object catch (error, stackTrace) {
       logger.error(
-        'DefaultLocationService: openLocationSettings failed',
+        'LocationServiceImpl: openLocationSettings failed',
         error: error,
         stackTrace: stackTrace,
       );

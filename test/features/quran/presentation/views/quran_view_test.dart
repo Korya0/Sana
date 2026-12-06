@@ -8,7 +8,7 @@ import 'package:sana/features/quran/domain/use_cases/initialize_quran_use_case.d
 import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
 import 'package:sana/features/quran/presentation/views/quran_view.dart';
-import 'package:sana/features/quran/presentation/widgets/quran_error_widget.dart';
+import 'package:sana/features/quran/presentation/widgets/quran_error_content.dart';
 
 class _FakeQuranCubit extends QuranCubit {
   _FakeQuranCubit(this.stateToEmit)
@@ -77,7 +77,7 @@ void _expectRouteNoScroll(WidgetTester tester) {
 void main() {
   testWidgets('loading state shows no app skeleton', (tester) async {
     await _pumpReader(tester, const QuranLoading());
-    expect(find.byType(QuranErrorWidget), findsNothing);
+    expect(find.byType(QuranErrorContent), findsNothing);
     expect(find.byType(Scaffold), findsOneWidget);
   });
 
@@ -92,7 +92,7 @@ void main() {
             size: size,
             topInset: inset,
           );
-          expect(find.byType(QuranErrorWidget), findsOneWidget);
+          expect(find.byType(QuranErrorContent), findsOneWidget);
           _expectRouteNoScroll(tester);
         },
       );

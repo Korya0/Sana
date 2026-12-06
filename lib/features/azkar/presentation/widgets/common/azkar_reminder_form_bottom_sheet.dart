@@ -18,8 +18,8 @@ import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_state.dart';
 
-class AzkarReminderFormSheet extends StatefulWidget {
-  const AzkarReminderFormSheet({
+class AzkarReminderFormBottomSheet extends StatefulWidget {
+  const AzkarReminderFormBottomSheet({
     required this.categoryId,
     required this.categoryName,
     super.key,
@@ -31,10 +31,10 @@ class AzkarReminderFormSheet extends StatefulWidget {
   final bool showBackButton;
 
   @override
-  State<AzkarReminderFormSheet> createState() => _AzkarReminderFormSheetState();
+  State<AzkarReminderFormBottomSheet> createState() => _AzkarReminderFormSheetState();
 }
 
-class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
+class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
   static const List<int> _orderedWeekdays = [6, 7, 1, 2, 3, 4, 5];
 
   TimeOfDay? _time;
@@ -102,7 +102,7 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
       now: DateTime.now(),
     );
     if (!mounted) return;
-    if (cubit.state.status == AzkarRemindersStatus.ready) {
+    if (cubit.state.isReady) {
       context.popOnce();
     }
   }
@@ -130,7 +130,7 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
     },
     child: BlocBuilder<AzkarRemindersCubit, AzkarRemindersState>(
       builder: (context, state) {
-        if (state.status == AzkarRemindersStatus.permissionRequired) {
+        if (state.needsPermission) {
           return _buildStatusSheet(
             context,
             AppStateView.notificationPermission(
@@ -139,8 +139,9 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
             ),
           );
         }
-        if (state.status == AzkarRemindersStatus.failure &&
-            state.message == AppStrings.notificationDeniedTitle) {
+        if (state case AzkarRemindersFailure(
+          message: AppStrings.notificationDeniedTitle,
+        )) {
           return _buildStatusSheet(
             context,
             AppStateView.notificationDenied(
@@ -149,12 +150,11 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormSheet> {
             ),
           );
         }
-        if (state.status == AzkarRemindersStatus.failure &&
-            state.message != null) {
+        if (state case AzkarRemindersFailure(:final message)) {
           return _buildStatusSheet(
             context,
             AppStateView.error(
-              message: state.message!,
+              message: message,
               variant: AppStateVariant.sheet,
             ),
           );

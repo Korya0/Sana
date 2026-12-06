@@ -28,7 +28,8 @@ import 'package:sana/features/azkar/presentation/utils/azkar_destructive_action.
 
 import 'package:sana/features/azkar/presentation/utils/open_custom_azkar_form.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_sheet.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_bottom_sheet.dart';
+import 'package:sana/core/constants/app_durations.dart';
 
 /// Azkar categories as a three-up grid inside [AppActionToolbarContainer].
 class AzkarCategoriesGrid extends StatelessWidget {
@@ -62,9 +63,9 @@ class AzkarCategoriesGrid extends StatelessWidget {
         begin: AppConstants.progressStart,
         end: AppConstants.progressComplete,
       ),
-      duration: context.reduceMotion
+      duration: context.shouldReduceMotion
           ? Duration.zero
-          : AppConstants.animationFast200ms,
+          : AppDurations.ms200,
       curve: Curves.easeOut,
       builder: (context, value, child) => Opacity(
         opacity: value,
@@ -188,7 +189,7 @@ class AzkarCategoriesGrid extends StatelessWidget {
       context: context,
       child: BlocProvider<AzkarRemindersCubit>.value(
         value: sl<AzkarRemindersCubit>(),
-        child: AzkarReminderFormSheet(
+        child: AzkarReminderFormBottomSheet(
           categoryId: category.key,
           categoryName: category.title,
           showBackButton: true,
@@ -325,6 +326,6 @@ class _AzkarCategoryCell extends StatelessWidget {
   );
 
   IconData get _icon => category.isCustom
-      ? AppIcons.adhkar
-      : AzkarCategoryType.fromKey(category.key)?.icon ?? AppIcons.adhkar;
+      ? AppIcons.azkar
+      : AzkarCategoryType.fromKey(category.key)?.icon ?? AppIcons.azkar;
 }

@@ -11,7 +11,7 @@ import 'package:sana/core/utils/app_logger.dart';
 void main() {
   test('applies the requested variant through the platform', () async {
     final platform = _FakePlatform();
-    final service = DefaultAppIconService(
+    final service = AppIconServiceImpl(
       platform: platform,
       logger: _RecordingLogger(),
     );
@@ -25,7 +25,7 @@ void main() {
   test('reports a platform failure once and keeps the app running', () async {
     final platform = _FakePlatform(failure: PlatformException(code: 'failed'));
     final logger = _RecordingLogger();
-    final service = DefaultAppIconService(platform: platform, logger: logger);
+    final service = AppIconServiceImpl(platform: platform, logger: logger);
 
     final result = await service.apply(AppIconVariant.light);
 
@@ -37,7 +37,7 @@ void main() {
 
   test('does nothing when the platform cannot switch icons', () async {
     final platform = _FakePlatform(isSupported: false);
-    final service = DefaultAppIconService(
+    final service = AppIconServiceImpl(
       platform: platform,
       logger: _RecordingLogger(),
     );
@@ -51,7 +51,7 @@ void main() {
   test('treats a missing native bridge as no work to do', () async {
     final platform = _FakePlatform(failure: MissingPluginException());
     final logger = _RecordingLogger();
-    final service = DefaultAppIconService(platform: platform, logger: logger);
+    final service = AppIconServiceImpl(platform: platform, logger: logger);
 
     final result = await service.apply(AppIconVariant.light);
 
@@ -61,7 +61,7 @@ void main() {
 
   test('skips a second switch while the first one is running', () async {
     final platform = _FakePlatform(completer: Completer<void>());
-    final service = DefaultAppIconService(
+    final service = AppIconServiceImpl(
       platform: platform,
       logger: _RecordingLogger(),
     );
@@ -78,7 +78,7 @@ void main() {
 
   test('runs again after a switch finished', () async {
     final platform = _FakePlatform();
-    final service = DefaultAppIconService(
+    final service = AppIconServiceImpl(
       platform: platform,
       logger: _RecordingLogger(),
     );

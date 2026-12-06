@@ -7,21 +7,21 @@ class AppPrimaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     super.key,
-    this.expand = false,
-    this.compact = false,
+    this.isExpanded = false,
+    this.isCompact = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
-  final bool expand;
-  final bool compact;
+  final bool isExpanded;
+  final bool isCompact;
 
   // Builds button
   @override
   Widget build(BuildContext context) => AppButton(
     label: label,
     onPressed: onPressed,
-    expand: expand,
-    compact: compact,
+    isExpanded: isExpanded,
+    isCompact: isCompact,
   );
 }

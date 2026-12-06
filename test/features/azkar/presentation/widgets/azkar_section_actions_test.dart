@@ -16,7 +16,7 @@ import 'package:sana/features/azkar/domain/use_cases/get_azkar_categories_use_ca
 import 'package:sana/features/azkar/domain/use_cases/get_custom_categories_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_zikrs_by_category_use_case.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
-import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_section_widget.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_section.dart';
 
 void main() {
   testWidgets('section header does not duplicate the manage entry', (
@@ -70,7 +70,7 @@ Future<void> _pump(
         builder: (context, state) => BlocProvider.value(
           value: cubit,
           child: const Scaffold(
-            body: CustomScrollView(slivers: [AzkarSectionWidget()]),
+            body: CustomScrollView(slivers: [AzkarSection()]),
           ),
         ),
       ),

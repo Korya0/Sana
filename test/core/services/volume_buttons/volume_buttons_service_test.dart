@@ -30,21 +30,21 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     expect(VolumeButtonsPlatform.isSupported, isTrue);
     expect(
-      DefaultVolumeButtonsService(const _SilentLogger()).isSupported,
+      VolumeButtonsServiceImpl(const _SilentLogger()).isSupported,
       isTrue,
     );
 
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     expect(VolumeButtonsPlatform.isSupported, isFalse);
     expect(
-      DefaultVolumeButtonsService(const _SilentLogger()).isSupported,
+      VolumeButtonsServiceImpl(const _SilentLogger()).isSupported,
       isFalse,
     );
   });
 
   test('attach enables the native channel', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    final service = DefaultVolumeButtonsService(const _SilentLogger());
+    final service = VolumeButtonsServiceImpl(const _SilentLogger());
 
     service.attach((_) {});
 
@@ -55,7 +55,7 @@ void main() {
 
   test('detach by the current owner disables the native channel', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    final service = DefaultVolumeButtonsService(const _SilentLogger());
+    final service = VolumeButtonsServiceImpl(const _SilentLogger());
     void handler(VolumeButtonDirection direction) {}
 
     service.attach(handler);
@@ -66,7 +66,7 @@ void main() {
 
   test('detach by a previous owner leaves the current owner enabled', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    final service = DefaultVolumeButtonsService(const _SilentLogger());
+    final service = VolumeButtonsServiceImpl(const _SilentLogger());
     void first(VolumeButtonDirection direction) {}
     void second(VolumeButtonDirection direction) {}
 
@@ -84,7 +84,7 @@ void main() {
     'forwards native volume button events to the attached handler',
     () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      final service = DefaultVolumeButtonsService(const _SilentLogger());
+      final service = VolumeButtonsServiceImpl(const _SilentLogger());
       final received = <VolumeButtonDirection>[];
       service.attach(received.add);
 
@@ -97,7 +97,7 @@ void main() {
 
   test('does not attach on unsupported platforms', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    final service = DefaultVolumeButtonsService(const _SilentLogger());
+    final service = VolumeButtonsServiceImpl(const _SilentLogger());
     final received = <VolumeButtonDirection>[];
 
     service.attach(received.add);
@@ -113,7 +113,7 @@ void main() {
         .setMockMethodCallHandler(channel, (call) async {
           throw MissingPluginException();
         });
-    final service = DefaultVolumeButtonsService(const _SilentLogger());
+    final service = VolumeButtonsServiceImpl(const _SilentLogger());
 
     service.attach((_) {});
     await Future<void>.delayed(Duration.zero);

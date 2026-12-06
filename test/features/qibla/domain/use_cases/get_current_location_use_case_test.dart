@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/features/qibla/data/models/location_model.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -13,7 +12,7 @@ void main() {
 
     final result = await GetCurrentLocationUseCase(repository)();
 
-    final success = result as Success<LocationModel>;
+    final success = result as Success<QiblaLocation>;
     expect(success.data.latitude, 30.0444);
     expect(success.data.longitude, 31.2357);
     expect(repository.callCount, 1);
@@ -24,7 +23,7 @@ void main() {
 
     final result = await GetCurrentLocationUseCase(repository)();
 
-    final failure = result as FailureResult<LocationModel>;
+    final failure = result as FailureResult<QiblaLocation>;
     expect(failure.failure, isA<LocationFailure>());
     expect(repository.callCount, 1);
   });
@@ -37,13 +36,13 @@ class _FakeRepository implements QiblaRepository {
   int callCount = 0;
 
   @override
-  Future<Result<LocationModel>> getCurrentLocation() async {
+  Future<Result<QiblaLocation>> getCurrentLocation() async {
     callCount++;
     if (failing) {
       return const Result.failure(LocationFailure(message: 'test failure'));
     }
     return const Result.success(
-      LocationModel(latitude: 30.0444, longitude: 31.2357),
+      QiblaLocation(latitude: 30.0444, longitude: 31.2357),
     );
   }
 
@@ -72,7 +71,7 @@ class _FakeRepository implements QiblaRepository {
   Stream<CompassSensorData> getCompassStream() => const Stream.empty();
 
   @override
-  Stream<LocationModel> getLocationStream() => const Stream.empty();
+  Stream<QiblaLocation> getLocationStream() => const Stream.empty();
 
   @override
   Future<Result<void>> openAppSettings() async => const Result.success(null);
