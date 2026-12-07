@@ -34,6 +34,8 @@ import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/edit_
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/zikr_form_item_tile.dart';
 import 'package:toastification/toastification.dart';
 
+import '../../../../helpers/scroll_assertions.dart';
+
 void main() {
   late _FakeCustomCategoryRepository customRepository;
   late _FakeAzkarRepository azkarRepository;
@@ -486,17 +488,75 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'does not scroll at 1.5 text scale in every supported viewport',
+    (tester) async {
+      for (final viewport in _viewports) {
+        await _pumpForm(
+          tester,
+          const CustomAzkarFormView(),
+          size: viewport.size,
+          topInset: viewport.topInset,
+          textScale: 1.5,
+        );
+        expectNoExtraScroll(
+          tester,
+          reason:
+              'custom azkar form must not scroll at ${viewport.size} '
+              'with top inset ${viewport.topInset}',
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+  );
+
+  testWidgets('scrolls when the zikr list is taller than the viewport', (
+    tester,
+  ) async {
+    final category = CustomCategoryEntity(
+      id: 'custom_1',
+      name: 'قسمي',
+      azkar: [
+        for (var index = 0; index < 12; index++)
+          ZikrEntity(
+            id: index,
+            text: 'سبحان الله',
+            count: 33,
+            isUserAdded: true,
+          ),
+      ],
+    );
+    await _pumpForm(
+      tester,
+      CustomAzkarFormView(initialCategory: category),
+      size: const Size(320, 640),
+    );
+
+    final outer = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    expect(outer.position.extentAfter, greaterThan(0));
+  });
 }
+
+const _viewports = <({Size size, double topInset})>[
+  (size: Size(320, 640), topInset: 0),
+  (size: Size(320, 640), topInset: 47),
+  (size: Size(400, 900), topInset: 0),
+  (size: Size(400, 900), topInset: 47),
+];
 
 Future<void> _pumpForm(
   WidgetTester tester,
   Widget form, {
   void Function(Object?)? onPopped,
+  Size size = const Size(800, 1200),
+  double topInset = 0,
+  double textScale = 1,
 }) async {
-  tester.view.physicalSize = const Size(800, 1200);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
+  tester.view.padding = FakeViewPadding(top: topInset);
+  addTearDown(tester.view.reset);
 
   final initialCategory = (form as CustomAzkarFormView).initialCategory;
   final router = GoRouter(
@@ -533,7 +593,12 @@ Future<void> _pumpForm(
           AppSize.init(context);
           return Directionality(
             textDirection: TextDirection.rtl,
-            child: child!,
+            child: MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
           );
         },
       ),

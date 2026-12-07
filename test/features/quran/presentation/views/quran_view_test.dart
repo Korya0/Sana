@@ -4,11 +4,12 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/quran/domain/use_cases/initialize_quran_use_case.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
 import 'package:sana/features/quran/presentation/views/quran_view.dart';
-import 'package:sana/features/quran/presentation/widgets/quran_error_content.dart';
+import 'package:sana/features/quran/presentation/widgets/quran_loading_skeleton.dart';
 
 class _FakeQuranCubit extends QuranCubit {
   _FakeQuranCubit(this.stateToEmit)
@@ -63,21 +64,22 @@ Future<void> _pumpReader(
 }
 
 void _expectRouteNoScroll(WidgetTester tester) {
-  final scrollables = find.byWidgetPredicate(
-    (widget) =>
-        widget is Scrollable && widget.axisDirection == AxisDirection.down,
+  final states = tester.stateList<ScrollableState>(find.byType(Scrollable));
+  expect(
+    states,
+    isNotEmpty,
+    reason: 'the route must own at least one scrollable to measure',
   );
-  for (final element in scrollables.evaluate()) {
-    final position = (element.widget as Scrollable).controller?.position;
-    if (position == null) continue;
-    expect(position.extentAfter, 0.0, reason: 'reader state must fit');
+  for (final state in states) {
+    expect(state.position.extentAfter, 0.0, reason: 'reader state must fit');
   }
 }
 
 void main() {
-  testWidgets('loading state shows no app skeleton', (tester) async {
+  testWidgets('loading state shows the loading skeleton', (tester) async {
     await _pumpReader(tester, const QuranLoading());
-    expect(find.byType(QuranErrorContent), findsNothing);
+    expect(find.byType(QuranLoadingSkeleton), findsOneWidget);
+    expect(find.byType(AppStateView), findsNothing);
     expect(find.byType(Scaffold), findsOneWidget);
   });
 
@@ -92,7 +94,12 @@ void main() {
             size: size,
             topInset: inset,
           );
-          expect(find.byType(QuranErrorContent), findsOneWidget);
+          expect(find.byType(AppStateView), findsOneWidget);
+          expect(
+            find.byType(Scrollable),
+            findsOneWidget,
+            reason: 'the error sliver must not add a nested scroll view',
+          );
           _expectRouteNoScroll(tester);
         },
       );
@@ -108,4 +115,24 @@ void main() {
     _expectRouteNoScroll(tester);
   });
 
+  testWidgets('error state stays scrollable when the viewport is too short', (
+    tester,
+  ) async {
+    // A short viewport stands in for genuinely tall content: the route must
+    // keep scrolling instead of clipping the state.
+    await _pumpReader(
+      tester,
+      const QuranFailed(AppStrings.quranInitError),
+      size: const Size(320, 160),
+      textScaler: const TextScaler.linear(1.5),
+    );
+
+    final states = tester.stateList<ScrollableState>(find.byType(Scrollable));
+    expect(states, isNotEmpty);
+    expect(
+      states.any((state) => state.position.extentAfter > 0),
+      isTrue,
+      reason: 'content taller than the viewport must remain scrollable',
+    );
+  });
 }

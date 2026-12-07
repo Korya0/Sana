@@ -10,16 +10,16 @@ class AzkarCategoriesSkeleton extends StatelessWidget {
 
   final bool scrollable;
 
-  static double get _labelBoxHeight =>
-      AppSize.f12 *
+  static double _labelBoxHeight(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(AppSize.f12) *
       AppConstants.azkarCategoryLabelLineHeight *
       AppConstants.maxTwoLines;
 
-  static double get _cellHeight =>
+  static double _cellHeight(BuildContext context) =>
       AppSize.p6 * AppConstants.boxBorderSides +
       AppSize.icon24 +
       AppSize.p4 +
-      _labelBoxHeight;
+      _labelBoxHeight(context);
 
   static int get _rowCount =>
       (AppConstants.azkarCategorySkeletonCount /
@@ -35,18 +35,18 @@ class AzkarCategoriesSkeleton extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  children: _rows(),
+                  children: _rows(context),
                 ),
               )
             : Column(
                 mainAxisSize: MainAxisSize.min,
-                children: _rows(),
+                children: _rows(context),
               ),
       ),
     ),
   );
 
-  List<Widget> _rows() {
+  List<Widget> _rows(BuildContext context) {
     final rows = <Widget>[];
     for (var row = 0; row < _rowCount; row++) {
       final cells = <Widget>[];
@@ -67,7 +67,7 @@ class AzkarCategoriesSkeleton extends StatelessWidget {
       }
       rows.add(
         SizedBox(
-          height: _cellHeight,
+          height: _cellHeight(context),
           child: Row(children: cells),
         ),
       );
@@ -99,7 +99,7 @@ class _SkeletonCell extends StatelessWidget {
         ),
         AppGap.h(AppSize.p4),
         SizedBox(
-          height: AzkarCategoriesSkeleton._labelBoxHeight,
+          height: AzkarCategoriesSkeleton._labelBoxHeight(context),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

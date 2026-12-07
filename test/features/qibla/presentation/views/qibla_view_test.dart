@@ -179,6 +179,8 @@ void main() {
     'denied': const QiblaDenied(AppStrings.qiblaDeniedTitle),
     'failed': const QiblaFailed(AppStrings.qiblaFailedTitle),
     'unsupported': const QiblaUnsupported(AppStrings.qiblaUnsupportedMessage),
+    'compass': _facingState(),
+    'loading': const QiblaLoading(),
   }.entries) {
     for (final size in <Size>[
       const Size(320, 640),
@@ -187,18 +189,10 @@ void main() {
       testWidgets('${entry.key} state does not scroll at $size', (tester) async {
         await _pumpState(tester, entry.value, size: size);
 
-        var checkedPositions = 0;
-        for (final element in find.byType(Scrollable).evaluate()) {
-          final position = (element.widget as Scrollable).controller?.position;
-          if (position == null) continue;
-          checkedPositions++;
-          expect(
-            position.extentAfter,
-            0.0,
-            reason: 'Qibla ${entry.key} must not scroll when content fits',
-          );
-        }
-        expect(checkedPositions, greaterThan(0));
+        _expectNoScroll(
+          tester,
+          'Qibla ${entry.key} must not scroll when content fits',
+        );
       });
 
       testWidgets(
@@ -212,59 +206,123 @@ void main() {
           );
           await _pumpState(tester, entry.value, size: size);
 
-          var checkedPositions = 0;
-          for (final element in find.byType(Scrollable).evaluate()) {
-            final position =
-                (element.widget as Scrollable).controller?.position;
-            if (position == null) continue;
-            checkedPositions++;
-            expect(
-              position.extentAfter,
-              0.0,
-              reason: 'app-bar height must not become scroll extent',
-            );
-          }
-          expect(checkedPositions, greaterThan(0));
+          _expectNoScroll(
+            tester,
+            'app-bar height must not become scroll extent',
+          );
         },
       );
     }
   }
 
+  // These states still fit at 1.5x text. Denied/failed are covered below
+  // because they genuinely scroll there by design.
   for (final entry in <String, QiblaState>{
     'permission': const QiblaPermission(),
     'unsupported': const QiblaUnsupported(AppStrings.qiblaUnsupportedMessage),
+    'compass': _facingState(),
+    'loading': const QiblaLoading(),
   }.entries) {
-    testWidgets(
-      '${entry.key} state does not scroll at 320x640 with top inset and 1.5 text',
-      (tester) async {
-        tester.view.padding = const FakeViewPadding(
-          left: 0,
-          top: 47,
-          right: 0,
-          bottom: 34,
-        );
-        await _pumpState(
-          tester,
-          entry.value,
-          size: const Size(320, 640),
-          textScaler: const TextScaler.linear(1.5),
-        );
-
-        var checkedPositions = 0;
-        for (final element in find.byType(Scrollable).evaluate()) {
-          final position = (element.widget as Scrollable).controller?.position;
-          if (position == null) continue;
-          checkedPositions++;
-          expect(
-            position.extentAfter,
-            0.0,
-            reason: 'fitting Qibla ${entry.key} must not scroll at 1.5x',
+    for (final size in <Size>[
+      const Size(320, 640),
+      const Size(400, 900),
+    ]) {
+      testWidgets(
+        '${entry.key} state does not scroll at $size with top inset and 1.5 text',
+        (tester) async {
+          tester.view.padding = const FakeViewPadding(
+            left: 0,
+            top: 47,
+            right: 0,
+            bottom: 34,
           );
-        }
-        expect(checkedPositions, greaterThan(0));
-      },
-    );
+          await _pumpState(
+            tester,
+            entry.value,
+            size: size,
+            textScaler: const TextScaler.linear(1.5),
+          );
+
+          _expectNoScroll(
+            tester,
+            'fitting Qibla ${entry.key} must not scroll at 1.5x',
+          );
+        },
+      );
+    }
   }
+
+  // Denied and failed carry long permission steps: at 1.5x text they
+  // intentionally scroll instead of shrinking the reading text.
+  for (final entry in <String, QiblaState>{
+    'denied': const QiblaDenied(AppStrings.qiblaDeniedTitle),
+    'failed': const QiblaFailed(AppStrings.qiblaFailedTitle),
+  }.entries) {
+    for (final (size, inset) in <(Size, bool)>[
+      (const Size(320, 640), false),
+      (const Size(320, 640), true),
+      (const Size(400, 900), true),
+    ]) {
+      final insetLabel = inset ? ' with top inset' : '';
+      testWidgets(
+        '${entry.key} state scrolls at $size$insetLabel and 1.5 text',
+        (tester) async {
+          if (inset) {
+            tester.view.padding = const FakeViewPadding(
+              left: 0,
+              top: 47,
+              right: 0,
+              bottom: 34,
+            );
+          }
+          await _pumpState(
+            tester,
+            entry.value,
+            size: size,
+            textScaler: const TextScaler.linear(1.5),
+          );
+
+          _expectScrollable(
+            tester,
+            'Qibla ${entry.key} keeps its full reading text at 1.5x; the '
+            'overflow must scroll instead of being clipped',
+          );
+        },
+      );
+    }
+  }
+
+  testWidgets('app bar stays pinned while a long state scrolls', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(
+      left: 0,
+      top: 47,
+      right: 0,
+      bottom: 34,
+    );
+    await _pumpState(
+      tester,
+      const QiblaDenied(AppStrings.qiblaDeniedTitle),
+      size: const Size(320, 640),
+      textScaler: const TextScaler.linear(1.5),
+    );
+
+    final title = find.text(AppStrings.qiblaHeader);
+    final titleBefore = tester.getTopLeft(title);
+
+    // Drag on the app bar so the gesture reaches the outer scroll view even
+    // though the state body owns its own reading viewport.
+    await tester.drag(title, const Offset(0, -200));
+    await tester.pumpAndSettle();
+
+    final outer = tester
+        .stateList<ScrollableState>(find.byType(Scrollable))
+        .first;
+    expect(outer.position.pixels, greaterThan(0));
+    expect(title, findsOneWidget);
+    expect(tester.getTopLeft(title).dy, moreOrLessEquals(titleBefore.dy));
+  });
 
   testWidgets('state content still scrolls for genuinely tall content',
       (tester) async {
@@ -288,13 +346,9 @@ void main() {
       ),
     );
 
-    final extents = find.byType(Scrollable).evaluate().map(
-          (element) => (element.widget as Scrollable).controller?.position,
-        );
-    expect(
-      extents.any((position) => position != null && position.extentAfter > 0),
-      isTrue,
-      reason: 'legitimate long content must remain scrollable',
+    _expectScrollable(
+      tester,
+      'legitimate long content must remain scrollable',
     );
   });
 
@@ -344,6 +398,32 @@ void main() {
     await _pumpState(tester, _facingState());
     expect(find.byType(QiblaHelpDialog), findsNothing);
   });
+}
+
+// Real scroll positions, never the widget's optional controller: a scrollable
+// without a controller would otherwise be skipped silently.
+List<ScrollPosition> _scrollPositions(WidgetTester tester) {
+  final states = tester.stateList<ScrollableState>(find.byType(Scrollable));
+  expect(
+    states,
+    isNotEmpty,
+    reason: 'the route must own at least one scrollable to measure',
+  );
+  return [for (final state in states) state.position];
+}
+
+void _expectNoScroll(WidgetTester tester, String reason) {
+  for (final position in _scrollPositions(tester)) {
+    expect(position.extentAfter, 0.0, reason: reason);
+  }
+}
+
+void _expectScrollable(WidgetTester tester, String reason) {
+  expect(
+    _scrollPositions(tester).any((position) => position.extentAfter > 0),
+    isTrue,
+    reason: reason,
+  );
 }
 
 QiblaCompass _facingState() => const QiblaCompass(

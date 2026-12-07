@@ -26,11 +26,15 @@ abstract final class AppRouter {
         slivers: [
           SliverSafeArea(
             bottom: false,
-            sliver: SliverFillRemaining(
-              hasScrollBody: false,
-              child: AppStateView.error(
-                message: AppStrings.pageNotFound,
-                onRetry: () => context.go(AppRoutes.homeView),
+            sliver: SliverLayoutBuilder(
+              builder: (context, constraints) => SliverFillRemaining(
+                hasScrollBody: false,
+                child: AppStateView.error(
+                  message: AppStrings.pageNotFound,
+                  onRetry: () => context.go(AppRoutes.homeView),
+                  // The sliver's real extent keeps a fitting state from scrolling.
+                  fillHeight: constraints.remainingPaintExtent,
+                ),
               ),
             ),
           ),

@@ -37,7 +37,6 @@ void main() {
       );
       expect(find.textContaining('متبقي'), findsNothing);
       expect(find.text(AppStrings.continueCounting), findsOneWidget);
-      expect(find.text(AppStrings.allTasbeeh), findsNothing);
       expect(find.byIcon(AppIcons.play), findsOneWidget);
       expect(find.byIcon(AppIcons.arrowForward), findsNothing);
       expect(find.byIcon(AppIcons.list), findsNothing);

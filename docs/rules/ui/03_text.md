@@ -21,6 +21,13 @@ widget  ──►  AppStrings.*          ← the only place Arabic text lives
   and its length defines the layout.
 - Strings are `static const` where possible; a `static String` factory method is
   used only when interpolation or a conditional is needed.
+- `AppStrings` is organized feature-first (17 sections), then cross-cutting
+  groups. Names carry their role suffix (`Error`, `Hint`, `Required`,
+  `DialogTitle` / `DialogMessage`, `Step1..4`).
+- A general string lives in the first feature that needed it; move it to a
+  shared group only when a second feature reads it.
+- `AppStrings` is read outside widgets too: failures carry ready Arabic messages
+  and widgets render `failure.message`.
 
 ---
 
@@ -38,9 +45,16 @@ Text('مواقيت الصلاة')            // inline
 Text('عايز أعرف مواقيت الصلاة')   // dialect
 ```
 
-- Use Arabic punctuation (، ؟ « ») consistently.
+- Punctuation follows the real convention: ASCII `.` ends guidance sentences,
+  `؟` appears only in dialog questions, `،` is used sparingly, `«»` wrap quoted
+  labels, parentheses are ASCII, and `!` or `…` never appear.
 - Prefer a complete, natural phrase over a staccato fragment.
 - Error messages are user-friendly and never expose technical details.
+- Numbers are Western digits in the UI. Arabic-Indic digits are accepted as
+  input and printed back. There is no pluralization: a fixed noun plus the
+  number.
+- The only Arabic outside `AppStrings` is in `AppValidators`; English is for
+  logs, keys, wire values and developer-facing errors.
 
 ---
 
@@ -84,6 +98,10 @@ static const String copiedToClipboard = 'تم النسخ بنجاح';
 static String itemCopied(String item) => 'تم نسخ $item بنجاح';
 ```
 
+- A `static String` factory is the exception, not the default. Use positional
+  parameters unless the call site needs named ones (`zikrCopyText` is the only
+  named one). Keep interpolation and conditionals inside `AppStrings`, not at
+  the caller.
 - Multi-line wording uses `\n` inside the string, not a second widget:
 
 ```dart
@@ -96,15 +114,29 @@ static const String note = '\n\n(تنبيه: يمكنك التعديل لاحق�
 
 - **No aliases.** Never `static const String a = b;`. If a string must be renamed
   or merged, update **every** call site.
-- **Reuse before adding.** Prefer an existing string over a near-duplicate.
+- **Reuse before adding.** Prefer an existing string over a near-duplicate; merge
+  groups that repeat the same value.
 - **No dead strings.** Never add a string that no widget reads — search for
   `AppStrings.<name>` before removing one.
 - **Name after meaning**, in camelCase, matching the feature or screen.
+  `azkarTasbeehSettingsTitle` currently holds reading-settings text; rename it to
+  match its meaning when touched.
 - **Group** related strings under a `//` section comment.
 
 ---
 
-## 6. Gates
+## 6. Tests
+
+- Assert UI strings through `AppStrings`; literal Arabic is only for fixtures.
+- The test tree mirrors `lib`, files carry a topic suffix, and the harness is
+  shared.
+- Widget harness: `MaterialApp` + `AppTheme.light` + RTL `Directionality` +
+  `AppSize.init` + device pixel ratio 1 + `view.reset`, at a fixed surface size,
+  plus a 1.5× text-scale stress pass.
+
+---
+
+## 7. Gates
 
 ```bash
 flutter analyze   # must print: No issues found!
@@ -115,8 +147,11 @@ flutter analyze   # must print: No issues found!
 - [ ] No inline Arabic (or English) text in any widget
 - [ ] New text lives in `AppStrings`, in Modern Simplified Fusha (no dialect)
 - [ ] الصياغة روجعت/قورنت مع أسلوب `AppStrings` الحالي واختير الأنسب (حتى لو اقتُرحت صياغة محددة)
-- [ ] Arabic punctuation used consistently (، ؟ « »)
+- [ ] Arabic punctuation follows the convention: ASCII `.`, `؟` only in dialog questions, sparse `،`, `«»` around quoted labels, ASCII parentheses, no `!` or `…`
+- [ ] Numbers are Western digits; no pluralization
+- [ ] No Arabic outside `AppStrings` except `AppValidators`
 - [ ] Error messages are friendly and free of technical detail
 - [ ] No alias string
 - [ ] No string without a reader
 - [ ] Every renamed or merged string is updated at every call site
+- [ ] Test tree mirrors `lib`; widget tests use the shared harness and a 1.5× pass

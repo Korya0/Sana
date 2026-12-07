@@ -14,13 +14,6 @@ void main() {
       );
     });
 
-    test('formats the tasbeeh selector semantics label', () {
-      expect(
-        AppStrings.tasbeehSelectorSemantics('سبحان الله'),
-        '${AppStrings.chooseTasbeeh}: سبحان الله',
-      );
-    });
-
     test('formats the completed azkar count', () {
       expect(AppStrings.readAzkarCount(1, 13), 'قرأت 1 من 13');
     });

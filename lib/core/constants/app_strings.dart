@@ -172,7 +172,6 @@ class AppStrings {
   static const String tasbeehPresetIstighfar = 'أستغفر الله';
   static const String tasbeehPresetAlhamdulillah = 'الحمد للّه';
   static const String tasbeehPresetSubhanAllah = 'سبحان الله';
-  static const String allTasbeeh = 'كل السبح';
   static const String tasbeehListTitle = 'قائمة السبح';
   static const String chooseTasbeeh = 'اضغط لاختيار السبحة';
   static const String continueCounting = 'متابعة التسبيح';
@@ -232,11 +231,8 @@ class AppStrings {
   // Semantics
   static const String remainingCounterLabel = 'العدد المتبقي للتكرار';
   static const String completed = 'تم الانتهاء';
-  static const String completedRepetitions = 'تم الانتهاء من التكرار';
   static const String tapToCount = 'انقر للعد واحتساب التكرار';
   static String zikrLabel(String text) => 'ذكر: $text';
-  static String tasbeehSelectorSemantics(String text) =>
-      '$chooseTasbeeh: $text';
   static String remainingCountOfTotal(int remaining, int total) =>
       'متبقي $remaining من $total';
 

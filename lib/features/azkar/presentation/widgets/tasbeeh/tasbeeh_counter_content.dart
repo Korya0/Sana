@@ -83,22 +83,23 @@ class TasbeehCounterContent extends StatelessWidget {
                       : () => unawaited(_handlePress(context)),
                   tapCooldown: AppDurations.ms120,
                   semanticButton: canIncrement,
+                  semanticLabel: AppStrings.remainingCounterLabel,
+                  semanticValue: isCompleted
+                      ? AppStrings.completed
+                      : '$remaining',
+                  excludeChildSemantics: true,
                   disabledOpacity: AppConstants.opacityFull,
                   fadeOpacity: AppConstants.opacityFull,
-                  child: Semantics(
-                    label: AppStrings.remainingCounterLabel,
-                    value: isCompleted ? AppStrings.completed : '$remaining',
-                    excludeSemantics: true,
-                    child: TasbeehCounter(
-                      currentCount: item.currentCount,
-                      targetCount: item.targetCount,
-                      dimension: counterSize,
-                      strokeWidth: AppSize.progressStrokeWidthLarge,
-                      numberStyle: MediaQuery.textScalerOf(context).scale(1) >
-                              _compactNumberScaleThreshold
-                          ? AppTextStyles.font20W700Brand(context)
-                          : AppTextStyles.font48W700Brand(context),
-                    ),
+                  child: TasbeehCounter(
+                    currentCount: item.currentCount,
+                    targetCount: item.targetCount,
+                    dimension: counterSize,
+                    strokeWidth: AppSize.progressStrokeWidthLarge,
+                    numberStyle:
+                        MediaQuery.textScalerOf(context).scale(1) >
+                            _compactNumberScaleThreshold
+                        ? AppTextStyles.font20W700Brand(context)
+                        : AppTextStyles.font48W700Brand(context),
                   ),
                 ),
               ),

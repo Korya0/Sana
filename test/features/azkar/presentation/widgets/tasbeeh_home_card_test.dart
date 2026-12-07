@@ -107,7 +107,6 @@ void main() {
       expect(find.byType(TasbeehDotRing), findsOneWidget);
       expect(find.text(AppStrings.continueCounting), findsOneWidget);
       expect(find.text(AppStrings.tasbeehChange), findsOneWidget);
-      expect(find.text(AppStrings.allTasbeeh), findsNothing);
       expect(find.textContaining('متبقي'), findsNothing);
 
       final title = tester.widget<Text>(

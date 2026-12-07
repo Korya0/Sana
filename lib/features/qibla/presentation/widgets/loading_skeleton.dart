@@ -68,7 +68,18 @@ class _QiblaLoadingSkeletonState extends State<QiblaLoadingSkeleton>
           // Message card
           Padding(
             padding: AppSize.shp,
-            child: const _CardSkeleton(),
+            child: Align(
+              alignment: AlignmentDirectional.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppSize.contentMaxWidth,
+                ),
+                child: const SizedBox(
+                  width: double.infinity,
+                  child: _CardSkeleton(),
+                ),
+              ),
+            ),
           ),
           AppGap.h(AppSize.p24),
 

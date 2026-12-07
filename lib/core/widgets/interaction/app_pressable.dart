@@ -15,6 +15,7 @@ class AppPressable extends StatefulWidget {
     this.enabled = true,
     this.semanticButton = true,
     this.semanticLabel,
+    this.semanticValue,
     this.excludeChildSemantics = false,
     this.disabledOpacity = AppConstants.opacityFull,
     this.fadeOpacity = AppConstants.opacityPressed,
@@ -30,6 +31,9 @@ class AppPressable extends StatefulWidget {
   final bool enabled;
   final bool semanticButton;
   final String? semanticLabel;
+
+  /// Spoken value of the semantic node, e.g. a counter's current count.
+  final String? semanticValue;
   final bool excludeChildSemantics;
   final double disabledOpacity;
   final double fadeOpacity;
@@ -181,6 +185,7 @@ class _AppPressableState extends State<AppPressable> {
       button: widget.semanticButton,
       enabled: enabled,
       label: widget.semanticLabel,
+      value: widget.semanticValue,
       onTap: _canTap ? _activate : null,
       onLongPress: _canLongPress ? _handleLongPress : null,
       child: FocusableActionDetector(

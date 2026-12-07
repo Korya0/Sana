@@ -36,7 +36,10 @@ class ZikrCardShell extends StatelessWidget {
         // Body
         AppSectionCard(
           padding: EdgeInsets.zero,
-          child: _buildSurface(
+          child: _PressableSurface(
+            onTap: onTap,
+            onLongPress: onLongPress,
+            isSemanticButton: isSemanticButton,
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
                 AppSize.p24,
@@ -78,8 +81,23 @@ class ZikrCardShell extends StatelessWidget {
       ],
     ),
   );
+}
 
-  Widget _buildSurface({required Widget child}) {
+class _PressableSurface extends StatelessWidget {
+  const _PressableSurface({
+    required this.child,
+    required this.isSemanticButton,
+    this.onTap,
+    this.onLongPress,
+  });
+
+  final Widget child;
+  final bool isSemanticButton;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
     if (onTap == null && onLongPress == null) return child;
     return AppPressable(
       onPressed: onTap,

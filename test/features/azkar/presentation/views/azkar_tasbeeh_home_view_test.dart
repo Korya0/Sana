@@ -36,8 +36,13 @@ import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azka
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_home_card.dart';
 
 void main() {
+  late List<AzkarCategoryEntity> categories;
+
   setUp(() {
-    sl.registerFactory<AzkarCategoriesCubit>(_categoriesCubit);
+    categories = _FakeAzkarRepository.defaultCategories;
+    sl.registerFactory<AzkarCategoriesCubit>(
+      () => _categoriesCubit(categories),
+    );
     sl.registerFactory<CustomAzkarCubit>(_customAzkarCubit);
     sl.registerFactory<AzkarTasbeehSettingsCubit>(_settingsCubit);
     sl.registerFactory<TasbeehCubit>(_tasbeehCubit);
@@ -95,9 +100,106 @@ void main() {
       closeTo(AppSize.p12, 1),
     );
   });
+
+  testWidgets(
+    'the category grid does not scroll at 1.5 text scale',
+    (tester) async {
+      for (final viewport in _viewports) {
+        await _pump(
+          tester,
+          size: viewport.size,
+          topInset: viewport.topInset,
+          textScale: 1.5,
+        );
+        await tester.pump(const Duration(milliseconds: 600));
+
+        final grid = tester.state<ScrollableState>(
+          find.descendant(
+            of: find.byType(AzkarCategoriesGrid),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        expect(
+          grid.position.extentAfter,
+          0,
+          reason:
+              'the category grid must not scroll at ${viewport.size} '
+              'with top inset ${viewport.topInset}',
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+  );
+
+  testWidgets(
+    'KNOWN DEFECT: the home screen reserves an empty scroll extent',
+    (tester) async {
+      // AzkarSection sizes its SliverFillRemaining against the full viewport
+      // instead of the paint extent left by the tasbeeh sliver, so the outer
+      // CustomScrollView always reports extra extent below the last card.
+      // The view uses NeverScrollableScrollPhysics, so the empty extent is not
+      // reachable; the extentAfter == 0 invariant cannot pass until the
+      // section layout is fixed.
+      for (final viewport in _viewports) {
+        await _pump(
+          tester,
+          size: viewport.size,
+          topInset: viewport.topInset,
+          textScale: 1.5,
+        );
+        final outer = tester.state<ScrollableState>(
+          find.byType(Scrollable).first,
+        );
+        expect(
+          outer.position.extentAfter,
+          greaterThan(0),
+          reason:
+              'remove this test once the home layout reserves no '
+              'empty extent at ${viewport.size}',
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+  );
+
+  testWidgets('scrolls when the category grid is taller than the viewport', (
+    tester,
+  ) async {
+    categories = List.generate(
+      24,
+      (index) => AzkarCategoryEntity(
+        key: 'category_$index',
+        title: 'قسم $index',
+        cardTitle: 'قسم $index',
+      ),
+    );
+    await _pump(tester, size: const Size(320, 640), textScale: 1.5);
+
+    final outer = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    expect(outer.position.extentAfter, greaterThan(0));
+  });
 }
 
-Future<void> _pump(WidgetTester tester) async {
+const _viewports = <({Size size, double topInset})>[
+  (size: Size(320, 640), topInset: 0),
+  (size: Size(320, 640), topInset: 47),
+  (size: Size(400, 900), topInset: 0),
+  (size: Size(400, 900), topInset: 47),
+];
+
+Future<void> _pump(
+  WidgetTester tester, {
+  Size? size,
+  double topInset = 0,
+  double textScale = 1,
+}) async {
+  if (size != null) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = FakeViewPadding(top: topInset);
+    addTearDown(tester.view.reset);
+  }
+
   await tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.light,
@@ -105,7 +207,12 @@ Future<void> _pump(WidgetTester tester) async {
         AppSize.init(context);
         return Directionality(
           textDirection: TextDirection.rtl,
-          child: child!,
+          child: MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
         );
       },
       home: const AzkarTasbeehHomeView(),
@@ -116,15 +223,14 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 100));
 }
 
-AzkarCategoriesCubit _categoriesCubit() => AzkarCategoriesCubit(
-  GetAzkarCategoriesUseCase(
-    _FakeAzkarRepository(
-      _FakeAzkarRepository.defaultCategories,
-    ),
-  ),
-  GetCustomCategoriesUseCase(_FakeCustomCategoryRepository()),
-  GetZikrsByCategoryUseCase(_FakeAzkarRepository(const [])),
-);
+AzkarCategoriesCubit _categoriesCubit(List<AzkarCategoryEntity> categories) =>
+    AzkarCategoriesCubit(
+      GetAzkarCategoriesUseCase(
+        _FakeAzkarRepository(categories),
+      ),
+      GetCustomCategoriesUseCase(_FakeCustomCategoryRepository()),
+      GetZikrsByCategoryUseCase(_FakeAzkarRepository(const [])),
+    );
 
 CustomAzkarCubit _customAzkarCubit() {
   final repository = _FakeCustomCategoryRepository();

@@ -586,7 +586,12 @@ class _StateHeader extends StatelessWidget {
           AppGap.h(AppSize.p8),
 
           // Message
-          Text(message!, style: AppTextStyles.font14W500Secondary(context)),
+          Text(
+            message!,
+            maxLines: AppConstants.maxTwoLines,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.font14W500Secondary(context),
+          ),
         ],
       ],
     );

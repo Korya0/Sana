@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -28,7 +29,14 @@ class AddZikrFab extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (label != null) ...[
-            Text(label!, style: AppTextStyles.font14W700Primary(context)),
+            Flexible(
+              child: Text(
+                label!,
+                maxLines: AppConstants.maxOneLine,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.font14W700Primary(context),
+              ),
+            ),
             AppGap.w(AppSize.p8),
           ],
           Container(

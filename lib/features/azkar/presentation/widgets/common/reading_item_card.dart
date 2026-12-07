@@ -44,9 +44,9 @@ class ReadingItemCard extends StatelessWidget {
         padding: EdgeInsets.all(AppSize.p16),
         child: Stack(
           children: [
-            Positioned(
+            PositionedDirectional(
               top: AppSize.p8,
-              right: AppSize.p8,
+              start: AppSize.p8,
               child: ZikrActionChip(
                 icon: AppIcons.copy,
                 label: AppStrings.copyZikrText,
@@ -60,9 +60,9 @@ class ReadingItemCard extends StatelessWidget {
                 child: leadingActions!,
               )
             else if (showBadge)
-              Positioned(
+              PositionedDirectional(
                 top: AppSize.p8,
-                left: AppSize.p8,
+                end: AppSize.p8,
                 child: const ZikrBadge(),
               ),
             Positioned.fill(

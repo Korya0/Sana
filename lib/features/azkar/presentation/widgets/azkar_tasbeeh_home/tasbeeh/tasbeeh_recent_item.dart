@@ -36,12 +36,16 @@ class TasbeehRecentItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(
-          AppStrings.continueCounting,
-          style: AppTextStyles.withOverrides(
-            AppTextStyles.font11W700Primary(context),
-            fontSize: AppSize.f11 * AppConstants.scaleSwitch,
-            color: context.color.textBrand,
+        Flexible(
+          child: Text(
+            AppStrings.continueCounting,
+            maxLines: AppConstants.maxOneLine,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.withOverrides(
+              AppTextStyles.font11W700Primary(context),
+              fontSize: AppSize.f11 * AppConstants.scaleSwitch,
+              color: context.color.textBrand,
+            ),
           ),
         ),
         AppGap.w(AppSize.p2),

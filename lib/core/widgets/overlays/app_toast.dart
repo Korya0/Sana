@@ -102,6 +102,8 @@ class _ToastCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           message,
+                          maxLines: AppConstants.maxTwoLines,
+                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: AppTextStyles.font14W700Primary(context),
                         ),

@@ -21,7 +21,12 @@ It is the only widget that owns a tap and paints press feedback. `AppPressable` 
 
 Native form controls (`Switch`, `Slider`, and the themed `DropdownButton`) are an
 explicit exception: they keep their own tap handling and feedback and are not
-wrapped in `AppPressable`.
+wrapped in `AppPressable`. A native `Switch` inside a pressable row is wrapped in
+`AbsorbPointer` so it cannot steal the row tap, and is scaled with
+`AppConstants.scaleSwitch`.
+
+`AppTextField` forces `TextDirection.rtl` on its input. This is intentional:
+input in this app is Arabic even when a field accepts numbers or Latin keys.
 
 ## 2. The effect — fade only
 
@@ -34,12 +39,14 @@ wrapped in `AppPressable`.
 | Fade in / out | `AppDurations.ms70` / `AppDurations.ms150` |
 | Opacity while pressed | `AppConstants.opacityPressed` (0.55) |
 | Hold | stays dimmed while the finger is down |
-| Quick tap | stays visible for at least `AppDurations.ms100`, then the action runs |
+| Quick tap | stays visible for `minVisible` (`AppDurations.ms100`), then the action runs; a new tap flushes the pending one |
 | Ripple / splash / highlight | **none** — the theme sets `NoSplash` as a safety net |
 
 **Cards, tiles and rows must never become translucent.** Paint their background
 and border **outside** `AppPressable`, and put the padding and content **inside**
-it. A card that shows the screen behind it on press is not a valid effect.
+it. A card that shows the screen behind it on press is not a valid effect. The
+one exception is `AppStateStrip`: it is a content strip, not an opaque card, so
+its whole surface dims on press by design.
 
 **Buttons are the exception:** the whole button is one control, so its
 fill/border and label fade together. Put the button's visual inside
@@ -47,8 +54,16 @@ fill/border and label fade together. Put the button's visual inside
 
 **Counter cards are the other exception:** when the action changes visible
 content — the zikr card increments its counter and progress circle — that change
-is the feedback. Pass `fadeOpacity: AppConstants.opacityFull` so the content,
-circle and surface all stay fully visible on press.
+is the feedback. Pass `fadeOpacity: AppConstants.opacityFull` and
+`disabledOpacity: AppConstants.opacityFull` so the content, circle and surface
+stay fully visible in every state. On counting surfaces, a long press performs
+the same action as a press.
+
+A transparent barrier is an `AppPressable` with both `fadeOpacity` and
+`disabledOpacity` set to full and no visual child.
+
+A `ClipRRect` may wrap `AppPressable` when the rounded surface stays **outside**
+the clip — the clip only shapes the pressed content, never the solid surface.
 
 ### Single finger and cooldown
 
@@ -131,11 +146,17 @@ One action = one node.
 
 - Give the surface a `semanticLabel` when the visible content is not enough on
   its own (`AppIconButton` uses its tooltip).
-- Use `excludeChildSemantics: true` when the inner text is decorative or repeats
-  the label — a category tile exposes the title once.
+- Use `excludeChildSemantics: true` only together with `semanticLabel`, and when
+  the inner text is decorative or repeats the label — a category tile exposes
+  the title once.
 - Do **not** exclude child semantics when the surface contains nested actions
   (a card with its own action button). Those actions must stay reachable.
-- `AppPressable` owns `button`, `enabled`, `onTap` and `onLongPress`.
+- `AppPressable` owns the semantics node (`button`, `enabled`, `onTap` and
+  `onLongPress`), excludes the raw gesture from semantics, supports keyboard
+  activation, and paints no focus ring.
+- Card surfaces pass `semanticButton: false`.
+- Counter values use `Semantics(value:)`; selectable chips use
+  `Semantics(selected:)`.
 
 ## 5. Forbidden
 
@@ -172,10 +193,16 @@ One `GestureDetector` wraps the whole app in `SanaApp`'s builder and calls
 
 ## 6. Disabled
 
-`onPressed: null` disables the tap: no fade, no action. Buttons dim the **whole**
-control (fill/border and label together) at `AppConstants.opacityDisabled`
-(0.45), so a disabled button never looks tappable. If `onLongPress` is set, the
-surface stays enabled for the long press (e.g. a card with a long-press action).
+`onPressed: null` disables the tap: no fade, no action. There are two dimming
+paths: an outer `Opacity` for widget buttons, and `disabledOpacity` for bare
+pressables. Buttons dim the **whole** control (fill/border and label together)
+at `AppConstants.opacityDisabled` (0.45), so a disabled button never looks
+tappable. If `onLongPress` is set, the surface stays enabled for the long press
+(e.g. a card with a long-press action).
+
+When the whole subtree must stop receiving hits, `IgnorePointer` /
+`AbsorbPointer` is the tool; `onPressed: null` disables only the pressable
+itself.
 
 ## 7. Performance
 
@@ -189,10 +216,11 @@ surface stays enabled for the long press (e.g. a card with a long-press action).
 ## 8. Checklist
 
 - [ ] Every pressable is `AppPressable` (or an app button).
-- [ ] Cards/tiles keep a solid surface and fade their content; buttons fade as a whole.
+- [ ] Cards/tiles keep a solid surface and fade their content; buttons fade as a whole (`AppStateStrip` is the content-strip exception).
 - [ ] Counter cards (zikr) do not fade: the counter and circle change is the feedback.
 - [ ] No translucent card or tile on press (buttons fade their own fill, which is allowed).
 - [ ] No ripple, splash, highlight, movement, or new visual.
+- [ ] `ClipRRect` around a pressable only when the rounded surface stays outside the clip.
 - [ ] One card = one target; gaps between surfaces are not tappable.
 - [ ] Target is at least 48×48, unscaled.
 - [ ] One action = one semantic node; nested actions stay reachable.

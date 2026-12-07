@@ -45,6 +45,7 @@ class CustomAzkarListView extends StatelessWidget {
                 state is CustomAzkarLoaded && state.categories.isNotEmpty,
             builder: (context, hasItems) => CommonSliverAppBar(
               title: AppStrings.customAzkar,
+              isPinned: true,
               // Create action only when the list has items; the empty state
               // already offers the same action in the body.
               actions: hasItems

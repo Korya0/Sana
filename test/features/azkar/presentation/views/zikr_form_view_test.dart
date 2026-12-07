@@ -140,13 +140,71 @@ void main() {
 
     expect(find.byType(ZikrFormView), findsNothing);
   });
+
+  testWidgets(
+    'does not scroll at 1.5 text scale in every supported viewport',
+    (tester) async {
+      for (final viewport in _viewports) {
+        await _pumpView(
+          tester,
+          onSave: (_) {},
+          size: viewport.size,
+          topInset: viewport.topInset,
+          textScale: 1.5,
+        );
+        // The shared helper also inspects the text fields' internal
+        // scrollables, whose empty cursor line is a fraction taller than the
+        // field at 1.5x, so only the outer scroll view is asserted here.
+        final outer = tester.state<ScrollableState>(
+          find.byType(Scrollable).first,
+        );
+        expect(
+          outer.position.extentAfter,
+          0,
+          reason:
+              'zikr form must not scroll at ${viewport.size} '
+              'with top inset ${viewport.topInset}',
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+  );
+
+  testWidgets('scrolls when the form is taller than the viewport', (
+    tester,
+  ) async {
+    await _pumpView(
+      tester,
+      onSave: (_) {},
+      size: const Size(320, 400),
+      textScale: 1.5,
+    );
+
+    final outer = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    expect(outer.position.extentAfter, greaterThan(0));
+  });
 }
 
-Widget _app(Widget home) => MaterialApp(
+const _viewports = <({Size size, double topInset})>[
+  (size: Size(320, 640), topInset: 0),
+  (size: Size(320, 640), topInset: 47),
+  (size: Size(400, 900), topInset: 0),
+  (size: Size(400, 900), topInset: 47),
+];
+
+Widget _app(Widget home, {double textScale = 1}) => MaterialApp(
   theme: AppTheme.light,
   builder: (context, child) {
     AppSize.init(context);
-    return Directionality(textDirection: TextDirection.rtl, child: child!);
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+    );
   },
   home: Scaffold(body: home),
 );
@@ -155,11 +213,14 @@ Future<void> _pumpView(
   WidgetTester tester, {
   required ValueChanged<ZikrEntity> onSave,
   ZikrEntity? initialZikr,
+  Size size = const Size(400, 900),
+  double topInset = 0,
+  double textScale = 1,
 }) async {
-  tester.view.physicalSize = const Size(400, 900);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
+  tester.view.padding = FakeViewPadding(top: topInset);
+  addTearDown(tester.view.reset);
 
   final view = ZikrFormView(
     args: ZikrFormViewArgs(
@@ -180,6 +241,7 @@ Future<void> _pumpView(
           ),
         ),
       ),
+      textScale: textScale,
     ),
   );
   await tester.tap(find.text('open form'));

@@ -62,23 +62,21 @@ class ZikrActionsRow extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Semantics(
-                value: isCompleted
+              AppPressable(
+                semanticLabel: zikrText == null
+                    ? AppStrings.remainingCounterLabel
+                    : AppStrings.zikrLabel(zikrText!),
+                semanticValue: isCompleted
                     ? AppStrings.completed
                     : AppStrings.remainingCountOfTotal(
                         remainingCount,
                         progress.totalCount,
                       ),
-                child: AppPressable(
-                  semanticLabel: zikrText == null
-                      ? AppStrings.remainingCounterLabel
-                      : AppStrings.zikrLabel(zikrText!),
-                  onPressed: isCompleted ? null : onCountTap,
-                  onLongPress: isCompleted ? null : onCountLongPress,
-                  child: ZikrCounter(
-                    completedCount: progress.completedCount,
-                    totalCount: progress.totalCount,
-                  ),
+                onPressed: isCompleted ? null : onCountTap,
+                onLongPress: isCompleted ? null : onCountLongPress,
+                child: ZikrCounter(
+                  completedCount: progress.completedCount,
+                  totalCount: progress.totalCount,
                 ),
               ),
               AppGap.w(AppSize.p4),

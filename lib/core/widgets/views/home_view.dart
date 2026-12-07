@@ -17,11 +17,19 @@ class HomeView extends StatelessWidget {
           sliver: SliverPadding(
             padding: AppSize.shp.copyWith(top: AppSize.stp),
             sliver: SliverToBoxAdapter(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSize.contentMaxWidth,
+              // Center caps the reading section on tablet widths; the inner
+              // SizedBox keeps it full-width on phones.
+              child: Align(
+                alignment: AlignmentDirectional.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSize.contentMaxWidth,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: readingSection,
+                  ),
                 ),
-                child: readingSection,
               ),
             ),
           ),

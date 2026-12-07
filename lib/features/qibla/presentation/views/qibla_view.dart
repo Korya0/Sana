@@ -81,6 +81,9 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
           // Header
           CommonSliverAppBar(
             title: AppStrings.qiblaHeader,
+            // Long states (e.g. the denied steps at 1.5x text) scroll, so the
+            // app bar stays pinned instead of floating away.
+            isPinned: true,
             showBack: true,
             onBackPressed: () => context.pop(),
             actions: [

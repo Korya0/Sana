@@ -147,25 +147,22 @@ class TasbeehItemCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Semantics(
-                          label: AppStrings.remainingCounterLabel,
-                          value: isCompleted
+                        AppPressable(
+                          semanticLabel: AppStrings.remainingCounterLabel,
+                          semanticValue: isCompleted
                               ? AppStrings.completed
                               : item.targetCount == null
                               ? '${item.currentCount}'
                               : '${item.remaining}',
-                          child: AppPressable(
-                            semanticLabel: AppStrings.remainingCounterLabel,
-                            onPressed: canCount
-                                ? () => unawaited(_handleCount(context))
-                                : null,
-                            onLongPress: canCount
-                                ? () => unawaited(_handleCount(context))
-                                : null,
-                            child: CounterRing(
-                              currentCount: item.currentCount,
-                              targetCount: item.targetCount,
-                            ),
+                          onPressed: canCount
+                              ? () => unawaited(_handleCount(context))
+                              : null,
+                          onLongPress: canCount
+                              ? () => unawaited(_handleCount(context))
+                              : null,
+                          child: CounterRing(
+                            currentCount: item.currentCount,
+                            targetCount: item.targetCount,
                           ),
                         ),
                         AppGap.w(AppSize.p4),

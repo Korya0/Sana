@@ -90,6 +90,35 @@ void main() {
 
     expect(longPresses, 0);
   });
+
+  testWidgets('forwards the semantic value to its semantics node', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) {
+          AppSize.init(context);
+          return child!;
+        },
+        home: Scaffold(
+          body: Center(
+            child: AppPressable(
+              key: _key,
+              onPressed: () {},
+              semanticLabel: 'counter',
+              semanticValue: '3',
+              child: const SizedBox(width: 120, height: 120),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final handle = tester.ensureSemantics();
+    final node = tester.getSemantics(find.byKey(_key));
+    expect(node.value, '3');
+    handle.dispose();
+  });
 }
 
 Future<void> _pump(

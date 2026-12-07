@@ -41,16 +41,16 @@ class AzkarCategoriesGrid extends StatelessWidget {
   final List<AzkarCategoryEntity> categories;
   final bool scrollable;
 
-  static double get _labelBoxHeight =>
-      AppSize.f12 *
+  static double _labelBoxHeight(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(AppSize.f12) *
       AppConstants.azkarCategoryLabelLineHeight *
       AppConstants.maxTwoLines;
 
-  static double get _cellHeight =>
+  static double _cellHeight(BuildContext context) =>
       AppSize.p6 * AppConstants.boxBorderSides +
       AppSize.icon24 +
       AppSize.p4 +
-      _labelBoxHeight;
+      _labelBoxHeight(context);
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +127,7 @@ class AzkarCategoriesGrid extends StatelessWidget {
       }
       rows.add(
         SizedBox(
-          height: _cellHeight,
+          height: _cellHeight(context),
           child: Row(children: cells),
         ),
       );
@@ -308,7 +308,7 @@ class _AzkarCategoryCell extends StatelessWidget {
           ),
           AppGap.h(AppSize.p4),
           SizedBox(
-            height: AzkarCategoriesGrid._labelBoxHeight,
+            height: AzkarCategoriesGrid._labelBoxHeight(context),
             child: Text(
               category.cardTitle,
               maxLines: AppConstants.maxTwoLines,

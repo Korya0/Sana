@@ -22,17 +22,30 @@ class QiblaCompassContent extends StatelessWidget {
         // Message card
         Padding(
           padding: AppSize.shp,
-          child: QiblaMessageCard(
-            title: state.guidanceTitle,
-            subtitle: state.guidanceSubtitle,
-            tone: state.guidanceTone,
-            remainingDegrees: qibla.remainingDegrees,
+          child: Align(
+            alignment: AlignmentDirectional.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppSize.contentMaxWidth,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: QiblaMessageCard(
+                  title: state.guidanceTitle,
+                  subtitle: state.guidanceSubtitle,
+                  tone: state.guidanceTone,
+                  remainingDegrees: qibla.remainingDegrees,
+                ),
+              ),
+            ),
           ),
         ),
 
         AppGap.h(AppSize.p24),
 
-        // Compass dial
+        // Compass dial: the sliver already gives this column a tight height,
+        // so the flexible slot only centres the fixed-size dial under the card
+        // (it does not size the compass).
         Expanded(
           child: QiblaCompassDial(
             direction: qibla.direction,

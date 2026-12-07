@@ -249,16 +249,66 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'does not scroll at 1.5 text scale in every supported viewport',
+    (tester) async {
+      for (final viewport in _viewports) {
+        await _pumpView(
+          tester,
+          size: viewport.size,
+          topInset: viewport.topInset,
+          textScale: 1.5,
+        );
+        expectNoExtraScroll(
+          tester,
+          reason:
+              'tasbeeh screen must not scroll at ${viewport.size} '
+              'with top inset ${viewport.topInset}',
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+  );
+
+  testWidgets('a long tasbeeh scrolls only inside its reading area', (
+    tester,
+  ) async {
+    repository.items = [
+      TasbeehItemEntity(
+        id: 'long',
+        text: List.filled(60, 'سبحان الله وبحمده').join(' '),
+        currentCount: 0,
+        targetCount: 33,
+        lastUsedAt: DateTime(2026),
+      ),
+    ];
+    await _pumpView(tester, size: const Size(320, 640), textScale: 1.5);
+
+    final scrollables = tester.stateList<ScrollableState>(
+      find.byType(Scrollable),
+    );
+    expect(scrollables.first.position.extentAfter, 0);
+    expect(
+      scrollables
+          .skip(1)
+          .any((scrollable) => scrollable.position.maxScrollExtent > 0),
+      isTrue,
+      reason: 'the long reading text must scroll inside its card',
+    );
+  });
 }
 
 Future<void> _pumpView(
   WidgetTester tester, {
   Size size = const Size(800, 1200),
+  double topInset = 0,
+  double textScale = 1,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
+  tester.view.padding = FakeViewPadding(top: topInset);
+  addTearDown(tester.view.reset);
 
   final router = GoRouter(
     initialLocation: '/tasbeeh',
@@ -279,7 +329,12 @@ Future<void> _pumpView(
         AppSize.init(context);
         return Directionality(
           textDirection: TextDirection.rtl,
-          child: child!,
+          child: MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
         );
       },
     ),
@@ -291,6 +346,13 @@ TasbeehItemEntity _selectedItem(WidgetTester tester) =>
     tester.widget<TasbeehItemCard>(find.byType(TasbeehItemCard)).item;
 
 int _selectedCount(WidgetTester tester) => _selectedItem(tester).currentCount;
+
+const _viewports = <({Size size, double topInset})>[
+  (size: Size(320, 640), topInset: 0),
+  (size: Size(320, 640), topInset: 47),
+  (size: Size(400, 900), topInset: 0),
+  (size: Size(400, 900), topInset: 47),
+];
 
 TasbeehCubit _tasbeehCubit(_FakeTasbeehRepository repository) => TasbeehCubit(
   GetTasbeehItemsUseCase(repository),

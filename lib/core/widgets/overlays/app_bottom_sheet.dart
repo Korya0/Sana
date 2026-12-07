@@ -50,19 +50,20 @@ class AppBottomSheet {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Drag handle
-                      Padding(
-                        padding: EdgeInsets.only(top: AppSize.p8),
-                        child: Container(
-                          width: AppSize.w48,
-                          height: AppSize.p4,
-                          decoration: BoxDecoration(
-                            color: context.color.dividerColor,
-                            borderRadius: BorderRadius.circular(
-                              AppSize.circularRadius,
+                      if (enableDrag)
+                        Padding(
+                          padding: EdgeInsets.only(top: AppSize.p8),
+                          child: Container(
+                            width: AppSize.w48,
+                            height: AppSize.p4,
+                            decoration: BoxDecoration(
+                              color: context.color.dividerColor,
+                              borderRadius: BorderRadius.circular(
+                                AppSize.circularRadius,
+                              ),
                             ),
                           ),
                         ),
-                      ),
                       Flexible(
                         fit: FlexFit.loose,
                         child: child,

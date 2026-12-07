@@ -20,11 +20,12 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/toolbars/app_action_toolbar.dart';
+import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
 import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
-import 'package:sana/features/quran/presentation/widgets/quran_error_content.dart';
+import 'package:sana/features/quran/presentation/widgets/quran_loading_skeleton.dart';
 
 class QuranView extends StatelessWidget {
   const QuranView({super.key, this.initialShortcut});
@@ -50,9 +51,7 @@ class _QuranViewContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocBuilder<QuranCubit, QuranState>(
     builder: (context, state) => switch (state) {
-      QuranInitial() || QuranLoading() => const Scaffold(
-        body: SizedBox.shrink(),
-      ),
+      QuranInitial() || QuranLoading() => const _QuranLoadingState(),
       QuranReady() => _QuranLibraryReader(
         initialShortcut: initialShortcut,
       ),
@@ -60,21 +59,41 @@ class _QuranViewContent extends StatelessWidget {
         body: CustomScrollView(
           slivers: [
             SliverSafeArea(
-              sliver: SliverLayoutBuilder(
-                builder: (context, constraints) => SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: QuranErrorContent(
-                    message: message,
-                    fillHeight: constraints.remainingPaintExtent,
-                    onRetry: () => context.read<QuranCubit>().retry(),
-                  ),
+              bottom: false,
+              sliver: SliverFillRemaining(
+                hasScrollBody: false,
+                child: AppStateView.error(
+                  message: message,
+                  variant: AppStateVariant.inline,
+                  onRetry: () => context.read<QuranCubit>().retry(),
                 ),
               ),
             ),
           ],
         ),
+        bottomNavigationBar: const AppScreenBottomInset(),
       ),
     },
+  );
+}
+
+class _QuranLoadingState extends StatelessWidget {
+  const _QuranLoadingState();
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+    body: CustomScrollView(
+      slivers: [
+        SliverSafeArea(
+          bottom: false,
+          sliver: SliverFillRemaining(
+            hasScrollBody: false,
+            child: QuranLoadingSkeleton(),
+          ),
+        ),
+      ],
+    ),
+    bottomNavigationBar: AppScreenBottomInset(),
   );
 }
 

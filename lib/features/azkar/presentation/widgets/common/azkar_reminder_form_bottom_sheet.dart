@@ -132,9 +132,9 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
     child: BlocBuilder<AzkarRemindersCubit, AzkarRemindersState>(
       builder: (context, state) {
         if (state.needsPermission) {
-          return _buildStatusSheet(
-            context,
-            AppStateView.notificationPermission(
+          return _StatusSheet(
+            showBackButton: widget.showBackButton,
+            content: AppStateView.notificationPermission(
               onAllow: () =>
                   context.read<AzkarRemindersCubit>().requestPermission(),
             ),
@@ -143,18 +143,18 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
         if (state case AzkarRemindersFailure(
           message: AppStrings.notificationDeniedTitle,
         )) {
-          return _buildStatusSheet(
-            context,
-            AppStateView.notificationDenied(
+          return _StatusSheet(
+            showBackButton: widget.showBackButton,
+            content: AppStateView.notificationDenied(
               onOpenSettings: () =>
                   context.read<AzkarRemindersCubit>().openSettings(),
             ),
           );
         }
         if (state case AzkarRemindersFailure(:final message)) {
-          return _buildStatusSheet(
-            context,
-            AppStateView.error(
+          return _StatusSheet(
+            showBackButton: widget.showBackButton,
+            content: AppStateView.error(
               message: message,
               variant: AppStateVariant.sheet,
             ),
@@ -303,8 +303,19 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
       },
     ),
   );
+}
 
-  Widget _buildStatusSheet(BuildContext context, Widget content) => Column(
+class _StatusSheet extends StatelessWidget {
+  const _StatusSheet({
+    required this.content,
+    required this.showBackButton,
+  });
+
+  final Widget content;
+  final bool showBackButton;
+
+  @override
+  Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -316,8 +327,8 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
         ),
         child: AppSheetHeader(
           title: AppStrings.azkarReminder,
-          isNested: widget.showBackButton,
-          onDismiss: () => context.popOnce(widget.showBackButton ? true : null),
+          isNested: showBackButton,
+          onDismiss: () => context.popOnce(showBackButton ? true : null),
         ),
       ),
       const AppDivider(),
