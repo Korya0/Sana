@@ -68,7 +68,7 @@ class ReadingItemCard extends StatelessWidget {
             Positioned.fill(
               child: Padding(
                 padding: EdgeInsetsDirectional.only(
-                  top: AppSize.h64,
+                  top: AppSize.p64,
                   start: AppSize.p8,
                   end: AppSize.p8,
                   bottom: AppSize.p8,
@@ -92,7 +92,7 @@ class ReadingItemCard extends StatelessWidget {
                                 Text(
                                   text,
                                   textAlign: TextAlign.center,
-                                  style: AppTextStyles.fontZW700Primary(
+                                  style: AppTextStyles.fontZikrW700Primary(
                                     context,
                                     fontSize,
                                   ),

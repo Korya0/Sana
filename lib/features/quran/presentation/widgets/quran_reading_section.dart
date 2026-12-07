@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quran_library/quran_library.dart'
@@ -101,9 +103,10 @@ class _QuickActionItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedWidth = width < AppConstants.minTapTarget
-        ? AppConstants.minTapTarget
-        : width;
+    final resolvedWidth = math.max(
+      width,
+      math.max(AppSize.h48, AppConstants.minTapTarget),
+    );
     return ConstrainedBox(
       constraints: BoxConstraints.tightFor(width: resolvedWidth),
       child: AppIconLabelButton(

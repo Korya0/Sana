@@ -61,12 +61,14 @@ class AppSize {
   }
 
   // Icons
+  static double get icon10 => _scaled(10);
   static double get icon16 => _scaled(16);
   static double get icon20 => _scaled(20);
   static double get icon24 => _scaled(24);
   static double get icon32 => _scaled(32);
   static double get icon40 => _scaled(40);
   static double get icon48 => _scaled(48);
+  static double get icon88 => _scaled(88);
 
   // Padding
   static double get p2 => _scaled(2);
@@ -78,8 +80,8 @@ class AppSize {
   static double get p20 => _scaled(20);
   static double get p24 => _scaled(24);
   static double get p32 => _scaled(32);
-  static double get p40 => _scaled(40);
   static double get p48 => _scaled(48);
+  static double get p64 => _scaled(64);
 
   // Screen padding
   static EdgeInsets get shp => EdgeInsets.symmetric(horizontal: p16);
@@ -100,6 +102,7 @@ class AppSize {
 
   // Heights
   static double get h10 => _scaled(10);
+  static double get h12 => _scaled(12);
   static double get h18 => _scaled(18);
   static double get h30 => _scaled(30);
   static double get h40 => _scaled(40);
@@ -108,11 +111,8 @@ class AppSize {
   static double get h52 => _scaled(52);
   static double get h56 => _scaled(56);
   static double get h64 => _scaled(64);
-  static double get h72 => _scaled(72);
   static double get h75 => _scaled(75);
   static double get h88 => _scaled(88);
-  static double get h100 => _scaled(100);
-  static double get h120 => _scaled(120);
   static double get h135 => _scaled(135);
   static double get h150 => _scaled(150);
   static double get h200 => _scaled(200);
@@ -131,6 +131,7 @@ class AppSize {
   // Radii
   static double get r4 => _scaled(4);
   static double get r5 => _scaled(5);
+  static double get r6 => _scaled(6);
   static double get r8 => _scaled(8);
   static double get r12 => _scaled(12);
   static double get r16 => _scaled(16);
@@ -161,8 +162,6 @@ class AppSize {
   static double get compassRadius => compassDiameter / 2;
   static double get qiblaKaabaIconSize => _scaled(34);
   static double get qiblaCenterDotSize => _scaled(7);
-  static double get qiblaPointerWidth => _scaled(4);
-  static double get qiblaPointerHeight => _scaled(18);
   static double get qiblaHelpIllustrationHeight => _scaled(210);
   static double get qiblaHelpIllustrationSize => _scaled(170);
   static double get qiblaHelpTextHeight => _scaled(64);

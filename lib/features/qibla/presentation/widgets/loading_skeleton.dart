@@ -200,7 +200,7 @@ class _Line extends StatelessWidget {
   Widget build(BuildContext context) => FractionallySizedBox(
     widthFactor: widthFactor,
     alignment: AlignmentDirectional.centerStart,
-    child: _Block(height: AppSize.p12, color: color),
+    child: _Block(height: AppSize.h12, color: color),
   );
 }
 

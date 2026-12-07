@@ -99,7 +99,7 @@ class VolumeButtonCountToggleTile extends StatelessWidget {
                     // Toggle — the whole row owns the tap
                     AbsorbPointer(
                       child: Transform.scale(
-                        scale: 0.85,
+                        scale: AppConstants.scaleSwitch,
                         child: Switch(
                           value: enabled,
                           activeThumbColor: context.color.primary,

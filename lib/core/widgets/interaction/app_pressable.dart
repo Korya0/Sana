@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/constants/app_sizes.dart';
 
 class AppPressable extends StatefulWidget {
   const AppPressable({
@@ -208,9 +210,9 @@ class _AppPressableState extends State<AppPressable> {
               duration: _pressed ? widget.fadeIn : widget.fadeOut,
               curve: Curves.easeOut,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minWidth: AppConstants.minTapTarget,
-                  minHeight: AppConstants.minTapTarget,
+                constraints: BoxConstraints(
+                  minWidth: math.max(AppSize.h48, AppConstants.minTapTarget),
+                  minHeight: math.max(AppSize.h48, AppConstants.minTapTarget),
                 ),
                 child: widget.excludeChildSemantics
                     ? ExcludeSemantics(child: widget.child)

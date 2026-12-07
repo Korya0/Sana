@@ -212,7 +212,7 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
                           child: Icon(
                             AppIcons.clock,
                             size: AppSize.icon32,
-                            color: context.color.primary,
+                            color: context.color.iconPrimary,
                           ),
                         ),
                         AppGap.w(AppSize.p8),

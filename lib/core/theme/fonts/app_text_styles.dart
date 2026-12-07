@@ -91,6 +91,13 @@ class AppTextStyles {
     color: context.color.textOnPrimary,
   );
 
+  // Fixed white foreground on error-colored actions
+  static TextStyle font12W700White(BuildContext context) => _app.copyWith(
+    fontSize: AppSize.f12,
+    fontWeight: CairoFontWeight.w700.weight,
+    color: AppColorsCommon.white,
+  );
+
   static TextStyle font14W500Secondary(BuildContext context) => _app.copyWith(
     fontSize: AppSize.f14,
     fontWeight: CairoFontWeight.w500.weight,
@@ -244,11 +251,19 @@ class AppTextStyles {
       );
 
   // Zikr reading text — size follows the reading settings
-  static TextStyle fontZW700Primary(BuildContext context, double size) =>
+  static TextStyle fontZikrW700Primary(BuildContext context, double size) =>
       _app.copyWith(
         fontSize: size,
         height: AppConstants.lineHeightZikr,
         fontWeight: CairoFontWeight.w700.weight,
         color: context.color.textPrimary,
       );
+
+  /// Applies optional caller overrides to [style] so widgets never call
+  /// `TextStyle.copyWith` directly.
+  static TextStyle withOverrides(
+    TextStyle style, {
+    Color? color,
+    double? fontSize,
+  }) => style.copyWith(color: color, fontSize: fontSize);
 }

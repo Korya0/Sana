@@ -16,9 +16,9 @@ class AppTheme {
     scaffoldBackgroundColor: AppColorsLight.scaffoldBackgroundColor,
     dividerColor: AppColorsLight.dividerColor,
     splashFactory: NoSplash.splashFactory,
-    splashColor: Colors.transparent,
-    highlightColor: Colors.transparent,
-    hoverColor: Colors.transparent,
+    splashColor: AppColorsCommon.transparent,
+    highlightColor: AppColorsCommon.transparent,
+    hoverColor: AppColorsCommon.transparent,
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
         color: AppColorsLight.primary,
@@ -72,9 +72,9 @@ class AppTheme {
     scaffoldBackgroundColor: AppColorsDark.scaffoldBackgroundColor,
     dividerColor: AppColorsDark.dividerColor,
     splashFactory: NoSplash.splashFactory,
-    splashColor: Colors.transparent,
-    highlightColor: Colors.transparent,
-    hoverColor: Colors.transparent,
+    splashColor: AppColorsCommon.transparent,
+    highlightColor: AppColorsCommon.transparent,
+    hoverColor: AppColorsCommon.transparent,
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
         color: AppColorsDark.primary,

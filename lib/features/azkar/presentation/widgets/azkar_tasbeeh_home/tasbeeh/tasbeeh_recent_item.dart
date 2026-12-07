@@ -38,8 +38,9 @@ class TasbeehRecentItem extends StatelessWidget {
       children: [
         Text(
           AppStrings.continueCounting,
-          style: AppTextStyles.font11W700Primary(context).copyWith(
-            fontSize: AppSize.f11 * 0.85,
+          style: AppTextStyles.withOverrides(
+            AppTextStyles.font11W700Primary(context),
+            fontSize: AppSize.f11 * AppConstants.scaleSwitch,
             color: context.color.textBrand,
           ),
         ),
@@ -48,8 +49,8 @@ class TasbeehRecentItem extends StatelessWidget {
           flipX: true,
           child: Icon(
             AppIcons.play,
-            size: AppSize.p8 + AppSize.p2,
-            color: context.color.textBrand,
+            size: AppSize.icon10,
+            color: context.color.iconBrand,
           ),
         ),
       ],

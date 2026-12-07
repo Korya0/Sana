@@ -80,7 +80,6 @@ class AppConstants {
   static const double opacityTransparent = 0;
   static const double opacityGhost = 0.12;
   static const double opacitySubtle = 0.2;
-  static const double opacitySoft = 0.3;
   static const double opacityFaint = 0.4;
   static const double opacityMuted = 0.5;
   static const double opacityFull = 1;
@@ -88,11 +87,16 @@ class AppConstants {
   static const double opacityDisabled = 0.45;
   static const double scaleCompleted = 0.98;
   static const double scaleNormal = 1;
+  static const double scaleSwitch = 0.85;
+
+  // Motion ratios
+  static const double stateIconStartScale = 0.85;
+  static const double popupStartScale = 0.96;
+  static const double toastSlideDistance = 0.08;
 
   // Ratios
   static const double progressStart = 0;
   static const double progressComplete = 1;
-  static const double sheetMaxHeightRatio = 0.4;
 
   // Azkar behaviour
   static const int counterCompactLimit = 99;

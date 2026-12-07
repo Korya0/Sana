@@ -12,7 +12,7 @@ class ZikrReorderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppTextStyles.fontZW700Primary(context, AppSize.f14);
+    final style = AppTextStyles.fontZikrW700Primary(context, AppSize.f14);
     final minHeight = AppSize.textBlockMinHeight(context, style);
 
     return Padding(

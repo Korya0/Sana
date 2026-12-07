@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -40,7 +41,7 @@ class ZikrActionsRow extends StatelessWidget {
         Expanded(
           child: Text(
             AppStrings.tapToCount,
-            maxLines: 1,
+            maxLines: AppConstants.maxOneLine,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.font12W500Secondary(context),
           ),

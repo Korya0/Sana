@@ -369,7 +369,7 @@ class _FieldErrorText extends StatelessWidget {
         )
         .slideY(
           begin: 0.2,
-          end: 0,
+          end: AppConstants.progressStart,
           duration: AppDurations.ms200,
           curve: Curves.easeOut,
         );

@@ -46,7 +46,7 @@ class CountAdjustControl extends StatelessWidget {
               : AppConstants.opacityDisabled,
           child: SizedBox(
             width: AppSize.w48,
-            height: AppSize.w48,
+            height: AppSize.h48,
             child: Stack(
               alignment: Alignment.center,
               children: [

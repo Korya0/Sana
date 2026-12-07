@@ -30,9 +30,7 @@ class AppIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final target = AppSize.w48 < AppConstants.minTapTarget
-        ? AppConstants.minTapTarget
-        : AppSize.w48;
+    final target = math.max(AppSize.h48, AppConstants.minTapTarget);
     // Leave room for the border and never exceed the tap target.
     final maxIconSize = math.max(
       target - 2 * AppSize.borderWidth,

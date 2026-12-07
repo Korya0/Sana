@@ -79,8 +79,8 @@ class TasbeehBeadCounter extends StatelessWidget {
                 if (showTouchCue)
                   Icon(
                     AppIcons.fingerprint,
-                    size: AppSize.h88,
-                    color: context.color.primary.withValues(
+                    size: AppSize.icon88,
+                    color: context.color.iconPrimary.withValues(
                       alpha: AppConstants.opacityGhost,
                     ),
                   ),

@@ -122,7 +122,7 @@ class _MarqueeScrollerWidgetState extends State<_MarqueeScroller>
 
     _pauseFraction = pauseMs / (pauseMs + safeTravelMs);
     _controller
-      ..value = 0
+      ..value = AppConstants.progressStart
       ..duration = Duration(milliseconds: pauseMs + safeTravelMs)
       ..repeat();
   }
@@ -130,7 +130,7 @@ class _MarqueeScrollerWidgetState extends State<_MarqueeScroller>
   void _onTick() {
     if (!_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
     final t = ((_controller.value - _pauseFraction) / (1 - _pauseFraction))
-        .clamp(0.0, 1.0);
+        .clamp(AppConstants.progressStart, AppConstants.progressComplete);
     _scroll.jumpTo(t * _cycle);
   }
 

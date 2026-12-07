@@ -236,7 +236,7 @@ style, radius and padding, so a field is never restyled.
 
 | Part | Value |
 |---|---|
-| Label | `AppTextStyles.font14W700` + `context.color.textPrimary` |
+| Label | `AppTextStyles.font14W700Primary(context)` |
 | Label → field gap | `AppGap.h(AppSize.p12)` |
 | Field | `AppTextField` |
 
@@ -246,9 +246,7 @@ Column(
   children: [
     Text(
       AppStrings.details,
-      style: AppTextStyles.font14W700(
-        context,
-      ).copyWith(color: context.color.textPrimary),
+      style: AppTextStyles.font14W700Primary(context),
     ),
     AppGap.h(AppSize.p12),
     AppTextField(

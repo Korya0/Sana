@@ -41,17 +41,17 @@ class AppToast {
       toastification.dismiss(previous, showRemoveAnimation: false);
     }
 
-    final barColor = _resolveBarColor(context, type);
-
     _activeToast = toastification.showCustom(
       context: context,
       alignment: Alignment.topCenter,
       autoCloseDuration: AppDurations.s2,
       animationDuration: AppOverlayMotion.toastAnimationDuration(context),
       animationBuilder: AppOverlayMotion.toastTransition,
+      // Resolve the bar color inside the overlay builder so an open toast
+      // follows a live theme switch.
       builder: (context, _) => _ToastCard(
         message: message,
-        barColor: barColor,
+        barColor: _resolveBarColor(context, type),
       ),
     );
   }

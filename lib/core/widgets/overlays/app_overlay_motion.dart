@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/utils/context_extension.dart';
 
@@ -7,8 +8,6 @@ class AppOverlayMotion {
 
   static const Curve enterCurve = Curves.easeOutCubic;
   static const Curve exitCurve = Curves.easeInCubic;
-  static const double _popupStartScale = 0.96;
-  static const double _toastSlideDistance = 0.08;
 
   static AnimationStyle dialogAnimationStyle(BuildContext context) {
     final duration = _motionDuration(
@@ -52,8 +51,8 @@ class AppOverlayMotion {
       reverseCurve: exitCurve,
     );
     final verticalDistance = alignment.y < 0
-        ? -_toastSlideDistance
-        : _toastSlideDistance;
+        ? -AppConstants.toastSlideDistance
+        : AppConstants.toastSlideDistance;
     final slide = Tween<Offset>(
       begin: Offset(0, verticalDistance),
       end: Offset.zero,
@@ -69,8 +68,10 @@ class AppOverlayMotion {
     final shouldReduceMotion = context.shouldReduceMotion;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(
-        begin: shouldReduceMotion ? 1 : 0,
-        end: 1,
+        begin: shouldReduceMotion
+            ? AppConstants.progressComplete
+            : AppConstants.progressStart,
+        end: AppConstants.progressComplete,
       ),
       duration: _motionDuration(
         context,
@@ -78,7 +79,9 @@ class AppOverlayMotion {
       ),
       curve: enterCurve,
       builder: (context, progress, child) {
-        final scale = _popupStartScale + ((1 - _popupStartScale) * progress);
+        final scale =
+            AppConstants.popupStartScale +
+            ((1 - AppConstants.popupStartScale) * progress);
         return Opacity(
           opacity: progress,
           child: Transform.scale(scale: scale, child: child),

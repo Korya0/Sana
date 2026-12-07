@@ -22,9 +22,9 @@ class AppColorsDark {
   // Error text on cards
   static const Color errorText = Color(0xFFEF5350);
 
-  // Neutral icons that must match main text (app bars, sheets, options)
+  // Default icons in chrome; matches main text (app bars, sheets, options)
   static const Color iconNeutral = Color(0xFFFFFFFF);
-  // Default icons
+  // Brand-forward icons
   static const Color iconPrimary = Color(0xFFD4AF37);
   // Supporting icons
   static const Color iconSecondary = Color(0xFF9CA3AF);

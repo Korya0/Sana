@@ -74,7 +74,7 @@ class _FontSizeSectionState extends State<FontSizeSection> {
                   child: Text(
                     AppStrings.tasbeehPresetSubhanAllah,
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.fontZW700Primary(
+                    style: AppTextStyles.fontZikrW700Primary(
                       context,
                       currentSize,
                     ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/core/constants/app_durations.dart';
 
@@ -62,6 +63,10 @@ void main() {
     var longPresses = 0;
     await tester.pumpWidget(
       MaterialApp(
+        builder: (context, child) {
+          AppSize.init(context);
+          return child!;
+        },
         home: Scaffold(
           body: Center(
             child: AppPressable(
@@ -94,6 +99,10 @@ Future<void> _pump(
 }) async {
   await tester.pumpWidget(
     MaterialApp(
+      builder: (context, child) {
+        AppSize.init(context);
+        return child!;
+      },
       home: Scaffold(
         body: Center(
           child: AppPressable(

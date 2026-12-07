@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -350,9 +351,10 @@ class _QuranTopBarAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final desiredWidth = width ?? AppSize.w52;
-    final resolvedWidth = desiredWidth < AppConstants.minTapTarget
-        ? AppConstants.minTapTarget
-        : desiredWidth;
+    final resolvedWidth = math.max(
+      desiredWidth,
+      math.max(AppSize.h48, AppConstants.minTapTarget),
+    );
     return ConstrainedBox(
       constraints: BoxConstraints.tightFor(width: resolvedWidth),
       child: AppIconLabelButton(

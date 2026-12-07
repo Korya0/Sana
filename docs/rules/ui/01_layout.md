@@ -41,7 +41,7 @@ Scaffold(
         bottom: false, // the fixed bottom inset handles the screen edge
         sliver: AppSliverGrid.extent(
           padding: AppSize.shp.copyWith(top: AppSize.stp),
-          maxCrossAxisExtent: AppSize.categoryTileMaxExtent,
+          maxCrossAxisExtent: AppSize.w140,
           itemCount: items.length,
           itemBuilder: (context, index) => ItemCard(item: items[index]),
         ),

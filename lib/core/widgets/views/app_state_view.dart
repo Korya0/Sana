@@ -16,12 +16,6 @@ import 'package:sana/core/constants/app_durations.dart';
 
 enum AppStateVariant { screen, sheet, dialog, inline }
 
-// Motion timing
-const double _headerSlide = 8;
-const double _stepSlide = 6;
-const double _iconStartScale = 0.85;
-const double _stepBorderFactor = 2.0;
-
 class AppStateView extends StatelessWidget {
   const AppStateView({
     required this.icon,
@@ -413,7 +407,7 @@ class _AnimatedStateState extends State<_AnimatedState>
               children: [
                 _Reveal(
                   animation: header,
-                  slide: _headerSlide,
+                  slide: AppSize.p8,
                   child: _StateHeader(
                     icon: widget.icon,
                     iconSize: AppSize.icon48,
@@ -569,8 +563,9 @@ class _StateHeader extends StatelessWidget {
       animation: iconAnimation,
       builder: (context, child) => Transform.scale(
         scale:
-            _iconStartScale +
-            (AppConstants.scaleNormal - _iconStartScale) * iconAnimation.value,
+            AppConstants.stateIconStartScale +
+            (AppConstants.scaleNormal - AppConstants.stateIconStartScale) *
+                iconAnimation.value,
         alignment: AlignmentDirectional.centerStart,
         child: child,
       ),
@@ -627,7 +622,7 @@ class _StateSteps extends StatelessWidget {
       for (var i = 0; i < steps.length; i++)
         _Reveal(
           animation: animations?[i] ?? kAlwaysCompleteAnimation,
-          slide: _stepSlide,
+          slide: AppSize.p6,
           child: Padding(
             padding: EdgeInsets.only(
               bottom: i == steps.length - 1
@@ -646,7 +641,7 @@ class _StateSteps extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: context.color.iconBrand,
-                      width: AppSize.borderWidth * _stepBorderFactor,
+                      width: AppSize.borderWidth * AppConstants.boxBorderSides,
                     ),
                   ),
                   child: Text(

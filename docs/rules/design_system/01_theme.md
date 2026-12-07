@@ -14,10 +14,10 @@
 - Theme-dependent values must be accessed through `context.color.*` or `context.image.*`.
 - Overlay surfaces (bottom sheets, dialogs, toasts) must resolve `context.color.*` inside the overlay builder, never capture a `Color` before calling `show...`; a captured color keeps the old theme while the overlay stays open.
 - Theme-independent colors belong in `AppColorsCommon`.
-- Never branch on brightness inside widgets.
+- Never branch on brightness inside widgets. `context.isDark` is only for adapting a third-party package API that demands a brightness (e.g. `quran_library` styles) or inside a context-less service; a widget never uses it to choose app colors.
 - Never use raw `Color(...)`, `Colors.*`, hex values, or asset paths in UI code.
 - Keep light and dark palettes synchronized.
-- **Every color token must have a short comment explaining where and when to use it.**
+- Every color token carries a usage comment (see §8).
 - Never change approved color values without explicit approval.
 
 ```dart
@@ -43,14 +43,14 @@ color: context.isDark ? AppColorsDark.primary : AppColorsLight.primary;
 
 | Group | Tokens | Usage |
 |---|---|---|
-| Backgrounds | `scaffoldBackgroundColor`, `secondaryScaffoldBackgroundColor` | Screen background and cards/default surfaces |
-| Brand | `primary`, `secondary` | Main and secondary brand colors |
-| Text | `textPrimary`, `textSecondary`, `textDisabled`, `errorText`, `textBrand`, `textBrandSecondary` | Main, supporting, disabled, error, and brand-colored text |
-| Icons | `iconNeutral`, `iconPrimary`, `iconSecondary`, `iconDisabled`, `iconBrand`, `iconBrandSecondary` | Neutral (same value as `textPrimary`, for app bars/sheets/options), default, supporting, disabled, and brand-colored icons |
-| Surfaces | `surfaceBrand`, `surfaceBrandSecondary`, `surfaceSelected`, `surfaceDisabled` | Brand, selected, and disabled backgrounds |
-| Borders | `borderBrand`, `dividerColor` | Brand borders and neutral dividers |
-| Actions | `actionPrimary`, `actionSecondary` | Primary and secondary interactive backgrounds |
-| Foreground on actions | `textOnPrimary`, `iconOnPrimary`, `textOnSecondary` | Text and icons on the corresponding action backgrounds |
+| Backgrounds | `scaffoldBackgroundColor`, `secondaryScaffoldBackgroundColor` | Screen and surface backgrounds |
+| Brand | `primary`, `secondary` | Brand colors |
+| Text | `textPrimary`, `textSecondary`, `textDisabled`, `errorText`, `textBrand`, `textBrandSecondary` | Text roles |
+| Icons | `iconNeutral`, `iconPrimary`, `iconSecondary`, `iconDisabled`, `iconBrand`, `iconBrandSecondary` | Icon roles — `iconNeutral` is the default in chrome |
+| Surfaces | `surfaceBrand`, `surfaceBrandSecondary`, `surfaceSelected`, `surfaceDisabled` | Surface roles |
+| Borders | `borderBrand`, `dividerColor`, `trackColor` | Borders, dividers and progress tracks |
+| Actions | `actionPrimary`, `actionSecondary` | Interactive backgrounds |
+| Foreground on actions | `textOnPrimary`, `iconOnPrimary`, `textOnSecondary` | Foreground on those backgrounds |
 
 Do not add `textTertiary`, `iconTertiary`, `textAccent`, `textInverse`, or `iconInverse` unless explicitly required.
 
@@ -59,11 +59,12 @@ Do not add `textTertiary`, `iconTertiary`, `textAccent`, `textInverse`, or `icon
 - `textPrimary`: Main readable text.
 - `textSecondary`: Supporting text, regardless of the brand's secondary color.
 - `textDisabled`: Text for disabled elements.
-- `errorText`: Error messages and destructive labels on card surfaces.
+- `errorText`: Error messages and destructive labels on card surfaces; it is also the color of destructive icons — there is no `iconError` token.
 - `AppColorsCommon.errorColor` with `AppColorsCommon.white`: Filled destructive actions when an error-colored action surface is needed.
 - `textBrand`: Text using `primary`.
 - `textBrandSecondary`: Text using `secondary`.
-- `iconPrimary`: Default icon color; green in light and gold in dark.
+- `iconNeutral`: Default icon color in chrome (app bars, sheets, options) — black in light, white in dark.
+- `iconPrimary`: Brand-forward icon color; green in light and gold in dark. It is not the neutral default.
 - `iconSecondary`: Supporting icon color.
 - `iconDisabled`: Icons for disabled elements.
 - `iconBrand`: Icons using `primary`.
@@ -71,10 +72,24 @@ Do not add `textTertiary`, `iconTertiary`, `textAccent`, `textInverse`, or `icon
 - `surfaceBrand` / `surfaceBrandSecondary`: Use only when a surface intentionally needs a brand background.
 - `surfaceSelected` / `surfaceDisabled`: Selected and disabled backgrounds.
 - `borderBrand`: Borders for highlighted brand elements.
-- `dividerColor`: Neutral separators.
+- `dividerColor`: Neutral separators, and the neutral border/track/base for cards, chips, fields, skeletons, and handles.
+- `trackColor`: Empty progress tracks and gauges.
 - `actionPrimary` / `actionSecondary`: Primary and secondary action backgrounds.
 - `textOnPrimary` / `textOnSecondary`: Text colors chosen for sufficient contrast on the corresponding action backgrounds.
 - `iconOnPrimary`: Icon color chosen for sufficient contrast on `actionPrimary` and `surfaceBrand`.
+
+### Palette conventions
+
+- **Dark lift:** in the dark palette, edge tokens are deliberately lighter than their base (`borderBrand` is lighter than `primary`, `trackColor` lighter than `dividerColor`); in light they alias the base. Keep this when adding an edge token.
+- **On-colors are asymmetric:** `textOnSecondary` stays white in both themes; `textOnPrimary` / `iconOnPrimary` flip to black in dark. There is no `iconOnSecondary`.
+- `surfaceSelected` is a brand-hue tint; `surfaceDisabled` is neutral.
+- **Error roles are split:** `errorText` is theme-aware and feeds text, icons and `ColorScheme.error`; `AppColorsCommon.errorColor` is fixed and feeds error borders, filled destructive actions and `errorContainer`.
+- Feedback colors are theme-independent even when they equal one theme's brand; `warningColor` / `infoColor` are currently unused, so check before relying on them.
+- **Brand identity flips between themes:** light `primary` / `secondary` are two greens; dark `primary` is gold while `secondary` stays green. `secondary` always pairs with white text.
+- `primary` accents content (switches, sliders, progress, accent bars); `actionPrimary` is for filled actions; `surfaceBrand` is for intentionally brand-backed surfaces.
+- Opacity is always `withValues(alpha:)` with an `AppConstants.opacity*` value — never an alpha token or a raw alpha literal.
+- Painters receive already-resolved colors (no `BuildContext`); reusable widgets may expose `Color?` escape hatches that default to tokens.
+- Shadows are rare, fixed black, and theme-independent; everything else uses `AppConstants.elevationNone`.
 
 **Contrast:** Always verify text and icon contrast against the actual background. If an approved color has insufficient contrast, report the issue and propose an alternative; do not silently change the palette.
 
@@ -88,13 +103,25 @@ AppColors         → Theme-aware color extension
 context.color.*  → Widget access
 
 AppAssets        → Shared asset paths (core/constants/app_assets.dart)
+context.image.*  → Theme-aware asset paths (core/theme/extensions/assets_extension.dart)
 ```
 
 When adding a theme-dependent color, update both palettes and every required `AppColors` location: constructor, field, `copyWith`, `lerp`, `AppColors.light`, and `AppColors.dark`.
 
-`AppTheme` maps Material 3 slots explicitly — including `tertiary` and `surfaceContainerLowest` … `surfaceContainerHighest` — so framework defaults (for example the default purple) never leak into the UI.
+- `AppColors` is a hand-written `ThemeExtension`: `copyWith` returns `AppColors`, and `lerp` uses `Color.lerp(...)!` guarded by `if (other is! AppColors) return this;`.
+- Palette classes are static-only (`AppColorsLight._()`), one file per palette, with tokens ordered by role.
+- All raw `Color(0x...)` literals are quarantined in the three palette files; `Colors.*` never appears in `lib/`.
 
 Use identical token names in both palettes. Never duplicate common colors in the light and dark palettes.
+
+### Material mapping conventions
+
+`AppTheme` maps Material 3 slots explicitly so framework defaults (for example the default purple) never leak into the UI:
+
+- `ColorScheme`: `tertiary = secondary`; `outline = outlineVariant = dividerColor`; `inversePrimary` is the opposite palette's `primary`; `surfaceTint = primary`; `shadow = scrim = black`; `error = errorText` while `errorContainer = AppColorsCommon.errorColor`; `surfaceContainer*` mapping is intentionally asymmetric between light and dark.
+- Surfaces: sheets, dialogs, dropdowns and the nav bar use `secondaryScaffoldBackgroundColor`; the app bar and sheet-body inset use `scaffoldBackgroundColor`; a sheet route is transparent and resolves its surface inside the builder.
+- Interaction feedback is owned by `AppPressable`: the theme sets `NoSplash` with transparent splash/highlight/hover; tooltips are brand-filled (`primary` background, `textOnPrimary` text).
+- `ThemeMode` plumbing: the mode strings live in `AppConstants`, the storage key in `AppStorageKeys`, and the default is `ThemeMode.system`.
 
 ## 4. Approved Color Values
 
@@ -124,7 +151,9 @@ static const Color textSecondary = Color(0xFF9CA3AF);
 static const Color errorText = Color(0xFFEF5350);
 ```
 
-Tokens that mirror `primary` (`iconPrimary`, `textBrand`, `iconBrand`, `surfaceBrand`, `actionPrimary`) always carry the same value as `primary` in that palette. `iconSecondary` mirrors `textSecondary`; `iconOnPrimary` mirrors `textOnPrimary`.
+Tokens that mirror `primary` (`iconPrimary`, `textBrand`, `iconBrand`, `surfaceBrand`, `actionPrimary`) always carry the same value as `primary` in that palette; `iconSecondary` mirrors `textSecondary` and `iconOnPrimary` mirrors `textOnPrimary`.
+
+`borderBrand` and `trackColor` are deliberately not mirrors in dark: they are lifted for visibility (`borderBrand #E6C85A`, `trackColor #4C5157`).
 
 These values are approved. Keep them unchanged unless explicitly instructed otherwise.
 
@@ -154,9 +183,28 @@ Define each shared value once. Do not duplicate it in `AppColorsLight` and `AppC
 - Font families and supported weights must be centralized in
   `app_fonts_family.dart`: `CairoFontWeight.w200` … `w900`, and
   `AmiriQuranFontWeight.w400`.
+- Font family keys are lowerCamelCase and equal the pubspec family string
+  (`cairo = 'Cairo'`); font folders are snake_case.
 - Use `AppSize.f*` for font sizes and the relevant family weight enum for font weights.
 - Reuse existing text styles before creating new ones.
 - No inline `TextStyle`, raw `fontFamily`, or `.copyWith` on styles in UI code.
+- Every style is a static method taking `BuildContext`; the color-role suffix
+  vocabulary maps 1:1 to the `AppColors` text tokens: `Primary`, `Brand`,
+  `Error`, `Secondary`, `OnPrimary`, `BrandSecondary`, `White`, `Disabled`.
+- Naming extensions: `fontQuran...` marks the Quran family;
+  `fontZikrW700Primary(context, size)` is the only size-parameterized style
+  (user-scalable reading text); a context variant appends a role suffix
+  (`...Category`). Line height is opt-in via `AppConstants.lineHeight*`.
+- `_app` is `const TextStyle(fontFamily: Cairo)`; `_quran` is `static final`
+  with the Amiri family and `w400`. The catalog only uses
+  `CairoFontWeight.w500` / `w700` / `w800` (plus Amiri `w400`) even though the
+  enum declares `w200`–`w900`.
+- Global typography comes from `ThemeData.fontFamily`, never a `textTheme` override.
+- `AppTextStyles.withOverrides` is the sanctioned `copyWith` escape hatch;
+  direct `.copyWith` on an app style in UI code is forbidden.
+- Reading text is user-scalable with entity-owned bounds (min/max/default
+  clamped), and numeric or Latin runs are forced LTR inside the RTL layout.
+- Every style derives from the appropriate private base (`_app` or `_quran`) and uses semantic theme colors when its color varies by theme; the style name accurately describes its actual color role.
 
 Naming pattern:
 
@@ -164,52 +212,62 @@ Naming pattern:
 font{Size}W{Weight}{ColorRole}
 ```
 
-Examples: `font12W500`, `font14W700White`, `fontQuran24W400Primary`.
-
-Every style must derive from the appropriate private base (`_app` or `_quran`) and use semantic theme colors when its color varies by theme. The style name must accurately describe its actual color role.
+Examples: `font12W500Secondary`, `font14W700White`, `fontQuran24W400Primary`.
 
 ## 6. Icons — AppIcons
 
 - File: `core/theme/icons/app_icons.dart`
 - Use `AppIcons.*`; never use raw `Icons.*` in widgets.
 - Name icons by concept, not glyph appearance.
-- One concept must have one canonical icon; do not duplicate icons for different colors or sizes.
+- One concept must have one canonical icon; do not duplicate icons for different colors or sizes. Distinct concepts may share a glyph (navigation `home` vs the home category `house`) — the rule forbids duplicates for the same concept, not distinct concepts that happen to share a glyph.
 - Use `AppSize.icon*` for sizes and `context.color.icon*` for colors.
 - Brand marks and logos belong in assets, not the icon inventory.
+- `AppIcons` is a flat class of `const IconData` grouped by section comments; every token is `const` so icon tree-shaking works.
+- Source mix: `SolarIconsBold` by default, `FlutterIslamicIcons` for Islamic symbols, Material `Icons` only when clearly best; `SolarIconsOutline` only for edit/copy.
+- RTL: `back` and `arrowForward` are deliberately swapped; play-like icons are mirrored with `Transform.flip`.
+- Icons are consumed as data too (bottom-nav config, enum→icon mapping with a fallback).
+- Raw `Icons.*` exists only inside `AppIcons` and test stubs.
+- Package icon widgets (`QuranLibraryIcon`) may coexist with `AppIcons`; a widget may accept `IconData?` or `Widget?` for them.
 
-### اختيار الأيقونة (قبل الإضافة أو التغيير)
+### Choosing an icon (before adding or changing one)
 
-- **قارن دائمًا قبل الاختيار.** حتى لو حدّد المستخدم أيقونة بعينها، قارنها داخليًا مع البدائل المتاحة في باكدجات المشروع (`solar_icons_flutter` — `SolarIconsBold` للأسلوب الأساسي، `flutter_islamic_icons` للرموز الإسلامية، و`Icons` من Material عند الحاجة) واختر الأنسب للمعنى والأسلوب البصري للتطبيق.
-- **الاتساق أولًا:** فضّل `SolarIconsBold` لعناصر الواجهة العامة، و`FlutterIslamicIcons` عندما يوجد رمز إسلامي أوضح للمعنى. استخدم Material فقط عند غياب بديل مناسب أو عند وضوحه الأعلى في السياق.
-- **راجع السياق:** مكان الاستخدام (تاب، زر إجراء، حالة فارغة/خطأ، قسم أذكار…)، وضوح الدلالة، والتوافق مع الاتجاه (RTL) والحجم/اللون عبر `AppSize.icon*` و`context.color.icon*`.
-- **أعد الاستخدام:** إن وُجد توكِن في `AppIcons` يعبّر عن المفهوم نفسه، استخدمه بدل إنشاء توكِن مكرر. لا تُضف توكِنًا جديدًا إلا لمفهوم جديد باسم دلالي (اسم المفهوم لا شكل الرمز).
-- **لا تطبّق أعمى:** إذا كان اختيار المستخدم أقل ملاءمة، اقترح البديل الأفضل مع سبب قصير (أو اعتمده مع توضيح) بدل تطبيقه دون مراجعة. الهدف اختيار الأيقونة الأنسب لنظام التطبيق، لا مجرّد تنفيذ الحرف.
+- **Always compare before choosing.** Even when a specific icon was requested, compare it internally against the project's available packages (`solar_icons_flutter` — `SolarIconsBold` for the primary style, `flutter_islamic_icons` for Islamic symbols, and Material `Icons` when needed) and pick the best fit for the meaning and the app's visual style.
+- **Consistency first:** prefer `SolarIconsBold` for general UI elements, and `FlutterIslamicIcons` when the Islamic symbol is clearer for the meaning. Use Material only when there is no suitable alternative or it is clearly better in context.
+- **Check the context:** where it is used (tab, action button, empty/error state, azkar section...), how clear the meaning is, and its RTL compatibility, size and color via `AppSize.icon*` and `context.color.icon*`.
+- **Reuse:** if an `AppIcons` token already expresses the concept, use it instead of creating a duplicate. Add a new token only for a new concept, with a semantic name (the concept, not the glyph).
+- **Do not apply blindly:** if the requested icon is a poor fit, suggest the better alternative with a short reason (or adopt it with an explanation) instead of applying it unreviewed. The goal is the best icon for the app's system, not literal execution.
 
 ## 7. Assets
 
 - Shared assets: `AppAssets.*` in `core/constants/app_assets.dart`.
 - Use existing constants; never hardcode asset paths in widgets.
-- Store assets in the appropriate directory: `assets/images/`, `assets/svgs/`, `assets/audio/`, or `assets/json/`.
+- Real tree: only `assets/svgs/`, `assets/json/` and `assets/fonts/` ship;
+  `assets/native/` holds design masters that never ship. SVG is the only
+  bundled image format, and `flutter_svg` is used by `quran_library` only.
+- `AppAssets` is a flat class with a private constructor and section comments;
+  members are lowerCamelCase; file names are snake_case with `_light` / `_dark`
+  suffixes; dynamic paths are static functions whose doc comment ties the key
+  to the file name.
 
 ## 8. Required Comments
 
 Every color declaration must have a short comment immediately above it describing its intended use.
 
 ```dart
-// Screen background — خلفية الشاشة.
+// Screen background.
 static const Color scaffoldBackgroundColor = Color(0xFFF5F6F8);
 
-// Main readable text — النص الأساسي.
+// Main readable text.
 static const Color textPrimary = Color(0xFF000000);
 
-// Supporting text — النص الثانوي. Verify contrast on the target background.
+// Supporting text. Verify contrast on the target background.
 static const Color textSecondary = Color(0xFF667085);
 
-// Brand-colored icon — أيقونة بلون الهوية الأساسي.
+// Brand-colored icon.
 static const Color iconBrand = Color(0xFF2E7D32);
 ```
 
-Comments must describe actual usage, not merely repeat the variable name. Add a warning only when a token is easy to misuse or requires a contrast check. Keep comments concise and in English with Arabic clarification when useful.
+Comments must describe actual usage, not merely repeat the variable name. Add a warning only when a token is easy to misuse or requires a contrast check. Keep comments concise and in English. Group comments in `AppColors` are acceptable because every value is commented in the palettes.
 
 ## 9. Final Checks
 
@@ -226,5 +284,12 @@ Before completing theme changes:
 - [ ] Text and icon contrast was checked.
 - [ ] All theme extension fields and configurations are synchronized.
 - [ ] `flutter analyze` passes with no issues.
+
+## 10. Tests
+
+- Widget harnesses pump `AppTheme.light`; dark theme only in tests that are about dark.
+- Color assertions use the palette constants for surfaces and `tester.element` for token colors; raw `Colors.*` is allowed only as a sentinel in painter unit tests.
+- Icons are pinned by `AppIcons` tokens and text by `AppStrings`; text styles are almost never asserted.
+- There are no inventory tests for `AppTextStyles`, `AppIcons` or `AppAssets` — the final checklist is manual.
 
 **Final rule:** Inspect this document and the existing implementation before introducing anything new. Prefer clear semantic names, concise comments, and the smallest change that satisfies the requirement.

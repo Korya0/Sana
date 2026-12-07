@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
@@ -25,9 +27,7 @@ class AppTextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = AppSize.h48 < AppConstants.minTapTarget
-        ? AppConstants.minTapTarget
-        : AppSize.h48;
+    final height = math.max(AppSize.h48, AppConstants.minTapTarget);
     final enabled = onPressed != null;
     final style = textStyle ?? AppTextStyles.font14W700Primary(context);
     // Keep caller-provided padding within token bounds so it cannot squeeze

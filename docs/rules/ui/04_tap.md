@@ -31,10 +31,10 @@ wrapped in `AppPressable`.
 | What fades | cards/tiles/rows: the **content** (icon and text). Buttons: the **whole control** (fill/border and label) |
 | What stays solid | card/tile/row surfaces. Buttons are the exception and fade as one control. |
 | Added visuals | **none** — no border, background, shadow, outline, scale or movement |
-| Fade in / out | `AppConstants.pressFadeIn70ms` / `pressFadeOut150ms` |
+| Fade in / out | `AppDurations.ms70` / `AppDurations.ms150` |
 | Opacity while pressed | `AppConstants.opacityPressed` (0.55) |
 | Hold | stays dimmed while the finger is down |
-| Quick tap | stays visible for at least `pressMinVisible100ms`, then the action runs |
+| Quick tap | stays visible for at least `AppDurations.ms100`, then the action runs |
 | Ripple / splash / highlight | **none** — the theme sets `NoSplash` as a safety net |
 
 **Cards, tiles and rows must never become translucent.** Paint their background
@@ -55,7 +55,7 @@ circle and surface all stay fully visible on press.
 A surface accepts **one finger only**: a second pointer on the same surface
 suppresses the action, so two fingers can never count or navigate twice. Counting
 surfaces (the zikr card, the tasbeeh counter and the tasbeeh home card) also pass
-`tapCooldown: AppConstants.tapCooldown120ms`; a tap inside the cooldown is
+`tapCooldown: AppDurations.ms120`; a tap inside the cooldown is
 ignored while the press feedback still plays. Leave `tapCooldown` at its default
 (`Duration.zero`) where every tap must register.
 

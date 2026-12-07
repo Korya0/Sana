@@ -11,11 +11,13 @@ class AppTimePicker {
     BuildContext context, {
     TimeOfDay? initialTime,
   }) {
-    final colors = context.color;
     return showTimePicker(
       context: context,
       initialTime: initialTime ?? TimeOfDay.now(),
       builder: (context, child) {
+        // Resolve theme colors inside the overlay builder so an open picker
+        // follows a live theme switch.
+        final colors = context.color;
         final theme = Theme.of(context);
         return Theme(
           data: theme.copyWith(

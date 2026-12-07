@@ -93,7 +93,8 @@ class AppIconLabelButton extends StatelessWidget {
               height: AppSize.h18,
               child: AppMarqueeText(
                 text: label,
-                style: defaultLabelStyle.copyWith(
+                style: AppTextStyles.withOverrides(
+                  defaultLabelStyle,
                   color: labelColor,
                   fontSize: labelFontSize,
                 ),

@@ -171,21 +171,17 @@ class _TasbeehItemFormBottomSheetState extends State<TasbeehItemFormBottomSheet>
         isOptional: true,
         keyboardType: TextInputType.number,
         inputFormatters: AppValidators.tasbeehCountInputFormatters,
-        validator: (v) {
-          final value = v?.trim() ?? '';
-          if (value.isEmpty) return null;
-          final count = AppValidators.parseCount(value);
-          if (count != null && count > AppConstants.tasbeehMaxCount) {
-            return AppStrings.tasbeehTargetMaxError(
-              AppConstants.tasbeehMaxCount,
-            );
-          }
-          return AppValidators.targetCount(
-            value,
-            emptyError: AppStrings.targetCountRequired,
-            greaterThanZeroError: AppStrings.targetCountGreaterThanZero,
-          );
-        },
+        validator: (v) => (v == null || v.trim().isEmpty)
+            ? null
+            : AppValidators.targetCount(
+                v,
+                emptyError: AppStrings.targetCountRequired,
+                greaterThanZeroError: AppStrings.targetCountGreaterThanZero,
+                max: AppConstants.tasbeehMaxCount,
+                maxError: AppStrings.tasbeehTargetMaxError(
+                  AppConstants.tasbeehMaxCount,
+                ),
+              ),
       ),
     ],
   );

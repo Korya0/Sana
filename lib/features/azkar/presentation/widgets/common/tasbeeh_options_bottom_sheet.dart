@@ -89,7 +89,7 @@ class _TasbeehItemTile extends StatelessWidget {
                   selectedItemId: item.id,
                 )),
                 child: Container(
-                  constraints: BoxConstraints(minHeight: AppSize.w48),
+                  constraints: BoxConstraints(minHeight: AppSize.h48),
                   alignment: AlignmentDirectional.centerStart,
                   padding: EdgeInsets.symmetric(vertical: AppSize.p8),
                   child: Text(

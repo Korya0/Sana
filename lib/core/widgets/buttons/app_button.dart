@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
@@ -29,21 +31,21 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseHeight = isCompact ? AppSize.h40 : AppSize.h48;
-    final height = !isCompact && baseHeight < AppConstants.minTapTarget
-        ? AppConstants.minTapTarget
-        : baseHeight;
+    final height = isCompact
+        ? AppSize.h40
+        : math.max(AppSize.h48, AppConstants.minTapTarget);
     final enabled = onPressed != null;
     final isPrimary = variant == AppButtonVariant.primary;
     final isDestructive = variant == AppButtonVariant.destructive;
     final isFilled = isPrimary || isDestructive;
     final labelStyle = isFilled
-        ? (isCompact
-                  ? AppTextStyles.font12W700OnPrimary(context)
-                  : AppTextStyles.font14W700OnPrimary(context))
-              .copyWith(
-                color: isDestructive ? AppColorsCommon.white : null,
-              )
+        ? (isDestructive
+              ? (isCompact
+                    ? AppTextStyles.font12W700White(context)
+                    : AppTextStyles.font14W700White(context))
+              : (isCompact
+                    ? AppTextStyles.font12W700OnPrimary(context)
+                    : AppTextStyles.font14W700OnPrimary(context)))
         : isCompact
         ? AppTextStyles.font12W700Brand(context)
         : AppTextStyles.font14W700Brand(context);

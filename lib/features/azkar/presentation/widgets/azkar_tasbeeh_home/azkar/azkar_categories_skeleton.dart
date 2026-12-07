@@ -93,7 +93,7 @@ class _SkeletonCell extends StatelessWidget {
           child: Center(
             child: Bone.square(
               size: AppSize.icon24,
-              borderRadius: BorderRadius.circular(AppSize.p6),
+              borderRadius: BorderRadius.circular(AppSize.r6),
             ),
           ),
         ),
