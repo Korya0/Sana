@@ -8,7 +8,6 @@ class AppIcons {
   // Navigation
   static const IconData home = SolarIconsBold.home;
   static const IconData azkar = SolarIconsBold.notebookBookmark;
-  static const IconData quran = SolarIconsBold.bookBookmark;
   static const IconData settings = SolarIconsBold.settingsMinimalistic;
 
   // Actions
@@ -21,23 +20,21 @@ class AppIcons {
   static const IconData checkCircle = SolarIconsBold.checkCircle;
   static const IconData sparkle = SolarIconsBold.star2;
   static const IconData tuning = SolarIconsBold.tuning2;
-  static const IconData dropdown = SolarIconsBold.altArrowDown;
   static const IconData add = SolarIconsBold.addCircle;
   static const IconData list = SolarIconsBold.list;
-  static const IconData search = SolarIconsBold.magnifier;
   static const IconData bookmark = SolarIconsBold.bookmark;
+  static const IconData tafsir = SolarIconsBold.notes;
   static const IconData play = SolarIconsBold.play;
   static const IconData microphone = SolarIconsBold.microphone;
   static const IconData reminder = SolarIconsBold.bell;
   static const IconData clock = SolarIconsBold.clockCircle;
   static const IconData edit = SolarIconsOutline.pen;
   static const IconData personAdd = SolarIconsBold.userPlus;
-  static const IconData fontSize = SolarIconsBold.text;
   static const IconData delete = SolarIconsBold.trashBinMinimalistic;
   static const IconData refresh = SolarIconsBold.restartCircle;
   static const IconData copy = SolarIconsOutline.copy;
   static const IconData fingerprint = Icons.fingerprint_rounded;
-  static const IconData vibration = SolarIconsBold.soundwave;
+  static const IconData vibration = SolarIconsBold.smartphoneVibration;
   static const IconData volume = SolarIconsBold.volume;
   static const IconData lock = SolarIconsBold.lockKeyhole;
   static const IconData error = SolarIconsBold.dangerCircle;

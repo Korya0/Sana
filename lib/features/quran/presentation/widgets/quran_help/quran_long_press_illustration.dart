@@ -5,6 +5,7 @@ import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_help/quran_help_preview_widgets.dart';
@@ -143,7 +144,7 @@ class _RealAyahMenuPreview extends StatelessWidget {
         menuStyle.bookmarkColorCodes ??
         QuranLongPressIllustrationStateDefaults.bookmarkColors;
     final iconColor = color.primary;
-    final bookmarkIcon = menuStyle.bookmarkIconData ?? Icons.bookmark;
+    final bookmarkIcon = menuStyle.bookmarkIconData ?? AppIcons.bookmark;
 
     return Container(
       decoration: BoxDecoration(
@@ -178,19 +179,19 @@ class _RealAyahMenuPreview extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _MenuActionItem(
-                icon: menuStyle.playIconData ?? Icons.play_arrow,
+                icon: menuStyle.playIconData ?? AppIcons.play,
                 iconColor: iconColor,
                 label: AppStrings.quranAudio,
               ),
               _MenuDivider(color: dividerColor),
               _MenuActionItem(
-                icon: menuStyle.tafsirIconData ?? Icons.text_snippet_rounded,
+                icon: menuStyle.tafsirIconData ?? AppIcons.tafsir,
                 iconColor: iconColor,
                 label: AppStrings.quranTafsir,
               ),
               _MenuDivider(color: dividerColor),
               _MenuActionItem(
-                icon: menuStyle.copyIconData ?? Icons.copy_rounded,
+                icon: menuStyle.copyIconData ?? AppIcons.copy,
                 iconColor: iconColor,
                 label: AppStrings.copy,
               ),

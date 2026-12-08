@@ -11,13 +11,13 @@ void main() {
     await pumpAzkarWidget(
       tester,
       OptionTile(
-        icon: AppIcons.fontSize,
+        icon: AppIcons.tuning,
         label: AppStrings.fontSize,
         onPressed: () => pressed++,
       ),
     );
 
-    expect(find.byIcon(AppIcons.fontSize), findsOneWidget);
+    expect(find.byIcon(AppIcons.tuning), findsOneWidget);
     expect(find.text(AppStrings.fontSize), findsOneWidget);
 
     await tester.tap(find.text(AppStrings.fontSize));
