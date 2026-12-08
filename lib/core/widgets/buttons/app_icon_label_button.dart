@@ -3,8 +3,8 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/interaction/app_pressable.dart';
-import 'package:sana/core/widgets/text/app_marquee_text.dart';
+import 'package:sana/core/widgets/app_pressable.dart';
+import 'package:sana/core/widgets/app_marquee_text.dart';
 
 class AppIconLabelButton extends StatelessWidget {
   const AppIconLabelButton({

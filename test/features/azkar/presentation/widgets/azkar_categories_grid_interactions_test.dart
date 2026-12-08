@@ -32,7 +32,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
-import 'package:sana/core/widgets/interaction/app_pressable.dart';
+import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_grid.dart';
 import 'package:toastification/toastification.dart';
 

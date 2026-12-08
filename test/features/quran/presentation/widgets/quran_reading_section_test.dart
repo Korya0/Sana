@@ -6,7 +6,7 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/widgets/interaction/app_pressable.dart';
+import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_help/quran_help_dialog.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_reading_section.dart';

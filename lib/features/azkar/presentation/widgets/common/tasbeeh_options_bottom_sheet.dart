@@ -6,8 +6,8 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
-import 'package:sana/core/widgets/dividers/app_divider.dart';
-import 'package:sana/core/widgets/interaction/app_pressable.dart';
+import 'package:sana/core/widgets/app_divider.dart';
+import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_options_sheet_scaffold.dart';
 

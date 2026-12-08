@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/dividers/app_divider.dart';
+import 'package:sana/core/widgets/app_divider.dart';
 
 class AppSheetBody extends StatelessWidget {
   const AppSheetBody({

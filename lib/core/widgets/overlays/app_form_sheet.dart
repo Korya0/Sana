@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/widgets/dividers/app_divider.dart';
+import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_body.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/widgets/cards/app_section_card.dart';
+import 'package:sana/core/widgets/app_section_card.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/zikr_reorder_card.dart';
 

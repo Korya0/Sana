@@ -5,7 +5,7 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/cards/app_inset_card.dart';
+import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/widgets/message_card.dart';
 import 'package:sana/core/constants/app_durations.dart';

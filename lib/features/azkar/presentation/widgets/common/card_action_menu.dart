@@ -8,9 +8,9 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
-import 'package:sana/core/widgets/cards/app_inset_card.dart';
-import 'package:sana/core/widgets/dividers/app_divider.dart';
-import 'package:sana/core/widgets/interaction/app_pressable.dart';
+import 'package:sana/core/widgets/app_inset_card.dart';
+import 'package:sana/core/widgets/app_divider.dart';
+import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 
 class CardActionMenu extends StatefulWidget {

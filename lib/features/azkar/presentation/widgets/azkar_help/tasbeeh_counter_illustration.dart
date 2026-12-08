@@ -9,7 +9,7 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/cards/app_section_card.dart';
+import 'package:sana/core/widgets/app_section_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_help/azkar_help_preview_widgets.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/count_adjust_control.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/counter_ring.dart';

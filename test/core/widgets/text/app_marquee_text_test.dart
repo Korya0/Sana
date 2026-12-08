@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/widgets/text/app_marquee_text.dart';
+import 'package:sana/core/widgets/app_marquee_text.dart';
 
 void main() {
   Widget buildTestWidget({

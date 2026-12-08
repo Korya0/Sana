@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/dividers/app_divider.dart';
+import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_body.dart';
 
 import '../../../features/azkar/presentation/widgets/azkar_widget_test_harness.dart';

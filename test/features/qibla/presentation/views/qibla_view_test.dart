@@ -28,7 +28,7 @@ import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/core/widgets/views/app_fade_through_switcher.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
-import 'package:sana/core/widgets/interaction/app_pressable.dart';
+import 'package:sana/core/widgets/app_pressable.dart';
 
 import '../../../../helpers/scroll_assertions.dart';
 import '../widgets/widget_test_harness.dart';

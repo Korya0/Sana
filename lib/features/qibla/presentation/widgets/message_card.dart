@@ -9,7 +9,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/app_haptics.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/cards/app_inset_card.dart';
+import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/core/constants/app_durations.dart';
 

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/widgets/cards/app_inset_card.dart';
+import 'package:sana/core/widgets/app_inset_card.dart';
 
 void main() {
   testWidgets('AppInsetCard renders inset border container around child', (

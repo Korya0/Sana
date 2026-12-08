@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/widgets/cards/app_section_card.dart';
+import 'package:sana/core/widgets/app_section_card.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 
 class ZikrReorderCard extends StatelessWidget {

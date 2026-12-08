@@ -15,7 +15,7 @@ import 'package:sana/core/utils/app_id_generator.dart';
 import 'package:sana/core/utils/app_validators.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/dividers/app_divider.dart';
+import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';

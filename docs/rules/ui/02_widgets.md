@@ -69,7 +69,7 @@ A sheet is always: centered drag handle → `AppSheetHeader` (close/back + title
 - Native permission and operating-system dialogs are excluded because their appearance is controlled by the platform.
 
 ### Card surface identity (`AppInsetCard`)
-All new and redesigned cards use `AppInsetCard` in `core/widgets/cards/app_inset_card.dart` as the canonical card identity:
+All new and redesigned cards use `AppInsetCard` in `core/widgets/app_inset_card.dart` as the canonical card identity:
 - Outer `Container`: `secondaryScaffoldBackgroundColor` with `BorderRadius.circular(AppSize.r16)`.
 - Inner `Container`: `margin: EdgeInsets.all(AppSize.p4)` so the outer container edge remains visible around the border, `padding: padding ?? EdgeInsets.all(AppSize.p12)`, `1px` (`AppSize.borderWidth`) border in `dividerColor`, and `ClipRRect` at `AppSize.r16`.
 - Never re-implement this double-container inset border manually in a feature widget — pass `padding`, `width`, `height`, `backgroundColor`, or `borderColor` to `AppInsetCard`.

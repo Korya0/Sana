@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/toolbars/app_action_toolbar.dart';
+import 'package:sana/core/widgets/app_action_toolbar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class AzkarCategoriesSkeleton extends StatelessWidget {

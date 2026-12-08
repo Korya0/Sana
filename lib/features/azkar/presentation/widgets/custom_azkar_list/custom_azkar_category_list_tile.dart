@@ -7,7 +7,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
-import 'package:sana/core/widgets/cards/app_section_card.dart';
+import 'package:sana/core/widgets/app_section_card.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 
 class CustomAzkarCategoryListTile extends StatelessWidget {

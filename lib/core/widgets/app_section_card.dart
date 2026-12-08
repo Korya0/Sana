@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/widgets/cards/app_inset_card.dart';
+import 'package:sana/core/widgets/app_inset_card.dart';
 
 class AppSectionCard extends StatelessWidget {
   const AppSectionCard({
