@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
+import 'package:sana/core/services/notifications/battery_optimization_platform.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
@@ -8,21 +9,36 @@ import 'package:sana/core/utils/app_logger.dart';
 
 class _FakePlatform implements NotificationPlatform {
   final List<String> scheduled = <String>[];
+  final List<DateTime> scheduledDates = <DateTime>[];
   final List<String> cancelled = <String>[];
   final List<bool> exactModes = <bool>[];
+  final Set<String> failingCancelIds = <String>{};
   bool exactAvailable = true;
+  bool exactCheckError = false;
+  bool failPermissionRequest = false;
+  bool failInitialize = false;
+  bool failOpenSettings = false;
+  String? failingScheduleId;
 
   @override
-  Future<void> initialize() async {}
+  Future<void> initialize() async {
+    if (failInitialize) throw StateError('initialize failed');
+  }
 
   @override
   Future<bool> hasNotificationPermission() async => true;
 
   @override
-  Future<bool> requestNotificationPermission() async => true;
+  Future<bool> requestNotificationPermission() async {
+    if (failPermissionRequest) throw StateError('permission failed');
+    return true;
+  }
 
   @override
-  Future<bool> canScheduleExactNotifications() async => exactAvailable;
+  Future<bool> canScheduleExactNotifications() async {
+    if (exactCheckError) throw StateError('exact check failed');
+    return exactAvailable;
+  }
 
   @override
   Future<void> requestExactAlarmsPermission() async {}
@@ -33,15 +49,43 @@ class _FakePlatform implements NotificationPlatform {
     DateTime scheduledAt,
     bool exact,
   ) async {
+    if (notification.id == failingScheduleId) {
+      throw StateError('schedule failed');
+    }
     scheduled.add(notification.id);
+    scheduledDates.add(scheduledAt);
     exactModes.add(exact);
   }
 
   @override
-  Future<void> openNotificationSettings() async {}
+  Future<void> openNotificationSettings() async {
+    if (failOpenSettings) throw StateError('open settings failed');
+  }
 
   @override
-  Future<void> cancel(String id) async => cancelled.add(id);
+  Future<void> cancel(String id) async {
+    if (failingCancelIds.contains(id)) throw StateError('cancel failed');
+    cancelled.add(id);
+  }
+}
+
+class _FakeBatteryOptimizationPlatform implements BatteryOptimizationPlatform {
+  bool ignoring = true;
+  bool requestResult = true;
+  bool failStatus = false;
+  bool failRequest = false;
+
+  @override
+  Future<bool> isIgnoringBatteryOptimizations() async {
+    if (failStatus) throw StateError('status failed');
+    return ignoring;
+  }
+
+  @override
+  Future<bool> requestIgnoreBatteryOptimizations() async {
+    if (failRequest) throw StateError('request failed');
+    return requestResult;
+  }
 }
 
 class _FakeStore implements NotificationStore {
@@ -58,77 +102,376 @@ class _FakeStore implements NotificationStore {
   }
 }
 
-AppNotification reminder(String id, String owner) => AppNotification(
-      id: id,
-      owner: owner,
-      title: 'title',
-      body: 'body',
-      hour: 8,
-      minute: 0,
-      weekdays: const {1, 2, 3, 4, 5, 6, 7},
-    );
+class _RecordingLogger extends AppLogger {
+  final List<String> messages = <String>[];
+  final List<Object?> errors = <Object?>[];
+  final List<StackTrace?> stackTraces = <StackTrace?>[];
+
+  @override
+  void error(String message, {Object? error, StackTrace? stackTrace}) {
+    messages.add(message);
+    errors.add(error);
+    stackTraces.add(stackTrace);
+  }
+}
+
+AppNotification reminder(
+  String id,
+  String owner, {
+  int hour = 8,
+  Set<int> weekdays = const {1, 2, 3, 4, 5, 6, 7},
+}) => AppNotification(
+  id: id,
+  owner: owner,
+  title: 'title',
+  body: 'body',
+  hour: hour,
+  minute: 0,
+  weekdays: weekdays,
+);
 
 void main() {
   late _FakePlatform platform;
   late _FakeStore store;
+  late _FakeBatteryOptimizationPlatform battery;
+  late _RecordingLogger logger;
   late NotificationService service;
-  final now = DateTime.utc(2026, 11, 28, 6);
+  // Saturday 2026-11-28, 06:00 local time.
+  final now = DateTime(2026, 11, 28, 6);
 
   setUp(() {
     platform = _FakePlatform();
     store = _FakeStore();
+    battery = _FakeBatteryOptimizationPlatform();
+    logger = _RecordingLogger();
     service = NotificationService(
       platform: platform,
       store: store,
-      logger: const AppLogger(),
+      logger: logger,
+      batteryOptimization: battery,
     );
   });
 
-  test('schedule replaces an existing id before adding the new one', () async {
-    await service.schedule(reminder('a', 'azkar'), now: now);
-    await service.schedule(reminder('a', 'azkar'), now: now);
+  group('schedule', () {
+    test('replaces the stored reminder for the same id', () async {
+      await service.schedule(reminder('a', 'azkar'), now: now);
+      await service.schedule(reminder('a', 'azkar'), now: now);
 
-    expect(platform.cancelled, ['a']);
-    expect(platform.scheduled, ['a', 'a']);
-    expect(store.items.length, 1);
+      expect(platform.cancelled, isEmpty);
+      expect(platform.scheduled, ['a', 'a']);
+      expect(store.items.length, 1);
+    });
+
+    test('uses inexact mode when exact alarms are unavailable', () async {
+      platform.exactAvailable = false;
+
+      final result = await service.schedule(reminder('b', 'quran'), now: now);
+
+      expect(result, isA<Success<void>>());
+      expect(platform.exactModes, [false]);
+    });
+
+    test('arms today when the time is ahead and today is selected', () async {
+      await service.schedule(
+        reminder('a', 'azkar', weekdays: {6}),
+        now: now,
+      );
+
+      expect(platform.scheduledDates, [DateTime(2026, 11, 28, 8)]);
+    });
+
+    test('skips to the next selected weekday', () async {
+      await service.schedule(
+        reminder('a', 'azkar', weekdays: {1}),
+        now: now,
+      );
+
+      // Next Monday after Saturday 2026-11-28.
+      expect(platform.scheduledDates, [DateTime(2026, 11, 30, 8)]);
+    });
+
+    test('moves a passed time to next week for the same weekday', () async {
+      await service.schedule(
+        reminder('a', 'azkar', hour: 5, weekdays: {6}),
+        now: now,
+      );
+
+      expect(platform.scheduledDates, [DateTime(2026, 12, 5, 5)]);
+    });
+
+    test('returns a failure and logs when the platform throws', () async {
+      platform.failingScheduleId = 'a';
+
+      final result = await service.schedule(reminder('a', 'azkar'), now: now);
+
+      expect(result, isA<FailureResult<void>>());
+      expect(logger.messages, ['NotificationService: schedule failed']);
+      expect(logger.errors.single, isA<StateError>());
+      expect(logger.stackTraces.single, isNotNull);
+      expect(platform.scheduled, isEmpty);
+      expect(store.items, isEmpty);
+    });
+
+    test('keeps the stored reminder when re-registration fails', () async {
+      await service.schedule(reminder('a', 'azkar'), now: now);
+      platform.scheduled.clear();
+      platform.failingScheduleId = 'a';
+
+      final result = await service.schedule(
+        reminder('a', 'azkar', hour: 9),
+        now: now,
+      );
+
+      expect(result, isA<FailureResult<void>>());
+      expect(store.items.single.hour, 8);
+      expect(platform.scheduled, isEmpty);
+    });
+
+    test('rejects a new reminder when the total cap is reached', () async {
+      store.items.addAll(
+        List.generate(30, (i) => reminder('r$i', 'azkar')),
+      );
+
+      final result = await service.schedule(reminder('new', 'quran'), now: now);
+
+      expect(result, isA<FailureResult<void>>());
+      expect(platform.scheduled, isEmpty);
+      expect(store.items.length, 30);
+      expect(logger.messages, isEmpty);
+    });
+
+    test('replaces an existing reminder even at the total cap', () async {
+      store.items.addAll(
+        List.generate(30, (i) => reminder('r$i', 'azkar')),
+      );
+
+      final result = await service.schedule(reminder('r0', 'azkar'), now: now);
+
+      expect(result, isA<Success<void>>());
+      expect(platform.scheduled, ['r0']);
+      expect(store.items.length, 30);
+    });
+
+    test('enforces a caller owner limit', () async {
+      await service.schedule(reminder('a1', 'azkar'), now: now);
+
+      final result = await service.schedule(
+        reminder('a2', 'azkar'),
+        now: now,
+        ownerLimit: 1,
+      );
+
+      expect(result, isA<FailureResult<void>>());
+      expect(platform.scheduled, ['a1']);
+    });
   });
 
-  test('schedule uses inexact mode when exact alarms are unavailable', () async {
-    platform.exactAvailable = false;
+  group('permissions', () {
+    test(
+      'requestNotificationPermission returns a failure and logs when the platform throws',
+      () async {
+        platform.failPermissionRequest = true;
 
-    final result = await service.schedule(reminder('b', 'quran'), now: now);
+        final result = await service.requestNotificationPermission();
 
-    expect(result, isA<Success<void>>());
-    expect(platform.exactModes, [false]);
+        expect(result, isA<FailureResult<bool>>());
+        expect(
+          logger.messages,
+          ['NotificationService: requestNotificationPermission failed'],
+        );
+        expect(logger.errors.single, isA<StateError>());
+        expect(logger.stackTraces.single, isNotNull);
+      },
+    );
   });
 
-  test('cancelByOwner cancels and removes all owner reminders', () async {
-    await service.schedule(reminder('a1', 'azkar'), now: now);
-    await service.schedule(reminder('q1', 'quran'), now: now);
+  group('initialize', () {
+    test('logs and does not throw when the platform fails', () async {
+      platform.failInitialize = true;
 
-    await service.cancelByOwner('azkar');
+      await service.initialize();
 
-    expect(platform.cancelled, contains('a1'));
-    expect(store.items.map((item) => item.id), ['q1']);
+      expect(logger.messages, ['NotificationService: initialize failed']);
+      expect(logger.errors.single, isA<StateError>());
+      expect(logger.stackTraces.single, isNotNull);
+    });
   });
 
-  test('rescheduleAll re-registers stored reminders', () async {
-    await service.schedule(reminder('a1', 'azkar'), now: now);
-    platform.scheduled.clear();
+  group('settings', () {
+    test('openNotificationSettings logs and does not throw on failure', () async {
+      platform.failOpenSettings = true;
 
-    await service.rescheduleAll(now: now);
+      await service.openNotificationSettings();
 
-    expect(platform.scheduled, ['a1']);
+      expect(
+        logger.messages,
+        ['NotificationService: openNotificationSettings failed'],
+      );
+      expect(logger.errors.single, isA<StateError>());
+    });
   });
 
-  test('refreshAfterPermissionChange reschedules with the current mode', () async {
-    await service.schedule(reminder('a1', 'azkar'), now: now);
-    platform.exactAvailable = false;
-    platform.exactModes.clear();
+  group('cancel', () {
+    test('removes the reminder from the platform and the store', () async {
+      await service.schedule(reminder('a', 'azkar'), now: now);
 
-    final exact = await service.refreshAfterPermissionChange(now: now);
+      await service.cancel('a');
 
-    expect(exact, isFalse);
-    expect(platform.exactModes, [false]);
+      expect(platform.cancelled, ['a']);
+      expect(store.items, isEmpty);
+    });
+
+    test('still clears the store and logs when the platform throws', () async {
+      await service.schedule(reminder('a', 'azkar'), now: now);
+      platform.failingCancelIds.add('a');
+
+      await service.cancel('a');
+
+      expect(logger.messages, ['NotificationService: cancel failed']);
+      expect(logger.errors.single, isA<StateError>());
+      expect(store.items, isEmpty);
+    });
+  });
+
+  group('cancelByOwner', () {
+    test('cancels and removes all owner reminders', () async {
+      await service.schedule(reminder('a1', 'azkar'), now: now);
+      await service.schedule(reminder('q1', 'quran'), now: now);
+
+      await service.cancelByOwner('azkar');
+
+      expect(platform.cancelled, contains('a1'));
+      expect(store.items.map((item) => item.id), ['q1']);
+    });
+
+    test('reconciles the store when a platform cancel throws midway', () async {
+      await service.schedule(reminder('a1', 'azkar'), now: now);
+      await service.schedule(reminder('a2', 'azkar'), now: now);
+      await service.schedule(reminder('q1', 'quran'), now: now);
+      platform.failingCancelIds.add('a1');
+
+      await service.cancelByOwner('azkar');
+
+      expect(platform.cancelled, ['a2']);
+      expect(store.items.map((item) => item.id), ['q1']);
+      expect(logger.messages, ['NotificationService: cancelByOwner failed']);
+      expect(logger.errors.single, isA<StateError>());
+    });
+  });
+
+  group('rescheduleAll', () {
+    test('re-registers stored reminders', () async {
+      await service.schedule(reminder('a1', 'azkar'), now: now);
+      platform.scheduled.clear();
+
+      await service.rescheduleAll(now: now);
+
+      expect(platform.scheduled, ['a1']);
+    });
+
+    test('logs one failure and keeps restoring the rest', () async {
+      await service.schedule(reminder('a1', 'azkar'), now: now);
+      await service.schedule(reminder('a2', 'azkar'), now: now);
+      platform.scheduled.clear();
+      platform.failingScheduleId = 'a1';
+
+      await service.rescheduleAll(now: now);
+
+      expect(platform.scheduled, ['a2']);
+      expect(logger.messages, ['NotificationService: reschedule failed']);
+      expect(logger.errors.single, isA<StateError>());
+    });
+  });
+
+  group('refreshAfterPermissionChange', () {
+    test('reschedules with the current mode', () async {
+      await service.schedule(reminder('a1', 'azkar'), now: now);
+      platform.exactAvailable = false;
+      platform.exactModes.clear();
+
+      final exact = await service.refreshAfterPermissionChange(now: now);
+
+      expect(exact, isFalse);
+      expect(platform.exactModes, [false]);
+    });
+
+    test('returns false and logs when the exact check throws', () async {
+      platform.exactCheckError = true;
+
+      final exact = await service.refreshAfterPermissionChange(now: now);
+
+      expect(exact, isFalse);
+      expect(
+        logger.messages,
+        ['NotificationService: refreshAfterPermissionChange failed'],
+      );
+      expect(logger.errors.single, isA<StateError>());
+    });
+  });
+
+  group('battery optimization', () {
+    test('reports an exempt app', () async {
+      battery.ignoring = true;
+
+      final result = await service.isIgnoringBatteryOptimizations();
+
+      expect(result, isA<Success<bool>>());
+      expect((result as Success<bool>).data, isTrue);
+    });
+
+    test('reports a non-exempt app', () async {
+      battery.ignoring = false;
+
+      final result = await service.isIgnoringBatteryOptimizations();
+
+      expect(result, isA<Success<bool>>());
+      expect((result as Success<bool>).data, isFalse);
+    });
+
+    test('returns success when the exemption request is granted', () async {
+      battery.requestResult = true;
+
+      final result = await service.requestIgnoreBatteryOptimizations();
+
+      expect(result, isA<Success<void>>());
+      expect(logger.messages, isEmpty);
+    });
+
+    test('returns a failure without logging when the request is denied', () async {
+      battery.requestResult = false;
+
+      final result = await service.requestIgnoreBatteryOptimizations();
+
+      expect(result, isA<FailureResult<void>>());
+      expect(logger.messages, isEmpty);
+    });
+
+    test('logs once and returns a failure when the status check throws', () async {
+      battery.failStatus = true;
+
+      final result = await service.isIgnoringBatteryOptimizations();
+
+      expect(result, isA<FailureResult<bool>>());
+      expect(
+        logger.messages,
+        ['NotificationService: isIgnoringBatteryOptimizations failed'],
+      );
+      expect(logger.errors.single, isA<StateError>());
+      expect(logger.stackTraces.single, isNotNull);
+    });
+
+    test('logs once and returns a failure when the request throws', () async {
+      battery.failRequest = true;
+
+      final result = await service.requestIgnoreBatteryOptimizations();
+
+      expect(result, isA<FailureResult<void>>());
+      expect(
+        logger.messages,
+        ['NotificationService: requestIgnoreBatteryOptimizations failed'],
+      );
+      expect(logger.errors.single, isA<StateError>());
+      expect(logger.stackTraces.single, isNotNull);
+    });
   });
 }

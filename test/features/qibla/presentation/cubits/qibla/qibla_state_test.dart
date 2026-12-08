@@ -33,26 +33,10 @@ void main() {
       expect(const QiblaLoading(), isNot(const QiblaInitial()));
     });
 
-    test('compass keeps entity and sensor values', () {
-      const state = QiblaCompass(
-        entity: entity,
-        heading: 120.0,
-        tilt: 12.0,
-        isLowAccuracy: true,
-      );
-
-      expect(state.entity, same(entity));
-      expect(state.heading, 120.0);
-      expect(state.tilt, 12.0);
-      expect(state.isLowAccuracy, isTrue);
-    });
-
-    test('compass allows absent sensor values', () {
+    test('compass keeps the entity', () {
       const state = QiblaCompass(entity: entity);
 
-      expect(state.heading, isNull);
-      expect(state.tilt, isNull);
-      expect(state.isLowAccuracy, isNull);
+      expect(state.entity, same(entity));
     });
 
     test('message states keep their message', () {
@@ -94,11 +78,15 @@ void main() {
       expect(state.guidanceSubtitle, AppStrings.qiblaTurnGuidance);
     });
 
-    test('missing heading yields a zero difference', () {
+    test('missing heading shows a neutral waiting message', () {
       final state = QiblaCompass(entity: _entity(direction: 90));
 
-      expect(state.guidanceTitle, AppStrings.qiblaTurnLeft);
-      expect(state.guidanceSubtitle, AppStrings.qiblaTurnGuidance);
+      expect(state.guidanceTitle, AppStrings.qiblaWaitingForHeading);
+      expect(
+        state.guidanceSubtitle,
+        AppStrings.qiblaWaitingForHeadingGuidance,
+      );
+      expect(state.guidanceTone, QiblaGuidanceTone.normal);
     });
 
     test('low accuracy takes priority over turn guidance', () {

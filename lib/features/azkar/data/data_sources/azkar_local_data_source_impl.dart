@@ -24,8 +24,13 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
   @override
   Future<List<ZikrModel>> getZikrsByCategory(String categoryKey) async {
     final data = await _loadJsonList(AppAssets.azkarCategory(categoryKey));
-    return data
-        .map((item) => ZikrModel.fromJson(item as Map<String, dynamic>))
+    return data.indexed
+        .map(
+          (entry) => ZikrModel.fromJson(
+            entry.$2 as Map<String, dynamic>,
+            index: entry.$1,
+          ),
+        )
         .toList();
   }
 

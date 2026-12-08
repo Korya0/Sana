@@ -80,52 +80,58 @@ class _TasbeehHomeCardBodyState extends State<_TasbeehHomeCardBody> {
     return TasbeehActionsFlow.openOptions(
       context,
       cubit,
-      showReadingSettings: false,
       onSelect: (id) => _openScreen(context, cubit, selectedItemId: id),
       onAdded: (id) => _openScreen(context, cubit, selectedItemId: id),
     );
   }
 
   @override
-  Widget build(BuildContext context) => BlocConsumer<TasbeehCubit, TasbeehState>(
-    listener: (context, state) {
-      if (state is TasbeehLoaded) {
-        _lastZikr = state.items.isNotEmpty
-            ? state.recentItems.first.text
-            : null;
-      }
-    },
-    builder: (context, state) {
-      final cubit = context.read<TasbeehCubit>();
+  Widget build(BuildContext context) =>
+      BlocConsumer<TasbeehCubit, TasbeehState>(
+        listener: (context, state) {
+          if (state is TasbeehLoaded) {
+            _lastZikr = state.items.isNotEmpty
+                ? state.recentItems.first.text
+                : null;
+          }
+        },
+        builder: (context, state) {
+          final cubit = context.read<TasbeehCubit>();
 
-      return switch (state) {
-        TasbeehLoaded(:final items, :final recentItems) => () {
-          final recentItem = items.isNotEmpty ? recentItems.first : null;
-          return TasbeehCard(
-            presets: TasbeehCard.initialPresets,
-            selectedZikr: recentItem?.text,
-            count: recentItem?.currentCount ?? 0,
-            target: recentItem?.targetCount,
-            onCreateTasbeeh: () => unawaited(_openAdd(context)),
-            onChangeTasbeeh: () => unawaited(_openAll(context)),
-            onPresetSelected: (text) => unawaited(_addPreset(context, text)),
-            onCount: recentItem == null
-                ? () {}
-                : () => unawaited(
-                    _openScreen(context, cubit, selectedItemId: recentItem.id),
-                  ),
-          );
-        }(),
-        TasbeehError(:final message) => AppStateStrip(
-          message: message,
-          onRetry: () => unawaited(cubit.loadItems()),
-        ),
-        TasbeehInitial() || TasbeehLoading() => _lastZikr != null
-            ? TasbeehCountingSkeleton(zikr: _lastZikr!)
-            : const TasbeehInitialSkeleton(
+          return switch (state) {
+            TasbeehLoaded(:final items, :final recentItems) => () {
+              final recentItem = items.isNotEmpty ? recentItems.first : null;
+              return TasbeehCard(
                 presets: TasbeehCard.initialPresets,
-              ),
-      };
-    },
-  );
+                selectedZikr: recentItem?.text,
+                count: recentItem?.currentCount ?? 0,
+                target: recentItem?.targetCount,
+                onCreateTasbeeh: () => unawaited(_openAdd(context)),
+                onChangeTasbeeh: () => unawaited(_openAll(context)),
+                onPresetSelected: (text) =>
+                    unawaited(_addPreset(context, text)),
+                onCount: recentItem == null
+                    ? () {}
+                    : () => unawaited(
+                        _openScreen(
+                          context,
+                          cubit,
+                          selectedItemId: recentItem.id,
+                        ),
+                      ),
+              );
+            }(),
+            TasbeehError(:final message) => AppStateStrip(
+              message: message,
+              onRetry: () => unawaited(cubit.loadItems()),
+            ),
+            TasbeehInitial() || TasbeehLoading() =>
+              _lastZikr != null
+                  ? TasbeehCountingSkeleton(zikr: _lastZikr!)
+                  : const TasbeehInitialSkeleton(
+                      presets: TasbeehCard.initialPresets,
+                    ),
+          };
+        },
+      );
 }

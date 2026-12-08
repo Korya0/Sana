@@ -30,6 +30,7 @@ import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_pa
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 
+import '../../../../helpers/scroll_assertions.dart';
 import '../widgets/widget_test_harness.dart';
 
 void main() {
@@ -37,6 +38,17 @@ void main() {
     await _pumpState(tester, const QiblaPermission());
 
     expect(find.text(AppStrings.qiblaHeader), findsOneWidget);
+  });
+
+  testWidgets('permission state meets accessibility guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pumpState(tester, const QiblaPermission());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
   });
 
   for (final state in <QiblaState>[
@@ -91,10 +103,10 @@ void main() {
   testWidgets('denied button calls openAppSettings', (tester) async {
     final cubit = await _pumpState(
       tester,
-      const QiblaDenied(AppStrings.qiblaDeniedTitle),
+      const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
     );
 
-    expect(find.text(AppStrings.qiblaDeniedTitle), findsOneWidget);
+    expect(find.text(AppStrings.locationPermissionDeniedTitle), findsOneWidget);
     final button = find.ancestor(
       of: find.text(AppStrings.qiblaOpenSettings),
       matching: find.byType(AppPressable),
@@ -110,10 +122,10 @@ void main() {
   testWidgets('failed button calls openLocationSettings', (tester) async {
     final cubit = await _pumpState(
       tester,
-      const QiblaFailed(AppStrings.qiblaFailedTitle),
+      const QiblaFailed(AppStrings.locationUnavailableTitle),
     );
 
-    expect(find.text(AppStrings.qiblaFailedTitle), findsOneWidget);
+    expect(find.text(AppStrings.locationUnavailableTitle), findsOneWidget);
     final button = find.ancestor(
       of: find.text(AppStrings.qiblaOpenLocationSettings),
       matching: find.byType(AppPressable),
@@ -146,6 +158,7 @@ void main() {
     expect(cubit.requestPermissionCalls, 0);
     expect(cubit.openAppSettingsCalls, 0);
     expect(cubit.openLocationSettingsCalls, 0);
+    expect(find.byType(QiblaView), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -176,8 +189,8 @@ void main() {
 
   for (final entry in <String, QiblaState>{
     'permission': const QiblaPermission(),
-    'denied': const QiblaDenied(AppStrings.qiblaDeniedTitle),
-    'failed': const QiblaFailed(AppStrings.qiblaFailedTitle),
+    'denied': const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
+    'failed': const QiblaFailed(AppStrings.locationUnavailableTitle),
     'unsupported': const QiblaUnsupported(AppStrings.qiblaUnsupportedMessage),
     'compass': _facingState(),
     'loading': const QiblaLoading(),
@@ -189,9 +202,9 @@ void main() {
       testWidgets('${entry.key} state does not scroll at $size', (tester) async {
         await _pumpState(tester, entry.value, size: size);
 
-        _expectNoScroll(
+        expectNoExtraScroll(
           tester,
-          'Qibla ${entry.key} must not scroll when content fits',
+          reason: 'Qibla ${entry.key} must not scroll when content fits',
         );
       });
 
@@ -206,9 +219,9 @@ void main() {
           );
           await _pumpState(tester, entry.value, size: size);
 
-          _expectNoScroll(
+          expectNoExtraScroll(
             tester,
-            'app-bar height must not become scroll extent',
+            reason: 'app-bar height must not become scroll extent',
           );
         },
       );
@@ -243,9 +256,9 @@ void main() {
             textScaler: const TextScaler.linear(1.5),
           );
 
-          _expectNoScroll(
+          expectNoExtraScroll(
             tester,
-            'fitting Qibla ${entry.key} must not scroll at 1.5x',
+            reason: 'fitting Qibla ${entry.key} must not scroll at 1.5x',
           );
         },
       );
@@ -255,8 +268,8 @@ void main() {
   // Denied and failed carry long permission steps: at 1.5x text they
   // intentionally scroll instead of shrinking the reading text.
   for (final entry in <String, QiblaState>{
-    'denied': const QiblaDenied(AppStrings.qiblaDeniedTitle),
-    'failed': const QiblaFailed(AppStrings.qiblaFailedTitle),
+    'denied': const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
+    'failed': const QiblaFailed(AppStrings.locationUnavailableTitle),
   }.entries) {
     for (final (size, inset) in <(Size, bool)>[
       (const Size(320, 640), false),
@@ -303,7 +316,7 @@ void main() {
     );
     await _pumpState(
       tester,
-      const QiblaDenied(AppStrings.qiblaDeniedTitle),
+      const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
       size: const Size(320, 640),
       textScaler: const TextScaler.linear(1.5),
     );
@@ -377,7 +390,7 @@ void main() {
     expect(find.byType(QiblaHelpDialog), findsOneWidget);
     expect(store.read<bool>(AppStorageKeys.qiblaHelpSeen), isTrue);
 
-    await tester.tap(find.text(AppStrings.qiblaHelpSkip));
+    await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
     expect(find.byType(QiblaHelpDialog), findsNothing);
   });
@@ -412,12 +425,6 @@ List<ScrollPosition> _scrollPositions(WidgetTester tester) {
   return [for (final state in states) state.position];
 }
 
-void _expectNoScroll(WidgetTester tester, String reason) {
-  for (final position in _scrollPositions(tester)) {
-    expect(position.extentAfter, 0.0, reason: reason);
-  }
-}
-
 void _expectScrollable(WidgetTester tester, String reason) {
   expect(
     _scrollPositions(tester).any((position) => position.extentAfter > 0),
@@ -435,9 +442,6 @@ QiblaCompass _facingState() => const QiblaCompass(
     tilt: 0.0,
     isLowAccuracy: false,
   ),
-  heading: 0.0,
-  tilt: 0.0,
-  isLowAccuracy: false,
 );
 
 Future<_FakeQiblaCubit> _pumpState(
@@ -571,10 +575,6 @@ class _IdleRepository implements QiblaRepository {
           location: QiblaLocation(latitude: 0.0, longitude: 0.0),
         ),
       );
-
-  @override
-  Future<Result<QiblaLocation>> getCurrentLocation() async =>
-      const Success(QiblaLocation(latitude: 0.0, longitude: 0.0));
 
   @override
   Stream<Result<CompassSensorData>> getCompassStream() => const Stream.empty();

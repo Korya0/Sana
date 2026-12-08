@@ -21,6 +21,15 @@ void main() {
       expect(model.isUserAdded, isTrue);
     });
 
+    test('a missing id becomes a unique negative fallback', () {
+      final first = ZikrModel.fromJson({azkarTextKey: 'ذكر'});
+      final second = ZikrModel.fromJson({azkarTextKey: 'ذكر'}, index: 1);
+      final third = ZikrModel.fromJson({azkarTextKey: 'ذكر'}, index: 2);
+
+      expect(first.id, isNot(0));
+      expect({first.id, second.id, third.id}, hasLength(3));
+    });
+
     test('defaults to not user-added when the flag is absent', () {
       expect(
         ZikrModel.fromJson({

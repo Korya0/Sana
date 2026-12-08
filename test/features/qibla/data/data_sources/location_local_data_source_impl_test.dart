@@ -26,15 +26,17 @@ class _FakeLocationService implements LocationService {
   @override
   Future<Result<LocationFix>> getCurrentLocation() async => current;
 
+  Stream<LocationFix> watchStream = Stream.value(
+    LocationFix(
+      latitude: 21.4225,
+      longitude: 39.8262,
+      heading: 90,
+      takenAt: DateTime.utc(2026, 11, 28),
+    ),
+  );
+
   @override
-  Stream<LocationFix> watchLocation() => Stream.value(
-        LocationFix(
-          latitude: 21.4225,
-          longitude: 39.8262,
-          heading: 90,
-          takenAt: DateTime.utc(2026, 11, 28),
-        ),
-      );
+  Stream<LocationFix> watchLocation() => watchStream;
 
   @override
   Future<Result<void>> openAppSettings() async => const Success(null);
@@ -63,7 +65,7 @@ void main() {
 
   test('getCurrentLocation throws LocationFailure when shared service fails', () async {
     service.current = const Result.failure(
-      LocationFailure(message: AppStrings.qiblaFailedTitle),
+      LocationFailure(message: AppStrings.locationUnavailableTitle),
     );
 
     expect(
@@ -72,7 +74,7 @@ void main() {
         isA<LocationFailure>().having(
           (failure) => failure.message,
           'message',
-          AppStrings.qiblaFailedTitle,
+          AppStrings.locationUnavailableTitle,
         ),
       ),
     );
@@ -84,5 +86,12 @@ void main() {
     expect(location.latitude, 21.4225);
     expect(location.longitude, 39.8262);
     expect(location.heading, 90.0);
+  });
+
+  test('onLocationChanged forwards a Failure from the shared service', () async {
+    const failure = LocationFailure(message: 'already logged');
+    service.watchStream = Stream<LocationFix>.error(failure);
+
+    await expectLater(dataSource.onLocationChanged(), emitsError(same(failure)));
   });
 }

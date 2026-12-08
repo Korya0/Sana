@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/utils/app_validators.dart';
@@ -9,11 +8,9 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
 import 'package:sana/features/azkar/domain/extensions/tasbeeh_item_list_extensions.dart';
-import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/azkar/presentation/utils/azkar_destructive_action.dart';
-import 'package:sana/features/azkar/presentation/utils/azkar_settings_flow.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/tasbeeh_item_form_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/tasbeeh_options_bottom_sheet.dart';
 
@@ -77,7 +74,6 @@ class TasbeehActionsFlow {
   static Future<void> openOptions(
     BuildContext context,
     TasbeehCubit cubit, {
-    required bool showReadingSettings,
     Future<void> Function(String id)? onSelect,
     Future<void> Function(String? selectedItemId)? onAdded,
   }) async {
@@ -93,24 +89,11 @@ class TasbeehActionsFlow {
       child: TasbeehOptionsBottomSheet(
         items: state.items,
         selectedItemId: state.selectedItemId,
-        azkarTasbeehSettingsCubit: context.read<AzkarTasbeehSettingsCubit>(),
-        showReadingSettings: showReadingSettings,
       ),
     );
     if (result == null || !context.mounted) return;
 
     switch (result.action) {
-      case TasbeehOption.fontSize:
-        await AzkarSettingsFlow.openWithGoBack(
-          context,
-          reopenOptions: () => openOptions(
-            context,
-            cubit,
-            showReadingSettings: showReadingSettings,
-            onSelect: onSelect,
-            onAdded: onAdded,
-          ),
-        );
       case TasbeehOption.create:
         final id = await openAdd(context, cubit);
         if (id != null) await onAdded?.call(id);

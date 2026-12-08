@@ -12,9 +12,6 @@ abstract interface class QiblaRepository {
   // Requests permission
   Future<Result<bool>> requestLocationPermission();
 
-  // Current location
-  Future<Result<QiblaLocation>> getCurrentLocation();
-
   // Qibla direction
   Future<Result<QiblaEntity>> calculateQiblaDirection();
 

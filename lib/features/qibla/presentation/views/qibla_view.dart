@@ -129,7 +129,7 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
                         QiblaCompass() => QiblaCompassContent(state: state),
                         QiblaDenied() => AppStateView(
                           icon: AppIcons.locationOff,
-                          title: AppStrings.qiblaDeniedTitle,
+                          title: AppStrings.locationPermissionDeniedTitle,
                           steps: const [
                             AppStrings.qiblaDeniedStep1,
                             AppStrings.qiblaDeniedStep2,
@@ -142,7 +142,7 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
                         ),
                         QiblaFailed() => AppStateView(
                           icon: AppIcons.gpsNotFixed,
-                          title: AppStrings.qiblaFailedTitle,
+                          title: AppStrings.locationUnavailableTitle,
                           steps: const [
                             AppStrings.qiblaFailedStep1,
                             AppStrings.qiblaFailedStep2,

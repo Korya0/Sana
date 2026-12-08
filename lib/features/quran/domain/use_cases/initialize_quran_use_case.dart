@@ -13,11 +13,18 @@ class InitializeQuranUseCase {
 
   final Future<void> Function() _init;
   final AppLogger _logger;
+  bool _isInitialized = false;
+  Future<Result<void>>? _inFlight;
+
+  bool get isInitialized => _isInitialized;
 
   // Initialize once
-  Future<Result<void>> call() async {
+  Future<Result<void>> call() => _inFlight ??= _run();
+
+  Future<Result<void>> _run() async {
     try {
       await _init();
+      _isInitialized = true;
       return const Success<void>(null);
     } on Object catch (error, stackTrace) {
       _logger.error(
@@ -28,6 +35,8 @@ class InitializeQuranUseCase {
       return const FailureResult<void>(
         GeneralFailure(message: AppStrings.quranInitError),
       );
+    } finally {
+      _inFlight = null;
     }
   }
 }

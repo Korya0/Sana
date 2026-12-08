@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -10,10 +9,9 @@ import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/dividers/app_divider.dart';
 import 'package:sana/core/widgets/interaction/app_pressable.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
-import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_options_sheet_scaffold.dart';
 
-enum TasbeehOption { fontSize, create, select, edit, delete }
+enum TasbeehOption { create, select, edit, delete }
 
 typedef TasbeehOptionResult = ({TasbeehOption action, String? selectedItemId});
 
@@ -21,45 +19,38 @@ class TasbeehOptionsBottomSheet extends StatelessWidget {
   const TasbeehOptionsBottomSheet({
     required this.items,
     required this.selectedItemId,
-    required this.azkarTasbeehSettingsCubit,
     super.key,
-    this.showReadingSettings = true,
   });
 
   final List<TasbeehItemEntity> items;
   final String? selectedItemId;
-  final AzkarTasbeehSettingsCubit azkarTasbeehSettingsCubit;
-  final bool showReadingSettings;
 
   @override
-  Widget build(BuildContext context) => BlocProvider.value(
-    value: azkarTasbeehSettingsCubit,
-    child: AzkarOptionsSheetScaffold(
-      title: AppStrings.tasbeehListTitle,
-      onDismiss: () => context.popOnce(),
-      children: [
-        if (items.isEmpty)
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSize.p12),
-            child: Text(
-              AppStrings.tasbeehEmpty,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.font14W500Secondary(context),
-            ),
-          )
-        else
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < items.length; i++)
-                _TasbeehItemTile(
-                  item: items[i],
-                  showDivider: i < items.length - 1,
-                ),
-            ],
+  Widget build(BuildContext context) => AzkarOptionsSheetScaffold(
+    title: AppStrings.tasbeehListTitle,
+    onDismiss: () => context.popOnce(),
+    children: [
+      if (items.isEmpty)
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSize.p12),
+          child: Text(
+            AppStrings.tasbeehEmpty,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.font14W500Secondary(context),
           ),
-      ],
-    ),
+        )
+      else
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              _TasbeehItemTile(
+                item: items[i],
+                showDivider: i < items.length - 1,
+              ),
+          ],
+        ),
+    ],
   );
 }
 

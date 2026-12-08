@@ -26,6 +26,23 @@ void main() {
     expect(find.text(AppStrings.qiblaDegreesLabel(45)), findsOneWidget);
   });
 
+  testWidgets('shows a neutral icon instead of degrees without a heading', (
+    tester,
+  ) async {
+    await pumpQiblaWidget(
+      tester,
+      const QiblaMessageCard(
+        title: AppStrings.qiblaWaitingForHeading,
+        subtitle: AppStrings.qiblaWaitingForHeadingGuidance,
+        tone: QiblaGuidanceTone.normal,
+        remainingDegrees: null,
+      ),
+    );
+
+    expect(find.byIcon(AppIcons.compass), findsOneWidget);
+    expect(find.text(AppStrings.qiblaDegreesLabel(0)), findsNothing);
+  });
+
   testWidgets('renders checkmark in success and error icon in error tone', (
     tester,
   ) async {

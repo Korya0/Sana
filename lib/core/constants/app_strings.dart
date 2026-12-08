@@ -16,16 +16,48 @@ class AppStrings {
   static const String quranStartReading = 'ابدأ قراءة';
   static const String quranReadingTitle = 'قراءة القرآن';
   static const String quranIndex = 'الفهرس';
-  static const String quranSearch = 'البحث';
   static const String quranBookmarks = 'الفواصل';
+  static const String quranHelpGuide = 'الإرشادات';
   static const String quranAudio = 'صوت';
   static const String quranTafsir = 'تفسير';
   static const String quranCopy = 'نسخ';
   static const String quranTasmeeEnabled = 'تسميع مفعل';
   static const String quranTasmeeDisabled = 'تسميع معطل';
+  static const String quranTasmee = 'التسميع';
   static const String quranAutoScrollEnabled = 'التمرير مفعل';
   static const String quranAutoScrollDisabled = 'التمرير معطل';
   static const String quranFonts = 'الخطوط';
+  static const String quranHelpTitle = 'إرشادات القراءة';
+  static const String quranHelpStepLongPress =
+      'اضغط مطولًا على أي آية لعرض خيارات الصوت والتفسير والنسخ والفواصل.';
+  static const String quranHelpStepTasmee =
+      'فعّل «التسميع» لإخفاء الكلمات تدريجيًا واختبار حفظك أثناء التلاوة.';
+  static const String quranHelpStepAutoScroll =
+      'فعّل «التمرير التلقائي» لتحريك الصفحة لأعلى بهدوء أثناء القراءة.';
+  static const String quranHelpSampleAyahOne = 'قُلْ هُوَ اللَّهُ أَحَدٌ';
+  static const String quranHelpSampleAyahTwo = 'اللَّهُ الصَّمَدُ';
+  static const String quranHelpSampleAyahThree = 'لَمْ يَلِدْ وَلَمْ يُولَدْ';
+  static const String quranHelpSampleAyahFour =
+      'وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ';
+  static const String azkarHelpGuide = 'الإرشادات';
+  static const String azkarHelpTitle = 'إرشادات الأذكار والتسبيح';
+  static const String azkarHelpStepCreate =
+      'اختر ذكرًا جاهزًا أو اضغط «إنشاء سبحة» لإضافة سبحة مخصصة بالعدد الذي تريده.';
+  static const String azkarHelpStepCounter =
+      'اضغط على العداد للتسبيح، ويمكنك نسخ الذكر أو تعديله أو حذفه أو إنقاص العداد وإعادة ضبطه.';
+  static const String azkarHelpStepHapticAndVolume =
+      'فعّل «اهتزاز العداد» و«العد بأزرار الصوت» من خيارات الأذكار للاهتزاز عند كل تسبيحة والعد بأزرار الصوت دون لمس الشاشة.';
+  static const String azkarHelpStepOpenCustomAzkar =
+      'من أيقونة الخيارات بجانب «الأذكار» اختر «إدارة الأذكار» ثم اضغط «إنشاء أذكار» لإضافة قسم جديد.';
+  static const String azkarHelpStepCustomAzkarForm =
+      'أدخل اسم القسم ثم اضغط «إضافة ذكر» لكتابة الذكر وتحديد عدد التكرار وحفظه.';
+  static const String azkarHelpStepCustomAzkarReorder =
+      'اضغط مطولًا على أي ذكر واسحبه لأعلى أو لأسفل لإعادة ترتيب الأذكار.';
+  static const String azkarHelpSampleTasbeeh = 'سبحان الله وبحمده';
+  static const String azkarHelpSampleTarget = '33';
+  static const String azkarHelpSampleCategoryName = 'أذكار الصباح';
+  static const String azkarHelpSampleZikrOne = 'أصبحنا وأصبح الملك لله';
+  static const String azkarHelpSampleZikrTwo = 'اللهم بك أصبحنا وبك أمسينا';
   static const String microphonePermissionTitle = 'نحتاج إلى إذن الميكروفون';
   static const String microphonePermissionStep =
       'اسمح باستخدام الميكروفون لتشغيل وضع التسميع وتقييم التلاوة.';
@@ -253,6 +285,12 @@ class AppStrings {
   static const String batteryOptimizationAction = 'فتح إعدادات البطارية';
   static const String notificationPermissionError = 'تعذّر طلب إذن الإشعارات';
   static const String notificationScheduleError = 'تعذّر جدولة التنبيه';
+  static const String notificationLimitReached =
+      'تم الوصول إلى الحد الأقصى للتنبيهات';
+  static const String notificationBatteryOptimizationError =
+      'تعذّر التحقق من إعدادات تحسين البطارية';
+  static const String notificationBatteryOptimizationDenied =
+      'لم يُمنح استثناء تحسين البطارية';
   static const String notificationDeniedTitle = 'تم رفض إذن الإشعارات';
   static const String notificationDeniedStep1 = 'اضغط «فتح الإعدادات» أولًا.';
   static const String notificationDeniedStep2 =
@@ -272,6 +310,11 @@ class AppStrings {
   static const String tryAgain = 'حاول مرة أخرى';
   static const String emptyTitle = 'لا يوجد محتوى';
 
+  // Location
+  static const String locationPermissionDeniedTitle = 'تم رفض إذن الموقع';
+  static const String locationUnavailableTitle = 'تعذّر تحديد موقعك';
+  static const String locationSettingsError = 'تعذّر فتح الإعدادات';
+
   // Qibla
   static const String qiblaHeader = 'القبلة';
   static const String qiblaPermissionTitle = 'نحتاج إلى موقعك الحالي';
@@ -279,13 +322,11 @@ class AppStrings {
   static const String qiblaPermissionStep2 =
       'اختر «السماح أثناء استخدام التطبيق»';
   static const String qiblaAllow = 'السماح بالوصول للموقع';
-  static const String qiblaDeniedTitle = 'تم رفض إذن الموقع';
   static const String qiblaDeniedStep1 = 'اضغط على زر «فتح الإعدادات» أولًا.';
   static const String qiblaDeniedStep2 = 'اختر «الأذونات» من صفحة التطبيق.';
   static const String qiblaDeniedStep3 = 'ابحث عن «الموقع» واضغط عليه.';
   static const String qiblaDeniedStep4 = 'اختر «السماح» ثم ارجع إلى التطبيق.';
   static const String qiblaOpenSettings = 'فتح الإعدادات';
-  static const String qiblaFailedTitle = 'تعذّر تحديد موقعك';
   static const String qiblaFailedStep1 =
       'اسحب شريط الإشعارات، فعّل «الموقع»، ثم ارجع إلى التطبيق.';
   static const String qiblaFailedStep2 =
@@ -299,6 +340,10 @@ class AppStrings {
   static const String qiblaTurnRight = 'استدر نحو اليمين';
   static const String qiblaTurnLeft = 'استدر نحو اليسار';
   static const String qiblaTurnGuidance = 'واصل الدوران ببطء حتى تواجه القبلة.';
+  static const String qiblaWaitingForHeading = 'بانتظار قراءة البوصلة';
+  static const String qiblaWaitingForHeadingGuidance =
+      'أمسك الهاتف بحرية وحرّكه بلطف حتى تبدأ البوصلة بالقراءة.';
+  static const String qiblaCompassSemantics = 'بوصلة اتجاه القبلة';
   static const String qiblaLowAccuracy = 'دقة البوصلة منخفضة';
   static const String qiblaPlaceFlat = 'ضع الهاتف على سطح مستوٍ';
   static const String qiblaFlatSurfaceGuidance =
@@ -311,8 +356,11 @@ class AppStrings {
       'أبقِ الهاتف مستويًا وأدِره حول نفسه حتى تشير الإبرة إلى الكعبة.';
   static const String qiblaHelpStepFacing =
       'عندما تضيء العلامات تظهر رسالة «$qiblaFacing».';
-  static const String qiblaHelpNext = 'التالي';
-  static const String qiblaHelpSkip = 'تخطي';
-  static const String qiblaHelpGotIt = 'فهمت';
-  static const String qiblaHelpTooltip = 'مساعدة';
+  static const String qiblaHelpTooltip = 'الإرشادات';
+
+  // Help
+  static const String helpNext = 'التالي';
+  static const String helpPrevious = 'السابق';
+  static const String helpSkip = 'تخطي';
+  static const String helpGotIt = 'فهمت';
 }

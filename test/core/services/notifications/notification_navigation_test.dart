@@ -21,7 +21,22 @@ void main() {
     await tester.pump();
 
     expect(targets, ['morning']);
-    expect(NotificationNavigation.pendingPayload, 'azkar:morning');
+    expect(NotificationNavigation.pendingPayload, isNull);
+  });
+
+  testWidgets('a warm dispatch is not re-dispatched by consumePending', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
+    final targets = <String>[];
+    NotificationNavigation.register('azkar', (target, _) => targets.add(target));
+
+    NotificationNavigation.handle('azkar:morning');
+    await tester.pump();
+    NotificationNavigation.consumePending();
+    await tester.pump();
+
+    expect(targets, ['morning']);
   });
 
   testWidgets('any feature can register a handler', (tester) async {

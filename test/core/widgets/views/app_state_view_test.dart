@@ -259,7 +259,7 @@ void main() {
                   hasScrollBody: false,
                   child: AppStateView(
                     icon: AppIcons.locationOff,
-                    title: AppStrings.qiblaDeniedTitle,
+                    title: AppStrings.locationPermissionDeniedTitle,
                     steps: List<String>.generate(25, (i) => 'Step ${i + 1}'),
                     buttonLabel: AppStrings.qiblaOpenSettings,
                     onPressed: () {},

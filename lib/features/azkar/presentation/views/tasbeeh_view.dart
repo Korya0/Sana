@@ -16,6 +16,7 @@ import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.da
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/azkar/presentation/utils/haptic_feedback.dart';
 import 'package:sana/features/azkar/presentation/utils/tasbeeh_actions_flow.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_help/azkar_help_dialog.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/reading_settings_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/volume_counter_binding.dart';
@@ -39,24 +40,27 @@ class TasbeehView extends StatelessWidget {
     );
   }
 
-  Future<void> _openOptions(
-    BuildContext context, {
-    bool showReadingSettings = true,
-  }) => TasbeehActionsFlow.openOptions(
-    context,
-    context.read<TasbeehCubit>(),
-    showReadingSettings: showReadingSettings,
-    onSelect: (id) async => context.read<TasbeehCubit>().selectItem(id),
-  );
+  Future<void> _openOptions(BuildContext context) =>
+      TasbeehActionsFlow.openOptions(
+        context,
+        context.read<TasbeehCubit>(),
+        onSelect: (id) async => context.read<TasbeehCubit>().selectItem(id),
+      );
 
   Future<void> _openReadingSettings(BuildContext context) async {
+    var openGuidance = false;
     await AppBottomSheet.show<void>(
       context: context,
       child: BlocProvider.value(
         value: context.read<AzkarTasbeehSettingsCubit>(),
-        child: const ReadingSettingsBottomSheet(),
+        child: ReadingSettingsBottomSheet(
+          onOpenGuidance: () => openGuidance = true,
+        ),
       ),
     );
+    if (openGuidance && context.mounted) {
+      await AzkarHelpDialog.show(context, scope: AzkarHelpScope.tasbeeh);
+    }
   }
 
   Future<void> _handleVolumeUp(BuildContext context) async {
@@ -142,12 +146,7 @@ class TasbeehView extends StatelessWidget {
                             selectedItem: selectedItem,
                             fillHeight: fillHeight,
                             onAdd: () => unawaited(_openAdd(context)),
-                            onOpenList: () => unawaited(
-                              _openOptions(
-                                context,
-                                showReadingSettings: false,
-                              ),
-                            ),
+                            onOpenList: () => unawaited(_openOptions(context)),
                           ),
                         TasbeehLoaded() => SliverToBoxAdapter(
                           child: SizedBox(

@@ -13,8 +13,12 @@ class ZikrModel extends ZikrEntity {
     super.isUserAdded,
   });
 
-  // Parses JSON
-  factory ZikrModel.fromJson(Map<String, dynamic> json) {
+  // Parses JSON.
+  //
+  // [index] is the position inside the parsed list and only feeds the fallback
+  // id: a missing id becomes a unique negative value instead of 0, so counters
+  // of malformed items never collide.
+  factory ZikrModel.fromJson(Map<String, dynamic> json, {int index = 0}) {
     final rawText = json[azkarTextKey];
     final rawDescription = json[azkarDescriptionKey];
     final rawCount = json[azkarCountKey];
@@ -24,11 +28,9 @@ class ZikrModel extends ZikrEntity {
     return ZikrModel(
       id: switch (json[azkarIdKey]) {
         final int value => value,
-        _ => 0,
+        _ => -1 - index,
       },
-      text: rawText is String
-          ? AppValidators.collapseWhitespace(rawText)
-          : '',
+      text: rawText is String ? AppValidators.collapseWhitespace(rawText) : '',
       count: rawCount is int
           ? rawCount.clamp(1, AppConstants.tasbeehMaxCount).toInt()
           : 1,

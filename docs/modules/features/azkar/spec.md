@@ -2,7 +2,7 @@
 
 > **Status:** In progress
 > **Created:** 2026-11-15
-> **Revised:** 2026-12-05 — reminder requirements were added on 2026-11-28; the azkar reader and tasbeeh screen now share focused reading-card patterns.
+> **Revised:** 2026-12-07 — added the proposed integration-test list and the expected screenshot list to Quality assurance; no requirement status changed. Same-day follow-up: documented the approved reminder-consistency, restore-keeps-reminder, deterministic-fallback and delivery-guidance behaviors, and dropped expected screenshots for the removed font-size sheet. Earlier revision (2026-12-05): reminder requirements were added on 2026-11-28; the azkar reader and tasbeeh screen now share focused reading-card patterns.
 > **Note:** Per project rules, `[x]` means implemented and verified in the running app by the developer. The reminder and shared-settings requirements remain unverified.
 
 ## Goal
@@ -136,7 +136,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] The saved-tasbeeh card shows the zikr on up to two lines and no remaining-count line.
 - [x] The saved-tasbeeh card does not show a remaining-count line (for example, "remaining 0 of 3").
 - [x] The saved-tasbeeh card shows only a centered "متابعة التسبيح" chip below the beads (label then left-pointing arrow); the "كل السبح" button and the experimental adjust control were removed.
-- [x] When no tasbeeh is saved, the card shows "السبحة المخصصة" as a text button with an add icon.
+- [x] When no tasbeeh is saved, the card shows "السبحة المخصصة" as a text button with an add icon. *(Label shortened to "السبحة" on 2026-12-05; see D-038 in [decisions.md](decisions.md).)*
 - [x] Long-press category sheets show icons beside "استعادة الأصل" and "حذف".
 
 ### Tasbeeh
@@ -195,7 +195,11 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [ ] The user can add a reminder to any custom azkar category and to the four built-in daily categories: morning (`morning`), evening (`evening`), waking up (`waking_up`), and sleep (`sleep`); other built-in categories do not show the reminder option.
 - [ ] The user can set the reminder time and choose which days it repeats.
 - [ ] The user can edit or remove an existing reminder.
+- [ ] An existing reminder can be removed from the permission or denied sheet even while notification permission is denied.
 - [ ] Deleting an azkar category cancels all reminders attached to it.
+- [ ] Restoring a built-in category keeps its reminder, because the category still exists after the restore.
+- [ ] Saving a reminder stores it before scheduling its notification; a scheduling failure leaves no reminder without a schedule and no orphan notification (the previous reminder is restored or the new one is dropped and cancelled).
+- [ ] Deleting a reminder removes its record before cancelling its notification, and a failed delete leaves the notification schedule untouched.
 
 ### Reminder form
 - [ ] One row contains three sections: a centered, unboxed clock icon; a start-aligned column with the time label and selected time; and the time picker action.
@@ -212,11 +216,14 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [ ] Each eligible category has at most one reminder schedule (one time across the selected weekdays).
 - [ ] The user selects which days of the week a reminder repeats on (from Saturday to Friday; selecting all seven repeats every day).
 - [ ] The app follows the battery-optimization guidance in `docs/modules/services/notifications/spec.md`.
+- [ ] After notification permission is granted, the reminder sheet shows the battery-optimization guidance when the app is not exempt, and the exact-alarm guidance when exact alarms are unavailable on Android; each action requests the corresponding permission and rechecks.
+- [ ] A failure while checking or requesting those permissions is shown to the user instead of being ignored.
 
 ---
 
 ## Part 7: Quality assurance
 
+- [ ] A full integration test suite covers the complete feature flows.
 - [ ] Add and run focused unit and widget tests for the shared settings section and its use in the home, tasbeeh, and reading-screen sheets before commit.
 - [ ] Run the Azkar reminder integration test after the reminder sheet changes.
 - [ ] Reverify responsiveness, reduced-motion behavior, and screenshots for the changed reminder/settings sheets and shared overlay routes.
@@ -227,6 +234,158 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] Capture screenshots for every azkar screen and state, including dialogs and bottom sheets, covering all possible cases, and store them under `screenshots/azkar/` at the repository root. *(Confirmed personally by the developer in full, 2026-11-21.)*
 - [x] Organize and reference the azkar screenshots in the root `README.md` and `docs/modules/features/azkar/README.md`. *(Confirmed personally by the developer in full, 2026-11-21.)*
 - [x] Review all related docs and READMEs before closing the feature. *(Confirmed personally by the developer in full, 2026-11-21.)*
+
+### Integration Tests (proposed)
+
+Only the critical, stable user journeys; run on a device/emulator.
+
+- [ ] Create a custom category with one zikr, find it first on the home grid, read it to completion, and see the reader close with completion feedback.
+- [ ] Edit a built-in category (change one target count, add one zikr), keep reading in the same session with progress preserved, then restore the original content.
+- [ ] Add a tasbeeh from a preset, count it, reopen the app, and see the saved count and target again.
+- [ ] Open the shared settings sheet from the home, tasbeeh and reader surfaces, change font size and haptics, and see both values after an app restart.
+- [ ] With notification permission granted: create a reminder, edit its time and weekdays, then delete it; deleting the category also removes its reminder.
+
+### Screenshots (expected)
+
+Target naming: `screenshots/azkar/<screen>_<state>_<light|dark>.png`. Every entry is unchecked even when an older image exists, because the developer re-takes and confirms each frame.
+
+#### Azkar + tasbeeh home
+
+- [ ] `screenshots/azkar/home_tasbeeh_initial_light.png`
+- [ ] `screenshots/azkar/home_tasbeeh_initial_dark.png`
+- [ ] `screenshots/azkar/home_tasbeeh_loaded_light.png`
+- [ ] `screenshots/azkar/home_tasbeeh_loaded_dark.png`
+- [ ] `screenshots/azkar/home_tasbeeh_loading_light.png`
+- [ ] `screenshots/azkar/home_tasbeeh_loading_dark.png`
+- [ ] `screenshots/azkar/home_tasbeeh_counting_skeleton_light.png`
+- [ ] `screenshots/azkar/home_tasbeeh_counting_skeleton_dark.png`
+- [ ] `screenshots/azkar/home_tasbeeh_error_light.png`
+- [ ] `screenshots/azkar/home_tasbeeh_error_dark.png`
+- [ ] `screenshots/azkar/home_categories_loaded_light.png`
+- [ ] `screenshots/azkar/home_categories_loaded_dark.png`
+- [ ] `screenshots/azkar/home_categories_skeleton_light.png`
+- [ ] `screenshots/azkar/home_categories_skeleton_dark.png`
+- [ ] `screenshots/azkar/home_categories_empty_light.png`
+- [ ] `screenshots/azkar/home_categories_empty_dark.png`
+- [ ] `screenshots/azkar/home_categories_error_light.png`
+- [ ] `screenshots/azkar/home_categories_error_dark.png`
+- [ ] `screenshots/azkar/home_categories_partial_light.png`
+- [ ] `screenshots/azkar/home_categories_partial_dark.png`
+- [ ] `screenshots/azkar/home_options_sheet_light.png`
+- [ ] `screenshots/azkar/home_options_sheet_dark.png`
+- [ ] `screenshots/azkar/home_delete_category_dialog_light.png`
+- [ ] `screenshots/azkar/home_delete_category_dialog_dark.png`
+- [ ] `screenshots/azkar/home_restore_category_dialog_light.png`
+- [ ] `screenshots/azkar/home_restore_category_dialog_dark.png`
+
+#### Zikr reader
+
+- [ ] `screenshots/azkar/reader_loading_light.png`
+- [ ] `screenshots/azkar/reader_loading_dark.png`
+- [ ] `screenshots/azkar/reader_reading_light.png`
+- [ ] `screenshots/azkar/reader_reading_dark.png`
+- [ ] `screenshots/azkar/reader_counter_completed_light.png`
+- [ ] `screenshots/azkar/reader_counter_completed_dark.png`
+- [ ] `screenshots/azkar/reader_empty_light.png`
+- [ ] `screenshots/azkar/reader_empty_dark.png`
+- [ ] `screenshots/azkar/reader_error_light.png`
+- [ ] `screenshots/azkar/reader_error_dark.png`
+- [ ] `screenshots/azkar/reader_exit_dialog_light.png`
+- [ ] `screenshots/azkar/reader_exit_dialog_dark.png`
+- [ ] `screenshots/azkar/reader_completion_toast_light.png`
+- [ ] `screenshots/azkar/reader_completion_toast_dark.png`
+- [ ] `screenshots/azkar/reader_actions_sheet_builtin_light.png`
+- [ ] `screenshots/azkar/reader_actions_sheet_builtin_dark.png`
+- [ ] `screenshots/azkar/reader_actions_sheet_custom_light.png`
+- [ ] `screenshots/azkar/reader_actions_sheet_custom_dark.png`
+- [ ] `screenshots/azkar/reader_actions_sheet_with_reminder_light.png`
+- [ ] `screenshots/azkar/reader_actions_sheet_with_reminder_dark.png`
+
+#### Reminder form sheet
+
+- [ ] `screenshots/azkar/reminder_form_new_light.png`
+- [ ] `screenshots/azkar/reminder_form_new_dark.png`
+- [ ] `screenshots/azkar/reminder_form_existing_light.png`
+- [ ] `screenshots/azkar/reminder_form_existing_dark.png`
+- [ ] `screenshots/azkar/reminder_time_picker_light.png`
+- [ ] `screenshots/azkar/reminder_time_picker_dark.png`
+- [ ] `screenshots/azkar/reminder_permission_rationale_light.png`
+- [ ] `screenshots/azkar/reminder_permission_rationale_dark.png`
+- [ ] `screenshots/azkar/reminder_permission_denied_light.png`
+- [ ] `screenshots/azkar/reminder_permission_denied_dark.png`
+- [ ] `screenshots/azkar/reminder_error_light.png`
+- [ ] `screenshots/azkar/reminder_error_dark.png`
+- [ ] `screenshots/azkar/reminder_battery_optimization_light.png`
+- [ ] `screenshots/azkar/reminder_battery_optimization_dark.png`
+- [ ] `screenshots/azkar/reminder_exact_alarm_light.png`
+- [ ] `screenshots/azkar/reminder_exact_alarm_dark.png`
+
+#### Custom azkar management list
+
+- [ ] `screenshots/azkar/custom_list_loading_light.png`
+- [ ] `screenshots/azkar/custom_list_loading_dark.png`
+- [ ] `screenshots/azkar/custom_list_empty_light.png`
+- [ ] `screenshots/azkar/custom_list_empty_dark.png`
+- [ ] `screenshots/azkar/custom_list_with_items_light.png`
+- [ ] `screenshots/azkar/custom_list_with_items_dark.png`
+- [ ] `screenshots/azkar/custom_list_error_light.png`
+- [ ] `screenshots/azkar/custom_list_error_dark.png`
+
+#### Custom azkar form (category editor)
+
+- [ ] `screenshots/azkar/custom_form_create_light.png`
+- [ ] `screenshots/azkar/custom_form_create_dark.png`
+- [ ] `screenshots/azkar/custom_form_edit_custom_light.png`
+- [ ] `screenshots/azkar/custom_form_edit_custom_dark.png`
+- [ ] `screenshots/azkar/custom_form_edit_builtin_light.png`
+- [ ] `screenshots/azkar/custom_form_edit_builtin_dark.png`
+- [ ] `screenshots/azkar/custom_form_reorder_light.png`
+- [ ] `screenshots/azkar/custom_form_reorder_dark.png`
+- [ ] `screenshots/azkar/custom_form_unsaved_dialog_light.png`
+- [ ] `screenshots/azkar/custom_form_unsaved_dialog_dark.png`
+- [ ] `screenshots/azkar/custom_form_target_count_sheet_light.png`
+- [ ] `screenshots/azkar/custom_form_target_count_sheet_dark.png`
+- [ ] `screenshots/azkar/custom_form_delete_item_dialog_light.png`
+- [ ] `screenshots/azkar/custom_form_delete_item_dialog_dark.png`
+- [ ] `screenshots/azkar/custom_form_item_actions_menu_light.png`
+- [ ] `screenshots/azkar/custom_form_item_actions_menu_dark.png`
+
+#### Zikr form (full-screen add/edit)
+
+- [ ] `screenshots/azkar/zikr_form_add_light.png`
+- [ ] `screenshots/azkar/zikr_form_add_dark.png`
+- [ ] `screenshots/azkar/zikr_form_edit_light.png`
+- [ ] `screenshots/azkar/zikr_form_edit_dark.png`
+- [ ] `screenshots/azkar/zikr_form_validation_errors_light.png`
+- [ ] `screenshots/azkar/zikr_form_validation_errors_dark.png`
+- [ ] `screenshots/azkar/zikr_form_unsaved_dialog_light.png`
+- [ ] `screenshots/azkar/zikr_form_unsaved_dialog_dark.png`
+
+#### Tasbeeh screen
+
+- [ ] `screenshots/azkar/tasbeeh_screen_initial_light.png`
+- [ ] `screenshots/azkar/tasbeeh_screen_initial_dark.png`
+- [ ] `screenshots/azkar/tasbeeh_screen_loaded_light.png`
+- [ ] `screenshots/azkar/tasbeeh_screen_loaded_dark.png`
+- [ ] `screenshots/azkar/tasbeeh_screen_loading_light.png`
+- [ ] `screenshots/azkar/tasbeeh_screen_loading_dark.png`
+- [ ] `screenshots/azkar/tasbeeh_screen_error_light.png`
+- [ ] `screenshots/azkar/tasbeeh_screen_error_dark.png`
+- [ ] `screenshots/azkar/tasbeeh_list_sheet_light.png`
+- [ ] `screenshots/azkar/tasbeeh_list_sheet_dark.png`
+- [ ] `screenshots/azkar/tasbeeh_list_sheet_empty_light.png`
+- [ ] `screenshots/azkar/tasbeeh_list_sheet_empty_dark.png`
+- [ ] `screenshots/azkar/tasbeeh_form_add_light.png`
+- [ ] `screenshots/azkar/tasbeeh_form_add_dark.png`
+- [ ] `screenshots/azkar/tasbeeh_form_edit_light.png`
+- [ ] `screenshots/azkar/tasbeeh_form_edit_dark.png`
+- [ ] `screenshots/azkar/tasbeeh_delete_dialog_light.png`
+- [ ] `screenshots/azkar/tasbeeh_delete_dialog_dark.png`
+
+#### Shared settings sheets
+
+- [ ] `screenshots/azkar/reading_settings_sheet_light.png`
+- [ ] `screenshots/azkar/reading_settings_sheet_dark.png`
 
 ---
 

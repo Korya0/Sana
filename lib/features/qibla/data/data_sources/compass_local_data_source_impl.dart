@@ -118,14 +118,8 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
             accY = event.y;
             accZ = event.z;
           },
-          onError: (error, stackTrace) {
-            _logger.error(
-              'CompassLocalDataSource: accelerometer stream failed',
-              error: error,
-              stackTrace: stackTrace,
-            );
-            controller.addError(error, stackTrace);
-          },
+          // Forwarded raw: the repository converts and logs it once.
+          onError: controller.addError,
         );
 
         magSub = _magnetometerStream.listen(

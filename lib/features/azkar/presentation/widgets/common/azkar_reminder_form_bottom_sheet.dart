@@ -32,7 +32,8 @@ class AzkarReminderFormBottomSheet extends StatefulWidget {
   final bool showBackButton;
 
   @override
-  State<AzkarReminderFormBottomSheet> createState() => _AzkarReminderFormSheetState();
+  State<AzkarReminderFormBottomSheet> createState() =>
+      _AzkarReminderFormSheetState();
 }
 
 class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
@@ -131,9 +132,14 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
     },
     child: BlocBuilder<AzkarRemindersCubit, AzkarRemindersState>(
       builder: (context, state) {
+        final hasExisting = state.reminders.any(
+          (item) => item.categoryId == widget.categoryId,
+        );
         if (state.needsPermission) {
           return _StatusSheet(
             showBackButton: widget.showBackButton,
+            hasExisting: hasExisting,
+            onDelete: () => unawaited(_delete()),
             content: AppStateView.notificationPermission(
               onAllow: () =>
                   context.read<AzkarRemindersCubit>().requestPermission(),
@@ -145,6 +151,8 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
         )) {
           return _StatusSheet(
             showBackButton: widget.showBackButton,
+            hasExisting: hasExisting,
+            onDelete: () => unawaited(_delete()),
             content: AppStateView.notificationDenied(
               onOpenSettings: () =>
                   context.read<AzkarRemindersCubit>().openSettings(),
@@ -154,6 +162,8 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
         if (state case AzkarRemindersFailure(:final message)) {
           return _StatusSheet(
             showBackButton: widget.showBackButton,
+            hasExisting: hasExisting,
+            onDelete: () => unawaited(_delete()),
             content: AppStateView.error(
               message: message,
               variant: AppStateVariant.sheet,
@@ -161,12 +171,10 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
           );
         }
 
+        final guidance = state is AzkarRemindersGuidance ? state : null;
         final selectedTime = _time;
         final isSaveEnabled =
             selectedTime != null && _weekdays.isNotEmpty && _hasChanges;
-        final hasExisting = state.reminders.any(
-          (item) => item.categoryId == widget.categoryId,
-        );
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -204,6 +212,26 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // System guidance; the form stays usable underneath.
+                    if (guidance != null && guidance.needsBatteryOptimization)
+                      AppStateView.batteryOptimization(
+                        variant: AppStateVariant.inline,
+                        onOpenSettings: () => unawaited(
+                          context
+                              .read<AzkarRemindersCubit>()
+                              .requestBatteryOptimizationExemption(),
+                        ),
+                      ),
+                    if (guidance != null && guidance.needsExactAlarm)
+                      AppStateView.exactAlarm(
+                        variant: AppStateVariant.inline,
+                        onOpenSettings: () => unawaited(
+                          context
+                              .read<AzkarRemindersCubit>()
+                              .requestExactAlarms(),
+                        ),
+                      ),
+
                     // Time field
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -309,10 +337,14 @@ class _StatusSheet extends StatelessWidget {
   const _StatusSheet({
     required this.content,
     required this.showBackButton,
+    required this.hasExisting,
+    required this.onDelete,
   });
 
   final Widget content;
   final bool showBackButton;
+  final bool hasExisting;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -329,6 +361,10 @@ class _StatusSheet extends StatelessWidget {
           title: AppStrings.azkarReminder,
           isNested: showBackButton,
           onDismiss: () => context.popOnce(showBackButton ? true : null),
+          // A saved reminder must be removable even when the permission that
+          // would let it be re-created is denied.
+          onDelete: hasExisting ? onDelete : null,
+          isDeleteEnabled: hasExisting,
         ),
       ),
       const AppDivider(),

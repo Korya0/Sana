@@ -70,10 +70,6 @@ class _FakeRepository implements QiblaRepository {
       const Result.success(true);
 
   @override
-  Future<Result<QiblaLocation>> getCurrentLocation() async =>
-      const Result.success(QiblaLocation(latitude: 0, longitude: 0));
-
-  @override
   Stream<Result<CompassSensorData>> getCompassStream() => const Stream.empty();
 
   @override

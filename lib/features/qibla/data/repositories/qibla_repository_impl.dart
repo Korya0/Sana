@@ -9,7 +9,6 @@ import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
 import 'package:sana/features/qibla/data/data_sources/location_local_data_source.dart';
-import 'package:sana/features/qibla/data/models/location_model.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -65,27 +64,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
         stackTrace: stackTrace,
       );
       return const Result.failure(
-        LocationFailure(message: AppStrings.qiblaFailedTitle),
-      );
-    }
-  }
-
-  // Current location
-  @override
-  Future<Result<LocationModel>> getCurrentLocation() async {
-    try {
-      final location = await _locationDataSource.getCurrentLocation();
-      return Result.success(location);
-    } on Failure catch (failure) {
-      return Result.failure(failure);
-    } on Object catch (error, stackTrace) {
-      _logger.error(
-        'QiblaRepository: getCurrentLocation failed',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return const Result.failure(
-        LocationFailure(message: AppStrings.qiblaFailedTitle),
+        LocationFailure(message: AppStrings.locationUnavailableTitle),
       );
     }
   }
@@ -138,7 +117,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
       _locationDataSource.onLocationChanged().transform(
             _toResult(
               failure: const LocationFailure(
-                message: AppStrings.qiblaFailedTitle,
+                message: AppStrings.locationUnavailableTitle,
               ),
               logMessage: 'QiblaRepository: location stream failed',
             ),

@@ -24,6 +24,7 @@ void main() {
       expect(find.text(AppStrings.volumeButtonCount), findsOneWidget);
       expect(find.text(AppStrings.addCustomAzkar), findsNothing);
       expect(find.text(AppStrings.manageCustomAzkar), findsOneWidget);
+      expect(find.text(AppStrings.azkarHelpGuide), findsOneWidget);
     });
 
     testWidgets('returns the tapped option', (tester) async {
@@ -34,6 +35,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(captured, AzkarHomeOption.manageCustomAzkar);
+    });
+
+    testWidgets('returns guidance when guidance option is tapped', (
+      tester,
+    ) async {
+      AzkarHomeOption? captured;
+      await _open(tester, onResult: (value) => captured = value);
+
+      await tester.tap(find.text(AppStrings.azkarHelpGuide));
+      await tester.pumpAndSettle();
+
+      expect(captured, AzkarHomeOption.guidance);
     });
   });
 }

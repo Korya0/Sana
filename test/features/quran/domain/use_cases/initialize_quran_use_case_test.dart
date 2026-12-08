@@ -18,6 +18,23 @@ void main() {
 
     expect(result, isA<Success<void>>());
     expect(calls, 1);
+    expect(useCase.isInitialized, isTrue);
+  });
+
+  test('deduplicates concurrent initialization calls', () async {
+    var calls = 0;
+    final useCase = InitializeQuranUseCase(
+      init: () async {
+        calls++;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      },
+    );
+
+    final results = await Future.wait([useCase(), useCase()]);
+
+    expect(results, everyElement(isA<Success<void>>()));
+    expect(calls, 1);
+    expect(useCase.isInitialized, isTrue);
   });
 
   test('returns a friendly failure when initialization throws', () async {

@@ -48,6 +48,18 @@ void main() {
     expect(find.text('الحمد لله'), findsNothing);
   });
 
+  testWidgets('meets the accessibility guidelines', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+    await tester.pumpAndSettle();
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+    semantics.dispose();
+  });
+
   testWidgets('the counter increments and the controls decrement or reset', (
     tester,
   ) async {

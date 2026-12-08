@@ -30,12 +30,7 @@ CompassDialPainter _painter(WidgetTester tester) => tester
 void main() {
   testWidgets('forwards entity values to card and painter', (tester) async {
     final entity = _entity(phoneHeading: 42.0);
-    final state = qibla_state.QiblaCompass(
-      entity: entity,
-      heading: 42.0,
-      tilt: 0.0,
-      isLowAccuracy: false,
-    );
+    final state = qibla_state.QiblaCompass(entity: entity);
 
     await pumpQiblaWidget(tester, QiblaCompassContent(state: state));
 
@@ -48,7 +43,7 @@ void main() {
     expect(find.byType(QiblaCompassDial), findsOneWidget);
   });
 
-  testWidgets('handles a missing phone heading', (tester) async {
+  testWidgets('missing phone heading shows a neutral card', (tester) async {
     final state = qibla_state.QiblaCompass(
       entity: _entity(phoneHeading: null, direction: 90.0),
     );
@@ -56,9 +51,11 @@ void main() {
     await pumpQiblaWidget(tester, QiblaCompassContent(state: state));
 
     final card = tester.widget<QiblaMessageCard>(find.byType(QiblaMessageCard));
-    expect(card.subtitle, AppStrings.qiblaTurnGuidance);
-    expect(card.remainingDegrees, 0);
-    expect(find.text(AppStrings.qiblaTurnLeft), findsOneWidget);
+    expect(card.title, AppStrings.qiblaWaitingForHeading);
+    expect(card.subtitle, AppStrings.qiblaWaitingForHeadingGuidance);
+    expect(card.remainingDegrees, isNull);
+    expect(find.text(AppStrings.qiblaTurnLeft), findsNothing);
+    expect(find.text(AppStrings.qiblaWaitingForHeading), findsOneWidget);
     final painter = _painter(tester);
     expect(painter.heading, closeTo(0.0, 0.5));
   });

@@ -39,7 +39,7 @@ class CustomAzkarListSection extends StatelessWidget {
     title: AppStrings.restoreCategoryDialogTitle,
     message: AppStrings.restoreCategoryDialogMessage,
     confirmText: AppStrings.restoreOriginal,
-    action: () => context.read<CustomAzkarCubit>().deleteCustomCategory(
+    action: () => context.read<CustomAzkarCubit>().restoreCustomCategory(
       category.id,
     ),
   );

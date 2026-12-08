@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_kaaba_icon.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
@@ -120,6 +121,28 @@ void main() {
     final painter = _painter(tester);
     expect(painter.heading, closeTo(0.0, 0.5));
     expect(painter.qiblaDirection, 45.0);
+  });
+
+  testWidgets('exposes one compass label and keeps the kaaba badge decorative', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpQiblaWidget(
+      tester,
+      const QiblaCompassDial(
+        direction: 135.0,
+        phoneHeading: 0.0,
+        isFacing: false,
+      ),
+    );
+
+    expect(
+      find.bySemanticsLabel(AppStrings.qiblaCompassSemantics),
+      findsOneWidget,
+    );
+    // The badge is decorative: it contributes no label of its own.
+    expect(tester.getSemantics(find.byType(CompassKaabaIcon)).label, isEmpty);
+    handle.dispose();
   });
 
   testWidgets('compass fits a small screen', (tester) async {

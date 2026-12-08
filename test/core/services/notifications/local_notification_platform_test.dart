@@ -13,6 +13,7 @@ import 'package:timezone/timezone.dart' as tz;
 class _FakePlugin extends Fake implements FlutterLocalNotificationsPlugin {
   NotificationDetails? details;
   AndroidScheduleMode? mode;
+  DateTimeComponents? repeat;
   final List<int> cancelled = <int>[];
 
   @override
@@ -28,22 +29,29 @@ class _FakePlugin extends Fake implements FlutterLocalNotificationsPlugin {
   }) async {
     details = notificationDetails;
     mode = androidScheduleMode;
+    repeat = matchDateTimeComponents;
   }
 
   @override
   Future<void> cancel({required int id, String? tag}) async =>
       cancelled.add(id);
+
+  @override
+  T? resolvePlatformSpecificImplementation<
+    T extends FlutterLocalNotificationsPlatform
+  >() => null;
 }
 
-AppNotification _notification() => const AppNotification(
-  id: 'n1',
-  owner: 'azkar',
-  title: 'title',
-  body: 'body',
-  hour: 8,
-  minute: 0,
-  weekdays: {},
-);
+AppNotification _notification({Set<int> weekdays = const {}}) =>
+    AppNotification(
+      id: 'n1',
+      owner: 'azkar',
+      title: 'title',
+      body: 'body',
+      hour: 8,
+      minute: 0,
+      weekdays: weekdays,
+    );
 
 void main() {
   setUpAll(() {
@@ -90,6 +98,56 @@ void main() {
     });
   });
 
+  group('recurrence', () {
+    test('repeats daily when every weekday is selected', () async {
+      final plugin = _FakePlugin();
+      final platform = LocalNotificationPlatform(plugin);
+
+      await platform.zonedSchedule(
+        _notification(weekdays: {1, 2, 3, 4, 5, 6, 7}),
+        DateTime(2030),
+        true,
+      );
+
+      expect(plugin.repeat, DateTimeComponents.time);
+    });
+
+    test('repeats weekly for a single weekday', () async {
+      final plugin = _FakePlugin();
+      final platform = LocalNotificationPlatform(plugin);
+
+      await platform.zonedSchedule(
+        _notification(weekdays: {3}),
+        DateTime(2030),
+        true,
+      );
+
+      expect(plugin.repeat, DateTimeComponents.dayOfWeekAndTime);
+    });
+
+    test('stays one-shot for several weekdays', () async {
+      final plugin = _FakePlugin();
+      final platform = LocalNotificationPlatform(plugin);
+
+      await platform.zonedSchedule(
+        _notification(weekdays: {1, 3}),
+        DateTime(2030),
+        true,
+      );
+
+      expect(plugin.repeat, isNull);
+    });
+
+    test('stays one-shot without weekdays', () async {
+      final plugin = _FakePlugin();
+      final platform = LocalNotificationPlatform(plugin);
+
+      await platform.zonedSchedule(_notification(), DateTime(2030), true);
+
+      expect(plugin.repeat, isNull);
+    });
+  });
+
   group('cancel', () {
     test('cancels the platform id of the notification', () async {
       final plugin = _FakePlugin();
@@ -98,6 +156,15 @@ void main() {
       await platform.cancel('n1');
 
       expect(plugin.cancelled, <int>[resolveNotificationPlatformId('n1')]);
+    });
+  });
+
+  group('exact alarms', () {
+    test('reports no exact alarms without an Android implementation', () async {
+      final platform = LocalNotificationPlatform(_FakePlugin());
+
+      expect(await platform.canScheduleExactNotifications(), isFalse);
+      await platform.requestExactAlarmsPermission();
     });
   });
 }

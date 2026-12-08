@@ -25,7 +25,10 @@ class QiblaMessageCard extends StatefulWidget {
   final String title;
   final String subtitle;
   final QiblaGuidanceTone tone;
-  final int remainingDegrees;
+
+  /// Null while no compass heading is available; the card then shows a
+  /// neutral icon instead of a misleading `0°`.
+  final int? remainingDegrees;
 
   @override
   State<QiblaMessageCard> createState() => _QiblaMessageCardState();
@@ -261,7 +264,7 @@ class _LeadingSlot extends StatelessWidget {
   });
 
   final QiblaGuidanceTone tone;
-  final int remainingDegrees;
+  final int? remainingDegrees;
   final int transitionEpoch;
 
   @override
@@ -287,17 +290,24 @@ class _LeadingSlot extends StatelessWidget {
               size: AppSize.icon40,
               color: context.color.errorText,
             ),
-            QiblaGuidanceTone.normal => Directionality(
-              key: childKey,
-              textDirection: TextDirection.ltr,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  AppStrings.qiblaDegreesLabel(remainingDegrees),
-                  style: AppTextStyles.font48W800Primary(context),
-                ),
-              ),
-            ),
+            QiblaGuidanceTone.normal => remainingDegrees == null
+                ? Icon(
+                    AppIcons.compass,
+                    key: childKey,
+                    size: AppSize.icon40,
+                    color: context.color.iconDisabled,
+                  )
+                : Directionality(
+                    key: childKey,
+                    textDirection: TextDirection.ltr,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        AppStrings.qiblaDegreesLabel(remainingDegrees!),
+                        style: AppTextStyles.font48W800Primary(context),
+                      ),
+                    ),
+                  ),
           },
         ),
       ),

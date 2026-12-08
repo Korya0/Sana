@@ -1,32 +1,83 @@
 # Notifications
 
-> **Last reviewed:** 2026-11-29
-> **Status:** Stable
-> **Approved:** Confirmed in production by the developer on 2026-11-29 after testing on `SM A226B`.
+> **Last reviewed:** 2026-12-07
+> **Status:** In development
+> **Approved:** Earlier device confirmation on 2026-11-29 (`SM A226B`); the developer reset the status to In development on 2026-12-07.
 
 ## Purpose & Scope
 
-- **Goal:** Pending confirmation in `spec.md`.
+- **Goal:** Pending confirmation in `spec.md` (two proposed phrasings wait in its Open Questions).
 - **Out of scope:** Custom notification sounds, remote push notifications and streak notifications. The phone's default sound is used for every notification.
+
+## Sources of Truth
+
+- `lib/core/services/notifications/notification_service.dart`
+- `lib/core/services/notifications/local_notification_platform.dart`
+- `lib/core/services/notifications/key_value_notification_store.dart`
+- `lib/core/services/notifications/notification_navigation.dart`
+- `lib/core/services/notifications/notification_budget.dart`
+- `lib/core/services/notifications/battery_optimization_platform.dart`
+
+## Architecture & Flow
+
+```mermaid
+flowchart LR
+  F[Consuming feature] --> S[NotificationService]
+  S --> P[NotificationPlatform]
+  S --> St[NotificationStore]
+  P --> L[flutter_local_notifications]
+  St --> KV[AppKeyValueStore]
+  L --> N[System notification]
+  N -->|tap| Nav[NotificationNavigation]
+  Nav --> H[Feature handler]
+```
+
+`NotificationService` is the only entry point consumers use. `LocalNotificationPlatform` wraps `flutter_local_notifications` and `permission_handler`; `PermissionHandlerBatteryOptimizationPlatform` wraps the battery-optimization permission; `KeyValueNotificationStore` persists the active reminders in the app key-value store.
 
 ## Guidelines for consuming features
 
 - The Quran and Azkar features must follow `spec.md` instead of defining their own notification rules.
 - Ask for notification and exact alarm permissions with the same check → explanation → request → denied-with-settings flow used by the Qibla location permission.
 - Use exact alarms when available and fall back to inexact alarms with a clear explanation.
-- Keep the total number of active reminders at or below 30; each feature spec defines its own budget.
+- Reminders are capped at 30 by `NotificationService.schedule`; pass your feature's `ownerLimit` when your spec defines a smaller share.
 - Keep ids unique and stable so edits and deletes cancel the old schedule.
-- Guide the user through disabling battery optimization for the app in system settings, with clear steps and a button that opens the settings screen.
+- Check the battery-optimization exemption with `isIgnoringBatteryOptimizations` and guide the user with `requestIgnoreBatteryOptimizations` (Android-only; other platforms report `true`), with clear steps in the UI.
 - Restore schedules on app start and after `BOOT_COMPLETED`.
 - Use the phone's default notification sound and a dedicated channel; never ship a sound file for notifications.
 - Register a tap handler per feature with `NotificationNavigation.register(owner, handler)` using the `owner:target` payload format.
+
+## Scheduling
+
+- `NotificationService.schedule` checks the 30-reminder budget, arms one alarm for the next occurrence and saves it. Scheduling the same id again replaces the pending alarm (the platform id is unchanged) and is always allowed, even at the cap.
+- **Next occurrence** (`_nextOccurrence`): the first day from today to 7 days ahead whose weekday is selected and whose `hour:minute` is still in the future. With an empty weekday set nothing matches and it falls back to tomorrow at `hour:minute`.
+- **Repeating alarms:** the platform repeat flag follows the weekday model. Exactly one weekday repeats weekly (`DateTimeComponents.dayOfWeekAndTime`), all seven repeat daily (`DateTimeComponents.time`). With no weekday or 2-6 weekdays one alarm cannot express the pattern, so it stays one-shot and `rescheduleAll` re-arms it on app start; the plugin's boot receiver re-registers pending alarms after a restart.
+- Exact alarms (`exactAllowWhileIdle`) are used when `canScheduleExactNotifications()` is true, otherwise inexact alarms (`inexactAllowWhileIdle`). The service does not show the user an explanation when it falls back.
+- **Platform id:** `AppNotification.platformId` is a 31-bit FNV-1a hash of the string id, stable across runs and releases. Two different ids can theoretically collide, but the tight reminder budget makes it unlikely.
 
 ## Notification Navigation (Deep-link)
 
 - **Payload format:** `<owner>:<target>` (separated by `NotificationConstants.payloadSeparator`). For example, Azkar reminders use `azkar:<categoryId>`.
 - **Registration:** Each consuming feature registers a `NotificationTargetHandler` via `NotificationNavigation.register(owner, handler)` during initialization (e.g. `AzkarNotificationNavigation.register()`).
-- **Warm-start & Cold-start:** `NotificationNavigation.handle(payload, ...)` stores `pendingPayload` and, when `navigate: true`, dispatches to the registered handler after the first frame (`addPostFrameCallback`). If the app was launched from a terminated state (`navigate: false`), `NotificationNavigation.consumePending(router: ...)` dispatches `pendingPayload` once the UI and router are ready.
-- **Azkar target flow:** `AzkarNotificationNavigation._openCategory` navigates to `AppRoutes.azkarView` first so the shell tab is underneath, then pushes `AppRoutes.zikrListView` for `categoryId` (whose title is resolved from built-in categories or custom storage when `extra` is absent).
+- **Warm-start & Cold-start:** A warm tap (`navigate: true`, the default) is dispatched to the registered handler after the first frame (`addPostFrameCallback`) and is not stored, so `consumePending` cannot dispatch it twice. A tap that launched a terminated app is handled with `navigate: false`: it only stores `pendingPayload`, and `consumePending(router: ...)` dispatches it once the UI and router are ready.
+- **Azkar target flow:** `AzkarNotificationNavigation._openCategory` navigates to `AppRoutes.adhkarView` first so the shell tab is underneath, then pushes `AppRoutes.zikrListView` for `categoryId` (whose title is resolved from built-in categories or custom storage when `extra` is absent).
+
+## Data & Storage
+
+- Reminders are stored under `NotificationConstants.storageKey` (`active_notifications`) in the versioned envelope `{version: 1, items: [...]}`. Each item holds `id`, `owner`, `title`, `body`, `hour`, `minute`, `weekdays` and the optional `payload`; weekdays are sorted on save. The legacy plain list is still read.
+- Unreadable data (bad JSON, an unexpected shape, a wrong field type) is logged, backed up once under `active_notifications_unreadable` (the first copy is kept), and treated as an empty list so startup continues.
+- The notification channel id is `azkar_reminders` for every consumer.
+
+## Edge Cases & Limitations
+
+- **Budget:** `NotificationBudget.canAdd` rejects a new reminder at 30 stored reminders (or at the passed per-owner limit); `schedule` returns a `Failure` and arms nothing. Replacing an existing id is always allowed.
+- **Atomic schedule:** the stored reminder is kept when re-registration fails; the platform alarm is replaced by id only after the new registration succeeds.
+- **Cancel:** a failed platform cancel is logged and the store is still reconciled; `cancelByOwner` continues after a failure and saves the remaining list.
+- **Platform errors:** `initialize`, `cancel`, `cancelByOwner`, `openNotificationSettings`, `refreshAfterPermissionChange` and the battery-optimization calls log once and degrade instead of throwing. `hasNotificationPermission`, `canScheduleExact` and `requestExactAlarms` still pass platform errors to the caller.
+- **Restore is best effort:** `rescheduleAll` logs a failed reminder and continues with the rest instead of aborting the loop.
+- **Battery-optimization manifest entry:** requesting the exemption needs `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` in `AndroidManifest.xml`; it is not declared yet, so the system dialog may not open until a shared manifest change is made.
+- **Unwired state views:** `AppStateView.exactAlarm` and `AppStateView.batteryOptimization` exist but no consumer opens them yet; the service now exposes the battery-optimization API for the Azkar flow.
+- **Accent color:** the notification color is chosen from the device brightness at scheduling time, not at delivery time.
+- **Android-only scheduling:** initialization configures only `AndroidInitializationSettings`; exact-alarm queries return `false` and battery-optimization queries return `true` when no Android implementation applies.
 
 ## Decisions
 
@@ -79,12 +130,12 @@
 
 ## Verification
 
-- Unit and widget tests cover the model, budget, service, store and every notification state view.
+- Unit and widget tests live in `test/core/services/notifications/` and cover the model, budget, service, store, navigation, platform adapter and the four notification state views.
 - Scroll tests confirm no unnecessary scrolling at `320×640` and `400×900`, including at text scale 1.5, in line with `docs/rules/ui/05_scroll.md`.
-- Integration tests cover scheduling, cancellation and rescheduling on a real device (`SM A226B`).
+- The developer confirmed the service on a real device (`SM A226B`) on 2026-11-29. No integration-test source exists in this repository.
 
 ## Notes
 
-- Azkar defines its own budget: five categories with one reminder each per day. Other consumers define theirs when wired in their own turns.
+- Azkar defines its own budget: five categories with one reminder each per day, enforced by its Cubit (it does not pass an `ownerLimit` to the service). Other consumers define theirs when wired in their own turns.
 - No screenshots were captured for the shared service; screenshot work belongs to the consuming features.
-- Exact alarm permission is declared for Android 14+; the Play Console declaration remains a manual developer step.
+- Exact alarm permission (`SCHEDULE_EXACT_ALARM`) is declared for Android 12+; the Play Console declaration remains a manual developer step.

@@ -98,6 +98,30 @@ void main() {
       expect(categoriesCubit.loadCount, 0);
       addTearDown(categoriesCubit.close);
     });
+
+    testWidgets('opens AzkarHelpDialog when guidance is selected', (
+      tester,
+    ) async {
+      final settingsCubit = await createLoadedSettingsCubit();
+      final categoriesCubit = _spyCategoriesCubit();
+
+      await _pumpApp(
+        tester,
+        settingsCubit: settingsCubit,
+        categoriesCubit: categoriesCubit,
+      );
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(AppStrings.azkarHelpGuide));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(AppStrings.azkarHelpTitle), findsOneWidget);
+      expect(categoriesCubit.loadCount, 0);
+      addTearDown(categoriesCubit.close);
+    });
   });
 }
 

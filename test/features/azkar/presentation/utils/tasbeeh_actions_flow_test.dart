@@ -10,7 +10,6 @@ import 'package:sana/features/azkar/domain/repositories/tasbeeh_repository.dart'
 import 'package:sana/features/azkar/domain/use_cases/delete_tasbeeh_item_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_tasbeeh_items_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/save_tasbeeh_item_use_case.dart';
-import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/azkar/presentation/utils/tasbeeh_actions_flow.dart';
@@ -203,7 +202,6 @@ void main() {
         final future = TasbeehActionsFlow.openOptions(
           setup.context,
           setup.cubit,
-          showReadingSettings: true,
           onAdded: (id) async => addedId = id ?? 'null',
         );
         await tester.pumpAndSettle();
@@ -222,7 +220,6 @@ void main() {
         final future = TasbeehActionsFlow.openOptions(
           setup.context,
           setup.cubit,
-          showReadingSettings: false,
           onAdded: (id) async => addedId = id,
         );
         await tester.pumpAndSettle();
@@ -246,7 +243,6 @@ void main() {
         final future = TasbeehActionsFlow.openOptions(
           setup.context,
           setup.cubit,
-          showReadingSettings: false,
           onSelect: (id) async => selected.add(id),
           onAdded: (id) async => added.add(id),
         );
@@ -261,43 +257,6 @@ void main() {
         expect(setup.repository.saved, isEmpty);
       });
 
-      testWidgets('font size opens settings and reopens options on go back', (
-        tester,
-      ) async {
-        final item = _item('a', 'سبحان الله');
-        final setup = await _setup(tester, items: [item], loaded: true);
-        final selected = <String>[];
-
-        final future = TasbeehActionsFlow.openOptions(
-          setup.context,
-          setup.cubit,
-          showReadingSettings: true,
-          onSelect: (id) async => selected.add(id),
-        );
-        await tester.pumpAndSettle();
-
-        // The settings action is routed through the flow; pop the sheet with
-        // that result to exercise the routing branch.
-        _popOption(
-          tester,
-          (action: TasbeehOption.fontSize, selectedItemId: null),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byTooltip(AppStrings.back), findsOneWidget);
-        expect(find.text(AppStrings.tasbeehListTitle), findsNothing);
-
-        await tester.tap(find.byTooltip(AppStrings.back));
-        await tester.pumpAndSettle();
-        expect(find.byType(TasbeehOptionsBottomSheet), findsOneWidget);
-        expect(find.text(AppStrings.tasbeehListTitle), findsOneWidget);
-
-        // The reopened sheet still has the original callbacks wired.
-        await tester.tap(find.text(item.text));
-        await tester.pumpAndSettle();
-        await future;
-        expect(selected, [item.id]);
-      });
-
       testWidgets('create opens the add form and forwards the new id', (
         tester,
       ) async {
@@ -308,7 +267,6 @@ void main() {
         final future = TasbeehActionsFlow.openOptions(
           setup.context,
           setup.cubit,
-          showReadingSettings: false,
           onAdded: (id) async => added.add(id),
         );
         await tester.pumpAndSettle();
@@ -335,7 +293,6 @@ void main() {
         final future = TasbeehActionsFlow.openOptions(
           setup.context,
           setup.cubit,
-          showReadingSettings: false,
           onSelect: (id) async => selected.add(id),
         );
         await tester.pumpAndSettle();
@@ -357,7 +314,6 @@ void main() {
         final future = TasbeehActionsFlow.openOptions(
           setup.context,
           setup.cubit,
-          showReadingSettings: false,
           onSelect: (id) async => selected.add(id),
         );
         await tester.pumpAndSettle();
@@ -379,7 +335,6 @@ void main() {
         final future = TasbeehActionsFlow.openOptions(
           setup.context,
           setup.cubit,
-          showReadingSettings: false,
         );
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip(AppStrings.editTasbeeh));
@@ -414,7 +369,6 @@ void main() {
         final future = TasbeehActionsFlow.openOptions(
           setup.context,
           setup.cubit,
-          showReadingSettings: false,
         );
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip(AppStrings.editTasbeeh));
@@ -441,7 +395,6 @@ void main() {
         final future = TasbeehActionsFlow.openOptions(
           setup.context,
           setup.cubit,
-          showReadingSettings: false,
         );
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip(AppStrings.editTasbeeh));
@@ -470,7 +423,6 @@ void main() {
           final future = TasbeehActionsFlow.openOptions(
             setup.context,
             setup.cubit,
-            showReadingSettings: false,
           );
           await tester.pumpAndSettle();
           if (stale) setup.cubit.forceState(TasbeehLoading());
@@ -487,7 +439,10 @@ void main() {
         }
 
         await openAndCheck((action: TasbeehOption.edit, selectedItemId: null));
-        await openAndCheck((action: TasbeehOption.delete, selectedItemId: null));
+        await openAndCheck((
+          action: TasbeehOption.delete,
+          selectedItemId: null,
+        ));
         await openAndCheck(
           (action: TasbeehOption.edit, selectedItemId: 'missing'),
         );
@@ -516,7 +471,6 @@ void main() {
         final future = TasbeehActionsFlow.openOptions(
           setup.context,
           setup.cubit,
-          showReadingSettings: false,
         );
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip(AppStrings.deleteTasbeeh));
@@ -544,7 +498,6 @@ void main() {
         final future = TasbeehActionsFlow.openOptions(
           setup.context,
           setup.cubit,
-          showReadingSettings: false,
         );
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip(AppStrings.deleteTasbeeh));
@@ -596,31 +549,25 @@ Future<_Setup> _setup(
   );
   final cubit = _cubit(repository);
   if (loaded) await cubit.loadItems();
-  final settings = await createLoadedSettingsCubit();
-  await _pumpHost(tester, cubit: cubit, settingsCubit: settings);
+  await _pumpHost(tester, cubit: cubit);
   return _Setup(repository, cubit, tester.element(find.byType(_FlowHost)));
 }
 
-_SpyTasbeehCubit _cubit(_FakeTasbeehRepository repository) =>
-    _SpyTasbeehCubit(
-      GetTasbeehItemsUseCase(repository),
-      SaveTasbeehItemUseCase(repository),
-      DeleteTasbeehItemUseCase(repository),
-    );
+_SpyTasbeehCubit _cubit(_FakeTasbeehRepository repository) => _SpyTasbeehCubit(
+  GetTasbeehItemsUseCase(repository),
+  SaveTasbeehItemUseCase(repository),
+  DeleteTasbeehItemUseCase(repository),
+);
 
 Future<void> _pumpHost(
   WidgetTester tester, {
   required TasbeehCubit cubit,
-  required AzkarTasbeehSettingsCubit settingsCubit,
 }) async {
   await pumpAzkarWidget(
     tester,
     ToastificationWrapper(
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider<TasbeehCubit>.value(value: cubit),
-          BlocProvider<AzkarTasbeehSettingsCubit>.value(value: settingsCubit),
-        ],
+      child: BlocProvider<TasbeehCubit>.value(
+        value: cubit,
         child: const _FlowHost(),
       ),
     ),
@@ -646,7 +593,8 @@ Finder _formFields(WidgetTester tester) => find.descendant(
   matching: find.byType(TextField),
 );
 
-Finder _saveButtonFinder() => find.widgetWithText(AppTextButton, AppStrings.save);
+Finder _saveButtonFinder() =>
+    find.widgetWithText(AppTextButton, AppStrings.save);
 
 AppTextButton _saveButton(WidgetTester tester) =>
     tester.widget<AppTextButton>(_saveButtonFinder());

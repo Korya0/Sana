@@ -9,7 +9,7 @@ import 'package:sana/features/azkar/presentation/widgets/common/azkar_options_sh
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_tasbeeh_settings_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/option_tile.dart';
 
-enum AzkarCategoryAction { edit, restore, delete, reminder }
+enum AzkarCategoryAction { edit, restore, delete, reminder, guidance }
 
 class AzkarCategoryActionsBottomSheet extends StatelessWidget {
   const AzkarCategoryActionsBottomSheet({
@@ -20,7 +20,6 @@ class AzkarCategoryActionsBottomSheet extends StatelessWidget {
     this.showAzkarTasbeehSettings = false,
     this.azkarTasbeehSettingsCubit,
     this.categoryId = '',
-    this.categoryName = '',
   });
 
   final bool isCustom;
@@ -29,7 +28,6 @@ class AzkarCategoryActionsBottomSheet extends StatelessWidget {
   final bool showAzkarTasbeehSettings;
   final AzkarTasbeehSettingsCubit? azkarTasbeehSettingsCubit;
   final String categoryId;
-  final String categoryName;
 
   Widget _withSettings(Widget child) {
     final cubit = azkarTasbeehSettingsCubit;
@@ -47,7 +45,14 @@ class AzkarCategoryActionsBottomSheet extends StatelessWidget {
         title: AppStrings.azkarOptions,
         onDismiss: () => context.popOnce(),
         children: [
-          if (hasSettings) const AzkarTasbeehSettingsSection(),
+          if (hasSettings) ...[
+            OptionTile(
+              icon: AppIcons.info,
+              label: AppStrings.azkarHelpGuide,
+              onPressed: () => context.popOnce(AzkarCategoryAction.guidance),
+            ),
+            const AzkarTasbeehSettingsSection(),
+          ],
           OptionTile(
             icon: AppIcons.edit,
             label: AppStrings.editZikr,

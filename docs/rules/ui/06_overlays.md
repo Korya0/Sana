@@ -127,8 +127,10 @@ and
   [`quran_view.dart`](../../lib/features/quran/presentation/views/quran_view.dart).
 - Qibla help uses
   [`QiblaHelpDialog`](../../lib/features/qibla/presentation/widgets/qibla_help_dialog.dart).
+- Quran first-time reading help uses
+  [`QuranHelpDialog`](../../lib/features/quran/presentation/widgets/quran_help/quran_help_dialog.dart).
 
-All three are opened through `AppDialog.show`, so they share the app dialog
+All four are opened through `AppDialog.show`, so they share the app dialog
 surface and route animation. The Quran widget is configured through its public
 style API; no package files are changed.
 

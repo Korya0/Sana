@@ -9,7 +9,6 @@ import 'package:sana/features/qibla/domain/use_cases/calculate_qibla_direction_u
 import 'package:sana/features/qibla/domain/use_cases/check_compass_sensor_use_case.dart';
 import 'package:sana/features/qibla/domain/use_cases/check_location_permission_use_case.dart';
 import 'package:sana/features/qibla/domain/use_cases/get_compass_stream_use_case.dart';
-import 'package:sana/features/qibla/domain/use_cases/get_current_location_use_case.dart';
 import 'package:sana/features/qibla/domain/use_cases/get_location_stream_use_case.dart';
 import 'package:sana/features/qibla/domain/use_cases/open_app_settings_use_case.dart';
 import 'package:sana/features/qibla/domain/use_cases/open_location_settings_use_case.dart';
@@ -45,7 +44,6 @@ void main() {
     expect(container.isRegistered<RequestLocationPermissionUseCase>(), isTrue);
     expect(container.isRegistered<GetCompassStreamUseCase>(), isTrue);
     expect(container.isRegistered<GetLocationStreamUseCase>(), isTrue);
-    expect(container.isRegistered<GetCurrentLocationUseCase>(), isTrue);
     expect(container.isRegistered<OpenAppSettingsUseCase>(), isTrue);
     expect(container.isRegistered<OpenLocationSettingsUseCase>(), isTrue);
   });

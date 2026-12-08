@@ -61,12 +61,26 @@ void main() {
 
       expect(result, isTrue);
     });
+
+    testWidgets('shows guidance option and invokes callback when tapped', (
+      tester,
+    ) async {
+      var guidanceOpened = false;
+      await _open(tester, onOpenGuidance: () => guidanceOpened = true);
+
+      expect(find.text(AppStrings.azkarHelpGuide), findsOneWidget);
+      await tester.tap(find.text(AppStrings.azkarHelpGuide));
+      await tester.pumpAndSettle();
+
+      expect(guidanceOpened, isTrue);
+    });
   });
 }
 
 Future<void> _open(
   WidgetTester tester, {
   bool isNested = false,
+  VoidCallback? onOpenGuidance,
   void Function(bool?)? onResult,
 }) async {
   final cubit = await createLoadedSettingsCubit();
@@ -88,7 +102,10 @@ Future<void> _open(
                   isScrollControlled: true,
                   builder: (_) => BlocProvider<AzkarTasbeehSettingsCubit>.value(
                     value: cubit,
-                    child: ReadingSettingsBottomSheet(isNested: isNested),
+                    child: ReadingSettingsBottomSheet(
+                      isNested: isNested,
+                      onOpenGuidance: onOpenGuidance,
+                    ),
                   ),
                 );
                 onResult?.call(result);

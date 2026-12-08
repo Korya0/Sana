@@ -8,6 +8,7 @@ import 'package:sana/core/di/features/quran_di.dart';
 import 'package:sana/core/services/notifications/notification_navigation.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/utils/app_bloc_observer.dart';
+import 'package:sana/features/quran/domain/use_cases/initialize_quran_use_case.dart';
 
 final class AppInitializer {
   AppInitializer._();
@@ -32,6 +33,7 @@ final class AppInitializer {
     setupAzkarDependencies(sl);
     setupQiblaDependencies(sl);
     setupQuranDependencies(sl);
+    await sl<InitializeQuranUseCase>()();
 
     // Notification opened while the app was not running
     NotificationNavigation.consumePending();

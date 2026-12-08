@@ -210,6 +210,30 @@ void main() {
     expect(result, isNull);
     expect(find.byType(AzkarCategoryActionsBottomSheet), findsOneWidget);
   });
+
+  testWidgets('returns guidance when settings are shown and guidance is tapped', (
+    tester,
+  ) async {
+    final settingsCubit = await createLoadedSettingsCubit();
+    AzkarCategoryAction? result;
+    await tester.pumpWidget(
+      _app(
+        isCustom: false,
+        showAzkarTasbeehSettings: true,
+        settingsCubit: settingsCubit,
+        onResult: (value) => result = value,
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.azkarHelpGuide), findsOneWidget);
+    await tester.tap(find.text(AppStrings.azkarHelpGuide));
+    await tester.pumpAndSettle();
+
+    expect(result, AzkarCategoryAction.guidance);
+  });
 }
 
 Widget _app({

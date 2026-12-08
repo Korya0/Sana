@@ -19,12 +19,6 @@ void main() {
       isTrue,
     );
     expect(
-      (await repository.getCurrentLocation() as Success<QiblaLocation>)
-          .data
-          .latitude,
-      20,
-    );
-    expect(
       (await repository.calculateQiblaDirection() as Success<QiblaEntity>)
           .data
           .direction,
@@ -74,10 +68,6 @@ class _FakeRepository implements QiblaRepository {
   @override
   Future<Result<bool>> requestLocationPermission() async =>
       const Result.success(true);
-
-  @override
-  Future<Result<QiblaLocation>> getCurrentLocation() async =>
-      const Result.success(QiblaLocation(latitude: 20, longitude: 30));
 
   @override
   Future<Result<QiblaEntity>> calculateQiblaDirection() async =>

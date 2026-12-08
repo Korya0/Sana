@@ -6,7 +6,11 @@ import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
 class QuranCubit extends Cubit<QuranState> {
   QuranCubit({required InitializeQuranUseCase initializeQuran})
       : _initializeQuran = initializeQuran,
-        super(const QuranInitial());
+        super(
+          initializeQuran.isInitialized
+              ? const QuranReady()
+              : const QuranInitial(),
+        );
 
   final InitializeQuranUseCase _initializeQuran;
 

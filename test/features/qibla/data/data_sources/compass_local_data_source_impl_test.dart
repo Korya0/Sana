@@ -50,11 +50,13 @@ void main() {
     final never = CompassLocalDataSourceImpl(
       magnetometerStream: neverController.stream,
       accelerometerStream: accelerometerController.stream,
+      logger: logger,
     );
 
     final hasSensor = await never.hasCompassSensor();
 
     expect(hasSensor, isFalse);
+    expect(logger.errorCount, 1);
     expect(
       AppDurations.ms600,
       const Duration(milliseconds: 600),
@@ -121,7 +123,8 @@ void main() {
     await error;
   });
 
-  test('onCompassChanged forwards accelerometer errors and logs them', () async {
+  test('onCompassChanged forwards accelerometer errors without logging',
+      () async {
     final stream = dataSource.onCompassChanged();
     final error = expectLater(stream, emitsError(isA<StateError>()));
     await Future<void>.delayed(Duration.zero);
@@ -129,7 +132,8 @@ void main() {
     accelerometerController.addError(StateError('acc read failed'));
 
     await error;
-    expect(logger.errorCount, 1);
+    // The repository converts the raw error and logs it once.
+    expect(logger.errorCount, 0);
   });
 
   test('onCompassChanged cancels both subscriptions', () async {

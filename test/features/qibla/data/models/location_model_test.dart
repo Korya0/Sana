@@ -20,6 +20,18 @@ void main() {
     expect(restored.heading, 45.0);
   });
 
+  test('LocationModel.fromMap accepts integer JSON numbers', () {
+    final restored = LocationModel.fromMap({
+      AppMapKeys.latitude: 30,
+      AppMapKeys.longitude: 31,
+      AppMapKeys.heading: 90,
+    });
+
+    expect(restored.latitude, 30.0);
+    expect(restored.longitude, 31.0);
+    expect(restored.heading, 90.0);
+  });
+
   test('LocationModel preserves null heading in map', () {
     const model = LocationModel(latitude: 0, longitude: 0);
 

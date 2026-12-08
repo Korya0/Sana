@@ -27,6 +27,7 @@ import 'package:sana/features/azkar/presentation/extensions/azkar_category_type_
 import 'package:sana/features/azkar/presentation/utils/azkar_destructive_action.dart';
 
 import 'package:sana/features/azkar/presentation/utils/open_custom_azkar_form.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_help/azkar_help_dialog.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_bottom_sheet.dart';
 import 'package:sana/core/constants/app_durations.dart';
@@ -62,9 +63,7 @@ class AzkarCategoriesGrid extends StatelessWidget {
         begin: AppConstants.progressStart,
         end: AppConstants.progressComplete,
       ),
-      duration: context.shouldReduceMotion
-          ? Duration.zero
-          : AppDurations.ms200,
+      duration: context.shouldReduceMotion ? Duration.zero : AppDurations.ms200,
       curve: Curves.easeOut,
       builder: (context, value, child) => Opacity(
         opacity: value,
@@ -162,7 +161,6 @@ class AzkarCategoriesGrid extends StatelessWidget {
         canRestore: category.isModified,
         canOpenReminder: canOpenReminder,
         categoryId: category.key,
-        categoryName: category.title,
       ),
     );
 
@@ -177,6 +175,11 @@ class AzkarCategoriesGrid extends StatelessWidget {
         await _deleteCategory(context, category);
       case AzkarCategoryAction.reminder:
         await _openReminders(context, category);
+      case AzkarCategoryAction.guidance:
+        await AzkarHelpDialog.show(
+          context,
+          scope: AzkarHelpScope.azkarReading,
+        );
     }
   }
 
@@ -248,6 +251,7 @@ class AzkarCategoriesGrid extends StatelessWidget {
     message: AppStrings.restoreCategoryDialogMessage,
     confirmText: AppStrings.restoreOriginal,
     successMessage: null,
+    isRestore: true,
   );
 
   Future<void> _removeCategory(
@@ -257,15 +261,18 @@ class AzkarCategoriesGrid extends StatelessWidget {
     required String message,
     required String confirmText,
     required String? successMessage,
+    bool isRestore = false,
   }) async {
+    final cubit = context.read<CustomAzkarCubit>();
     final succeeded = await AzkarDestructiveAction.run(
       context,
       title: title,
       message: message,
       confirmText: confirmText,
       successMessage: successMessage,
-      action: () =>
-          context.read<CustomAzkarCubit>().deleteCustomCategory(category.key),
+      action: () => isRestore
+          ? cubit.restoreCustomCategory(category.key)
+          : cubit.deleteCustomCategory(category.key),
     );
     if (succeeded && context.mounted) {
       unawaited(context.read<AzkarCategoriesCubit>().loadCategories());

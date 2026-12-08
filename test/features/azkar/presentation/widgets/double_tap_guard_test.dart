@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -16,7 +17,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_home_options_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/views/zikr_form_view.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/azkar_tasbeeh_settings_bottom_sheet.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/reading_settings_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/edit_target_count_bottom_sheet.dart';
 
 void main() {
@@ -149,9 +150,9 @@ void main() {
         tester,
         (context) => AppBottomSheet.show<bool>(
           context: context,
-          child: AzkarTasbeehSettingsBottomSheet(
-            cubit: cubit,
-            showBackButton: true,
+          child: BlocProvider<AzkarTasbeehSettingsCubit>.value(
+            value: cubit,
+            child: const ReadingSettingsBottomSheet(isNested: true),
           ),
         ),
       );

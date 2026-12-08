@@ -5,6 +5,7 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
+import 'package:sana/core/services/notifications/battery_optimization_platform.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
@@ -35,8 +36,10 @@ class _FakeRepository implements AzkarReminderRepository {
       const Success(null);
 
   @override
-  Future<Result<void>> deleteByCategory(String categoryId) async =>
-      const Success(null);
+  Future<Result<void>> deleteByCategory(String categoryId) async {
+    items.removeWhere((item) => item.categoryId == categoryId);
+    return const Success(null);
+  }
 }
 
 class _FakePlatform implements NotificationPlatform {
@@ -69,6 +72,21 @@ class _FakePlatform implements NotificationPlatform {
 
   @override
   Future<void> cancel(String id) async {}
+}
+
+class _FakeBatteryOptimization implements BatteryOptimizationPlatform {
+  bool ignoring = true;
+  int requests = 0;
+
+  @override
+  Future<bool> isIgnoringBatteryOptimizations() async => ignoring;
+
+  @override
+  Future<bool> requestIgnoreBatteryOptimizations() async {
+    requests++;
+    ignoring = true;
+    return true;
+  }
 }
 
 class _FakeStore implements NotificationStore {
@@ -168,5 +186,90 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.azkarReminderTime), findsOneWidget);
+  });
+
+  testWidgets('an existing reminder is deletable while permission is denied', (
+    tester,
+  ) async {
+    final repository = _FakeRepository()
+      ..items.add(
+        const AzkarReminderEntity(
+          categoryId: 'morning',
+          categoryName: 'Morning',
+          notificationId: 'azkar_morning',
+          hour: 8,
+          minute: 0,
+          weekdays: {1},
+        ),
+      );
+    final platform = _FakePlatform()..permissionGranted = false;
+    final cubit = AzkarRemindersCubit(
+      repository: repository,
+      notificationService: NotificationService(
+        platform: platform,
+        store: _FakeStore(),
+        logger: const AppLogger(),
+      ),
+    );
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(
+      _pump(
+        BlocProvider<AzkarRemindersCubit>.value(
+          value: cubit,
+          child: const AzkarReminderFormBottomSheet(
+            categoryId: 'morning',
+            categoryName: 'Morning',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
+    expect(find.text(AppStrings.delete), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.delete));
+    await tester.pumpAndSettle();
+
+    expect(repository.items, isEmpty);
+  });
+
+  testWidgets('battery optimization guidance clears after the request', (
+    tester,
+  ) async {
+    final battery = _FakeBatteryOptimization()..ignoring = false;
+    final cubit = AzkarRemindersCubit(
+      repository: _FakeRepository(),
+      notificationService: NotificationService(
+        platform: _FakePlatform(),
+        store: _FakeStore(),
+        logger: const AppLogger(),
+        batteryOptimization: battery,
+      ),
+    );
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(
+      _pump(
+        BlocProvider<AzkarRemindersCubit>.value(
+          value: cubit,
+          child: const AzkarReminderFormBottomSheet(
+            categoryId: 'morning',
+            categoryName: 'Morning',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.batteryOptimizationTitle), findsOneWidget);
+    expect(find.text(AppStrings.azkarReminderTime), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.batteryOptimizationAction));
+    await tester.pumpAndSettle();
+
+    expect(battery.requests, 1);
+    expect(find.text(AppStrings.batteryOptimizationTitle), findsNothing);
   });
 }

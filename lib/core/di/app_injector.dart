@@ -3,13 +3,14 @@ import 'package:get_it/get_it.dart';
 import 'package:sana/core/app_cubit/theme/theme_cubit.dart';
 import 'package:sana/core/services/app_icon/app_icon_platform.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
-import 'package:sana/core/services/app_icon/default_app_icon_service.dart';
+import 'package:sana/core/services/app_icon/app_icon_service_impl.dart';
 import 'package:sana/core/services/app_icon/method_channel_app_icon_platform.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/services/local_storage/hive_key_value_store.dart';
-import 'package:sana/core/services/location/default_location_service.dart';
 import 'package:sana/core/services/location/geolocator_location_platform.dart';
+import 'package:sana/core/services/location/location_platform.dart';
 import 'package:sana/core/services/location/location_service.dart';
+import 'package:sana/core/services/location/location_service_impl.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
 import 'package:sana/core/services/microphone/permission_handler_microphone_permission_service.dart';
 import 'package:sana/core/services/notifications/key_value_notification_store.dart';
@@ -39,7 +40,10 @@ Future<void> setupCoreDependencies(GetIt sl) async {
       () => LocalNotificationPlatform(FlutterLocalNotificationsPlugin()),
     )
     ..registerLazySingleton<NotificationStore>(
-      () => KeyValueNotificationStore(sl<AppKeyValueStore>()),
+      () => KeyValueNotificationStore(
+        sl<AppKeyValueStore>(),
+        sl<AppLogger>(),
+      ),
     )
     ..registerLazySingleton<NotificationService>(
       () => NotificationService(
@@ -50,12 +54,14 @@ Future<void> setupCoreDependencies(GetIt sl) async {
     );
 
   // Location
-  sl.registerLazySingleton<LocationService>(
-    () => LocationServiceImpl(
-      logger: sl<AppLogger>(),
-      platform: const GeolocatorLocationPlatform(),
-    ),
-  );
+  sl
+    ..registerLazySingleton<LocationPlatform>(GeolocatorLocationPlatform.new)
+    ..registerLazySingleton<LocationService>(
+      () => LocationServiceImpl(
+        logger: sl<AppLogger>(),
+        platform: sl<LocationPlatform>(),
+      ),
+    );
 
   // Microphone permission
   sl.registerLazySingleton<MicrophonePermissionService>(

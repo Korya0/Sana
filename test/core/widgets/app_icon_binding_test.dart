@@ -100,6 +100,20 @@ void main() {
 
     expect(service.applied, hasLength(1));
   });
+
+  testWidgets('switches when the engine detaches', (tester) async {
+    final service = _FakeAppIconService();
+    final cubit = ThemeCubit(_FakeStorage());
+    addTearDown(cubit.close);
+    await cubit.changeTheme(ThemeMode.dark);
+
+    await _pump(tester, cubit: cubit, service: service);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.detached);
+    await tester.pump();
+
+    expect(service.applied, [AppIconVariant.dark]);
+  });
 }
 
 void _leaveScreen(WidgetTester tester) {

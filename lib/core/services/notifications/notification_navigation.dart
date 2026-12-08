@@ -29,10 +29,11 @@ abstract final class NotificationNavigation {
     final parsed = _parse(payload);
     if (parsed == null) return;
 
-    pendingPayload = payload;
-    if (navigate) {
-      _dispatch(parsed.$1, parsed.$2, router);
+    if (!navigate) {
+      pendingPayload = payload;
+      return;
     }
+    _dispatch(parsed.$1, parsed.$2, router);
   }
 
   // Consumes a tap that happened while the app was not running

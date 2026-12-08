@@ -21,23 +21,16 @@ final class QiblaLoading extends QiblaState {
 }
 
 final class QiblaCompass extends QiblaState {
-  const QiblaCompass({
-    required this.entity,
-    this.heading,
-    this.tilt,
-    this.isLowAccuracy,
-  });
+  const QiblaCompass({required this.entity});
 
   final QiblaEntity entity;
-  final double? heading;
-  final double? tilt;
-  final bool? isLowAccuracy;
 
   // Guidance title
   String get guidanceTitle {
     if (entity.isFacing) return AppStrings.qiblaFacing;
     if (entity.isLowAccuracy) return AppStrings.qiblaLowAccuracy;
     if (entity.isNotFlat) return AppStrings.qiblaPlaceFlat;
+    if (entity.phoneHeading == null) return AppStrings.qiblaWaitingForHeading;
     return entity.angleDifference > 0
         ? AppStrings.qiblaTurnRight
         : AppStrings.qiblaTurnLeft;
@@ -46,8 +39,12 @@ final class QiblaCompass extends QiblaState {
   // Guidance subtitle
   String get guidanceSubtitle {
     if (entity.isFacing) return AppStrings.qiblaHoldInDirection;
-    if (entity.isLowAccuracy) return AppStrings.qiblaFlatSurfaceGuidance;
-    if (entity.isNotFlat) return AppStrings.qiblaFlatSurfaceGuidance;
+    if (entity.isLowAccuracy || entity.isNotFlat) {
+      return AppStrings.qiblaFlatSurfaceGuidance;
+    }
+    if (entity.phoneHeading == null) {
+      return AppStrings.qiblaWaitingForHeadingGuidance;
+    }
     return AppStrings.qiblaTurnGuidance;
   }
 

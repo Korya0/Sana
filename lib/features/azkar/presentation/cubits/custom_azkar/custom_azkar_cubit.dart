@@ -145,7 +145,7 @@ class CustomAzkarCubit extends Cubit<CustomAzkarState> {
     return result;
   }
 
-  // Deletes category
+  // Deletes category and its reminder
   Future<Result<void>> deleteCustomCategory(String id) async {
     final result = await _deleteCustomCategoryUseCase(id);
     if (isClosed) return result;
@@ -159,6 +159,17 @@ class CustomAzkarCubit extends Cubit<CustomAzkarState> {
       case FailureResult():
         // The caller shows the failure; keep the loaded list visible.
         break;
+    }
+    return result;
+  }
+
+  // Restores a built-in category by dropping its override. The category
+  // itself still exists afterwards, so its reminder must stay scheduled.
+  Future<Result<void>> restoreCustomCategory(String id) async {
+    final result = await _deleteCustomCategoryUseCase(id);
+    if (isClosed) return result;
+    if (result case Success()) {
+      await _refreshCategories(showLoading: false, emitError: false);
     }
     return result;
   }

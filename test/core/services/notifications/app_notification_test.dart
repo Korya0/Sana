@@ -25,4 +25,10 @@ void main() {
       isNot(reminder('azkar-evening').platformId),
     );
   });
+
+  test('platformId stays stable across releases for a stored id', () {
+    // A scheduled reminder is stored and cancelled by this numeric id, so a
+    // changed hash would orphan its alarm and notification.
+    expect(reminder('azkar-morning').platformId, 1582359077);
+  });
 }

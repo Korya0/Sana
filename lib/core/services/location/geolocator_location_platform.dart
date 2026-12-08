@@ -1,11 +1,11 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
-import 'package:sana/core/services/location/location_platform.dart';
 import 'package:sana/core/services/location/location_fix.dart';
-import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/services/location/location_platform.dart';
 
 class GeolocatorLocationPlatform implements LocationPlatform {
   const GeolocatorLocationPlatform();
@@ -24,7 +24,9 @@ class GeolocatorLocationPlatform implements LocationPlatform {
   Future<LocationFix> getCurrentPosition() async {
     final isEnabled = await Geolocator.isLocationServiceEnabled();
     if (!isEnabled) {
-      throw const LocationFailure(message: AppStrings.qiblaFailedTitle);
+      throw const LocationFailure(
+        message: AppStrings.locationUnavailableTitle,
+      );
     }
 
     final position = await Geolocator.getCurrentPosition(
@@ -41,23 +43,23 @@ class GeolocatorLocationPlatform implements LocationPlatform {
   Stream<LocationFix> watchPosition() => Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
-          distanceFilter: AppConstants.qiblaLocationDistanceFilter10m,
+          distanceFilter: AppConstants.locationDistanceFilter10m,
         ),
       ).map(_toResult);
 
   // App settings
   @override
-  Future<void> openAppSettings() => ph.openAppSettings();
+  Future<bool> openAppSettings() => ph.openAppSettings();
 
   // Location settings
   @override
-  Future<void> openLocationSettings() => Geolocator.openLocationSettings();
+  Future<bool> openLocationSettings() => Geolocator.openLocationSettings();
 
   // Mapping
   LocationFix _toResult(Position position) => LocationFix(
         latitude: position.latitude,
         longitude: position.longitude,
-        heading: position.heading,
+        heading: position.hasHeading ? position.heading : null,
         takenAt: position.timestamp,
       );
 }

@@ -41,6 +41,18 @@ void main() {
     expect(saved?.description, isNull);
   });
 
+  testWidgets('meets the accessibility guidelines', (tester) async {
+    final semantics = tester.ensureSemantics();
+
+    await _pumpView(tester, onSave: (_) {});
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+    semantics.dispose();
+  });
+
   testWidgets('editing pre-fills fields and preserves the zikr identity', (
     tester,
   ) async {

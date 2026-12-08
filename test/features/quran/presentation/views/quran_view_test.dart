@@ -9,19 +9,24 @@ import 'package:sana/features/quran/domain/use_cases/initialize_quran_use_case.d
 import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
 import 'package:sana/features/quran/presentation/views/quran_view.dart';
-import 'package:sana/features/quran/presentation/widgets/quran_loading_skeleton.dart';
 
 class _FakeQuranCubit extends QuranCubit {
   _FakeQuranCubit(this.stateToEmit)
     : super(initializeQuran: InitializeQuranUseCase(init: () async {}));
 
   final QuranState stateToEmit;
+  int retryCalls = 0;
 
   @override
   Future<void> initialize() async => emit(stateToEmit);
+
+  @override
+  Future<void> retry() async {
+    retryCalls++;
+  }
 }
 
-Future<void> _pumpReader(
+Future<_FakeQuranCubit> _pumpReader(
   WidgetTester tester,
   QuranState state, {
   Size size = const Size(400, 900),
@@ -29,7 +34,8 @@ Future<void> _pumpReader(
   TextScaler textScaler = TextScaler.noScaling,
 }) async {
   if (sl.isRegistered<QuranCubit>()) sl.unregister<QuranCubit>();
-  sl.registerFactory<QuranCubit>(() => _FakeQuranCubit(state));
+  final cubit = _FakeQuranCubit(state);
+  sl.registerFactory<QuranCubit>(() => cubit);
   addTearDown(() {
     if (sl.isRegistered<QuranCubit>()) sl.unregister<QuranCubit>();
   });
@@ -61,6 +67,7 @@ Future<void> _pumpReader(
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
+  return cubit;
 }
 
 void _expectRouteNoScroll(WidgetTester tester) {
@@ -76,63 +83,103 @@ void _expectRouteNoScroll(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('loading state shows the loading skeleton', (tester) async {
-    await _pumpReader(tester, const QuranLoading());
-    expect(find.byType(QuranLoadingSkeleton), findsOneWidget);
-    expect(find.byType(AppStateView), findsNothing);
-    expect(find.byType(Scaffold), findsOneWidget);
-  });
+  group('QuranView', () {
+    testWidgets('loading state shows no app-owned loading UI', (tester) async {
+      await _pumpReader(tester, const QuranLoading());
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byType(AppStateView), findsNothing);
+      expect(find.byType(Scaffold), findsOneWidget);
+    });
 
-  for (final size in [const Size(320, 640), const Size(400, 900)]) {
-    for (final inset in [0.0, 47.0]) {
-      testWidgets(
-        'error state fits at ${size.width.toInt()} with $inset top inset',
-        (tester) async {
-          await _pumpReader(
-            tester,
-            const QuranFailed(AppStrings.quranInitError),
-            size: size,
-            topInset: inset,
-          );
-          expect(find.byType(AppStateView), findsOneWidget);
-          expect(
-            find.byType(Scrollable),
-            findsOneWidget,
-            reason: 'the error sliver must not add a nested scroll view',
-          );
-          _expectRouteNoScroll(tester);
-        },
+    testWidgets('loading state fits a small screen with a top inset', (
+      tester,
+    ) async {
+      await _pumpReader(
+        tester,
+        const QuranLoading(),
+        size: const Size(320, 640),
+        topInset: 47,
       );
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Scaffold), findsOneWidget);
+    });
+
+    for (final size in [const Size(320, 640), const Size(400, 900)]) {
+      for (final inset in [0.0, 47.0]) {
+        testWidgets(
+          'error state fits at ${size.width.toInt()} with $inset top inset',
+          (tester) async {
+            await _pumpReader(
+              tester,
+              const QuranFailed(AppStrings.quranInitError),
+              size: size,
+              topInset: inset,
+            );
+            expect(find.byType(AppStateView), findsOneWidget);
+            expect(
+              find.byType(Scrollable),
+              findsOneWidget,
+              reason: 'the error sliver must not add a nested scroll view',
+            );
+            _expectRouteNoScroll(tester);
+          },
+        );
+      }
     }
-  }
 
-  testWidgets('error state fits scaled text', (tester) async {
-    await _pumpReader(
+    testWidgets('error state fits scaled text', (tester) async {
+      await _pumpReader(
+        tester,
+        const QuranFailed(AppStrings.quranInitError),
+        textScaler: const TextScaler.linear(1.5),
+      );
+      _expectRouteNoScroll(tester);
+    });
+
+    testWidgets('error state stays scrollable when the viewport is too short', (
       tester,
-      const QuranFailed(AppStrings.quranInitError),
-      textScaler: const TextScaler.linear(1.5),
-    );
-    _expectRouteNoScroll(tester);
-  });
+    ) async {
+      // A short viewport stands in for genuinely tall content: the route must
+      // keep scrolling instead of clipping the state.
+      await _pumpReader(
+        tester,
+        const QuranFailed(AppStrings.quranInitError),
+        size: const Size(320, 160),
+        textScaler: const TextScaler.linear(1.5),
+      );
 
-  testWidgets('error state stays scrollable when the viewport is too short', (
-    tester,
-  ) async {
-    // A short viewport stands in for genuinely tall content: the route must
-    // keep scrolling instead of clipping the state.
-    await _pumpReader(
+      final states = tester.stateList<ScrollableState>(find.byType(Scrollable));
+      expect(states, isNotEmpty);
+      expect(
+        states.any((state) => state.position.extentAfter > 0),
+        isTrue,
+        reason: 'content taller than the viewport must remain scrollable',
+      );
+    });
+
+    testWidgets('error retry button retries the cubit', (tester) async {
+      final cubit = await _pumpReader(
+        tester,
+        const QuranFailed(AppStrings.quranInitError),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(AppStrings.tryAgain));
+      await tester.pumpAndSettle();
+
+      expect(cubit.retryCalls, 1);
+    });
+
+    testWidgets('error state meets tap-target and label guidelines', (
       tester,
-      const QuranFailed(AppStrings.quranInitError),
-      size: const Size(320, 160),
-      textScaler: const TextScaler.linear(1.5),
-    );
+    ) async {
+      await _pumpReader(tester, const QuranFailed(AppStrings.quranInitError));
+      await tester.pumpAndSettle();
 
-    final states = tester.stateList<ScrollableState>(find.byType(Scrollable));
-    expect(states, isNotEmpty);
-    expect(
-      states.any((state) => state.position.extentAfter > 0),
-      isTrue,
-      reason: 'content taller than the viewport must remain scrollable',
-    );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    });
   });
 }

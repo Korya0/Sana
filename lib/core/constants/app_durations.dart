@@ -24,5 +24,7 @@ class AppDurations {
   static const Duration ms1600 = Duration(milliseconds: 1600);
 
   static const Duration s2 = Duration(seconds: 2);
+  static const Duration s3 = Duration(seconds: 3);
+  static const Duration s4 = Duration(seconds: 4);
   static const Duration s12 = Duration(seconds: 12);
 }

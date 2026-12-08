@@ -78,7 +78,6 @@ Keep these app-specific changes when merging an upstream release:
    assets.
 5. Update the local package version and resolve the app's dependency lockfile
    with `flutter pub get`.
-6. Format and run static analysis on the package and app. Run tests only after
-   the developer explicitly approves testing.
+6. Format and run static analysis on the package and app. Run the app tests for the affected areas (`flutter test test/features/quran`).
 7. Verify that `pubspec.yaml` still points to `packages/quran_library` and that
    the requested toolbar behavior remains implemented by public APIs.

@@ -100,6 +100,7 @@ class AppConstants {
 
   // Azkar behaviour
   static const int counterCompactLimit = 99;
+  static const int azkarHelpPageCount = 4;
 
   // Elevation
   static const double elevationNone = 0;
@@ -108,6 +109,9 @@ class AppConstants {
   static const int nameMaxLength = 100;
   static const int minTextLength = 3;
 
+  // Location
+  static const int locationDistanceFilter10m = 10;
+
   // Qibla
   static const int qiblaFacingTolerance = 6;
   static const double qiblaTiltTolerance = 25.0;
@@ -115,7 +119,8 @@ class AppConstants {
   static const double qiblaKaabaLatitude = 21.4225;
   static const double qiblaKaabaLongitude = 39.8262;
   static const double earthRadiusKm = 6371.0;
-  static const int qiblaLocationDistanceFilter10m = 10;
+  // Alias kept for out-of-scope references; prefer locationDistanceFilter10m.
+  static const int qiblaLocationDistanceFilter10m = locationDistanceFilter10m;
   static const double qiblaMagStrengthMin15uT = 15.0;
   static const double qiblaMagStrengthMax95uT = 95.0;
   static const double qiblaHeadingSmoothing025 = 0.25;
@@ -123,4 +128,7 @@ class AppConstants {
   static const double qiblaHelpPhoneStartScale = 1.08;
   static const int qiblaHelpPageCount = 3;
   static const int qiblaHelpRotateCycles = 2;
+
+  // Quran
+  static const int quranHelpPageCount = 3;
 }

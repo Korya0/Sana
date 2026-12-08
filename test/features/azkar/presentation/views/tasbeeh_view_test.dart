@@ -250,6 +250,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('meets the accessibility guidelines', (tester) async {
+    final semantics = tester.ensureSemantics();
+
+    await _pumpView(tester);
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+    semantics.dispose();
+  });
+
   testWidgets(
     'does not scroll at 1.5 text scale in every supported viewport',
     (tester) async {

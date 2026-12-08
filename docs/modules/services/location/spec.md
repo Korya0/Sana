@@ -2,7 +2,8 @@
 
 > **Status:** Production (confirmed 2026-11-28)
 > **Created:** 2026-11-28
-> **Note:** This is a shared service, not a user-facing feature. The Qibla feature and future prayer-time features must use this service instead of implementing their own location access. Approved by the developer on 2026-11-28 after testing on a real device (`SM A226B`); 836 unit/widget tests and 11 integration tests passed.
+> **Revised:** 2026-12-07 - follow-up review decisions implemented (nullable heading, settings-open failure, typed stream errors, neutral shared constant names). The developer set the README status to `In development` on the same date; no requirement checkbox changed.
+> **Note:** This is a shared service, not a user-facing feature. The Qibla feature and future prayer-time features must use this service instead of implementing their own location access. Approved by the developer on 2026-11-28 after testing on a real device (`SM A226B`).
 
 ## Goal
 Pending: proposed wording, awaiting developer confirmation.
@@ -44,10 +45,22 @@ Pending: proposed wording, awaiting developer confirmation.
 
 - [x] Verify that every location service file has complete unit and widget test coverage.
 - [x] A full integration test suite covers permission, success, denial, service-off and no-fix flows.
+- [ ] Verify complete responsiveness across supported screen sizes, orientations, and text scaling for every location-related screen and state, including dialogs and bottom sheets.
+- [ ] Verify complete animation and motion behavior, including transitions and gesture-driven interactions, across every location-related screen and state.
 - [x] Verify the service on a real device after the extraction from Qibla.
 - [x] Verify that Qibla still recalculates direction on a fresh location each time it opens.
 - [x] No new screenshots are captured because the permission screens are unchanged; the existing Qibla permission-state screenshots under `screenshots/qibla/` are referenced from `docs/modules/services/location/README.md` instead.
+- [ ] Capture screenshots for every location-related screen and state, including dialogs and bottom sheets, covering all possible cases, and store them under `screenshots/location/` at the repository root. (No screen belongs to this service; the permission screens are Qibla's.)
+- [ ] Organize and reference the location screenshots in the root `README.md` and `docs/modules/services/location/README.md`. (Nothing to reference while the service has no visual surface.)
 - [x] Review all related docs and READMEs before closing the service.
+
+### Integration Tests (proposed)
+
+- Covered indirectly by the Qibla feature integration tests (none currently in the repository; tracked in `docs/PLAN.md`).
+
+### Screenshots (expected)
+
+- None: the service has no visual surface. The permission, denied and settings screens belong to the Qibla feature and are listed in `docs/modules/features/qibla/spec.md`.
 
 ---
 
@@ -62,4 +75,7 @@ Decided by the developer; not part of this spec for now.
 
 ## Open Questions
 
-None. The extraction keeps the behavior already implemented and verified in Qibla.
+The Goal is still `Pending`. Two proposed phrasings for the developer to confirm or replace:
+
+- **Goal (proposal 1):** Let every feature get the user's current location, with a clear permission flow, from one shared service - so Qibla and future prayer-time features always work from the same fresh, typed location result.
+- **Goal (proposal 2):** Give the app one trusted source of location access: a single permission flow and a single place where location errors are handled, shared by Qibla and future prayer-time features.

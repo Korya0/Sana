@@ -32,7 +32,7 @@ final class AzkarRemindersLoading extends AzkarRemindersState {
 final class AzkarRemindersReady extends AzkarRemindersState {
   // Creates state
   const AzkarRemindersReady(List<AzkarReminderEntity> reminders)
-      : super(reminders: reminders);
+    : super(reminders: reminders);
 }
 
 final class AzkarRemindersFailure extends AzkarRemindersState {
@@ -45,4 +45,17 @@ final class AzkarRemindersFailure extends AzkarRemindersState {
 final class AzkarRemindersPermissionRequired extends AzkarRemindersState {
   // Creates state
   const AzkarRemindersPermissionRequired({super.reminders});
+}
+
+// The form is usable, but delivery may be blocked by system settings.
+final class AzkarRemindersGuidance extends AzkarRemindersState {
+  // Creates state
+  const AzkarRemindersGuidance({
+    required this.needsBatteryOptimization,
+    required this.needsExactAlarm,
+    super.reminders,
+  });
+
+  final bool needsBatteryOptimization;
+  final bool needsExactAlarm;
 }

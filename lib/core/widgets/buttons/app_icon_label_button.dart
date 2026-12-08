@@ -91,12 +91,14 @@ class AppIconLabelButton extends StatelessWidget {
             AppGap.h(AppSize.p4),
             SizedBox(
               height: AppSize.h18,
-              child: AppMarqueeText(
-                text: label,
-                style: AppTextStyles.withOverrides(
-                  defaultLabelStyle,
-                  color: labelColor,
-                  fontSize: labelFontSize,
+              child: Center(
+                child: AppMarqueeText(
+                  text: label,
+                  style: AppTextStyles.withOverrides(
+                    defaultLabelStyle,
+                    color: labelColor,
+                    fontSize: labelFontSize,
+                  ),
                 ),
               ),
             ),

@@ -1,7 +1,7 @@
 # Quran
 
-> **Last reviewed:** 2026-11-30
-> **Status:** Stable (closed 2026-11-30, developer confirmation)
+> **Last reviewed:** 2026-12-07
+> **Status:** In development (developer decision 2026-12-07; closed 2026-11-30 by developer confirmation)
 
 ## Purpose & Scope
 - **Goal:** Let users open the existing Quran library from the Home screen using a start-reading button and return to Home from the reader.
@@ -12,6 +12,7 @@
 - `lib/core/widgets/views/home_view.dart`
 - `lib/features/quran/presentation/widgets/quran_reading_section.dart`
 - `lib/features/quran/presentation/views/quran_view.dart`
+- `lib/features/quran/presentation/widgets/quran_help/quran_help_dialog.dart`
 - `lib/features/quran/presentation/cubits/quran/quran_cubit.dart`
 - `lib/core/services/microphone/microphone_permission_service.dart`
 
@@ -35,27 +36,37 @@ flowchart LR
 The reader remains the existing `QuranView`, now declared as a top-level pushed route by `quran_router.dart` (the Qibla pattern). Pushing it covers the whole shell, so the bottom navigation disappears automatically and Back returns to whichever shell branch the user was on, normally Home. The reading section is a reusable `QuranReadingSection` widget mounted by `HomeView`, which follows the single `CustomScrollView` template. It uses `AppSectionHeader` and a fixed `AppActionToolbar` for its four icon-and-label actions. Reader shortcuts use the local library's public menu icon and controller to open the existing bottom sheet at the requested tab.
 
 ## Edge Cases & Limitations
-- **Reader initialization:** Opening the reader retains the existing QuranCubit initialization and error/retry flow; this navigation change does not add preloading.
+- **Reader initialization:** Opening the reader runs `QuranCubit.initialize()` once per open. The app shows no loading UI of its own while `QuranLibrary.init` runs - the library's own indicator is the only one (see Decisions D-001); a failure shows an inline error with a retry button that resets the cubit and initializes again. Concurrent initialize/retry calls are ignored while one run is in flight, and nothing is emitted after the cubit is closed.
+- **Shortcut entry:** Home pushes the reader with a `QuranLibraryShortcut` extra (`tab` = index, `quranSearch` = search, `quranBookmarks` = bookmarks). The router ignores an extra of another type. The reader opens the requested menu tab after the first frame, and a request made before the toolbar attaches is queued by `QuranMenuController`. Shortcuts store the tab's meaning, not a raw index: the index is resolved against the bar's tab count (3 in the full library; in the 2-tab single-surah bar search and bookmarks shift down and the index shortcut is ignored rather than opening the wrong tab).
+- **Leaving the reader:** When the reader route is disposed, an active auto-scroll is stopped, tasmee mode is exited, and Quran audio (ayah or surah playback) is stopped so nothing keeps playing without visible controls. The audio controller is only touched when it already exists.
+- **Microphone permission:** Tasmee mode checks permission before activation. The app presents its microphone rationale, requests permission, directs users who deny the request to app settings, and rechecks when returning from settings. The sheet has a header titled «التسميع» with a close action, matching the Azkar permission sheets. The permission sheet closes its own route on success, so it cannot pop the reader if it was already dismissed.
 - **Reader toolbar:** The library back button uses the app's back-arrow asset and shows «رجوع» beneath it, matching the index and fonts controls' icon and label sizes and the label's theme-aware text color. It appears before the app-owned index action. Dividers separate neighboring controls. The fonts control sits beside the index; tasmee and auto-scroll are grouped on the left with the same compact icon and label sizing as the index and fonts. Their captions read «تسميع مفعل/معطل» and «التمرير مفعل/معطل», using the app's disabled text and icon colors while inactive. The index, auto-scroll, and fonts actions reuse the library's original SVG icons.
-- **Microphone permission:** Tasmee mode checks permission before activation. The app presents its microphone rationale, requests permission, directs users who deny the request to app settings, and rechecks when returning from settings.
 - **Tasmee model:** The settings sheet centers a short offline-download message and animated download button, without an engine selector. It shows download progress/readiness, and saved server selections are migrated to local mode. If recording is requested before the model is ready, a successful download from the settings sheet starts recording automatically; opening settings from the gear does not.
 - **Tasmee controls:** Small captions identify the settings/download, result, visibility, retry, and recording actions without widening the control bar.
 - **Library toolbar customization:** The app hides the library's built-in menu and Tajweed controls. Its own index action opens the same library bottom sheet through `QuranMenuController`; the local package also honors `showTajweedButton`.
 - **Index number contrast:** The surah-number SVG uses the app's primary color, while its numeral uses the app's matching on-primary color in both light and dark themes.
 - **Bookmarks:** Only bookmark colors containing saved items are listed. Each non-empty color group opens expanded, and its navigation chevron is kept left-facing in RTL.
 - **Ayah actions:** The compact selection overlay labels audio, tafsir, copy, and the shared bookmark-color group without changing the icon actions.
+- **Home reading guide:** The «إرشادات» action at the end of `QuranReadingSection` opens `QuranHelpDialog` on demand to illustrate ayah long-press, tasmee mode, and auto-scroll.
 - **Ayah audio:** The selection overlay offers single-ayah playback. The library's bottom audio controls appear only after ayah playback is requested, and include reciter selection, seeking, previous/next ayah, and play/pause. Ordinary Quran-page taps do not reveal the audio controls; clearing the ayah selection ends the audio-control session.
-- **Shared toolbar:** `AppActionToolbar` accepts a non-empty list, inserts separators automatically, supports horizontal and vertical layouts, and can spread horizontal items across the available width.
 - **Toolbar layout:** The Quran toolbar is fixed and does not scroll. Its four actions retain their minimum widths, while available horizontal space is distributed between them.
 - **Home reading layout:** The «قراءة القرآن» section is aligned to the top of the safe area inside a `CustomScrollView`. Its icons use the app's primary icon color (green in light mode and gold in dark mode).
 - **Reading actions:** Each action uses a transparent, centered `AppIconLabelButton` with a single-line marquee label. The «ابدأ قراءة» action opens the reader directly and uses a wider fixed item (`AppSize.w88`) so its longer label fits without marquee; the other actions request their matching library tabs at the standard width. The tap floor is the unscaled `AppConstants.minTapTarget` and is not clamped by an outer `SizedBox`.
-- **Last-read position:** The app does not show or manage last-read details. Existing library behavior remains unchanged.
+
+## Decisions
+
+### D-001: No app-owned loading UI for the Quran reader
+- **Decision:** While `QuranLibrary.init` runs, the Quran route shows nothing of its own (an empty scaffold); the library's own loading indicator is the only one.
+- **Reason:** Developer decision on 2026-12-07 - the library already provides an indicator, so a duplicated app skeleton is rejected.
+- **Rejected alternatives:** The custom `QuranLoadingSkeleton` (deleted).
+- **Date:** 2026-12-07
+- **Status:** Active
 
 ## Testing
-- Unit: `test/features/quran/domain/use_cases/initialize_quran_use_case_test.dart`, `test/features/quran/presentation/cubits/quran/` — success/failure paths, emitted states, retry, closed cubit.
-- Widget: `test/core/widgets/views/home_view_test.dart`, `test/features/quran/presentation/views/quran_view_test.dart`, `test/features/quran/presentation/widgets/` — rendering, tap floor, `extentAfter == 0` at 320×640 and 400×900 with/without a 47 px top inset and at scaler 1.5, plus a tall-content positive case.
-- Integration: `integration_test/quran_flow_test.dart` — Home → reader → Home → shortcut.
-- Gates: `flutter analyze` and `flutter test` must be green; `flutter test integration_test/quran_flow_test.dart` runs on a device.
+- Unit: `test/features/quran/domain/use_cases/initialize_quran_use_case_test.dart`, `test/features/quran/presentation/cubits/quran/quran_cubit_test.dart`, `test/features/quran/presentation/quran_library_shortcut_test.dart` — success/failure paths, emitted states, single-run guard, retry (including recovery after a failure), closed cubit, and shortcut-to-tab mapping for the 3-tab and 2-tab bars.
+- Widget: `test/core/widgets/views/home_view_test.dart`, `test/features/quran/presentation/views/quran_view_test.dart`, `test/features/quran/presentation/widgets/quran_reading_section_test.dart` — rendering, tap floor, shortcut extra passed to the reader route, retry tap, accessibility guidelines, `extentAfter == 0` at 320×640 and 400×900 with/without a 47 px top inset and at scaler 1.5, plus a tall-content positive case.
+- Integration (proposed, open task tracked in `docs/PLAN.md`): the journeys listed under Integration Tests (proposed) in `spec.md`. `integration_test/` is not present in the repository.
+- Gates: `flutter analyze` and `flutter test` must be green.
 
 ## Screenshots
 

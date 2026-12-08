@@ -22,6 +22,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_state.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/utils/haptic_feedback.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_help/azkar_help_dialog.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/volume_counter_binding.dart';
@@ -179,7 +180,6 @@ class _ZikrListViewState extends State<ZikrListView> {
         showAzkarTasbeehSettings: true,
         azkarTasbeehSettingsCubit: context.read<AzkarTasbeehSettingsCubit>(),
         categoryId: widget.categoryKey,
-        categoryName: widget.categoryTitle,
       ),
     );
 
@@ -194,17 +194,27 @@ class _ZikrListViewState extends State<ZikrListView> {
         await _handleDeleteCustomCategory(context);
       case AzkarCategoryAction.reminder:
         await _openReminders(context);
+      case AzkarCategoryAction.guidance:
+        await AzkarHelpDialog.show(
+          context,
+          scope: AzkarHelpScope.azkarReading,
+        );
     }
   }
 
   Future<void> _openReminders(BuildContext context) async {
+    final state = context.read<AzkarCubit>().state;
+    // Deep links may not carry a title, so prefer the resolved one.
+    final categoryName = state is AzkarLoaded
+        ? state.resolvedTitle
+        : widget.categoryTitle;
     final goBack = await AppBottomSheet.show<bool>(
       context: context,
       child: BlocProvider<AzkarRemindersCubit>.value(
         value: sl<AzkarRemindersCubit>(),
         child: AzkarReminderFormBottomSheet(
           categoryId: widget.categoryKey,
-          categoryName: widget.categoryTitle,
+          categoryName: categoryName,
           showBackButton: true,
         ),
       ),

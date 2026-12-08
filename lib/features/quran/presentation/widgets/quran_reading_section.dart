@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -15,6 +16,7 @@ import 'package:sana/core/widgets/buttons/app_icon_label_button.dart';
 import 'package:sana/core/widgets/headers/app_section_header.dart';
 import 'package:sana/core/widgets/toolbars/app_action_toolbar.dart';
 import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
+import 'package:sana/features/quran/presentation/widgets/quran_help/quran_help_dialog.dart';
 
 class QuranReadingSection extends StatelessWidget {
   const QuranReadingSection({super.key});
@@ -33,7 +35,7 @@ class QuranReadingSection extends StatelessWidget {
           shouldSpreadHorizontally: true,
           items: [
             _QuickActionItem(
-              width: AppSize.w88,
+              width: AppSize.w72,
               icon: AppIcons.play,
               label: AppStrings.quranStartReading,
               iconColor: iconColor,
@@ -55,16 +57,6 @@ class QuranReadingSection extends StatelessWidget {
             ),
             _QuickActionItem(
               width: AppSize.w52,
-              icon: AppIcons.search,
-              label: AppStrings.quranSearch,
-              iconColor: iconColor,
-              onPressed: () => _openReader(
-                context,
-                QuranLibraryShortcut.quranSearch,
-              ),
-            ),
-            _QuickActionItem(
-              width: AppSize.w52,
               icon: AppIcons.bookmark,
               label: AppStrings.quranBookmarks,
               iconColor: iconColor,
@@ -72,6 +64,13 @@ class QuranReadingSection extends StatelessWidget {
                 context,
                 QuranLibraryShortcut.quranBookmarks,
               ),
+            ),
+            _QuickActionItem(
+              width: AppSize.w64,
+              icon: AppIcons.info,
+              label: AppStrings.quranHelpGuide,
+              iconColor: iconColor,
+              onPressed: () => unawaited(QuranHelpDialog.show(context)),
             ),
           ],
         ),
@@ -111,9 +110,15 @@ class _QuickActionItem extends StatelessWidget {
       constraints: BoxConstraints.tightFor(width: resolvedWidth),
       child: AppIconLabelButton(
         icon: icon,
-        iconWidget: iconWidget,
+        iconWidget: iconWidget != null
+            ? SizedBox.square(
+                dimension: AppSize.icon20,
+                child: Center(child: iconWidget),
+              )
+            : null,
         label: label,
         iconColor: iconColor,
+        iconSize: AppSize.icon20,
         minWidth: resolvedWidth,
         isFilled: false,
         onPressed: onPressed,

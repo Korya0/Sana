@@ -1,13 +1,14 @@
 # Qibla
 
-> **Last reviewed:** 2026-12-04
-> **Status:** Stable
+> **Last reviewed:** 2026-12-07
+> **Status:** In development
 > **Approved:** Confirmed in production by the developer on 2026-11-28 after the shared location-service extraction and device testing.
+> **Status note:** Reopened as `In development` by the developer on 2026-12-07 for the review fixes (lifecycle, recalculation guard, neutral heading message, semantics); the approval line above is kept as history.
 
 ## Purpose & Scope
 
 - **Goal:** Let users find the direction of the Qibla from their exact current location with a compass, fully offline and without an account, and know clearly when they are facing it.
-- **Out of scope:** Camera view with Qibla arrow (AR), map with line to Kaaba, home-screen widget, sound when facing, saved/manual location, settings screen for Qibla, offline notice or banner, help/instructions screen (removed by developer).
+- **Out of scope:** Camera view with a Qibla arrow (AR), map with a line to the Kaaba, home-screen widget, sound or vibration when facing, saved or manually chosen location, a settings screen for Qibla, an offline notice or banner, a separate loading screen, a bottom details card (distance, bearing, phone heading, angular difference), alternative direction formulas, showing the location name, manual permission steps instead of a settings button, showing the Qibla degrees on devices without a compass, and the emulator test panel. The in-app help is a dialog, not a separate instructions screen.
 
 ## Sources of Truth
 
@@ -46,16 +47,16 @@ flowchart LR
 ## State & UI
 
 - **States:** sealed `QiblaState` variants: `QiblaInitial` → `QiblaPermission` → `QiblaLoading` → `QiblaCompass` / `QiblaDenied` / `QiblaFailed` / `QiblaUnsupported`. The view switches on the state type.
-- **Skeleton loading:** The loading state (`QiblaLoadingSkeleton`) uses a custom `ShaderMask` shimmer sweep over placeholder blocks matching the exact `QiblaMessageCard` height (via a hidden `Visibility(visible: false, maintainSize: true)` copy) and `QiblaCompassDial` dial geometry, skipping animation when `context.shouldReduceMotion` is `true`. `QiblaStateSwitcher` cross-fades between states over `200ms`.
-- **Message card:** Single card at the top shows current action (turn left/right, remaining degrees, facing confirmation, low accuracy, level guidance) with a leading vertical status bar (start/right in RTL, next to the leading indicator) in grey, red, or brand green/gold that fills bottom-to-top over 200ms on state changes. The leading slot (start/right in RTL) cross-fades in 180ms between remaining degrees, a checkmark (scaling 80%→100% in 200ms when facing), and a red error icon. Message text cross-fades in 180ms and is throttled to change at most once every 300ms; titles use similar lengths so card height stays consistent without hardcoding. Entering either the facing (`success`) or warning (`error`) state triggers `AppHaptics.doubleTap()` once.
-- **Compass dial:** Fixed brand-colored ring with `CompassKaabaIcon` anchored at the top and uniform dimmed ticks around the ring. From any starting angle, ticks ahead of the needle toward the Kaaba light up in the brand color while turning in the right direction, and fade back to their default dim color if the user turns away. No cardinal direction labels.
-- **Facing confirmation:** Within the facing tolerance (see Glossary), the card shows `AppStrings.qiblaFacing`, the checkmark scales in, the side bar fills with brand color, and `AppHaptics.doubleTap()` triggers once.
+- **Skeleton loading:** The loading state (`QiblaLoadingSkeleton`) uses a custom `ShaderMask` shimmer sweep over placeholder blocks matching the exact `QiblaMessageCard` height (via a hidden `Visibility(visible: false, maintainSize: true)` copy) and compass-dial geometry matching `QiblaCompassDial`, skipping animation when `context.shouldReduceMotion` is `true`. `AppFadeThroughSwitcher` cross-fades between states over `200ms`.
+- **Message card:** Single card at the top shows current action (turn left/right, remaining degrees, facing confirmation, low accuracy, level guidance) with a leading vertical status bar (start/right in RTL, next to the leading indicator) in grey, red, or the brand color, that fills bottom-to-top over 400ms on state changes. The leading slot (start/right in RTL) cross-fades in 180ms between remaining degrees, a checkmark (scaling 80%→100% in 200ms when facing), and a red error icon. Message text cross-fades in 180ms and is throttled to change at most once every 300ms; titles use similar lengths so card height stays consistent without hardcoding [Inferred]. Entering either the facing (`success`) or warning (`error`) state triggers `AppHaptics.doubleTapImpact()` once. Until the compass reports a heading, the card shows a neutral waiting message and a compass icon instead of a turn direction and a misleading `0°`.
+- **Compass dial:** Fixed brand-colored ring with `CompassKaabaIcon` anchored at the top and uniform dimmed ticks around the ring. From any starting angle, ticks ahead of the needle toward the Kaaba light up in the brand color while turning in the right direction, and fade back to their default dim color if the user turns away. No cardinal direction labels. The dial exposes one screen-reader label (`AppStrings.qiblaCompassSemantics`); the painted ticks, needle and Kaaba badge are decorative and are not announced separately.
+- **Facing confirmation:** Within the facing tolerance (see Glossary), the card shows `AppStrings.qiblaFacing`, the checkmark scales in, the side bar fills with brand color, and `AppHaptics.doubleTapImpact()` triggers once.
 - **Help dialog (`QiblaHelpDialog`):** 3-step illustrated dialog (`_FlatPhoneIllustration`, `_RotatingPhoneIllustration`, `_FacingPhoneIllustration`) shown automatically on first entry into `QiblaCompass` and on demand from the app bar info icon (`AppIcons.info`). All animations respect `context.shouldReduceMotion`.
 - **Visual style:** Night mode uses a black background with gold brand accents; no glow or bloom is used. The message card keeps a consistent surface across states — its leading indicator, title color, and leading status bar reflect the current state.
 
 ## Data & Storage
 
-- **No location persistence:** Location is fetched from GPS every time the screen opens.
+- **No location persistence:** Location is fetched from GPS every time the screen opens and watched while it stays open; nothing is saved.
 - **Help dialog persistence:** `AppStorageKeys.qiblaHelpSeen` (`qibla_help_seen`) in `AppKeyValueStore` tracks whether `QiblaHelpDialog` has been auto-shown on first compass entry; afterwards it opens from the app bar `AppIcons.info` button.
 - **Kaaba coordinates:** Hardcoded (21.4225, 39.8262).
 
@@ -68,6 +69,9 @@ flowchart LR
 - **Phone not level:** Message card shows the same shared `AppStrings.qiblaFlatSurfaceGuidance` text with a "place the phone flat" title (`lib/features/qibla/presentation/widgets/message_card.dart`). Tone color is red.
 - **Offline:** Feature works fully offline; no offline notice or banner shown.
 - **Returning from settings:** Permission is rechecked when the app resumes; if granted, tracking restarts automatically without an extra tap (`lib/features/qibla/presentation/cubits/qibla/qibla_cubit.dart`).
+- **App in the background:** Compass and location subscriptions are cancelled while the app is `paused` or `hidden`; on resume the same permission recheck path restarts tracking (or shows the denied state). Nothing is emitted while pausing, so the last compass state stays visible underneath.
+- **Overlapping location updates:** Only one direction recalculation runs at a time; a location event that arrives while a calculation is in flight is dropped (the next event recalculates). This prevents an older, slower result from overwriting a newer one.
+- **Heading not available:** When the compass has not produced a heading yet, `QiblaCompass.guidanceTitle`/`guidanceSubtitle` return the neutral waiting strings and the card's leading slot shows a compass icon instead of `0°` (`lib/features/qibla/presentation/cubits/qibla/qibla_state.dart`).
 - **No scrolling on fitting state screens:** The permission, denied, failed and unsupported states no longer scroll when all content fits. `SliverLayoutBuilder` passes `remainingPaintExtent` as `fillHeight` to `AppStateView`; previously the full-screen height double-counted the app bar and produced 56–103px of extra scroll (`docs/rules/ui/05_scroll.md`).
 
 ## Decisions
@@ -115,7 +119,7 @@ flowchart LR
 - **Status:** Superseded by D-013
 
 ### D-013: Custom ShaderMask skeleton matching real card height
-- **Decision:** Replace `Skeletonizer` in `QiblaLoadingSkeleton` with a custom `ShaderMask` shimmer sweep over a `Visibility(visible: false, maintainSize: true)` `QiblaMessageCard` + custom dial painter, and wrap state transitions in `QiblaStateSwitcher` (`200ms` cross-fade).
+- **Decision:** Replace `Skeletonizer` in `QiblaLoadingSkeleton` with a custom `ShaderMask` shimmer sweep over a `Visibility(visible: false, maintainSize: true)` `QiblaMessageCard` + custom dial painter, and wrap state transitions in `AppFadeThroughSwitcher` (`200ms` cross-fade).
 - **Reason:** Matches the redesigned message card and compass dial geometry cleanly while respecting `context.shouldReduceMotion`. [Confirmed]
 - **Rejected alternatives:** Keeping `Skeletonizer` over the new animated `QiblaMessageCard` and `CustomPaint` dial.
 - **Date:** 2026-12-04
@@ -169,15 +173,17 @@ flowchart LR
 - Facing tolerance (see Glossary) was set by developer decision and may still need adjustment based on real device testing.
 - Turning location service off while the compass is open keeps the last calculated bearing until the screen is reopened (accepted; the compass is normally opened fresh).
 - The Settings shortcut should check compass-sensor support the same way the `unsupported` state does — enable the card when the device has a sensor, disable it otherwise. Not applied yet because the Settings shortcut is a temporary entry.
+- The `integration_test/qibla_harness.dart` described in D-011 no longer exists because the integration suite was removed from the repository; `docs/PLAN.md` tracks restoring it.
 
 ## Verification
-- Unit/widget coverage: all Qibla feature files covered; full suite passing (835 tests after the 2026-11-24 scroll fix, including 3 new Qibla scroll-extent tests).
-- Integration flows: 10 tests passing on a real Android device (`SM A226B`) on 2026-11-23.
-- `flutter analyze`: no issues.
+- Unit/widget coverage: every Qibla feature file has tests; `flutter test test/features/qibla` passes (2026-12-07).
+- Device check: the full flow was verified on a real Android device (`SM A226B`) on 2026-11-23.
+- Integration flows: the `integration_test/` suite was removed from the repository; a per-feature integration suite is tracked in `docs/PLAN.md`.
+- `flutter analyze` on the Qibla code and tests: no issues (2026-12-07).
 
 ## Screenshots
 
-Full gallery: [`screenshots/qibla/`](../../../../screenshots/qibla/). App frames are named after the screen/state and suffixed `_light` or `_dark`; OS-level dialogs in `qibla_system/` have no theme suffix because the system controls their appearance.
+Full gallery: [`screenshots/qibla/`](../../../../screenshots/qibla/). App frames are named after the screen/state and suffixed `_light` or `_dark`; OS-level dialogs in `qibla_system/` have no theme suffix because the system controls their appearance. The help dialog pages and the turn-left state are not captured yet; their expected files are listed in [`spec.md`](spec.md).
 
 <div align="center">
   <table>

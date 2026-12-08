@@ -10,13 +10,13 @@ Docs for every module of the app, grouped the same way as the code:
 | Feature | Status | README | Spec |
 | --- | --- | --- | --- |
 | Azkar | In development | [README](features/azkar/README.md) | [Spec](features/azkar/spec.md) |
-| Qibla | Stable | [README](features/qibla/README.md) | [Spec](features/qibla/spec.md) |
-| Quran | Stable | [README](features/quran/README.md) | [Spec](features/quran/spec.md) |
+| Qibla | In development | [README](features/qibla/README.md) | [Spec](features/qibla/spec.md) |
+| Quran | In development | [README](features/quran/README.md) | [Spec](features/quran/spec.md) |
 
 ## Services
 
 | Service | Status | README | Spec |
 | --- | --- | --- | --- |
-| Location | Stable | [README](services/location/README.md) | [Spec](services/location/spec.md) |
+| Location | In development | [README](services/location/README.md) | [Spec](services/location/spec.md) |
 | Logo | Stable | [README](services/logo/README.md) | — |
-| Notifications | Stable | [README](services/notifications/README.md) | [Spec](services/notifications/spec.md) |
+| Notifications | In development | [README](services/notifications/README.md) | [Spec](services/notifications/spec.md) |

@@ -14,6 +14,9 @@
     <!-- Exact alarm permission (Android 12+) for precise notification scheduling -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
 
+    <!-- Battery optimization exemption requested from the reminders guidance -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+
     <!-- Location permissions (Required for Prayer Times & Qibla) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />

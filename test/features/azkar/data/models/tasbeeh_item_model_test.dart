@@ -44,16 +44,16 @@ void main() {
       expect(model.lastUsedAt, date);
     });
 
-    test('falls back to now for an invalid date string', () {
-      final before = DateTime.now();
-      final model = TasbeehItemModel.fromJson({
+    test('falls back to a fixed epoch for an invalid date string', () {
+      final first = TasbeehItemModel.fromJson({
         tasbeehLastUsedAtKey: 'not-a-date',
       });
+      final second = TasbeehItemModel.fromJson({
+        tasbeehLastUsedAtKey: 'still-not-a-date',
+      });
 
-      expect(
-        model.lastUsedAt.millisecondsSinceEpoch,
-        greaterThanOrEqualTo(before.millisecondsSinceEpoch),
-      );
+      expect(first.lastUsedAt.millisecondsSinceEpoch, 0);
+      expect(second.lastUsedAt, first.lastUsedAt);
     });
 
     test('treats a non-positive target as no target', () {

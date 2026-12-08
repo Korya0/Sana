@@ -7,6 +7,7 @@ import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_help/azkar_help_dialog.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_home_options_bottom_sheet.dart';
 
 class AzkarHomeOptionsFlow {
@@ -27,6 +28,8 @@ class AzkarHomeOptionsFlow {
         if (context.mounted) {
           unawaited(context.read<AzkarCategoriesCubit>().loadCategories());
         }
+      case AzkarHomeOption.guidance:
+        await AzkarHelpDialog.show(context);
     }
   }
 }

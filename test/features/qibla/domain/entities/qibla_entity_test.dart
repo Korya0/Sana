@@ -91,6 +91,14 @@ void main() {
     expect(original.isLowAccuracy, isFalse);
   });
 
+  test('copyWith keeps or clears the nullable phone heading', () {
+    final original = entity(phoneHeading: 120);
+
+    expect(original.copyWith(direction: 5).phoneHeading, 120);
+    expect(original.copyWith(phoneHeading: 30).phoneHeading, 30);
+    expect(original.copyWith(phoneHeading: null).phoneHeading, isNull);
+  });
+
   test('equality and hashCode compare all fields', () {
     final first = entity();
     final same = entity();

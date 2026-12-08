@@ -34,7 +34,9 @@ class QiblaCompassContent extends StatelessWidget {
                   title: state.guidanceTitle,
                   subtitle: state.guidanceSubtitle,
                   tone: state.guidanceTone,
-                  remainingDegrees: qibla.remainingDegrees,
+                  remainingDegrees: qibla.phoneHeading == null
+                      ? null
+                      : qibla.remainingDegrees,
                 ),
               ),
             ),

@@ -16,6 +16,7 @@ import 'package:sana/core/utils/app_validators.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/dividers/app_divider.dart';
+import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
@@ -33,6 +34,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/utils/unsaved_changes_guard.dart';
 import 'package:sana/features/azkar/presentation/views/zikr_form_view.dart';
+import 'package:sana/features/azkar/presentation/widgets/azkar_help/azkar_help_dialog.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/custom_azkar_form_items_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/custom_azkar_form_name_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/edit_target_count_bottom_sheet.dart';
@@ -288,6 +290,16 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                       isPinned: true,
                       onBackPressed: () => unawaited(closeWithGuard()),
                       actions: [
+                        AppIconButton(
+                          icon: AppIcons.info,
+                          tooltip: AppStrings.azkarHelpGuide,
+                          onPressed: () => unawaited(
+                            AzkarHelpDialog.show(
+                              context,
+                              scope: AzkarHelpScope.customAzkarForm,
+                            ),
+                          ),
+                        ),
                         ListenableBuilder(
                           listenable: _saveButtonListenable,
                           builder: (context, _) => AppTextButton(

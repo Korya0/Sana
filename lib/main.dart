@@ -8,22 +8,32 @@ import 'package:sana/sana_app.dart';
 
 // App entry
 void main() async {
-  await AppInitializer.initialize();
-
-  // Unexpected errors
-  FlutterError.onError = (details) => sl<AppLogger>().error(
-    'FlutterError: uncaught exception',
-    error: details.exception,
-    stackTrace: details.stack,
-  );
-  PlatformDispatcher.instance.onError = (error, stackTrace) {
-    sl<AppLogger>().error(
-      'PlatformDispatcher: uncaught error',
-      error: error,
-      stackTrace: stackTrace,
-    );
-    return true;
+  // Unexpected errors, installed before initialization so startup errors are
+  // reported too. The logger only exists after the DI container is populated.
+  FlutterError.onError = (details) {
+    if (sl.isRegistered<AppLogger>()) {
+      sl<AppLogger>().error(
+        'FlutterError: uncaught exception',
+        error: details.exception,
+        stackTrace: details.stack,
+      );
+    } else {
+      FlutterError.presentError(details);
+    }
   };
+  PlatformDispatcher.instance.onError = (error, stackTrace) {
+    if (sl.isRegistered<AppLogger>()) {
+      sl<AppLogger>().error(
+        'PlatformDispatcher: uncaught error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return true;
+    }
+    return false;
+  };
+
+  await AppInitializer.initialize();
 
   runApp(
     // Debug preview

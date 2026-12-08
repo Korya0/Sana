@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
+import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/utils/angle_utils.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_kaaba_icon.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sana/core/constants/app_durations.dart';
 
 class QiblaCompassDial extends StatefulWidget {
@@ -84,6 +84,9 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
     final activeColor = context.color.iconBrand;
     final neutralColor = context.color.iconNeutral;
     final backgroundColor = context.color.scaffoldBackgroundColor;
+    final duration = context.shouldReduceMotion
+        ? Duration.zero
+        : AppDurations.ms150;
 
     return Center(
       child: SizedBox(
@@ -91,11 +94,11 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
         height: diameter,
         child: TweenAnimationBuilder<double>(
           tween: Tween<double>(end: targetApproach),
-          duration: AppDurations.ms150,
+          duration: duration,
           curve: Curves.easeOutCubic,
           builder: (context, approachFactor, _) => TweenAnimationBuilder<double>(
             tween: Tween<double>(end: targetHeading),
-            duration: AppDurations.ms150,
+            duration: duration,
             curve: Curves.easeOutCubic,
             builder: (context, animatedVal, _) {
               // Normalized heading
@@ -105,29 +108,39 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
                 alignment: Alignment.center,
                 clipBehavior: Clip.none,
                 children: [
-                  // Dial
-                  RepaintBoundary(
-                    child: CustomPaint(
-                      size: Size(diameter, diameter),
-                      painter: CompassDialPainter(
-                        heading: normalizedHeading,
-                        qiblaDirection: qiblaDirection,
-                        isFacing: isFacing,
-                        approachFactor: approachFactor,
-                        activeColor: activeColor,
-                        neutralColor: neutralColor,
-                        backgroundColor: backgroundColor,
+                  // Dial: one meaningful label for screen readers; the
+                  // painted ticks and needle are decorative.
+                  Semantics(
+                    label: AppStrings.qiblaCompassSemantics,
+                    container: true,
+                    child: ExcludeSemantics(
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          size: Size(diameter, diameter),
+                          painter: CompassDialPainter(
+                            heading: normalizedHeading,
+                            qiblaDirection: qiblaDirection,
+                            isFacing: isFacing,
+                            approachFactor: approachFactor,
+                            activeColor: activeColor,
+                            neutralColor: neutralColor,
+                            backgroundColor: backgroundColor,
+                          ),
+                        ),
                       ),
                     ),
                   ),
 
-                  // Fixed Kaaba badge on top of the ring, kept visible in the skeleton
+                  // Fixed Kaaba badge on top of the ring (decorative: the
+                  // dial label and the message card carry the meaning).
                   PositionedDirectional(
                     start: radius - AppSize.qiblaKaabaIconSize * _half,
                     top:
                         radius * (1 - _ringRadiusRatio) -
                         AppSize.qiblaKaabaIconSize * _half,
-                    child: const Skeleton.keep(child: CompassKaabaIcon()),
+                    child: const ExcludeSemantics(
+                      child: CompassKaabaIcon(),
+                    ),
                   ),
                 ],
               );

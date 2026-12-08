@@ -19,16 +19,17 @@ class CustomCategoryModel extends CustomCategoryEntity {
     final rawCreatedAt = json[azkarCreatedAtKey];
     return CustomCategoryModel(
       id: (json[azkarIdKey] as String?) ?? '',
-      name: rawName is String
-          ? AppValidators.collapseWhitespace(rawName)
-          : '',
+      name: rawName is String ? AppValidators.collapseWhitespace(rawName) : '',
       azkar: rawAzkar is List<dynamic>
           ? rawAzkar
-              .whereType<Map<String, dynamic>>()
-              .map(ZikrModel.fromJson)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .indexed
+                .map((entry) => ZikrModel.fromJson(entry.$2, index: entry.$1))
+                .toList()
           : const [],
-      createdAt: rawCreatedAt is String ? DateTime.tryParse(rawCreatedAt) : null,
+      createdAt: rawCreatedAt is String
+          ? DateTime.tryParse(rawCreatedAt)
+          : null,
     );
   }
 

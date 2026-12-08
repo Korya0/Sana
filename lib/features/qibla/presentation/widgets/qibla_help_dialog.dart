@@ -6,17 +6,14 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
-import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
-import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
+import 'package:sana/core/widgets/overlays/app_help_dialog.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 
-class QiblaHelpDialog extends StatefulWidget {
+class QiblaHelpDialog extends StatelessWidget {
   const QiblaHelpDialog({super.key});
 
   static Future<void> show(BuildContext context) {
@@ -27,147 +24,29 @@ class QiblaHelpDialog extends StatefulWidget {
   }
 
   @override
-  State<QiblaHelpDialog> createState() => _QiblaHelpDialogState();
-}
-
-class _QiblaHelpDialogState extends State<QiblaHelpDialog> {
-  static const _stepTexts = [
-    AppStrings.qiblaHelpStepFlat,
-    AppStrings.qiblaHelpStepRotate,
-    AppStrings.qiblaHelpStepFacing,
-  ];
-
-  int _page = 0;
-
-  bool get _isLast => _page == AppConstants.qiblaHelpPageCount - 1;
-
-  // Next page
-  void _next() {
-    if (_isLast) return;
-    setState(() => _page++);
-  }
-
-  void _close() => Navigator.of(context).pop();
-
-  @override
-  Widget build(BuildContext context) {
-    final color = context.color;
-    final dotDuration = context.shouldReduceMotion
-        ? Duration.zero
-        : AppDurations.ms200;
-    final fadeDuration = context.shouldReduceMotion
-        ? Duration.zero
-        : AppDurations.ms180;
-
-    return Padding(
-      padding: EdgeInsets.all(AppSize.p16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppSheetHeader(
-            title: AppStrings.qiblaHelpTitle,
-            onDismiss: _close,
-          ),
-          AppGap.h(AppSize.p8),
-
-          // Illustration
-          Container(
-            height: AppSize.qiblaHelpIllustrationHeight,
-            width: double.infinity,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: color.scaffoldBackgroundColor,
-              borderRadius: BorderRadius.circular(AppSize.r16),
-              border: Border.all(
-                color: color.dividerColor,
-                width: AppSize.borderWidth,
-              ),
-            ),
-            child: AnimatedSwitcher(
-              duration: fadeDuration,
-              child: switch (_page) {
-                0 => _FlatPhoneIllustration(
-                  key: const ValueKey(0),
-                  size: AppSize.qiblaHelpIllustrationSize,
-                ),
-                1 => _RotatingPhoneIllustration(
-                  key: const ValueKey(1),
-                  size: AppSize.qiblaHelpIllustrationSize,
-                ),
-                _ => _FacingPhoneIllustration(
-                  key: const ValueKey(2),
-                  size: AppSize.qiblaHelpIllustrationSize,
-                ),
-              },
-            ),
-          ),
-          AppGap.h(AppSize.p16),
-
-          // Step text
-          SizedBox(
-            height: AppSize.qiblaHelpTextHeight,
-            child: AnimatedSwitcher(
-              duration: fadeDuration,
-              child: Text(
-                _stepTexts[_page],
-                key: ValueKey(_page),
-                textAlign: TextAlign.center,
-                style: AppTextStyles.font14W500Primary(context),
-              ),
-            ),
-          ),
-
-          // Progress dots
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < AppConstants.qiblaHelpPageCount; i++)
-                AnimatedContainer(
-                  duration: dotDuration,
-                  width: i == _page
-                      ? AppSize.qiblaHelpDotActiveWidth
-                      : AppSize.qiblaHelpDotSize,
-                  height: AppSize.qiblaHelpDotSize,
-                  margin: EdgeInsets.symmetric(horizontal: AppSize.p4),
-                  decoration: BoxDecoration(
-                    color: i == _page ? color.iconBrand : color.dividerColor,
-                    borderRadius: BorderRadius.circular(
-                      AppSize.circularRadius,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          AppGap.h(AppSize.p16),
-
-          // Actions
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: _isLast
-                      ? AppStrings.qiblaHelpGotIt
-                      : AppStrings.qiblaHelpNext,
-                  onPressed: _isLast ? _close : _next,
-                ),
-              ),
-              if (!_isLast) ...[
-                AppGap.w(AppSize.p12),
-                Expanded(
-                  child: AppButton(
-                    label: AppStrings.qiblaHelpSkip,
-                    variant: AppButtonVariant.secondary,
-                    onPressed: _close,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
+  Widget build(BuildContext context) => AppHelpDialog(
+    title: AppStrings.qiblaHelpTitle,
+    pages: [
+      AppHelpPage(
+        stepText: AppStrings.qiblaHelpStepFlat,
+        illustration: _FlatPhoneIllustration(
+          size: AppSize.qiblaHelpIllustrationSize,
+        ),
       ),
-    );
-  }
+      AppHelpPage(
+        stepText: AppStrings.qiblaHelpStepRotate,
+        illustration: _RotatingPhoneIllustration(
+          size: AppSize.qiblaHelpIllustrationSize,
+        ),
+      ),
+      AppHelpPage(
+        stepText: AppStrings.qiblaHelpStepFacing,
+        illustration: _FacingPhoneIllustration(
+          size: AppSize.qiblaHelpIllustrationSize,
+        ),
+      ),
+    ],
+  );
 }
 
 class _PhoneFrame extends StatelessWidget {
@@ -226,7 +105,7 @@ class _PhoneFrame extends StatelessWidget {
 }
 
 class _FlatPhoneIllustration extends StatefulWidget {
-  const _FlatPhoneIllustration({required this.size, super.key});
+  const _FlatPhoneIllustration({required this.size});
 
   final double size;
 
@@ -350,7 +229,7 @@ class _FlatPhoneIllustrationState extends State<_FlatPhoneIllustration>
 }
 
 class _RotatingPhoneIllustration extends StatefulWidget {
-  const _RotatingPhoneIllustration({required this.size, super.key});
+  const _RotatingPhoneIllustration({required this.size});
 
   final double size;
 
@@ -543,7 +422,7 @@ class _TurnArrowsPainter extends CustomPainter {
 }
 
 class _FacingPhoneIllustration extends StatefulWidget {
-  const _FacingPhoneIllustration({required this.size, super.key});
+  const _FacingPhoneIllustration({required this.size});
 
   final double size;
 

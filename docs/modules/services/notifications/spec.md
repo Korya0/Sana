@@ -2,7 +2,8 @@
 
 > **Status:** Production (confirmed 2026-11-29)
 > **Created:** 2026-11-28
-> **Note:** This is a shared service, not a user-facing feature. The Quran and Azkar specs must follow the rules in this document instead of redefining their own notification behavior. Approved by the developer on 2026-11-29 after device testing on `SM A226B`; 850 unit/widget tests and 12 integration tests passed.
+> **Revised:** 2026-12-07 - removed unverifiable test counts; added the missing quality-assurance items and the proposed integration-test list; documented repeating reminders, the enforced 30-reminder cap, the versioned storage envelope and the battery-optimization API; no requirement status changed.
+> **Note:** This is a shared service, not a user-facing feature. The Quran and Azkar specs must follow the rules in this document instead of redefining their own notification behavior. Approved by the developer on 2026-11-29 after device testing on `SM A226B`.
 
 ## Goal
 Pending: proposed wording, awaiting developer confirmation.
@@ -57,6 +58,19 @@ Pending: proposed wording, awaiting developer confirmation.
 - [x] Verify complete responsiveness of every permission screen and notification-related dialog.
 - [x] No screenshots are captured for the shared service; they are deferred to the Azkar and Quran feature turns.
 - [x] Review all related docs and READMEs before closing the service.
+- [ ] Verify complete animation and motion behavior for every notification state view.
+- [ ] Capture screenshots for every notification state view that is exposed outside the consuming feature, and store them under `screenshots/notifications/` at the repository root.
+- [ ] Organize and reference the service screenshots in the root `README.md` and the service `README.md`.
+
+### Integration Tests (proposed)
+
+- [ ] Create an Azkar reminder, receive the notification, tap it, and land on the category reader (warm start).
+- [ ] Tap a reminder notification while the app is terminated and land on the category reader (cold start), proving the stored payload survives the restart.
+- [ ] Edit a reminder's time and then delete it; the old notification no longer fires and the deleted reminder stops entirely.
+
+### Screenshots (expected)
+
+None at service level: the four notification state views (permission rationale, denied, battery optimization, exact alarm) render inside the Azkar reminder sheet, so their screenshots belong to `screenshots/azkar/` (see the Azkar spec).
 
 ---
 
@@ -71,4 +85,7 @@ Decided by the developer; not part of this spec for now.
 
 ## Open Questions
 
-None. Notification times are defined by the consuming features when they are wired in their own turns.
+- **Goal wording A:** "Never miss a reminder: scheduled Azkar and Quran notifications fire on time, repeat on the selected days, survive restarts, and the app helps the user clear the Android permissions that block them." Proposed wording only; the developer sets the Goal.
+- **Goal wording B:** "One shared notification service that schedules, repeats, restores and cancels reminders for every feature, and guides the user through the system permissions that affect delivery." Proposed wording only; the developer sets the Goal.
+
+Reminder times are defined by the consuming features when they are wired in their own turns.

@@ -54,6 +54,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
 
   StreamSubscription<Result<CompassSensorData>>? _compassSubscription;
   StreamSubscription<Result<QiblaLocation>>? _locationSubscription;
+  bool _isRecalculating = false;
 
   // Initialize
   Future<void> initialize() async {
@@ -92,6 +93,11 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(recheckOnResume());
+      return;
+    }
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      // Stop sensor work in the background; resumed restarts it via recheck.
+      unawaited(_cancelSubscriptions());
     }
   }
 
@@ -119,7 +125,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
     }
 
     if (state is! QiblaDenied) {
-      emit(const QiblaDenied(AppStrings.qiblaDeniedTitle));
+      emit(const QiblaDenied(AppStrings.locationPermissionDeniedTitle));
     }
   }
 
@@ -137,7 +143,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
         if (granted) {
           await startTracking();
         } else {
-          emit(const QiblaDenied(AppStrings.qiblaDeniedTitle));
+          emit(const QiblaDenied(AppStrings.locationPermissionDeniedTitle));
         }
       case FailureResult(:final failure):
         emit(QiblaDenied(failure.message));
@@ -158,14 +164,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
 
     switch (result) {
       case Success(data: final qibla):
-        emit(
-          QiblaCompass(
-            entity: qibla,
-            heading: qibla.phoneHeading,
-            tilt: qibla.tilt,
-            isLowAccuracy: qibla.isLowAccuracy,
-          ),
-        );
+        emit(QiblaCompass(entity: qibla));
 
         _listenToSensors();
         _listenToLocationUpdates();
@@ -195,14 +194,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
           isLowAccuracy: sensorData.isLowAccuracy,
         );
 
-        emit(
-          QiblaCompass(
-            entity: updated,
-            heading: sensorData.heading,
-            tilt: sensorData.tilt,
-            isLowAccuracy: sensorData.isLowAccuracy,
-          ),
-        );
+        emit(QiblaCompass(entity: updated));
       },
       onError: (error, stackTrace) {
         // Failures are logged where they are created
@@ -221,27 +213,29 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
       (result) async {
         if (isClosed) return;
         if (result is FailureResult) return;
+        // One calculation at a time: drop events that arrive while the
+        // direction is being recalculated so the last result cannot win
+        // out of order.
+        if (_isRecalculating) return;
 
-        final qiblaResult = await _calculateQiblaDirection();
-        if (isClosed) return;
+        _isRecalculating = true;
+        try {
+          final qiblaResult = await _calculateQiblaDirection();
+          if (isClosed) return;
 
-        final currentState = state;
-        if (currentState is! QiblaCompass) return;
-        if (qiblaResult case Success(data: final newQibla)) {
-          final current = currentState.entity;
-          final merged = newQibla.copyWith(
-            phoneHeading: current.phoneHeading,
-            tilt: current.tilt,
-            isLowAccuracy: current.isLowAccuracy,
-          );
-          emit(
-            QiblaCompass(
-              entity: merged,
-              heading: current.phoneHeading,
+          final currentState = state;
+          if (currentState is! QiblaCompass) return;
+          if (qiblaResult case Success(data: final newQibla)) {
+            final current = currentState.entity;
+            final merged = newQibla.copyWith(
+              phoneHeading: current.phoneHeading,
               tilt: current.tilt,
               isLowAccuracy: current.isLowAccuracy,
-            ),
-          );
+            );
+            emit(QiblaCompass(entity: merged));
+          }
+        } finally {
+          _isRecalculating = false;
         }
       },
       onError: (error, stackTrace) {

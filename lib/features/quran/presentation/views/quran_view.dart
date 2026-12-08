@@ -16,8 +16,10 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/buttons/app_icon_label_button.dart';
+import 'package:sana/core/widgets/dividers/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
+import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/toolbars/app_action_toolbar.dart';
 import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
@@ -25,7 +27,6 @@ import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
 import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
-import 'package:sana/features/quran/presentation/widgets/quran_loading_skeleton.dart';
 
 class QuranView extends StatelessWidget {
   const QuranView({super.key, this.initialShortcut});
@@ -80,19 +81,11 @@ class _QuranViewContent extends StatelessWidget {
 class _QuranLoadingState extends StatelessWidget {
   const _QuranLoadingState();
 
+  // No app-owned loading UI: the library provides its own indicator once the
+  // reader renders (developer decision D-001 in the feature README).
   @override
   Widget build(BuildContext context) => const Scaffold(
-    body: CustomScrollView(
-      slivers: [
-        SliverSafeArea(
-          bottom: false,
-          sliver: SliverFillRemaining(
-            hasScrollBody: false,
-            child: QuranLoadingSkeleton(),
-          ),
-        ),
-      ],
-    ),
+    body: SizedBox.shrink(),
     bottomNavigationBar: AppScreenBottomInset(),
   );
 }
@@ -107,7 +100,12 @@ class _QuranLibraryReader extends StatefulWidget {
 }
 
 class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
+  /// The full library top bar shows index, search and bookmarks. Shortcut
+  /// indexes are resolved against this count instead of being hard-coded.
+  static const int _menuTabCount = 3;
+
   final QuranMenuController _menuController = QuranMenuController();
+  bool _isTogglingTasmee = false;
 
   @override
   void initState() {
@@ -120,8 +118,34 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
 
   @override
   void dispose() {
+    // The library controllers are global; stop the work they own so their
+    // ticker, microphone session and audio do not outlive the reader route.
+    if (AutoScrollCtrl.instance.state.isActive.value) {
+      AutoScrollCtrl.instance.stopAutoScroll();
+    }
+    if (TasmeeCtrl.instance.state.isTasmeeMode.value) {
+      TasmeeCtrl.instance.exitTasmeeMode();
+    }
+    _stopAudio();
     _menuController.dispose();
     super.dispose();
+  }
+
+  /// Stops Quran playback and ends any ayah audio session.
+  ///
+  /// The audio controller is permanent, so it is only touched when it already
+  /// exists: leaving the reader must never boot the audio service to stop it.
+  void _stopAudio() {
+    if (!Get.isRegistered<AudioCtrl>()) return;
+    final audioCtrl = Get.find<AudioCtrl>();
+    final audioState = audioCtrl.state;
+    if (!audioState.isPlaying.value &&
+        !audioState.isAyahAudioControlsRequested.value &&
+        !audioState.isPlayingSurahsMode) {
+      return;
+    }
+    audioState.isPlayingSurahsMode = false;
+    unawaited(audioState.stopAllAudio());
   }
 
   @override
@@ -144,6 +168,27 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
     isShowAudioSlider: true,
     isShowAudioSliderOnlyAfterAyahPlayback: true,
     downloadFontsDialogStyle: _downloadFontsDialogStyle(context),
+    bannerStyle:
+        BannerStyle.downloadFonts(
+          isDark: false,
+          context: context,
+        ).copyWith(
+          bannerSvgWidth: 150,
+          bannerSvgHeight: 40,
+          //   svgBannerColor: context.isDark ? context.color.primary : null,
+        ),
+
+    topBottomQuranStyle:
+        TopBottomQuranStyle.defaults(
+          isDark: context.isDark,
+          context: context,
+        ).copyWith(
+          surahNameColor: context.color.textPrimary,
+          juzTextColor: context.color.textPrimary,
+          hizbTextColor: context.color.textPrimary,
+          pageNumberColor: context.color.textPrimary,
+          sajdaNameColor: context.color.textPrimary,
+        ),
     topBarStyle:
         QuranTopBarStyle.defaults(
           isDark: context.isDark,
@@ -247,34 +292,39 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
   );
 
   Future<void> _toggleTasmee() async {
+    if (_isTogglingTasmee) return;
     final tasmeeController = TasmeeCtrl.instance;
     if (tasmeeController.state.isTasmeeMode.value) {
       tasmeeController.toggleTasmeeMode();
       return;
     }
 
-    final result = await sl<MicrophonePermissionService>().checkPermission();
-    if (!mounted) return;
+    _isTogglingTasmee = true;
+    try {
+      final result = await sl<MicrophonePermissionService>().checkPermission();
+      if (!mounted) return;
 
-    switch (result) {
-      case Success(data: MicrophonePermissionStatus.granted):
-        tasmeeController.toggleTasmeeMode();
-      case Success(data: final status):
-        await AppBottomSheet.show<void>(
-          context: context,
-          child: _MicrophonePermissionSheet(
-            initialStatus: status,
-            onGranted: _activateTasmee,
-          ),
-        );
-      case FailureResult(:final failure):
-        _showPermissionError(failure.message);
+      switch (result) {
+        case Success(data: MicrophonePermissionStatus.granted):
+          tasmeeController.toggleTasmeeMode();
+        case Success(data: final status):
+          await AppBottomSheet.show<void>(
+            context: context,
+            child: _MicrophonePermissionSheet(
+              initialStatus: status,
+              onGranted: _activateTasmee,
+            ),
+          );
+        case FailureResult(:final failure):
+          _showPermissionError(failure.message);
+      }
+    } finally {
+      _isTogglingTasmee = false;
     }
   }
 
   void _activateTasmee() {
     if (!mounted) return;
-    Navigator.of(context, rootNavigator: true).pop();
     TasmeeCtrl.instance.toggleTasmeeMode();
   }
 
@@ -340,7 +390,9 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
     if (!mounted) return;
     final shortcut = widget.initialShortcut;
     if (shortcut == null) return;
-    _menuController.openMenu(initialTabIndex: shortcut.tabIndex);
+    final tabIndex = shortcut.tabIndexFor(_menuTabCount);
+    if (tabIndex == null) return;
+    _menuController.openMenu(initialTabIndex: tabIndex);
   }
 }
 
@@ -433,15 +485,35 @@ class _MicrophonePermissionSheetState extends State<_MicrophonePermissionSheet>
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.all(AppSize.p16),
-    child: _showDeniedState
-        ? AppStateView.microphoneDenied(
-            onOpenSettings: () => unawaited(_openSettings()),
-          )
-        : AppStateView.microphonePermission(
-            onAllow: () => unawaited(_requestPermission()),
-          ),
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: AppSize.p16,
+          end: AppSize.p16,
+          top: AppSize.p8,
+        ),
+        child: AppSheetHeader(
+          title: AppStrings.quranTasmee,
+          onDismiss: _closeSheet,
+        ),
+      ),
+      const AppDivider(),
+      Flexible(
+        fit: FlexFit.loose,
+        child: SingleChildScrollView(
+          child: _showDeniedState
+              ? AppStateView.microphoneDenied(
+                  onOpenSettings: () => unawaited(_openSettings()),
+                )
+              : AppStateView.microphonePermission(
+                  onAllow: () => unawaited(_requestPermission()),
+                ),
+        ),
+      ),
+    ],
   );
 
   Future<void> _requestPermission() async {
@@ -452,6 +524,7 @@ class _MicrophonePermissionSheetState extends State<_MicrophonePermissionSheet>
 
     switch (result) {
       case Success(data: MicrophonePermissionStatus.granted):
+        _closeSheet();
         widget.onGranted();
       case Success():
         setState(() => _showDeniedState = true);
@@ -460,6 +533,16 @@ class _MicrophonePermissionSheetState extends State<_MicrophonePermissionSheet>
     }
 
     if (mounted) setState(() => _isRequesting = false);
+  }
+
+  /// Closes this sheet's own route.
+  ///
+  /// The sheet is pushed on the root navigator, so popping that navigator
+  /// blindly would pop the reader if the sheet had already been dismissed.
+  void _closeSheet() {
+    final route = ModalRoute.of(context);
+    if (route == null || !route.isCurrent || !route.canPop) return;
+    Navigator.of(context).pop();
   }
 
   Future<void> _openSettings() async {
@@ -487,6 +570,7 @@ class _MicrophonePermissionSheetState extends State<_MicrophonePermissionSheet>
 
     switch (result) {
       case Success(data: MicrophonePermissionStatus.granted):
+        _closeSheet();
         widget.onGranted();
       case Success():
         setState(() => _showDeniedState = true);

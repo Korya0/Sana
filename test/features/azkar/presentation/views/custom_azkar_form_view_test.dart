@@ -93,6 +93,28 @@ void main() {
     },
   );
 
+  testWidgets('meets the accessibility guidelines', (tester) async {
+    final semantics = tester.ensureSemantics();
+
+    await _pumpForm(tester, const CustomAzkarFormView());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+    semantics.dispose();
+  });
+
+  testWidgets('info icon opens custom azkar help dialog', (tester) async {
+    await _pumpForm(tester, const CustomAzkarFormView());
+
+    await tester.tap(find.byTooltip(AppStrings.azkarHelpGuide));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text(AppStrings.azkarHelpStepCustomAzkarForm), findsOneWidget);
+  });
+
   testWidgets(
     'save stays disabled in edit mode until a value changes',
     (tester) async {
@@ -124,8 +146,7 @@ void main() {
     },
   );
 
-  testWidgets('the zikr preview uses the saved font size', (tester) async {
-    const category = CustomCategoryEntity(
+  testWidgets('the zikr preview uses the saved font size', (tester) async {    const category = CustomCategoryEntity(
       id: 'custom_1',
       name: 'قسمي',
       azkar: [

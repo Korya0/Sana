@@ -316,16 +316,15 @@ class _InitialBody extends StatelessWidget {
     );
 
     if (entry == null) return content;
+    // Slide only: fading the text through translucent frames drops the
+    // secondary hint below the 4.5:1 contrast floor while it animates.
     return AnimatedBuilder(
       animation: entry!,
       builder: (context, child) {
         final t = Curves.easeOutCubic.transform(entry!.value);
-        return Opacity(
-          opacity: Curves.easeOut.transform(entry!.value),
-          child: Transform.translate(
-            offset: Offset(0, (1 - t) * AppConstants.tasbeehEnterRise),
-            child: child,
-          ),
+        return Transform.translate(
+          offset: Offset(0, (1 - t) * AppConstants.tasbeehEnterRise),
+          child: child,
         );
       },
       child: content,

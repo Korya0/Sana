@@ -14,18 +14,22 @@ class TasbeehItemModel extends TasbeehItemEntity {
     super.isCustom = true,
   });
 
+  // Fixed fallback, so a corrupt timestamp never reorders the list between
+  // reads.
+  static final DateTime _epoch = DateTime.fromMillisecondsSinceEpoch(0);
+
   // Maps json
   factory TasbeehItemModel.fromJson(Map<String, dynamic> json) {
     final rawLastUsedAt = json[tasbeehLastUsedAtKey];
     final lastUsedAt = switch (rawLastUsedAt) {
-      final String value => DateTime.tryParse(value) ?? DateTime.now(),
+      final String value => DateTime.tryParse(value) ?? _epoch,
       final int value => DateTime.fromMillisecondsSinceEpoch(value),
-      _ => DateTime.now(),
+      _ => _epoch,
     };
     final rawTarget = json[tasbeehTargetCountKey];
     final targetCount = switch (rawTarget) {
-      final int value
-          when value > 0 && value <= AppConstants.tasbeehMaxCount => value,
+      final int value when value > 0 && value <= AppConstants.tasbeehMaxCount =>
+        value,
       _ => null,
     };
     final rawCount = json[tasbeehCurrentCountKey];
@@ -33,9 +37,7 @@ class TasbeehItemModel extends TasbeehItemEntity {
 
     return TasbeehItemModel(
       id: (json[tasbeehIdKey] as String?) ?? '',
-      text: rawText is String
-          ? AppValidators.collapseWhitespace(rawText)
-          : '',
+      text: rawText is String ? AppValidators.collapseWhitespace(rawText) : '',
       currentCount: rawCount is int
           ? rawCount.clamp(0, AppConstants.tasbeehMaxCount).toInt()
           : 0,

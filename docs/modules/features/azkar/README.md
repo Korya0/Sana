@@ -1,6 +1,6 @@
 # Azkar
 
-> **Last reviewed:** 2026-12-05
+> **Last reviewed:** 2026-12-07
 > **Status:** In development
 
 ## Purpose & Scope
@@ -13,7 +13,7 @@
 - `lib/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart`
 - `lib/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart`
 - `lib/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart`
-- `lib/features/azkar/presentation/cubits/azkar_reminders/azkar_reminders_cubit.dart`
+- `lib/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart`
 
 ## Glossary
 | Term | Meaning |
@@ -28,7 +28,7 @@
 ```mermaid
 flowchart TB
   subgraph Presentation
-    V[Views/Widgets] --> C[Cubits: Categories, Azkar, CustomAzkar, AzkarTasbeehSettings]
+    V[Views/Widgets] --> C[Cubits: Categories, Azkar, CustomAzkar,\nTasbeeh, AzkarTasbeehSettings, Reminders]
   end
   subgraph Domain
     C --> UC[Use Cases] --> IR[Repository Interfaces]
@@ -37,8 +37,11 @@ flowchart TB
     IR --> RImpl[Repository Impl]
     RImpl --> ADS[AzkarLocalDataSourceImpl\nbundled assets/json/azkar/*]
     RImpl --> CDS[CustomCategoryLocalDataSourceImpl\nKeyValueStore: custom_azkar, custom_azkar_unreadable]
+    RImpl --> TDS[TasbeehLocalDataSourceImpl\nKeyValueStore: tasbeeh_items, tasbeeh_items_unreadable]
     RImpl --> RS[AzkarTasbeehSettingsRepositoryImpl\nKeyValueStore: reading_font_size,\nreading_haptic_feedback, reading_volume_button_count]
+    RImpl --> ARDS[AzkarReminderLocalDataSourceImpl\nKeyValueStore: azkar_reminders]
   end
+  C --> NS[NotificationService\ncore/services/notifications]
 ```
 
 `AzkarRepositoryImpl.getZikrsByCategory` resolves content by preferring a stored custom/override record for the key; otherwise it loads bundled asset JSON.
@@ -53,32 +56,37 @@ flowchart LR
 ## State & UI (only if non-obvious)
 - **Categories:** `AzkarCategoriesCubit` merges built-in + custom, marks built-ins `isModified` when an override exists for the same key, and lists custom (`custom_`) first.
 - **Reader completion/exit:** auto-close triggers only when the session becomes fully completed with the same azkar list instance — not when edits make it appear complete. Exit confirms only if progress started and not all items completed.
-- **Volume buttons (Android):** `VolumeCounterBinding` attaches only while the setting is on, a counter is ready, the route is current, and the app is resumed. `MainActivity.dispatchKeyEvent` consumes keys and sends one event per physical press (`repeatCount == 0`). Reader counts the first incomplete zikr; tasbeeh counts the selected item. Volume down stops at zero.
-- **Home gauge:** display-only — no tap counting, no fingerprint cue. The centered "متابعة التسبيح" chip (label + left-pointing arrow) opens the counter screen. (D-032)
-- **Tasbeeh cycling:** reaching a target starts a new cycle at one on the next tap; free counting caps at 9999.
-- **Reading settings:** save failure emits `Error` carrying persisted settings so the UI can revert and show a toast. (`widgets/common/font_size_section.dart`)
+- **Volume buttons (Android):** `VolumeCounterBinding` attaches only while the setting is on, a counter is ready, the route is current, and the app is resumed. `MainActivity.dispatchKeyEvent` consumes keys and sends one event per physical press (`repeatCount == 0`). Reader counts the first incomplete zikr; tasbeeh counts the selected item. Volume down stops at zero. Guards and press handling are detailed under Edge Cases.
+- **Home gauge:** display-only — no tap counting, no fingerprint cue. The "متابعة التسبيح" button beside the bead gauge opens the counter screen. (D-032)
+- **Tasbeeh cycling:** reaching a target starts a new cycle at one on the next tap; free counting caps at 9999. The home dot gauge displays free counts modulo 1000 (`tasbeehFreeModeCount`) while its fill ceiling is 999.
+- **Reading settings:** a save failure emits `Error` carrying the persisted settings for untouched fields, so the UI can revert and show a toast. (`azkar_tasbeeh_settings_cubit.dart`, `widgets/common/font_size_section.dart`)
 - **Settings sheets:** the home azkar options sheet, tasbeeh app-bar sheet, and reading-screen options sheet share one inline settings section for haptics, volume-button counting, and font size. The reading screen's three-dot action keeps category actions in the same sheet. Home category long-press actions remain separate and unchanged.
 - **Feedback:** skeleton loading only for full-page loads. Success toasts for one-shot mutations whose result is not otherwise visible (category save/delete/reset, session completion). Every failed user-initiated operation shows an error toast; failed counter increments revert silently. (D-008)
-- **Counters:** `CounterRing` drives both zikr and tasbeeh counters. Null target = count freely to 9999; non-null target shows remaining and completes on reaching it.
+- **Counters:** `CounterRing` drives both zikr and tasbeeh counters. Null target = count freely to 9999; non-null target shows remaining and completes on reaching it. The tasbeeh counter writes optimistically and reverts only the affected item when the save fails (`TasbeehCubit`); reader counters are in-memory.
 - **Form fields:** `AppTextAreaField` fixed-height box (`minHeight ?? AppSize.h75`), scrolls internally — never grows with content. Character counters use `text.characters.length` matching the enforced formatter limit. Every target-count field shares `AppConstants.targetCountMaxDigits = 4`.
-- **Routes:** reader `/azkar/:categoryKey`, custom form `/custom-zikr-form`, manage list `/custom-azkar-list`, azkar tab in shell. (`app_routes.dart`, `azkar_tasbeeh_router.dart`)
-- **Reminders:** `AzkarRemindersCubit` integrates with the shared `NotificationService` (`core/services/notifications/`) and `AzkarReminderRepository`. Only custom categories (`custom_*`) and four built-in daily categories (`morning`, `evening`, `waking_up`, `sleep`) are eligible (`AzkarReminderConstants.isCategoryEligible`), with a total cap of `5` categories (`maxCategoriesWithReminder`). Deleting a custom category cancels and removes its reminder via `AzkarReminderCleaner`. Notification taps route to the category reader via `AzkarNotificationNavigation`.
+- **Routes:** reader `/azkar/:categoryKey`, tasbeeh `/tasbeeh`, custom form `/custom-zikr-form`, zikr form `/zikr-form`, manage list `/custom-azkar-list`, azkar tab in shell. (`app_routes.dart`, `azkar_tasbeeh_router.dart`)
+- **Reminders:** `AzkarRemindersCubit` integrates with the shared `NotificationService` (`core/services/notifications/`) and `AzkarReminderRepository`. Only custom categories (`custom_*`) and four built-in daily categories (`morning`, `evening`, `waking_up`, `sleep`) are eligible (`AzkarReminderConstants.isCategoryEligible`), with a total cap of `5` categories (`maxCategoriesWithReminder`). Deleting a custom category cancels and removes its reminder via `AzkarReminderCleaner`; restoring a built-in category keeps it because the category still exists. Notification taps route to the category reader via `AzkarNotificationNavigation`.
+- **Reminder consistency:** save persists the reminder record before scheduling its notification; if scheduling fails the previous reminder is restored and rescheduled, or the new record and its notification are both dropped. Delete removes the record before cancelling the notification. A repository failure therefore leaves the schedule untouched, never a listed reminder without one. An existing reminder can be deleted from the permission/denied sheet even while permission is denied.
+- **Delivery guidance:** after notification permission is granted, the reminder sheet also shows the shared battery-optimization and exact-alarm state views when the system reports them as missing (`isIgnoringBatteryOptimizations()` false, `canScheduleExact()` false on Android). Their actions request the exemption/alarm permission and recheck; a check failure is shown as an error state instead of being ignored.
 
 ## Data & Storage
 - **Bundled source:** `assets/json/azkar/categories.json` and `assets/json/azkar/<key>.json` via `AzkarLocalDataSourceImpl`.
 - **Custom/overrides store** (`AppStorageKeys.customAzkar`, `CustomCategoryLocalDataSourceImpl`): versioned JSON envelope `{ "version": 1, "items": [...] }`; reads accept legacy list or missing version; uses in-memory cache and a serialized write queue; skips corrupted items (with logging) and best-effort backs up unreadable raw payload to `custom_azkar_unreadable` (not overwritten if present). The envelope, cache, write queue and backup logic live once in `VersionedListStore<T>` (`data_sources/versioned_list_store.dart`); each data source supplies keys and JSON mapping.
-- **Reading settings:** `AppStorageKeys.readingFontSize` (`double`, default 20, clamped 14–32), `reading_haptic_feedback` (`bool`, default true), and `reading_volume_button_count` (`bool`, default true on first open) in `azkar_tasbeeh_settings_repository_impl.dart` / `azkar_tasbeeh_settings_entity.dart`.
-- **Tasbeeh items:** `AppStorageKeys.tasbeehItems` stores each item's text, count, optional target, and last-used time in the same `VersionedListStore` envelope (`TasbeehLocalDataSourceImpl`).
-- **IDs/rules:** custom category ids prefixed `custom_`, classified through the `isCustomCategoryId` extension (`azkar_constants.dart`). Zikr `is_user_added` is the single source of truth for user-added items: written explicitly by `toJson()` (true or false), read back with a `false` default when absent; `canBeDeleted => isUserAdded`. (`azkar_constants.dart`, `zikr_model.dart`, `zikr_entity.dart`)
+- **Reading settings:** `AppStorageKeys.readingFontSize` (`reading_font_size`, `double`, default 20, clamped 14–32), `AppStorageKeys.readingHapticFeedback` (`reading_haptic_feedback`, `bool`, default true), and `AppStorageKeys.readingVolumeButtonCount` (`reading_volume_button_count`, `bool`, default true on first open) in `azkar_tasbeeh_settings_repository_impl.dart` / `azkar_tasbeeh_settings_entity.dart`.
+- **Tasbeeh items:** `AppStorageKeys.tasbeehItems` stores each item's text, count, optional target, and last-used time in the same `VersionedListStore` envelope (`TasbeehLocalDataSourceImpl`). On read, a target outside 1–9999 is dropped to `null`, the count is clamped to 0–9999, and a missing/invalid timestamp falls back to a fixed epoch (`DateTime.fromMillisecondsSinceEpoch(0)`) so ordering is deterministic (`tasbeeh_item_model.dart`).
+- **Reminder records:** `AppStorageKeys.azkarReminders` is a plain JSON list (not the versioned envelope) written with snake_case keys; reads still accept the legacy camelCase keys, and weekdays are saved sorted (`azkar_reminder_local_data_source_impl.dart`, `azkar_reminder_constants.dart`).
+- **IDs/rules:** custom category ids prefixed `custom_`, classified through the `isCustomCategoryId` extension (`azkar_constants.dart`). Zikr `is_user_added` is the single source of truth for user-added items: written explicitly by `toJson()` (true or false), read back with a `false` default when absent; `canBeDeleted => isUserAdded`. Bundled and stored zikr are sanitized on read: text whitespace collapsed, count clamped to 1–9999, and a missing id becomes a unique negative fallback derived from the item's list index (`-1 - index`) so counters of malformed items never collide. (`azkar_constants.dart`, `zikr_model.dart`, `zikr_entity.dart`)
 
 ## Edge Cases & Limitations
-- **Corrupt/unexpected custom storage:** falls back to an empty usable state while preserving unreadable raw backup; partially corrupt items are skipped to avoid silent data loss on later writes. (`custom_azkar_local_data_source_impl.dart`)
+- **Corrupt/unexpected custom storage:** falls back to an empty usable state while preserving unreadable raw backup; partially corrupt items are skipped to avoid silent data loss on later writes. A stored schema version newer than the app understands is read best-effort with a warning instead of being rejected. (`versioned_list_store.dart`)
 - **Legacy `is_user_added` absence:** custom storage written before `toJson()` emitted the flag reads those zikr as not user-added (not deletable). No migration added — app not yet in production and `schemaVersion` is unchanged.
 - **Concurrent writes:** serialized via a write queue to prevent lost updates.
 - **Duplicate/late actions:** submit/exit/dialog guards, `PopScope(canPop: false)` in reader, and `isClosed` checks after async work to avoid duplicate handling or emits after dispose.
 - **Load/save/delete failures:** mapped to `CacheFailure` with user-facing messages (`AppStrings.azkarLoadError/azkarSaveError/azkarDeleteError`); UI shows error/toast and allows retry; a failed save keeps the form open.
-- **Built-in edit constraints:** built-in name locked and non-deletable original items limited to target-count edits; user-added/deletable items are editable/removable. (`custom_zikr_form_view.dart`)
+- **Built-in edit constraints:** built-in name locked and non-deletable original items limited to target-count edits; user-added/deletable items are editable/removable. (`custom_azkar_form_view.dart`)
 - **Deep link without title extra:** title resolved from built-in categories or the stored custom record as fallback. (`azkar_cubit.dart`)
+- **Reader selection:** the selected index snaps to the first incomplete zikr when the selected one completes or the list changes, so a completed card is not left selected. (`AzkarLoaded.normalizedSelection`)
+- **Reader auto-close:** the completion toast is shown immediately, but the screen closes only after a 500 ms timer and only if the reader route is still current; if a sheet covered the route when the timer fired, the reader stays open and does not retry. (`zikr_list_view.dart`)
 - **Volume-button guards:** interception is disabled when the setting is off, when no counter is ready (reader fully completed or no selected tasbeeh), when another route covers the screen, when the app is not resumed, and when a settings sheet is open. The native side also stops intercepting in `onPause`. (`volume_counter_binding.dart`, `MainActivity.kt`)
 - **Volume-button press handling:** one count per physical press; key auto-repeat and key-up are consumed while interception is active, so holding a button does not add or remove multiple counts. Volume down on a zero count does nothing and plays no haptic. (`MainActivity.kt`, `haptic_feedback.dart`)
 - **Limitation:** counter progress is session-only (not persisted).
@@ -87,249 +95,7 @@ flowchart LR
 
 ## Decisions
 
-### D-001: Prefer stored override/custom over bundled azkar per key
-- **Decision:** Return azkar from the stored record for the same `categoryKey` when present; otherwise load bundled asset JSON.
-- **Reason:** Enables editing built-in categories or adding custom ones without modifying assets, while making restore a simple delete. [Inferred]
-- **Rejected alternatives:** Modifying asset files or performing complex runtime merges (more complexity and less safety). [Inferred]
-- **Date:** 2026-11-15
-- **Status:** Unconfirmed
-
-### D-002: Distinguish custom vs built-in override by key/prefix
-- **Decision:** User-created categories use ids prefixed with `custom_`, while built-in overrides are stored under the original built-in key.
-- **Reason:** One storage mechanism supports both cases with clear behavior differences (`isCustom`, restore, and display ordering). [Inferred]
-- **Rejected alternatives:** Separate storage/models per type (duplication and sync complexity). [Inferred]
-- **Date:** 2026-11-15
-- **Status:** Unconfirmed
-
-### D-003: Keep built-in category names app-owned
-- **Decision:** Keep built-in category titles as defined by the app even when an override exists, and normalize names in listing/management.
-- **Reason:** Preserves the official identity of built-in categories while allowing content customization. [Inferred]
-- **Rejected alternatives:** Allowing user data to rename built-in categories. [Inferred]
-- **Date:** 2026-11-15
-- **Status:** Unconfirmed
-
-### D-004: Versioned resilient custom storage (cache + serialized writes + backup)
-- **Decision:** Store a versioned envelope (`version/items`) that accepts legacy formats, with in-memory cache, a write queue, and skip/backup handling for corrupted data.
-- **Reason:** Provides backward compatibility, better data safety, and fewer lost updates from concurrent writes. [Inferred]
-- **Rejected alternatives:** Unversioned raw writes or hard-failing on first corruption (less resilient, higher data-loss risk). [Inferred]
-- **Date:** 2026-11-15
-- **Status:** Unconfirmed
-
-### D-005: Session-only counter progress with clamped apply-on-edit
-- **Decision:** Keep reading counters in memory only, and when applying edits preserve progress by clamping counters to new targets.
-- **Reason:** Simplifies persistence while avoiding loss of current-session progress during edits. [Inferred]
-- **Rejected alternatives:** Persisting detailed per-zikr progress permanently (added complexity and sync/state cases). [Inferred]
-- **Date:** 2026-11-15
-- **Status:** Unconfirmed
-
-### D-006: One shared implementation per UI pattern, thin public wrappers
-- **Decision:** Keep `CounterRing`, `AppFormSheet`, `AppStateView` (with named constructors `AppStateView.empty`, `AppStateView.error`, `AppStateView.notificationPermission`, etc.), `AppButton` and `VersionedListStore<T>` as the single implementations. Public names (`ZikrCounter`, `TasbeehCounter`, `ZikrFormBottomSheet`, `TasbeehItemFormBottomSheet`, `AppPrimaryButton`, `AppSecondaryButton`) stay as wrappers so call sites keep their intent.
-- **Reason:** Removes duplicated logic without touching call sites, which keeps tests and screen code stable.
-- **Rejected alternatives:** Rewriting every call site to the new names (wider diff, no behavioural gain).
-- **Date:** 2026-11-16
-- **Status:** Confirmed
-
-### D-007: `isUserAdded` is the only source of truth for deletability
-- **Decision:** Use the explicit `is_user_added` flag alone to decide whether a zikr is deletable (`canBeDeleted => isUserAdded`). `toJson()` always writes the flag; reading defaults to `false` when it is absent. The `id > 100000` heuristic was removed.
-- **Reason:** The flag is written for every user-added zikr, so the id-based fallback was redundant and ambiguous; an explicit boolean is accurate and avoids misclassifying a large-id built-in item. [Confirmed]
-- **Rejected alternatives:** Keeping the `id > 100000` fallback (ambiguous, can misclassify). [Confirmed]
-- **Date:** 2026-11-17
-- **Status:** Active
-
-### D-008: Skeleton loading, scoped success, always-on failure feedback
-- **Decision:** Full-page/list loading is shown only as a skeleton that mirrors the loaded layout pixel-for-pixel (following the custom `ShaderMask` shimmer + `AnimatedSwitcher` state-transition pattern in `docs/rules/ui/02_widgets.md`; existing azkar skeletons remain on `Skeletonizer` until migrated); no spinner and no loading toast. Success toasts are limited to one-shot mutations whose result is not otherwise visible (category save/delete/reset, session completion); copy and counter increments never show one. Every failed user-initiated operation shows an error toast, except a failed full-page load (rendered as `AppStateView.error` with retry) and a failed counter increment (silently reverted because the count change is visible and per-tap toasts would be noisy).
-- **Reason:** A skeleton keeps the screen shape stable while data loads; limiting success messages avoids noise on high-frequency or self-evident actions while keeping failures explainable. [Confirmed]
-- **Rejected alternatives:** `CircularProgressIndicator` for page loads (layout jump), a success toast for every action (noise, and copy already has system confirmation). [Confirmed]
-- **Date:** 2026-11-17
-- **Status:** Active
-
-### D-009: Keep azkar management in the app-bar options sheet
-- **Status:** Superseded by D-020.
-
-### D-010: Keep home cards still and labels single-line
-- **Status:** Superseded by D-018 and D-022.
-
-### D-011: Cap tasbeeh counting at four digits
-- **Decision:** Limit target counts and free counting to 9999, and collapse repeated whitespace in saved custom tasbeeh text.
-- **Reason:** Keeps counts and custom labels readable and bounded without changing existing azkar target limits.
-- **Rejected alternatives:** Three-digit targets or unbounded free counts.
-- **Date:** 2026-11-17
-- **Status:** Confirmed
-
-### D-012: Keep the home All sheet focused on tasbeeh items
-- **Decision:** Hide reading settings from the All sheet opened by the home card, while keeping them in the tasbeeh screen's app-bar sheet.
-- **Reason:** The home All action is for choosing and managing tasbeeh; reading settings remain available in their established screen-level options.
-- **Rejected alternatives:** Showing reading settings in the home All sheet or removing them from the tasbeeh screen.
-- **Note:** The home All entry was removed by D-032; the sheet itself is still used from the counter screen.
-- **Date:** 2026-11-17
-- **Status:** Confirmed
-
-### D-013: Use the shared All sheet to select a tasbeeh on the counter screen
-- **Decision:** Tapping the selected-item control opens the same All sheet used from home, without reading settings; selecting an item switches the current counter in place.
-- **Reason:** Reuses the All sheet the developer selected and keeps the counter screen's options sheet available for reading settings.
-- **Rejected alternatives:** Inline selection list and previous/next controls.
-- **Date:** 2026-11-18
-- **Status:** Confirmed
-
-### D-014: Center the tasbeeh and bound custom text
-- **Decision:** Center the zikr and counter as a group, limit custom tasbeeh text to 500 characters, and show reset with an icon and label.
-- **Reason:** Keeps the reading area balanced while making the reset action explicit.
-- **Rejected alternatives:** Allowing unbounded custom text or showing reset as an icon alone.
-- **Date:** 2026-11-18
-- **Status:** Confirmed
-
-### D-015: Keep reset beside the tasbeeh selector
-- **Decision:** Place a filled primary reset button next to the selected-item control, with its icon above a single-line label and matching height and corner radius.
-- **Reason:** Keeps related tasbeeh controls together and leaves the reading area for the zikr and counter.
-- **Rejected alternatives:** Placing reset below the counter.
-- **Date:** 2026-11-18
-- **Status:** Confirmed
-
-### D-016: Continue counting in a new cycle after the target
-- **Decision:** Once a target is reached, the next tap starts the next cycle at one; free counting remains capped at 9999.
-- **Reason:** Allows repeated rounds without requiring an explicit reset after every completion.
-- **Rejected alternatives:** Ignoring taps after completion.
-- **Date:** 2026-11-18
-- **Status:** Confirmed
-
-### D-017: Custom-azkar management is the only home options entry
-- **Decision:** Remove "إنشاء أذكار" from the home options sheet and keep "إدارة الأذكار" only. The management screen carries its create action in the app bar when the list has items, while the empty state keeps a body button as the only create action.
-- **Reason:** The management checklist is the single place for custom azkar, so a second entry duplicated the same destination; placing creation in management keeps it one tap away without duplicating controls.
-- **Rejected alternatives:** Keeping both create entries.
-- **Note:** Reading settings rows were added back to the home options sheet as shared tiles; they are not a create entry.
-- **Date:** 2026-11-18
-- **Status:** Confirmed
-
-### D-018: Saved-tasbeeh card drops the remaining line and the marquee
-- **Status:** Superseded by D-021 (title now two lines, not one line).
-
-### D-019: Screens declare whether they can go back
-- **Decision:** `CommonSliverAppBar.showBack` overrides the implicit navigator check. Shell tab roots that keep an app bar (the tasbeeh home) pass `false`; the azkar home has no app bar (see D-020); pushed screens keep the navigator check.
-- **Reason:** `Navigator.canPop()` reports the nested navigator's whole stack, not whether this screen has a screen behind it. Inside a shell branch it turns true while a bottom sheet or dialog is open **[Inferred]** (and can keep restored pages), so a tab root could show a back arrow with nowhere to go. It is also a one-time check that does not react to later route changes, so the wrong value can stick after its cause is gone. Declaring the intent per screen is deterministic.
-- **Rejected alternatives:** Inferring back visibility solely from `Navigator.canPop()` everywhere.
-- **Date:** 2026-11-18
-- **Status:** Confirmed
-
-### D-020: Home has no app bar; options live in the section header
-- **Decision:** Remove the azkar home app bar and its unused title string, move the options icon to the end of the azkar section header (opposite the "الأذكار" title), and keep the tasbeeh card above the azkar categories. `CommonSliverAppBar` now uses `titleSpacing`/`actionsPadding` aligned to the screen gutter, so the remaining app bars match the content.
-- **Reason:** The app bar repeated the section title and spent vertical space on a single action. Keeping the action beside the section it configures makes it visible without an app bar, and the screen now opens on the tasbeeh card. [Confirmed]
-- **Rejected alternatives:** Keeping the app bar for the options action, or hiding options behind a category long-press. [Confirmed]
-- **Date:** 2026-11-18
-- **Status:** Confirmed
-
-### D-021: Tasbeeh home uses a bead-arc gauge
-- **Decision:** Replace the circular progress ring and the preset tiles with one shared bead-arc gauge (`TasbeehBeadCounter`): 27 beads fill with progress, the count sits inside the arc, and the empty state shows `0` with "اختر سبحة للبدء". The saved card title uses up to two lines, and both states keep two 48 px actions.
-- **Reason:** The arc reads as a rosary and keeps the count inside the same shape, so the saved and empty states share one component instead of two divergent layouts.
-- **Rejected alternatives:** The 64 px progress ring, two-line titles inside the arc, or a separate saved/empty layout.
-- **Date:** 2026-11-18
-- **Status:** Confirmed
-- **Note:** The empty-state `0` is superseded by D-028; the bead-arc gauge itself stands.
-
-### D-022: Light motion inside the tasbeeh home gauge only
-- **Decision:** The saved-tasbeeh gauge fills bead by bead over about 1.4 s (the leading bead fades in), and its count counts up from zero to the saved value over 1.5 s. The tasbeeh card and its buttons stay still, and all motion is skipped under `context.shouldReduceMotion`. A free tasbeeh at zero shows an inactive bead gauge; after the first count the arc is full. The azkar grid keeps no entrance animation — skeleton loading only.
-- **Reason:** Motion is limited to the gauge's own data, so it adds polish without animating the actions or the grid, and the count change stays readable.
-- **Rejected alternatives:** Animating the card or its action buttons, a grid entrance animation, looping motion, or keeping the full free-mode arc at zero.
-- **Date:** 2026-11-18
-- **Status:** Active
-
-### D-023: Count with an Android-native volume-key bridge
-- **Decision:** Intercept volume keys in `MainActivity.dispatchKeyEvent` only while the Dart `VolumeCounterBinding` keeps the native flag enabled, and send one event per physical press over the `sana/volume_buttons` `MethodChannel`. Count the first incomplete reading zikr and the selected tasbeeh item. Mirror tap haptics for volume up; volume down plays one light haptic only on an actual decrement. Show the setting disabled on non-Android platforms.
-- **Reason:** Android must consume the key before the system changes device volume, and a small owned bridge avoids a third-party dependency while keeping the enable/disable lifetime explicit. [Confirmed]
-- **Rejected alternatives:** Flutter `HardwareKeyboard` (cannot stop the system volume change), third-party volume-button packages (limited iOS support, clone-at-pod-install risk, or unnecessary dependency), and iOS native support for now (deferred to a later platform task).
-- **Date:** 2026-11-19
-- **Status:** Confirmed
-- **Note:** The default was later changed by D-024; all other parts of this decision stand.
-
-### D-024: Enable volume counting by default on Android
-- **Decision:** Default `AzkarTasbeehSettingsEntity.volumeButtonCountEnabled` to `true`, so Android users get counting from the first open. A stored `false` from an explicit opt-out still wins, and non-Android platforms keep showing the switch off and disabled.
-- **Reason:** The developer wants the feature active immediately on Android rather than requiring users to discover and enable a hidden setting. [Confirmed]
-- **Rejected alternatives:** Keeping the original off-by-default behavior.
-- **Date:** 2026-11-19
-- **Status:** Confirmed
-
-### D-025: Tap decrements, long press resets
-- **Status:** Superseded by D-034 (two visible actions instead of hidden gestures).
-
-### D-026: Home gauge counts in place
-- **Status:** Superseded by D-032 (gauge is display-only; "متابعة التسبيح" is the only home action).
-
-### D-028: Start-state gauge is a prompt only, not a control
-- **Decision:** When no tasbeeh is saved, the start gauge shows "اختر سبحة للبدء" without a `0` count and is not tappable. The count and tap behavior appear only when a saved tasbeeh exists; the empty state offers Astaghfirullah and the custom action.
-- **Reason:** The developer wants the start state to read as a prompt, with no number that suggests counting has begun and no tap target that implies an item is selected. [Confirmed]
-- **Rejected alternatives:** Keeping the `0` above the prompt, or keeping the gauge tappable to start Astaghfirullah.
-- **Date:** 2026-11-19
-- **Status:** Confirmed
-
-### D-029: One header row controls every bottom sheet
-- **Decision:** Put each sheet's title at the start beside a close (`X`) icon, or a back icon when the sheet opens from another sheet. Form sheets move their text Save action to the end of the header, drop the bottom Save/Cancel buttons, and keep Save disabled until the fields are valid.
-- **Reason:** The developer wants save and dismiss in one predictable place at the top, matching the edit-azkar screen and the font-size sheet. [Confirmed]
-- **Rejected alternatives:** Keeping the bottom Save/Cancel pair, a centered sheet title, or an always-enabled Save.
-- **Date:** 2026-11-19
-- **Status:** Confirmed
-
-### D-030: Reusable validation at UI, domain and storage boundaries
-- **Decision:** `AppValidators` enforces required, minimum Arabic-letter count, character class and duplicate rules; cubits recheck before saving, and storage models sanitize/clamp on read.
-- **Reason:** The developer wants no field accepting a one-character or punctuation-only value, and no invalid data entering from sources outside the UI. [Confirmed]
-- **Rejected alternatives:** UI-only validation, or per-field ad hoc rules.
-- **Date:** 2026-11-19
-- **Status:** Confirmed
-
-### D-031: Start card uses a prompt action and three preset buttons
-- **Decision:** In the empty tasbeeh card, the gauge reserves no space for a hidden count; the prompt is a brand-colored text button "السبحة المخصصة" with an add icon that opens the custom-tasbeeh sheet, and three compact light-bordered chips centered offer أستغفر الله، الحمد لله، سبحان الله.
-- **Reason:** The developer wants no invisible count taking space and a simpler set of quick-start actions. [Confirmed]
-- **Rejected alternatives:** Keeping the hidden number slot, a separate custom button below the prompt, or a filled primary preset button.
-- **Date:** 2026-11-19
-- **Status:** Confirmed
-
-### D-032: Home card keeps one centered Continue action
-- **Decision:** Remove the "All" button from the saved-tasbeeh home card and center "Continue"; shift the saved gauge content slightly down. The empty state is untouched.
-- **Reason:** The developer wants fewer controls on the home card and a single clear next action. [Confirmed]
-- **Rejected alternatives:** Keeping the All button, or moving the empty-state gauge.
-- **Date:** 2026-11-20
-- **Status:** Confirmed
-
-### D-034: Visible two-part count adjust control
-- **Decision:** Replace the single reset icon in both reading and tasbeeh cards with a shared control: minus = decrement one, refresh with a `0` badge = full reset.
-- **Reason:** The developer wants each action visible and self-explanatory instead of a hidden tap/long-press difference. [Confirmed]
-- **Rejected alternatives:** One icon with two gestures, or a dialog.
-- **Date:** 2026-11-20
-- **Status:** Confirmed
-
-### D-035: Reminder form sheet — unified UX patterns
-- **Decision:** The azkar reminder form sheet (`azkar_reminder_form_sheet.dart`) uses: (a) `AppTimePicker.show(context, initialTime: _time ?? TimeOfDay.now())` for time selection — never raw `showTimePicker()`; (b) one row with three sections: a centered, unboxed clock icon, a start-aligned column containing the time label and selected time, and the time picker action; (c) all seven weekdays are selected by default for a new reminder, while editing retains the saved selection; (d) Save stays in the header and is enabled only when the time and at least one weekday are valid and differ from the values initially loaded; (e) Delete follows Save in the header, is red (`font14W700Error`), and is enabled only when a reminder already exists for the category (`hasExisting`); (f) weekday chips wrap into four in the first row and three centered in the second, ordered Saturday-first (Islamic week: 6,7,1,2,3,4,5); (g) `AppStateView` named constructors (`notificationPermission`, `notificationDenied`, `error`) with `AppStateVariant.sheet` for all permission/denied/error states, rendered directly on the sheet below its header without an extra card.
-- **Reason:** The two-row weekday layout follows the developer-provided design while keeping all seven day choices visible; the shared permission widget keeps states consistent. [Confirmed]
-- **Rejected alternatives:** Horizontal scrolling for weekdays; bottom Save/Cancel buttons; a separate permission screen.
-- **Date:** 2026-12-05
-- **Status:** In progress; awaiting widget tests and visual verification.
-
-### D-036: Reminder eligibility — 4 daily built-ins + all custom categories (max 5 total)
-- **Decision:** Restrict azkar reminders to custom categories (`custom_*`) and the four built-in daily categories (`morning`, `evening`, `waking_up`, `sleep`), enforced via `AzkarReminderConstants.isCategoryEligible(categoryId)` in both `AzkarCategoryActionsBottomSheet` (UI) and `AzkarRemindersCubit.save` (cubit guard). The total cap remains `maxCategoriesWithReminder = 5` across any mix of eligible categories.
-- **Reason:** Other built-in categories (e.g. restroom, clothes, travel) are situational rather than daily scheduled routines; limiting reminders to the four daily categories plus user-created custom categories keeps the options sheet clean while letting the user freely allocate all 5 reminder slots. [Confirmed]
-- **Rejected alternatives:** Showing the reminder option on all 23 built-in categories.
-- **Date:** 2026-11-29
-- **Status:** Confirmed
-
-### D-037: Keep reader and tasbeeh settings inline with contextual actions
-- **Decision:** Show haptic feedback, volume-button counting, and font-size controls together in the azkar home options sheet and tasbeeh app-bar sheet. On the azkar reading screen, one three-dot action opens the category-actions sheet with the same settings section above the category actions.
-- **Reason:** The user wants settings immediately available without navigating to a separate font-size sheet, while keeping category-specific actions together in the reader. [Confirmed]
-- **Rejected alternatives:** Keeping separate app-bar sheets for settings and category actions.
-- **Note:** Long-press category actions on the home screen are unchanged.
-- **Date:** 2026-12-05
-- **Status:** In progress; awaiting unit and widget tests before confirmation.
-
-### D-038: Tasbeeh screen reuses the shared start and reading cards
-- **Decision:** Use the home tasbeeh card unchanged for the tasbeeh screen's empty state, titled "السبحة" with the hint "اختر ذكر", three preset chips, and the create action. In the loaded state, use the same reading-card surface as the azkar reader, with copy, an outlined counter/decrement/reset pill, and icon-only edit/delete actions inside the card. Keep the create and list actions. The tasbeeh item has no virtue field, so no virtue section is shown. The screen does not scroll; long text scrolls inside the card.
-- **Reason:** The developer wants the tasbeeh screen to follow the home start card and azkar reading experience while retaining its current item-management entry points.
-- **Supersedes:** The tasbeeh screen's standalone preset-grid start state and menu-based counter adjustments. D-031's label is shortened from "السبحة المخصصة" to "السبحة".
-- **Date:** 2026-12-05
-- **Status:** In progress; awaiting unit/widget tests and visual verification.
-
-### D-039: Use a full-screen form for adding or editing a zikr
-- **Decision:** Open the zikr text, optional virtue, and target-count form as a dedicated full-screen view from the custom-category editor. Saving returns to the editor and keeps its unsaved category draft.
-- **Reason:** The multi-field form includes long text inputs, so a full page provides more room while preserving the editing context.
-- **Rejected alternatives:** Keeping the zikr form in a bottom sheet.
-- **Date:** 2026-12-05
-- **Status:** In progress; widget tests pass, awaiting visual verification.
+All decisions for this feature live in [decisions.md](decisions.md).
 
 ## Screenshots
 
@@ -395,6 +161,8 @@ Full gallery: [`screenshots/azkar/`](../../../../screenshots/azkar/). Each frame
 
 ### Font size & reading settings sheets
 
+> Stale: the standalone font-size sheet was removed; font size now lives in the reading settings sheet. Re-capture before closing.
+
 <div align="center">
   <table>
     <tr>
@@ -442,6 +210,8 @@ Full gallery: [`screenshots/azkar/`](../../../../screenshots/azkar/). Each frame
 </div>
 
 ### Add zikr sheet
+
+> Stale: adding or editing a zikr is now a full-screen form (D-039), so these sheet frames need re-capturing.
 
 <div align="center">
   <table>

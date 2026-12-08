@@ -8,7 +8,7 @@ import 'package:sana/features/azkar/presentation/widgets/common/azkar_options_sh
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_tasbeeh_settings_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/option_tile.dart';
 
-enum AzkarHomeOption { manageCustomAzkar }
+enum AzkarHomeOption { manageCustomAzkar, guidance }
 
 class AzkarHomeOptionsBottomSheet extends StatelessWidget {
   const AzkarHomeOptionsBottomSheet({
@@ -29,6 +29,11 @@ class AzkarHomeOptionsBottomSheet extends StatelessWidget {
           icon: AppIcons.azkar,
           label: AppStrings.manageCustomAzkar,
           onPressed: () => context.popOnce(AzkarHomeOption.manageCustomAzkar),
+        ),
+        OptionTile(
+          icon: AppIcons.info,
+          label: AppStrings.azkarHelpGuide,
+          onPressed: () => context.popOnce(AzkarHomeOption.guidance),
         ),
         const AzkarTasbeehSettingsSection(),
       ],

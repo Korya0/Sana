@@ -53,7 +53,6 @@ void main() {
   ) async {
     await _pump(tester);
     await tester.pumpAndSettle();
-
     expect(find.text(AppStrings.noCustomAzkarYet), findsOneWidget);
     expect(
       find.widgetWithText(AppButton, AppStrings.addCustomAzkar),
@@ -65,6 +64,19 @@ void main() {
     );
     // The empty state owns the create action; the app bar stays clean.
     expect(find.byTooltip(AppStrings.addCustomAzkar), findsNothing);
+  });
+
+  testWidgets('meets the accessibility guidelines', (tester) async {
+    final semantics = tester.ensureSemantics();
+
+    await _pump(tester);
+    await tester.pumpAndSettle();
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+    semantics.dispose();
   });
 
   testWidgets(

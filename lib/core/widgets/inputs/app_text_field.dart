@@ -149,25 +149,37 @@ class _AppTextFieldState extends State<AppTextField> {
                       ? context.color.borderBrand
                       : context.color.dividerColor;
 
+                  // The border sits between the container edge and the field,
+                  // so the field itself keeps 48 px inside it.
                   final singleLineHeight = math.max(
                     AppSize.h48,
-                    AppConstants.minTapTarget,
+                    AppConstants.minTapTarget +
+                        AppSize.borderWidth * AppConstants.boxBorderSides,
                   );
-                  final fieldHeight =
+                  final requestedHeight =
                       widget.minHeight ??
                       (widget.canExpand
                           ? AppSize.h75
                           : (widget.maxLines == AppConstants.maxOneLine
-                              ? singleLineHeight
-                              : null));
+                                ? singleLineHeight
+                                : null));
+                  // Even an explicit minHeight never drops the tap target
+                  // below the Android guideline.
+                  final fieldHeight = requestedHeight == null
+                      ? null
+                      : math.max(
+                          requestedHeight,
+                          AppConstants.minTapTarget +
+                              AppSize.borderWidth * AppConstants.boxBorderSides,
+                        );
 
                   return Container(
                     height: fieldHeight,
                     constraints: widget.minHeight != null
                         ? BoxConstraints(minHeight: widget.minHeight!)
                         : (widget.canExpand
-                            ? BoxConstraints(minHeight: AppSize.h75)
-                            : null),
+                              ? BoxConstraints(minHeight: AppSize.h75)
+                              : null),
                     decoration: BoxDecoration(
                       color: fillColor,
                       borderRadius: BorderRadius.circular(AppSize.r12),
@@ -233,58 +245,66 @@ class _AppTextFieldState extends State<AppTextField> {
                                 }
                                 return KeyEventResult.ignored;
                               },
-                              child: TextField(
-                                controller: widget.controller,
-                                focusNode: _focusNode,
-                                obscureText: widget.obscureText,
-                                autofocus: widget.autofocus,
-                                maxLines: widget.maxLines,
-                                expands: widget.canExpand,
-                                maxLength: widget.maxLength,
-                                maxLengthEnforcement: widget.maxLength != null
-                                    ? MaxLengthEnforcement.enforced
-                                    : MaxLengthEnforcement.none,
-                                buildCounter:
-                                    (
-                                      context, {
-                                      required currentLength,
-                                      required isFocused,
-                                      required maxLength,
-                                    }) => null,
-                                textDirection: TextDirection.rtl,
-                                textAlign: TextAlign.start,
-                                // Keeps the focused field visible above the
-                                // keyboard inside a bottom sheet's scroll view.
-                                scrollPadding: EdgeInsets.only(
-                                  bottom:
-                                      AppSize.keyboardHeight(context) +
-                                      AppSize.p24,
+                              // The field must itself be at least a 48 px tap
+                              // target; the surrounding container is not the
+                              // semantics node that accessibility checks.
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: AppConstants.minTapTarget,
                                 ),
-                                onChanged: (value) {
-                                  field.didChange(value);
-                                  widget.onChanged?.call(value);
-                                },
-                                inputFormatters: widget.inputFormatters,
-                                keyboardType: widget.keyboardType,
-                                enabled: !widget.isDisabled,
-                                readOnly: widget.readOnly || widget.isLocked,
-                                canRequestFocus: !widget.isLocked,
-                                onTap: widget.onTap,
-                                style: textStyle,
-                                decoration: InputDecoration(
-                                  hintText: effectiveHint,
-                                  hintStyle: hintStyle,
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  isDense: true,
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: widget.leading == null
-                                        ? (widget.canExpand
-                                              ? AppSize.p12
-                                              : AppSize.p16)
-                                        : 0,
-                                    vertical: AppSize.p12,
+                                child: TextField(
+                                  controller: widget.controller,
+                                  focusNode: _focusNode,
+                                  obscureText: widget.obscureText,
+                                  autofocus: widget.autofocus,
+                                  maxLines: widget.maxLines,
+                                  expands: widget.canExpand,
+                                  maxLength: widget.maxLength,
+                                  maxLengthEnforcement: widget.maxLength != null
+                                      ? MaxLengthEnforcement.enforced
+                                      : MaxLengthEnforcement.none,
+                                  buildCounter:
+                                      (
+                                        context, {
+                                        required currentLength,
+                                        required isFocused,
+                                        required maxLength,
+                                      }) => null,
+                                  textDirection: TextDirection.rtl,
+                                  textAlign: TextAlign.start,
+                                  // Keeps the focused field visible above the
+                                  // keyboard inside a bottom sheet's scroll view.
+                                  scrollPadding: EdgeInsets.only(
+                                    bottom:
+                                        AppSize.keyboardHeight(context) +
+                                        AppSize.p24,
+                                  ),
+                                  onChanged: (value) {
+                                    field.didChange(value);
+                                    widget.onChanged?.call(value);
+                                  },
+                                  inputFormatters: widget.inputFormatters,
+                                  keyboardType: widget.keyboardType,
+                                  enabled: !widget.isDisabled,
+                                  readOnly: widget.readOnly || widget.isLocked,
+                                  canRequestFocus: !widget.isLocked,
+                                  onTap: widget.onTap,
+                                  style: textStyle,
+                                  decoration: InputDecoration(
+                                    hintText: effectiveHint,
+                                    hintStyle: hintStyle,
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    isDense: true,
+                                    contentPadding: EdgeInsets.symmetric(
+                                      horizontal: widget.leading == null
+                                          ? (widget.canExpand
+                                                ? AppSize.p12
+                                                : AppSize.p16)
+                                          : 0,
+                                      vertical: AppSize.p12,
+                                    ),
                                   ),
                                 ),
                               ),

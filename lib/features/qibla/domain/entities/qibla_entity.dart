@@ -49,19 +49,24 @@ class QiblaEntity {
       !isLowAccuracy &&
       angleDifference.abs() <= AppConstants.qiblaFacingTolerance;
 
+  // Sentinel so copyWith can tell "not passed" from an explicit null.
+  static const Object _unset = Object();
+
   // Copies entity
   QiblaEntity copyWith({
     double? direction,
     double? distanceKm,
     QiblaLocation? location,
-    double? phoneHeading,
+    Object? phoneHeading = _unset,
     double? tilt,
     bool? isLowAccuracy,
   }) => QiblaEntity(
     direction: direction ?? this.direction,
     distanceKm: distanceKm ?? this.distanceKm,
     location: location ?? this.location,
-    phoneHeading: phoneHeading ?? this.phoneHeading,
+    phoneHeading: identical(phoneHeading, _unset)
+        ? this.phoneHeading
+        : (phoneHeading as num?)?.toDouble(),
     tilt: tilt ?? this.tilt,
     isLowAccuracy: isLowAccuracy ?? this.isLowAccuracy,
   );

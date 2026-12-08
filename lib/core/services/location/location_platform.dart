@@ -14,8 +14,8 @@ abstract interface class LocationPlatform {
   Stream<LocationFix> watchPosition();
 
   // App settings
-  Future<void> openAppSettings();
+  Future<bool> openAppSettings();
 
   // Location settings
-  Future<void> openLocationSettings();
+  Future<bool> openLocationSettings();
 }

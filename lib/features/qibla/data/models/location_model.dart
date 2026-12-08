@@ -11,12 +11,12 @@ class LocationModel extends QiblaLocation {
   // Phone heading
   final double? heading;
 
-  // Parses from map
+  // Parses from map (JSON numbers may arrive as int or double)
   factory LocationModel.fromMap(Map<String, dynamic> json) {
     return LocationModel(
-      latitude: json[AppMapKeys.latitude] as double,
-      longitude: json[AppMapKeys.longitude] as double,
-      heading: json[AppMapKeys.heading] as double?,
+      latitude: (json[AppMapKeys.latitude] as num).toDouble(),
+      longitude: (json[AppMapKeys.longitude] as num).toDouble(),
+      heading: (json[AppMapKeys.heading] as num?)?.toDouble(),
     );
   }
 

@@ -62,12 +62,12 @@ class LocalNotificationPlatform implements NotificationPlatform {
   // Exact alarm permission
   @override
   Future<bool> canScheduleExactNotifications() async =>
-      await _android.canScheduleExactNotifications() ?? false;
+      await _android?.canScheduleExactNotifications() ?? false;
 
   // Requests exact alarm permission
   @override
-  Future<void> requestExactAlarmsPermission() =>
-      _android.requestExactAlarmsPermission();
+  Future<void> requestExactAlarmsPermission() async =>
+      await _android?.requestExactAlarmsPermission();
 
   // Zoned schedule
   @override
@@ -97,8 +97,20 @@ class LocalNotificationPlatform implements NotificationPlatform {
         androidScheduleMode: exact
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: _repeatFor(notification),
         payload: notification.payload ?? notification.owner,
       );
+
+  // Repeats daily for a full week and weekly for one weekday; otherwise one-shot
+  DateTimeComponents? _repeatFor(AppNotification notification) {
+    if (notification.weekdays.length == DateTime.daysPerWeek) {
+      return DateTimeComponents.time;
+    }
+    if (notification.weekdays.length == 1) {
+      return DateTimeComponents.dayOfWeekAndTime;
+    }
+    return null;
+  }
 
   // Notification settings
   @override
@@ -114,8 +126,8 @@ class LocalNotificationPlatform implements NotificationPlatform {
       ? AppColorsDark.primary
       : AppColorsLight.primary;
 
-  // Android plugin
-  AndroidFlutterLocalNotificationsPlugin get _android =>
+  // Android plugin (null on platforms without it)
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
       _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()!;
+          AndroidFlutterLocalNotificationsPlugin>();
 }
