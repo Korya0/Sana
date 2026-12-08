@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/services/app_icon/app_icon_constants.dart';
-import 'package:sana/core/services/app_icon/app_icon_platform.dart';
-import 'package:sana/core/services/app_icon/method_channel_app_icon_platform.dart';
+import 'package:sana/core/services/app_icon/app_icon_service.dart';
+import 'package:sana/core/services/app_icon/app_icon_service_impl.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -39,14 +38,14 @@ void main() {
 
     expect(calls, hasLength(1));
     expect(calls.single.method, AppIconConstants.methodSetVariant);
-    expect(calls.single.arguments, AppIconConstants.variantLight);
+    expect(calls.single.arguments, 'light');
   });
 
   test('sends the dark variant on the app icon channel', () async {
     await MethodChannelAppIconPlatform().setVariant(AppIconVariant.dark);
 
     expect(calls, hasLength(1));
-    expect(calls.single.arguments, AppIconConstants.variantDark);
+    expect(calls.single.arguments, 'dark');
   });
 
   test('passes the native error up as a platform exception', () async {

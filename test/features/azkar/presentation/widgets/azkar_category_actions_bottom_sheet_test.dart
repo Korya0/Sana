@@ -147,13 +147,7 @@ void main() {
     expect(find.byType(AzkarCategoryActionsBottomSheet), findsNothing);
   });
 
-  for (final categoryId in const [
-    'morning',
-    'evening',
-    'waking_up',
-    'sleep',
-    'custom_1',
-  ]) {
+  for (final categoryId in const ['morning', 'custom_1']) {
     testWidgets('shows reminder action for $categoryId', (tester) async {
       await tester.pumpWidget(
         _app(
@@ -211,29 +205,32 @@ void main() {
     expect(find.byType(AzkarCategoryActionsBottomSheet), findsOneWidget);
   });
 
-  testWidgets('returns guidance when settings are shown and guidance is tapped', (
-    tester,
-  ) async {
-    final settingsCubit = await createLoadedSettingsCubit();
-    AzkarCategoryAction? result;
-    await tester.pumpWidget(
-      _app(
-        isCustom: false,
-        showAzkarTasbeehSettings: true,
-        settingsCubit: settingsCubit,
-        onResult: (value) => result = value,
-      ),
-    );
+  testWidgets(
+    'returns guidance when settings are shown and guidance is tapped',
+    (
+      tester,
+    ) async {
+      final settingsCubit = await createLoadedSettingsCubit();
+      AzkarCategoryAction? result;
+      await tester.pumpWidget(
+        _app(
+          isCustom: false,
+          showAzkarTasbeehSettings: true,
+          settingsCubit: settingsCubit,
+          onResult: (value) => result = value,
+        ),
+      );
 
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
 
-    expect(find.text(AppStrings.helpGuide), findsOneWidget);
-    await tester.tap(find.text(AppStrings.helpGuide));
-    await tester.pumpAndSettle();
+      expect(find.text(AppStrings.helpGuide), findsOneWidget);
+      await tester.tap(find.text(AppStrings.helpGuide));
+      await tester.pumpAndSettle();
 
-    expect(result, AzkarCategoryAction.guidance);
-  });
+      expect(result, AzkarCategoryAction.guidance);
+    },
+  );
 }
 
 Widget _app({

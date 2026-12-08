@@ -149,7 +149,7 @@ flowchart LR
 ### D-010: Qibla route declared inline in app_router
 - **Decision:** A single `GoRoute` for Qibla lives in `app_router.dart`; no `qibla_router.dart` file.
 - **Reason:** Developer decision on 2026-11-23 — one screen does not justify a separate router file. [Confirmed]
-- **Rejected alternatives:** A `core/router/features/qibla_router.dart` exposing `qiblaRoutes` (deleted).
+- **Rejected alternatives:** A `lib/features/qibla/router/qibla_router.dart` exposing `qiblaRoutes` (deleted).
 - **Date:** 2026-11-23
 - **Status:** Active
 

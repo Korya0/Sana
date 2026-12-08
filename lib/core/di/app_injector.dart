@@ -1,10 +1,8 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sana/core/app_cubit/theme/theme_cubit.dart';
-import 'package:sana/core/services/app_icon/app_icon_platform.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
 import 'package:sana/core/services/app_icon/app_icon_service_impl.dart';
-import 'package:sana/core/services/app_icon/method_channel_app_icon_platform.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/services/local_storage/hive_key_value_store.dart';
 import 'package:sana/core/services/location/geolocator_location_platform.dart';

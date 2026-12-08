@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/services/app_icon/app_icon_platform.dart';
+import 'package:sana/core/services/app_icon/app_icon_service.dart';
 import 'package:sana/core/services/app_icon/app_icon_service_impl.dart';
 import 'package:sana/core/utils/app_logger.dart';
 

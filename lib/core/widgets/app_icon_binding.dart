@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/app_cubit/theme/theme_cubit.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
-import 'package:sana/core/services/app_icon/app_icon_variant_resolver.dart';
 
 class AppIconBinding extends StatefulWidget {
   const AppIconBinding({

@@ -12,7 +12,8 @@
 ## Sources of Truth
 - `assets/native/` (design masters) and `android/app/src/main/res/` (runtime resources)
 - `android/app/src/main/AndroidManifest.xml` (application icon and the two launcher aliases)
-- `lib/core/services/app_icon/` (service, variant resolver, platform adapter)
+- `lib/core/services/app_icon/app_icon_service.dart` (contract + variant resolver)
+- `lib/core/services/app_icon/app_icon_service_impl.dart` (service + method-channel adapter)
 - `lib/core/widgets/app_icon_binding.dart` (lifecycle trigger)
 - `android/app/src/main/kotlin/com/sana/muslim/app/AppIconChannel.kt` (alias switch)
 - `assets/svgs/logo_light.svg` / `logo_dark.svg` and `pubspec.yaml` (icon and splash tooling)

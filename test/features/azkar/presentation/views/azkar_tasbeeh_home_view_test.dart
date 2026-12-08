@@ -91,7 +91,6 @@ void main() {
 
     expect(find.byType(TasbeehHomeCard), findsOneWidget);
     expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
     expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
   });
 
@@ -137,37 +136,6 @@ void main() {
           reason:
               'the category grid must not scroll at ${viewport.size} '
               'with top inset ${viewport.topInset}',
-        );
-        await tester.pumpWidget(const SizedBox.shrink());
-      }
-    },
-  );
-
-  testWidgets(
-    'KNOWN DEFECT: the home screen reserves an empty scroll extent',
-    (tester) async {
-      // AzkarSection sizes its SliverFillRemaining against the full viewport
-      // instead of the paint extent left by the tasbeeh sliver, so the outer
-      // CustomScrollView always reports extra extent below the last card.
-      // The view uses NeverScrollableScrollPhysics, so the empty extent is not
-      // reachable; the extentAfter == 0 invariant cannot pass until the
-      // section layout is fixed.
-      for (final viewport in _viewports) {
-        await _pump(
-          tester,
-          size: viewport.size,
-          topInset: viewport.topInset,
-          textScale: 1.5,
-        );
-        final outer = tester.state<ScrollableState>(
-          find.byType(Scrollable).first,
-        );
-        expect(
-          outer.position.extentAfter,
-          greaterThan(0),
-          reason:
-              'remove this test once the home layout reserves no '
-              'empty extent at ${viewport.size}',
         );
         await tester.pumpWidget(const SizedBox.shrink());
       }

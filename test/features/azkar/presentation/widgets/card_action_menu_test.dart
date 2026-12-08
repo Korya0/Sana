@@ -25,7 +25,10 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.minus));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('count_decrement_action')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('count_decrement_action')),
+        findsOneWidget,
+      );
       expect(find.byKey(const ValueKey('count_reset_action')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('count_decrement_action')));
@@ -33,7 +36,10 @@ void main() {
 
       expect(decrements, 1);
       expect(resets, 0);
-      expect(find.byKey(const ValueKey('count_decrement_action')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('count_decrement_action')),
+        findsNothing,
+      );
     });
 
     testWidgets('runs reset from the count actions', (tester) async {
@@ -72,7 +78,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(decrements, 0);
-      expect(find.byKey(const ValueKey('count_decrement_action')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('count_decrement_action')),
+        findsNothing,
+      );
     });
 
     testWidgets('hides the count button when showCountActions is false', (
@@ -149,7 +158,10 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.info));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('count_decrement_action')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('count_decrement_action')),
+        findsNothing,
+      );
       expect(find.text(AppStrings.editTasbeeh), findsOneWidget);
     });
 
@@ -165,36 +177,20 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.minus));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('count_decrement_action')), findsOneWidget);
-
-      await tester.tapAt(const Offset(1, 1));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const ValueKey('count_decrement_action')), findsNothing);
-    });
-
-    testWidgets('tapping outside closes the open menu (close button removed)', (
-      tester,
-    ) async {
-      await pumpAzkarWidget(
-        tester,
-        CardActionMenu(
-          canAdjust: true,
-          onDecrement: () {},
-          onReset: () {},
-        ),
+      expect(
+        find.byKey(const ValueKey('count_decrement_action')),
+        findsOneWidget,
       );
-
-      await tester.tap(find.byIcon(AppIcons.minus));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('count_decrement_action')), findsOneWidget);
       // Close button (X) has been removed from the design; tap outside to close.
       expect(find.byTooltip(AppStrings.close), findsNothing);
 
       await tester.tapAt(const Offset(1, 1));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('count_decrement_action')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('count_decrement_action')),
+        findsNothing,
+      );
     });
 
     testWidgets('adapts position upwards when icon is near screen bottom', (
@@ -212,7 +208,9 @@ void main() {
         ),
       );
 
-      final iconBox = tester.renderObject<RenderBox>(find.byIcon(AppIcons.minus));
+      final iconBox = tester.renderObject<RenderBox>(
+        find.byIcon(AppIcons.minus),
+      );
       final iconTop = iconBox.localToGlobal(Offset.zero).dy;
 
       await tester.tap(find.byIcon(AppIcons.minus));

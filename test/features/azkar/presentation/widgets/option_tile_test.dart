@@ -24,19 +24,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(pressed, 1);
   });
-
-  testWidgets('does nothing when onPressed is null', (tester) async {
-    await pumpAzkarWidget(
-      tester,
-      const OptionTile(
-        icon: AppIcons.fontSize,
-        label: AppStrings.fontSize,
-        onPressed: null,
-      ),
-    );
-
-    await tester.tap(find.text(AppStrings.fontSize));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-  });
 }

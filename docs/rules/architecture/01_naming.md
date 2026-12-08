@@ -9,6 +9,7 @@
 | Data folders | `repositories/` · `data_sources/` · `models/` · `mappers/` · `services/` · `constants/` | — |
 | Domain folders | `entities/` · `repositories/` · `use_cases/` · `params/` · `validators/` · `enums/` · `extensions/` | — |
 | Presentation folders | `cubits/` · `views/` · `widgets/` · `utils/` · `extensions/` | — |
+| Wiring folders | `di/` · `router/` | `lib/features/azkar/di/` |
 | Core cubits folder | `core/app_cubit/<domain>/` (singular) | `core/app_cubit/theme/theme_cubit.dart` |
 | DI file | `<feature>_di.dart` | `qibla_di.dart` |
 | Router file | `<feature>_router.dart` | `azkar_tasbeeh_router.dart` |

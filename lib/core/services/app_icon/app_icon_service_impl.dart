@@ -1,10 +1,43 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/services/app_icon/app_icon_platform.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
 import 'package:sana/core/utils/app_logger.dart';
+
+abstract final class AppIconConstants {
+  AppIconConstants._();
+
+  static const String channelName = 'sana/app_icon';
+  static const String methodSetVariant = 'setVariant';
+}
+
+abstract class AppIconPlatform {
+  bool get isSupported;
+
+  Future<void> setVariant(AppIconVariant variant);
+}
+
+class MethodChannelAppIconPlatform implements AppIconPlatform {
+  MethodChannelAppIconPlatform({MethodChannel? channel})
+    : _channel = channel ?? const MethodChannel(AppIconConstants.channelName);
+
+  final MethodChannel _channel;
+
+  // Launcher aliases are switched by the native Android bridge only.
+  @override
+  bool get isSupported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  // Sends the variant to the native alias switch.
+  @override
+  Future<void> setVariant(AppIconVariant variant) =>
+      _channel.invokeMethod<void>(
+        AppIconConstants.methodSetVariant,
+        variant.name,
+      );
+}
 
 class AppIconServiceImpl implements AppIconService {
   AppIconServiceImpl({

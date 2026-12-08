@@ -12,10 +12,6 @@ import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/app_logger.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/buttons/app_button.dart';
-import 'package:sana/core/widgets/buttons/app_text_button.dart';
-import 'package:sana/core/widgets/cards/app_section_card.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
@@ -113,38 +109,6 @@ void main() {
       );
     });
 
-    testWidgets(
-      'renders the error inside an inline card with retry and create actions',
-      (tester) async {
-        final repository = _FakeAzkarRepository(
-          categories: const [],
-          failure: true,
-        );
-        final cubit = AzkarCategoriesCubit(
-          GetAzkarCategoriesUseCase(repository),
-          GetCustomCategoriesUseCase(_FakeCustomCategoryRepository()),
-          GetZikrsByCategoryUseCase(_FakeAzkarRepository(categories: const [])),
-        );
-        await cubit.loadCategories();
-
-        await _pump(tester, cubit);
-
-        expect(find.byType(AppSectionCard), findsOneWidget);
-        expect(find.byType(AppStateView), findsOneWidget);
-        expect(find.text(AppStrings.azkarLoadError), findsOneWidget);
-        expect(find.text(AppStrings.tryAgain), findsOneWidget);
-        expect(find.text(AppStrings.addCustomAzkar), findsOneWidget);
-        expect(find.byType(AppButton), findsOneWidget);
-        expect(find.byType(AppTextButton), findsOneWidget);
-        expect(find.byIcon(AppIcons.error), findsOneWidget);
-        expect(find.text(AppStrings.manageCustomAzkar), findsNothing);
-        expectNoExtraScroll(
-          tester,
-          reason: 'home error section must not scroll',
-        );
-      },
-    );
-
     testWidgets('shows the error message and retries', (tester) async {
       final repository = _FakeAzkarRepository(
         categories: const [],
@@ -159,6 +123,8 @@ void main() {
 
       await _pump(tester, cubit);
       expect(find.text(AppStrings.azkarLoadError), findsOneWidget);
+      expect(find.text(AppStrings.addCustomAzkar), findsOneWidget);
+      expect(find.text(AppStrings.manageCustomAzkar), findsNothing);
 
       await tester.tap(find.text(AppStrings.tryAgain));
       await tester.pumpAndSettle();

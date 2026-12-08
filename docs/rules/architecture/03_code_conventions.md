@@ -46,8 +46,8 @@ call them — they never hold feature code themselves.
 
 | Concern | File | Exposed name |
 |---|---|---|
-| Dependencies | `core/di/features/<feature>_di.dart` | `setup<Feature>Dependencies(sl)` |
-| Routes | `core/router/features/<feature>_router.dart` | `<feature>Routes` (+ `<feature>TabRoute` only for tabbed features) |
+| Dependencies | `features/<feature>/di/<feature>_di.dart` | `setup<Feature>Dependencies(sl)` |
+| Routes | `features/<feature>/router/<feature>_router.dart` | `<feature>Routes` (+ `<feature>TabRoute` only for tabbed features) |
 
 - `app_initializer.dart` calls every `setup<Feature>Dependencies(sl)`.
 - `app_router.dart` spreads every `<feature>Routes` above the shell and, for

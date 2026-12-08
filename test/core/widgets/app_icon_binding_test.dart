@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/app_cubit/theme/theme_cubit.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/services/app_icon/app_icon_platform.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
 import 'package:sana/core/services/local_storage/hive_key_value_store.dart';
 import 'package:sana/core/widgets/app_icon_binding.dart';

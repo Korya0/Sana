@@ -14,11 +14,11 @@ Not used in this playbook: golden/screenshot tests. Screenshots are taken manual
 
 ## Rules
 
-- Test behavior (what the user or caller observes), not implementation details.
+- Test behavior (what the user or caller observes), not implementation details. Do not assert widget-tree internals (padding values, column alignment, exact placeholder or divider counts); structural snapshots are not a substitute for goldens.
 - Prefer hand-written fakes over mocks for repositories and data sources. Use mocktail only when a fake is impractical; for cubits bloc_test [VERIFY version] is fine. A test that only verifies mock calls proves little.
 - Deterministic: no real network, no real clock (inject one), no sleep/arbitrary delays. Use pumpAndSettle deliberately.
-- `test/` mirrors `lib/` (`test/<same path>/<file>_test.dart`); one group per class; names describe behavior ("shows error and retry when load fails"); arrange-act-assert. Contracts and Impls are tested separately. Rename a test file when its target is renamed. Helpers are `*_harness.dart`, never `*_test.dart`.
-- Every bug fix starts with a failing regression test, then the fix.
+- `test/` mirrors `lib/` (`test/<same path>/<file>_test.dart`); one group per class; names describe behavior ("shows error and retry when load fails"); arrange-act-assert. Test production implementations, never a test double: a test whose subject is a local fake proves nothing. Rename a test file when its target is renamed. Helpers are `*_harness.dart`, never `*_test.dart`.
+- Every bug fix starts with a failing regression test, then the fix. Tests encode desired behavior; never preserve a known defect as expected behavior.
 - Never weaken, skip, or delete a test to make a build pass. If a test is wrong, say so and change it deliberately with the reason.
 - Accessibility in widget tests: `meetsGuideline(androidTapTargetGuideline)`, `labeledTapTargetGuideline`, `textContrastGuideline`.
 - Reset the GetIt container between tests and register fakes.
