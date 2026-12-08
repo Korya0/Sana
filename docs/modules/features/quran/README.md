@@ -65,42 +65,57 @@ The reader remains the existing `QuranView`, now declared as a top-level pushed 
 ## Testing
 - Unit: `test/features/quran/domain/use_cases/initialize_quran_use_case_test.dart`, `test/features/quran/presentation/cubits/quran/quran_cubit_test.dart`, `test/features/quran/presentation/quran_library_shortcut_test.dart` — success/failure paths, emitted states, single-run guard, retry (including recovery after a failure), closed cubit, and shortcut-to-tab mapping for the 3-tab and 2-tab bars.
 - Widget: `test/core/router/views/home_view_test.dart`, `test/features/quran/presentation/views/quran_view_test.dart`, `test/features/quran/presentation/widgets/quran_reading_section_test.dart` — rendering, tap floor, shortcut extra passed to the reader route, retry tap, accessibility guidelines, `extentAfter == 0` at 320×640 and 400×900 with/without a 47 px top inset and at scaler 1.5, plus a tall-content positive case.
-- Integration (proposed, open task tracked in `docs/PLAN.md`): the journeys listed under Integration Tests (proposed) in `spec.md`. `integration_test/` is not present in the repository.
+- Integration (proposed, open task tracked in `docs/backlog.md`): the journeys listed under Integration Tests (proposed) in `spec.md`. `integration_test/` is not present in the repository.
 - Gates: `flutter analyze` and `flutter test` must be green.
 
 ## Screenshots
 
-Full gallery: [`screenshots/quran/`](../../../../screenshots/quran/). Captured by the developer on 2026-11-30 for feature closure. Each frame is named after the screen/state and suffixed `_light` or `_dark`.
+Full gallery: [`screenshots/quran/`](../../../../screenshots/quran/). Every frame exists as a `_light.png` / `_dark.png` pair, captured from `rebuild/develop @ 78475faa`.
 
-### Quran reader
+### Reader
+| State | Light | Dark |
+|---|---|---|
+| `reader_ready` | <img src="../../../../screenshots/quran/reader_ready_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_ready_dark.png" width="150"> |
+| `reader_error` | <img src="../../../../screenshots/quran/reader_error_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_error_dark.png" width="150"> |
+| `reader_controls_hidden` | <img src="../../../../screenshots/quran/reader_controls_hidden_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_controls_hidden_dark.png" width="150"> |
+| `reader_auto_scroll` | <img src="../../../../screenshots/quran/reader_auto_scroll_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_auto_scroll_dark.png" width="150"> |
+| `reader_auto_scroll_paused` | <img src="../../../../screenshots/quran/reader_auto_scroll_paused_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_auto_scroll_paused_dark.png" width="150"> |
+| `reader_fonts_dialog` | <img src="../../../../screenshots/quran/reader_fonts_dialog_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_fonts_dialog_dark.png" width="150"> |
+| `reader_fonts_tajweed` | <img src="../../../../screenshots/quran/reader_fonts_tajweed_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_fonts_tajweed_dark.png" width="150"> |
 
-<table>
-  <tr>
-    <td align="center"><b>Reader — light</b><br><img src="../../../../screenshots/quran/reader/reader_light.jpeg" width="220"></td>
-    <td align="center"><b>Reader — dark</b><br><img src="../../../../screenshots/quran/reader/reader_dark.jpeg" width="220"></td>
-  </tr>
-</table>
+### Ayah actions
+| State | Light | Dark |
+|---|---|---|
+| `reader_ayah_menu` | <img src="../../../../screenshots/quran/reader_ayah_menu_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_ayah_menu_dark.png" width="150"> |
+| `reader_ayah_audio` | <img src="../../../../screenshots/quran/reader_ayah_audio_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_ayah_audio_dark.png" width="150"> |
+| `reader_ayah_tafsir` | <img src="../../../../screenshots/quran/reader_ayah_tafsir_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_ayah_tafsir_dark.png" width="150"> |
+| `reader_ayah_bookmarked` | <img src="../../../../screenshots/quran/reader_ayah_bookmarked_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_ayah_bookmarked_dark.png" width="150"> |
+| `reader_ayah_bookmark_colors` | <img src="../../../../screenshots/quran/reader_ayah_bookmark_colors_light.png" width="150"> | <img src="../../../../screenshots/quran/reader_ayah_bookmark_colors_dark.png" width="150"> |
 
-The main Quran reading screen as opened from Home, showing the app-styled top bar and the Quran library reader.
+### Index
+| State | Light | Dark |
+|---|---|---|
+| `index_surahs` | <img src="../../../../screenshots/quran/index_surahs_light.png" width="150"> | <img src="../../../../screenshots/quran/index_surahs_dark.png" width="150"> |
+| `index_juz` | <img src="../../../../screenshots/quran/index_juz_light.png" width="150"> | <img src="../../../../screenshots/quran/index_juz_dark.png" width="150"> |
 
-### Index / list
+### Bookmarks
+| State | Light | Dark |
+|---|---|---|
+| `bookmarks_empty` | <img src="../../../../screenshots/quran/bookmarks_empty_light.png" width="150"> | <img src="../../../../screenshots/quran/bookmarks_empty_dark.png" width="150"> |
+| `bookmarks_filled` | <img src="../../../../screenshots/quran/bookmarks_filled_light.png" width="150"> | <img src="../../../../screenshots/quran/bookmarks_filled_dark.png" width="150"> |
 
-<table>
-  <tr>
-    <td align="center"><b>Index list — light</b><br><img src="../../../../screenshots/quran/index/index_light.jpeg" width="220"></td>
-    <td align="center"><b>Index list — dark</b><br><img src="../../../../screenshots/quran/index/index_dark.jpeg" width="220"></td>
-  </tr>
-</table>
+### Search
+| State | Light | Dark |
+|---|---|---|
+| `search_empty` | <img src="../../../../screenshots/quran/search_empty_light.png" width="150"> | <img src="../../../../screenshots/quran/search_empty_dark.png" width="150"> |
+| `search_no_results` | <img src="../../../../screenshots/quran/search_no_results_light.png" width="150"> | <img src="../../../../screenshots/quran/search_no_results_dark.png" width="150"> |
+| `search_results` | <img src="../../../../screenshots/quran/search_results_light.png" width="150"> | <img src="../../../../screenshots/quran/search_results_dark.png" width="150"> |
 
-The Quran index/list sheet opened from the reader, used for navigating surahs/juz/pages.
+### Help
+| State | Light | Dark |
+|---|---|---|
+| `quran_help_1` | <img src="../../../../screenshots/quran/quran_help_1_light.png" width="150"> | <img src="../../../../screenshots/quran/quran_help_1_dark.png" width="150"> |
+| `quran_help_2` | <img src="../../../../screenshots/quran/quran_help_2_light.png" width="150"> | <img src="../../../../screenshots/quran/quran_help_2_dark.png" width="150"> |
+| `quran_help_3` | <img src="../../../../screenshots/quran/quran_help_3_light.png" width="150"> | <img src="../../../../screenshots/quran/quran_help_3_dark.png" width="150"> |
 
-### Tasmee
-
-<table>
-  <tr>
-    <td align="center"><b>Tasmee — light</b><br><img src="../../../../screenshots/quran/tasmee/tasmee_light.jpeg" width="220"></td>
-    <td align="center"><b>Tasmee — dark</b><br><img src="../../../../screenshots/quran/tasmee/tasmee_dark.jpeg" width="220"></td>
-  </tr>
-</table>
-
-Tasmee mode in the reader, showing the recitation/tasmee experience with the app's reader controls.
+Not captured yet (needs a real device for the microphone and the tasmee engine): `reader_tasmee_mode`, `tasmee_settings_sheet`, `tasmee_result_sheet`, `microphone_permission_sheet`, `microphone_denied`, `quran_view_tasmee_recording`, `reader_word_info`. `reader_loading` is intentionally not captured: the route renders an empty scaffold while the library initializes (D-001).

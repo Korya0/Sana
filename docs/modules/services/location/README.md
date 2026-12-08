@@ -83,7 +83,7 @@ flowchart LR
 
 - Unit tests cover every `LocationServiceImpl` method, including the stream error mapping (`flutter test test/core/services/location` passes, 2026-12-07).
 - Qibla delegation is covered by `test/features/qibla/data/data_sources/location_local_data_source_impl_test.dart` and `test/features/qibla/data/repositories/qibla_repository_impl_test.dart`.
-- The `integration_test/` suite was removed from the repository; the Qibla flows that covered this service end to end are tracked in `docs/PLAN.md`.
+- The `integration_test/` suite was removed from the repository; the Qibla flows that covered this service end to end are tracked in `docs/backlog.md`.
 
 ## Notes
 

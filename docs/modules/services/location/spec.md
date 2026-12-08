@@ -56,7 +56,7 @@ Pending: proposed wording, awaiting developer confirmation.
 
 ### Integration Tests (proposed)
 
-- Covered indirectly by the Qibla feature integration tests (none currently in the repository; tracked in `docs/PLAN.md`).
+- Covered indirectly by the Qibla feature integration tests (none currently in the repository; tracked in `docs/backlog.md`).
 
 ### Screenshots (expected)
 

@@ -11,14 +11,21 @@ Base: Flutter testing overview (unit / widget / integration): many unit and widg
 - Not used in this playbook: golden/screenshot tests. Screenshots are taken manually for documentation.
 
 ## Rules
-1. Test behavior (what the user or caller observes), not implementation details.
+1. Test behavior (what the user or caller observes), not implementation details. Do not assert widget-tree internals (padding values, column alignment, exact placeholder or divider counts); structural snapshots are not a substitute for goldens.
 2. Prefer hand-written fakes over mocks for repositories and data sources. Use `mocktail` only when a fake is impractical; for cubits `bloc_test` [VERIFY version] is fine. A test that only verifies mock calls proves little.
 3. Deterministic: no real network, no real clock (inject one), no `sleep`/arbitrary delays. Use `pumpAndSettle` deliberately.
-4. `test/` mirrors `lib/` (`test/<same path>/<file>_test.dart`); one `group` per class; names describe behavior ("shows error and retry when load fails"); arrange-act-assert. Contracts and `Impl`s are tested separately. Rename a test file when its target is renamed. Helpers are `*_harness.dart`, never `*_test.dart`.
-5. Every bug fix starts with a failing regression test, then the fix.
+4. `test/` mirrors `lib/` (`test/<same path>/<file>_test.dart`); one `group` per class; names describe behavior ("shows error and retry when load fails"); arrange-act-assert. Test production implementations, never a test double: a test whose subject is a local fake proves nothing. Contracts and `Impl`s are tested separately. Rename a test file when its target is renamed. Helpers are `*_harness.dart`, never `*_test.dart`.
+5. Every bug fix starts with a failing regression test, then the fix. Tests encode desired behavior; never preserve a known defect as expected behavior.
 6. Never weaken, skip, or delete a test to make a build pass. If a test is wrong, say so and change it deliberately with the reason.
 7. Accessibility in widget tests: `meetsGuideline(androidTapTargetGuideline)`, `labeledTapTargetGuideline`, `textContrastGuideline`.
 8. Reset the GetIt container between tests and register fakes.
+
+## Scroll tests (no unnecessary scrolling)
+Every screen or state with a scroll container asserts `ScrollPosition.extentAfter == 0` when content fits. Use the shared helper `expectNoExtraScroll` in `test/helpers/scroll_assertions.dart`; it checks every `ScrollableState` and fails when none exists.
+- Run it in the four viewport configurations: `400×900` default, `320×640` floor, `800×1200` Tasbeeh suite, `600` wide Qibla "fits" case.
+- Positive tests are the rule: keep a tall-content case asserting `extentAfter > 0`, so legitimate scrolling is not "fixed" away.
+- Geometry assertions are token-exact (`AppSize.p8`) or `closeTo`, never a raw magic number.
+- Accepted exception: Qibla denied/failed states at text scale `1.5` may scroll; reading text is never shrunk to force a fit.
 
 ## Commands
 - All: `flutter test`; one file: `flutter test test/path_test.dart`; coverage: `flutter test --coverage`
@@ -40,4 +47,4 @@ Derived from the spec's acceptance criteria: each criterion maps to at least one
 - [ ] Permissions: granted, denied, permanently denied
 - [ ] First install vs upgrade from the previous version (migrations)
 - [ ] Screen reader pass on new views
-- [ ] Compare with Figma; take documentation screenshots of every state, dialog, and automation
+- [ ] Compare with Figma; take documentation screenshots of every state, dialog, and animation

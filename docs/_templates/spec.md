@@ -2,7 +2,7 @@
 
 > **Status:** Draft | In progress | Done (awaiting production confirmation)
 > **Created:** YYYY-MM-DD
-> **Note:** (optional) e.g. "All requirements start unchecked and are compared against the code later."
+> **Note:** (optional) e.g. "All requirements start unchecked and are compared against the code later"; say so when requirements come from old notes or completion is unknown.
 
 ## Goal
 Pending: awaiting developer confirmation.

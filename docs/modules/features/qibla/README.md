@@ -72,7 +72,7 @@ flowchart LR
 - **App in the background:** Compass and location subscriptions are cancelled while the app is `paused` or `hidden`; on resume the same permission recheck path restarts tracking (or shows the denied state). Nothing is emitted while pausing, so the last compass state stays visible underneath.
 - **Overlapping location updates:** Only one direction recalculation runs at a time; a location event that arrives while a calculation is in flight is dropped (the next event recalculates). This prevents an older, slower result from overwriting a newer one.
 - **Heading not available:** When the compass has not produced a heading yet, `QiblaCompass.guidanceTitle`/`guidanceSubtitle` return the neutral waiting strings and the card's leading slot shows a compass icon instead of `0°` (`lib/features/qibla/presentation/cubits/qibla/qibla_state.dart`).
-- **No scrolling on fitting state screens:** The permission, denied, failed and unsupported states no longer scroll when all content fits. `SliverLayoutBuilder` passes `remainingPaintExtent` as `fillHeight` to `AppStateView`; previously the full-screen height double-counted the app bar and produced 56–103px of extra scroll (`docs/rules/ui/05_scroll.md`).
+- **No scrolling on fitting state screens:** The permission, denied, failed and unsupported states no longer scroll when all content fits. `SliverLayoutBuilder` passes `remainingPaintExtent` as `fillHeight` to `AppStateView`; previously the full-screen height double-counted the app bar and produced 56–103px of extra scroll (`.agents/standards/ui.md`).
 
 ## Decisions
 
@@ -173,56 +173,24 @@ flowchart LR
 - Facing tolerance (see Glossary) was set by developer decision and may still need adjustment based on real device testing.
 - Turning location service off while the compass is open keeps the last calculated bearing until the screen is reopened (accepted; the compass is normally opened fresh).
 - The Settings shortcut should check compass-sensor support the same way the `unsupported` state does — enable the card when the device has a sensor, disable it otherwise. Not applied yet because the Settings shortcut is a temporary entry.
-- The `integration_test/qibla_harness.dart` described in D-011 no longer exists because the integration suite was removed from the repository; `docs/PLAN.md` tracks restoring it.
+- The `integration_test/qibla_harness.dart` described in D-011 no longer exists because the integration suite was removed from the repository; `docs/backlog.md` tracks restoring it.
 
 ## Verification
 - Unit/widget coverage: every Qibla feature file has tests; `flutter test test/features/qibla` passes (2026-12-07).
 - Device check: the full flow was verified on a real Android device (`SM A226B`) on 2026-11-23.
-- Integration flows: the `integration_test/` suite was removed from the repository; a per-feature integration suite is tracked in `docs/PLAN.md`.
+- Integration flows: the `integration_test/` suite was removed from the repository; a per-feature integration suite is tracked in `docs/backlog.md`.
 - `flutter analyze` on the Qibla code and tests: no issues (2026-12-07).
 
 ## Screenshots
 
-Full gallery: [`screenshots/qibla/`](../../../../screenshots/qibla/). App frames are named after the screen/state and suffixed `_light` or `_dark`; OS-level dialogs in `qibla_system/` have no theme suffix because the system controls their appearance. The help dialog pages and the turn-left state are not captured yet; their expected files are listed in [`spec.md`](spec.md).
+Full gallery: [`screenshots/qibla/`](../../../../screenshots/qibla/). Every frame exists as a `_light.png` / `_dark.png` pair, captured from `rebuild/develop @ 78475faa`.
 
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Loading — light</b><br><img src="../../../../screenshots/qibla/qibla_loading/loading_light.jpg" width="170"></td>
-      <td align="center"><b>Loading — dark</b><br><img src="../../../../screenshots/qibla/qibla_loading/loading_dark.jpg" width="170"></td>
-      <td align="center"><b>Permission — light</b><br><img src="../../../../screenshots/qibla/qibla_permission/permission_light.jpg" width="170"></td>
-      <td align="center"><b>Permission — dark</b><br><img src="../../../../screenshots/qibla/qibla_permission/permission_dark.jpg" width="170"></td>
-    </tr>
-    <tr>
-      <td align="center"><b>Permission sheet — light</b><br><img src="../../../../screenshots/qibla/qibla_permission/permission_sheet_light.jpg" width="170"></td>
-      <td align="center"><b>Permission sheet — dark</b><br><img src="../../../../screenshots/qibla/qibla_permission/permission_sheet_dark.jpg" width="170"></td>
-      <td align="center"><b>Denied — light</b><br><img src="../../../../screenshots/qibla/qibla_denied/denied_light.jpg" width="170"></td>
-      <td align="center"><b>Denied — dark</b><br><img src="../../../../screenshots/qibla/qibla_denied/denied_dark.jpg" width="170"></td>
-    </tr>
-    <tr>
-      <td align="center"><b>No sensor — light</b><br><img src="../../../../screenshots/qibla/qibla_unsupported/unsupported_light.jpg" width="170"></td>
-      <td align="center"><b>No sensor — dark</b><br><img src="../../../../screenshots/qibla/qibla_unsupported/unsupported_dark.jpg" width="170"></td>
-      <td align="center"><b>Location failure — light</b><br><img src="../../../../screenshots/qibla/qibla_location_failure/location_failure_light.jpg" width="170"></td>
-      <td align="center"><b>Location failure — dark</b><br><img src="../../../../screenshots/qibla/qibla_location_failure/location_failure_dark.jpg" width="170"></td>
-    </tr>
-    <tr>
-      <td align="center"><b>Turn — light</b><br><img src="../../../../screenshots/qibla/qibla_compass/turn_right_light.jpg" width="170"></td>
-      <td align="center"><b>Turn — dark</b><br><img src="../../../../screenshots/qibla/qibla_compass/turn_right_dark.jpg" width="170"></td>
-      <td align="center"><b>Facing — light</b><br><img src="../../../../screenshots/qibla/qibla_compass/facing_light.jpg" width="170"></td>
-      <td align="center"><b>Facing — dark</b><br><img src="../../../../screenshots/qibla/qibla_compass/facing_dark.jpg" width="170"></td>
-    </tr>
-    <tr>
-      <td align="center"><b>Low accuracy — light</b><br><img src="../../../../screenshots/qibla/qibla_compass/low_accuracy_light.jpg" width="170"></td>
-      <td align="center"><b>Low accuracy — dark</b><br><img src="../../../../screenshots/qibla/qibla_compass/low_accuracy_dark.jpg" width="170"></td>
-      <td align="center"><b>Not flat — light</b><br><img src="../../../../screenshots/qibla/qibla_compass/not_flat_light.jpg" width="170"></td>
-      <td align="center"><b>Not flat — dark</b><br><img src="../../../../screenshots/qibla/qibla_compass/not_flat_dark.jpg" width="170"></td>
-    </tr>
-    <tr>
-      <td align="center"><b>Android location settings</b><br><img src="../../../../screenshots/qibla/qibla_system/location_service_settings.jpg" width="170"></td>
-      <td align="center"><b>Android app permissions</b><br><img src="../../../../screenshots/qibla/qibla_system/app_permissions_settings.jpg" width="170"></td>
-      <td align="center"><b>Android location permission</b><br><img src="../../../../screenshots/qibla/qibla_system/location_permission_settings.jpg" width="170"></td>
-      <td align="center"><b>Android permission dialog</b><br><img src="../../../../screenshots/qibla/qibla_system/location_permission_dialog.jpg" width="170"></td>
-    </tr>
-  </table>
-</div>
+| State | Light | Dark |
+|---|---|---|
+| `qibla_compass_waiting_heading` | <img src="../../../../screenshots/qibla/qibla_compass_waiting_heading_light.png" width="150"> | <img src="../../../../screenshots/qibla/qibla_compass_waiting_heading_dark.png" width="150"> |
+| `qibla_compass_facing` | <img src="../../../../screenshots/qibla/qibla_compass_facing_light.png" width="150"> | <img src="../../../../screenshots/qibla/qibla_compass_facing_dark.png" width="150"> |
+| `qibla_help_dialog` | <img src="../../../../screenshots/qibla/qibla_help_dialog_light.png" width="150"> | <img src="../../../../screenshots/qibla/qibla_help_dialog_dark.png" width="150"> |
 
+Not captured yet (needs a real device with a magnetometer): `qibla_compass_turn_right`, `qibla_compass_turn_left`, `qibla_compass_low_accuracy`, `qibla_compass_not_flat`, `qibla_permission_denied`, `qibla_unsupported`, `qibla_failed`, `qibla_loading`.
+
+`spec.md` also lists permission-sheet, location-failure and OS-level dialog frames that are not in the current delivery.

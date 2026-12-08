@@ -18,5 +18,7 @@ Docs for every module of the app, grouped the same way as the code:
 | Service | Status | README | Spec |
 | --- | --- | --- | --- |
 | Location | In development | [README](services/location/README.md) | [Spec](services/location/spec.md) |
-| Logo | Stable | [README](services/logo/README.md) | — |
+| Logo (app icon) | Stable | [README](services/logo/README.md) | — |
 | Notifications | In development | [README](services/notifications/README.md) | [Spec](services/notifications/spec.md) |
+
+> Not documented yet: `clipboard`, `firebase`, `local_storage`, `microphone`, `volume_buttons` (tracked in `docs/backlog.md`).

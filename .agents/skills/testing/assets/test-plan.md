@@ -23,4 +23,4 @@ Spec: `docs/specs/<feature>/spec.md`
 - [ ] Permissions: granted, denied, permanently denied
 - [ ] First install vs upgrade from previous version (migrations)
 - [ ] Screen reader pass on new views
-- [ ] Compare with Figma; take documentation screenshots of every state, dialog, and automation
+- [ ] Compare with Figma; take documentation screenshots of every state, dialog, and animation

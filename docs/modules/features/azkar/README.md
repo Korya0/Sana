@@ -90,7 +90,7 @@ flowchart LR
 - **Volume-button guards:** interception is disabled when the setting is off, when no counter is ready (reader fully completed or no selected tasbeeh), when another route covers the screen, when the app is not resumed, and when a settings sheet is open. The native side also stops intercepting in `onPause`. (`volume_counter_binding.dart`, `MainActivity.kt`)
 - **Volume-button press handling:** one count per physical press; key auto-repeat and key-up are consumed while interception is active, so holding a button does not add or remove multiple counts. Volume down on a zero count does nothing and plays no haptic. (`MainActivity.kt`, `haptic_feedback.dart`)
 - **Limitation:** counter progress is session-only (not persisted).
-- **No scrolling on fitting state screens:** error/empty states in tasbeeh, custom list and zikr list pass `SliverLayoutBuilder.remainingPaintExtent` as `AppStateView.error`/`AppStateView.empty` `fillHeight`; the home-section states use `AppStateVariant.inline` because they are content-sized inside a card. Previously the full-screen `minHeight` made these screens scroll by 56–352px (`docs/rules/ui/05_scroll.md`).
+- **No scrolling on fitting state screens:** error/empty states in tasbeeh, custom list and zikr list pass `SliverLayoutBuilder.remainingPaintExtent` as `AppStateView.error`/`AppStateView.empty` `fillHeight`; the home-section states use `AppStateVariant.inline` because they are content-sized inside a card. Previously the full-screen `minHeight` made these screens scroll by 56–352px (`.agents/standards/ui.md`).
 - **Loading skeleton:** `ZikrListSkeleton` is a fixed-height placeholder list; at `320x640` with a 47px top inset it can still scroll 34px. Accepted as a transient placeholder that mirrors the scrollable loaded list, not a state-screen defect.
 
 ## Decisions
@@ -99,153 +99,65 @@ All decisions for this feature live in [decisions.md](decisions.md).
 
 ## Screenshots
 
-Full gallery: [`screenshots/azkar/`](../../../../screenshots/azkar/). Each frame is named after the screen/state and suffixed `_light` or `_dark`.
+Full gallery: [`screenshots/azkar/`](../../../../screenshots/azkar/). Every frame exists as a `_light.png` / `_dark.png` pair, captured from `rebuild/develop @ 78475faa`.
 
-### Azkar + tasbeeh home
+### Azkar home
+| State | Light | Dark |
+|---|---|---|
+| `azkar_home_default` | <img src="../../../../screenshots/azkar/azkar_home_default_light.png" width="150"> | <img src="../../../../screenshots/azkar/azkar_home_default_dark.png" width="150"> |
+| `azkar_home_loading` | <img src="../../../../screenshots/azkar/azkar_home_loading_light.png" width="150"> | <img src="../../../../screenshots/azkar/azkar_home_loading_dark.png" width="150"> |
+| `azkar_home_error` | <img src="../../../../screenshots/azkar/azkar_home_error_light.png" width="150"> | <img src="../../../../screenshots/azkar/azkar_home_error_dark.png" width="150"> |
+| `azkar_home_custom_category_card` | <img src="../../../../screenshots/azkar/azkar_home_custom_category_card_light.png" width="150"> | <img src="../../../../screenshots/azkar/azkar_home_custom_category_card_dark.png" width="150"> |
+| `azkar_home_tasbeeh_card_loaded` | <img src="../../../../screenshots/azkar/azkar_home_tasbeeh_card_loaded_light.png" width="150"> | <img src="../../../../screenshots/azkar/azkar_home_tasbeeh_card_loaded_dark.png" width="150"> |
+| `home_options_sheet_default` | <img src="../../../../screenshots/azkar/home_options_sheet_default_light.png" width="150"> | <img src="../../../../screenshots/azkar/home_options_sheet_default_dark.png" width="150"> |
 
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Tasbeeh initial — light</b><br><img src="../../../../screenshots/azkar/azkar_tasbeeh_home/tasbeeh_initial_light.jpeg" width="200"></td>
-      <td align="center"><b>Tasbeeh initial — dark</b><br><img src="../../../../screenshots/azkar/azkar_tasbeeh_home/tasbeeh_initial_dark.jpeg" width="200"></td>
-      <td align="center"><b>Tasbeeh loaded — light</b><br><img src="../../../../screenshots/azkar/azkar_tasbeeh_home/tasbeeh_loaded_light.jpeg" width="200"></td>
-      <td align="center"><b>Tasbeeh loaded — dark</b><br><img src="../../../../screenshots/azkar/azkar_tasbeeh_home/tasbeeh_loaded_dark.jpeg" width="200"></td>
-    </tr>
-  </table>
-</div>
+### Zikr list
+| State | Light | Dark |
+|---|---|---|
+| `zikr_list_in_progress` | <img src="../../../../screenshots/azkar/zikr_list_in_progress_light.png" width="150"> | <img src="../../../../screenshots/azkar/zikr_list_in_progress_dark.png" width="150"> |
+| `zikr_list_all_completed` | <img src="../../../../screenshots/azkar/zikr_list_all_completed_light.png" width="150"> | <img src="../../../../screenshots/azkar/zikr_list_all_completed_dark.png" width="150"> |
+| `zikr_list_loading` | <img src="../../../../screenshots/azkar/zikr_list_loading_light.png" width="150"> | <img src="../../../../screenshots/azkar/zikr_list_loading_dark.png" width="150"> |
+| `zikr_list_error` | <img src="../../../../screenshots/azkar/zikr_list_error_light.png" width="150"> | <img src="../../../../screenshots/azkar/zikr_list_error_dark.png" width="150"> |
+| `zikr_list_reading_mode` | <img src="../../../../screenshots/azkar/zikr_list_reading_mode_light.png" width="150"> | <img src="../../../../screenshots/azkar/zikr_list_reading_mode_dark.png" width="150"> |
+| `custom_category_reading` | <img src="../../../../screenshots/azkar/custom_category_reading_light.png" width="150"> | <img src="../../../../screenshots/azkar/custom_category_reading_dark.png" width="150"> |
+| `category_actions_sheet_builtin` | <img src="../../../../screenshots/azkar/category_actions_sheet_builtin_light.png" width="150"> | <img src="../../../../screenshots/azkar/category_actions_sheet_builtin_dark.png" width="150"> |
+| `custom_zikr_actions_sheet` | <img src="../../../../screenshots/azkar/custom_zikr_actions_sheet_light.png" width="150"> | <img src="../../../../screenshots/azkar/custom_zikr_actions_sheet_dark.png" width="150"> |
+| `builtin_category_edit_screen` | <img src="../../../../screenshots/azkar/builtin_category_edit_screen_light.png" width="150"> | <img src="../../../../screenshots/azkar/builtin_category_edit_screen_dark.png" width="150"> |
 
-### Home options sheet
+### Forms & dialogs
+| State | Light | Dark |
+|---|---|---|
+| `zikr_form_add` | <img src="../../../../screenshots/azkar/zikr_form_add_light.png" width="150"> | <img src="../../../../screenshots/azkar/zikr_form_add_dark.png" width="150"> |
+| `zikr_form_filled` | <img src="../../../../screenshots/azkar/zikr_form_filled_light.png" width="150"> | <img src="../../../../screenshots/azkar/zikr_form_filled_dark.png" width="150"> |
+| `custom_azkar_form_create_empty` | <img src="../../../../screenshots/azkar/custom_azkar_form_create_empty_light.png" width="150"> | <img src="../../../../screenshots/azkar/custom_azkar_form_create_empty_dark.png" width="150"> |
+| `custom_azkar_list_empty` | <img src="../../../../screenshots/azkar/custom_azkar_list_empty_light.png" width="150"> | <img src="../../../../screenshots/azkar/custom_azkar_list_empty_dark.png" width="150"> |
+| `custom_azkar_list_with_items` | <img src="../../../../screenshots/azkar/custom_azkar_list_with_items_light.png" width="150"> | <img src="../../../../screenshots/azkar/custom_azkar_list_with_items_dark.png" width="150"> |
+| `delete_category_dialog` | <img src="../../../../screenshots/azkar/delete_category_dialog_light.png" width="150"> | <img src="../../../../screenshots/azkar/delete_category_dialog_dark.png" width="150"> |
+| `exit_confirmation_dialog_unsaved_progress` | <img src="../../../../screenshots/azkar/exit_confirmation_dialog_unsaved_progress_light.png" width="150"> | <img src="../../../../screenshots/azkar/exit_confirmation_dialog_unsaved_progress_dark.png" width="150"> |
 
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Home options — light</b><br><img src="../../../../screenshots/azkar/azkar_home_options_sheet/home_options_sheet_light.jpeg" width="200"></td>
-    </tr>
-  </table>
-</div>
+### Reminder
+| State | Light | Dark |
+|---|---|---|
+| `reminder_form_sheet_default` | <img src="../../../../screenshots/azkar/reminder_form_sheet_default_light.png" width="150"> | <img src="../../../../screenshots/azkar/reminder_form_sheet_default_dark.png" width="150"> |
+| `reminder_sheet_battery_optimization` | <img src="../../../../screenshots/azkar/reminder_sheet_battery_optimization_light.png" width="150"> | <img src="../../../../screenshots/azkar/reminder_sheet_battery_optimization_dark.png" width="150"> |
 
-### Category actions sheet (long press)
+### Tasbeeh
+| State | Light | Dark |
+|---|---|---|
+| `tasbeeh_default` | <img src="../../../../screenshots/azkar/tasbeeh_default_light.png" width="150"> | <img src="../../../../screenshots/azkar/tasbeeh_default_dark.png" width="150"> |
+| `tasbeeh_progress` | <img src="../../../../screenshots/azkar/tasbeeh_progress_light.png" width="150"> | <img src="../../../../screenshots/azkar/tasbeeh_progress_dark.png" width="150"> |
+| `tasbeeh_form_sheet_create` | <img src="../../../../screenshots/azkar/tasbeeh_form_sheet_create_light.png" width="150"> | <img src="../../../../screenshots/azkar/tasbeeh_form_sheet_create_dark.png" width="150"> |
+| `tasbeeh_form_sheet_edit` | <img src="../../../../screenshots/azkar/tasbeeh_form_sheet_edit_light.png" width="150"> | <img src="../../../../screenshots/azkar/tasbeeh_form_sheet_edit_dark.png" width="150"> |
+| `tasbeeh_list_sheet_default` | <img src="../../../../screenshots/azkar/tasbeeh_list_sheet_default_light.png" width="150"> | <img src="../../../../screenshots/azkar/tasbeeh_list_sheet_default_dark.png" width="150"> |
+| `reading_settings_sheet_default` | <img src="../../../../screenshots/azkar/reading_settings_sheet_default_light.png" width="150"> | <img src="../../../../screenshots/azkar/reading_settings_sheet_default_dark.png" width="150"> |
+| `delete_tasbeeh_dialog_confirm` | <img src="../../../../screenshots/azkar/delete_tasbeeh_dialog_confirm_light.png" width="150"> | <img src="../../../../screenshots/azkar/delete_tasbeeh_dialog_confirm_dark.png" width="150"> |
 
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Custom zikr / delete — light</b><br><img src="../../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_custom_delete_light.jpeg" width="200"></td>
-      <td align="center"><b>Custom zikr / delete — dark</b><br><img src="../../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_custom_delete_dark.jpeg" width="200"></td>
-      <td align="center"><b>Built-in / restore — light</b><br><img src="../../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_builtin_restore_light.jpeg" width="200"></td>
-      <td align="center"><b>Built-in / restore — dark</b><br><img src="../../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_builtin_restore_dark.jpeg" width="200"></td>
-      <td align="center"><b>Category actions — dark</b><br><img src="../../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_sheet_dark.jpeg" width="200"></td>
-      <td align="center"><b>With reminder — light</b><br><img src="../../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_with_reminder_light.jpeg" width="200"></td>
-      <td align="center"><b>With reminder — dark</b><br><img src="../../../../screenshots/azkar/azkar_category_actions_bottom_sheet/category_actions_with_reminder_dark.jpeg" width="200"></td>
-    </tr>
-  </table>
-</div>
+### Help
+| State | Light | Dark |
+|---|---|---|
+| `azkar_help_dialog_page1` | <img src="../../../../screenshots/azkar/azkar_help_dialog_page1_light.png" width="150"> | <img src="../../../../screenshots/azkar/azkar_help_dialog_page1_dark.png" width="150"> |
+| `azkar_help_dialog_page2` | <img src="../../../../screenshots/azkar/azkar_help_dialog_page2_light.png" width="150"> | <img src="../../../../screenshots/azkar/azkar_help_dialog_page2_dark.png" width="150"> |
+| `azkar_help_dialog_page3` | <img src="../../../../screenshots/azkar/azkar_help_dialog_page3_light.png" width="150"> | <img src="../../../../screenshots/azkar/azkar_help_dialog_page3_dark.png" width="150"> |
+| `azkar_help_dialog_page4` | <img src="../../../../screenshots/azkar/azkar_help_dialog_page4_light.png" width="150"> | <img src="../../../../screenshots/azkar/azkar_help_dialog_page4_dark.png" width="150"> |
 
-### Category reminder sheets
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Reminder form — light</b><br><img src="../../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_form_light.jpeg" width="200"></td>
-      <td align="center"><b>Reminder form — dark</b><br><img src="../../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_form_dark.jpeg" width="200"></td>
-      <td align="center"><b>Time picker — light</b><br><img src="../../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_time_picker_light.jpeg" width="200"></td>
-      <td align="center"><b>Time picker — dark</b><br><img src="../../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_time_picker_dark.jpeg" width="200"></td>
-    </tr>
-    <tr>
-      <td align="center"><b>Permission rationale — light</b><br><img src="../../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_permission_light.jpeg" width="200"></td>
-      <td align="center"><b>Permission rationale — dark</b><br><img src="../../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_permission_dark.jpeg" width="200"></td>
-      <td align="center"><b>Permission denied — light</b><br><img src="../../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_denied_light.jpeg" width="200"></td>
-      <td align="center"><b>Permission denied — dark</b><br><img src="../../../../screenshots/azkar/azkar_reminder_form_sheet/reminder_denied_dark.jpeg" width="200"></td>
-    </tr>
-  </table>
-</div>
-
-### Font size & reading settings sheets
-
-> Stale: the standalone font-size sheet was removed; font size now lives in the reading settings sheet. Re-capture before closing.
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Font size — light</b><br><img src="../../../../screenshots/azkar/font_size_bottom_sheet/font_size_sheet_light.jpeg" width="200"></td>
-      <td align="center"><b>Font size — dark</b><br><img src="../../../../screenshots/azkar/font_size_bottom_sheet/font_size_sheet_dark.jpeg" width="200"></td>
-      <td align="center"><b>Reading settings — light</b><br><img src="../../../../screenshots/azkar/reading_settings_bottom_sheet/reading_settings_sheet_light.jpeg" width="200"></td>
-      <td align="center"><b>Reading settings — dark</b><br><img src="../../../../screenshots/azkar/reading_settings_bottom_sheet/reading_settings_sheet_dark.jpeg" width="200"></td>
-    </tr>
-  </table>
-</div>
-
-### Custom tasbeeh form & list sheets
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Custom tasbeeh sheet — light</b><br><img src="../../../../screenshots/azkar/custom_tasbeeh_form_sheet/custom_tasbeeh_sheet_light.jpeg" width="200"></td>
-      <td align="center"><b>Custom tasbeeh sheet — dark</b><br><img src="../../../../screenshots/azkar/custom_tasbeeh_form_sheet/custom_tasbeeh_sheet_dark.jpeg" width="200"></td>
-      <td align="center"><b>Tasbeeh list — light</b><br><img src="../../../../screenshots/azkar/tasbeeh_list_bottom_sheet/tasbeeh_list_sheet_light.jpeg" width="200"></td>
-      <td align="center"><b>Tasbeeh list — dark</b><br><img src="../../../../screenshots/azkar/tasbeeh_list_bottom_sheet/tasbeeh_list_sheet_dark.jpeg" width="200"></td>
-    </tr>
-  </table>
-</div>
-
-### Tasbeeh screen
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Tasbeeh loaded — light</b><br><img src="../../../../screenshots/azkar/tasbeeh_view/tasbeeh_loaded_light.jpeg" width="200"></td>
-      <td align="center"><b>Tasbeeh loaded — dark</b><br><img src="../../../../screenshots/azkar/tasbeeh_view/tasbeeh_loaded_dark.jpeg" width="200"></td>
-    </tr>
-  </table>
-</div>
-
-### Zikr reader
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Reading mode — light</b><br><img src="../../../../screenshots/azkar/zikr_list_view/reading_mode_light.jpeg" width="200"></td>
-      <td align="center"><b>Reading mode — dark</b><br><img src="../../../../screenshots/azkar/zikr_list_view/reading_mode_dark.jpeg" width="200"></td>
-    </tr>
-  </table>
-</div>
-
-### Add zikr sheet
-
-> Stale: adding or editing a zikr is now a full-screen form (D-039), so these sheet frames need re-capturing.
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Add zikr — light</b><br><img src="../../../../screenshots/azkar/add_zikr_form_sheet/add_zikr_sheet_light.jpeg" width="200"></td>
-      <td align="center"><b>Add zikr — dark</b><br><img src="../../../../screenshots/azkar/add_zikr_form_sheet/add_zikr_sheet_dark.jpeg" width="200"></td>
-    </tr>
-  </table>
-</div>
-
-### Custom azkar list
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Empty — light</b><br><img src="../../../../screenshots/azkar/custom_azkar_list/empty_light.jpeg" width="200"></td>
-      <td align="center"><b>Empty — dark</b><br><img src="../../../../screenshots/azkar/custom_azkar_list/empty_dark.jpeg" width="200"></td>
-      <td align="center"><b>With items — light</b><br><img src="../../../../screenshots/azkar/custom_azkar_list/with_items_light.jpeg" width="200"></td>
-      <td align="center"><b>With items — dark</b><br><img src="../../../../screenshots/azkar/custom_azkar_list/with_items_dark.jpeg" width="200"></td>
-    </tr>
-  </table>
-</div>
-
-### Custom azkar form (create / edit / reorder)
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><b>Create — dark</b><br><img src="../../../../screenshots/azkar/custom_azkar_form/create_form_dark.jpeg" width="200"></td>
-      <td align="center"><b>Edit — light</b><br><img src="../../../../screenshots/azkar/custom_azkar_form/edit_form_light.jpeg" width="200"></td>
-      <td align="center"><b>Edit existing — light</b><br><img src="../../../../screenshots/azkar/custom_azkar_form/edit_existing_light.jpeg" width="200"></td>
-      <td align="center"><b>Edit — dark</b><br><img src="../../../../screenshots/azkar/custom_azkar_form/edit_form_dark.jpeg" width="200"></td>
-      <td align="center"><b>Reorder hint — light</b><br><img src="../../../../screenshots/azkar/custom_azkar_form/reorder_hint_light.jpeg" width="200"></td>
-      <td align="center"><b>Reorder hint — dark</b><br><img src="../../../../screenshots/azkar/custom_azkar_form/reorder_hint_dark.jpeg" width="200"></td>
-    </tr>
-  </table>
-</div>
+Not captured yet (Android device needed): `edit_target_count_sheet`, `home_options_sheet_volume_button_enabled`, `reminder_sheet_exact_alarm`, `reminder_sheet_permission_required`, `reminder_sheet_permission_denied`, `tasbeeh_error` (plus `azkar_home_tasbeeh_card_error` if the card strip differs). App-icon switching is a service behavior, not a screen.

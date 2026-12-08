@@ -57,7 +57,7 @@ Let users open the existing Quran library from the Home screen using a start-rea
 - [ ] Reader → long-press an ayah → play → ayah audio controls appear → clear the selection → controls disappear.
 
 ### Screenshots (expected)
-Existing closure files are `.jpeg` and omit the state in their names; the entries below follow the `FEATURE_DOCS_RULES` §6.7 convention and keep the existing `reader/`, `index/`, `tasmee/` folders.
+Existing closure files are `.jpeg` and omit the state in their names; the entries below follow the `.agents/standards/documentation.md` screenshots convention and keep the existing `reader/`, `index/`, `tasmee/` folders.
 - [ ] `screenshots/quran/reader/reader_error_light.png`
 - [ ] `screenshots/quran/reader/reader_error_dark.png`
 - [ ] `screenshots/quran/reader/reader_ready_light.png`

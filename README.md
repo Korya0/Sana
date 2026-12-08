@@ -46,9 +46,6 @@
 
 <br/>
 
-<!-- Hero Animation -->
-<img src="docs/assets/sana_gif.gif" width="220" alt="Sana App Animation">
-
 </div>
 
 ---
@@ -64,8 +61,8 @@
         <b>📖 القرآن الكريم</b>
         <table>
           <tr>
-            <td align="center"><img src="screenshots/quran/reader/reader_light.jpeg" width="180"></td>
-            <td align="center"><img src="screenshots/quran/reader/reader_dark.jpeg" width="180"></td>
+            <td align="center"><img src="screenshots/quran/reader_ready_light.png" width="180"></td>
+            <td align="center"><img src="screenshots/quran/reader_ready_dark.png" width="180"></td>
           </tr>
         </table>
         <a href="docs/modules/features/quran/README.md#screenshots"><kbd>المعرض الكامل</kbd></a>
@@ -74,8 +71,8 @@
         <b>🧭 القبلة</b>
         <table>
           <tr>
-            <td align="center"><img src="screenshots/qibla/qibla_compass/facing_light.jpg" width="180"></td>
-            <td align="center"><img src="screenshots/qibla/qibla_compass/facing_dark.jpg" width="180"></td>
+            <td align="center"><img src="screenshots/qibla/qibla_compass_facing_light.png" width="180"></td>
+            <td align="center"><img src="screenshots/qibla/qibla_compass_facing_dark.png" width="180"></td>
           </tr>
         </table>
         <a href="docs/modules/features/qibla/README.md#screenshots"><kbd>المعرض الكامل</kbd></a>
@@ -86,8 +83,8 @@
         <b>📿 الأذكار والتسبيح</b>
         <table>
           <tr>
-            <td align="center"><img src="screenshots/azkar/azkar_tasbeeh_home/tasbeeh_initial_light.jpeg" width="180"></td>
-            <td align="center"><img src="screenshots/azkar/azkar_tasbeeh_home/tasbeeh_initial_dark.jpeg" width="180"></td>
+            <td align="center"><img src="screenshots/azkar/azkar_home_default_light.png" width="180"></td>
+            <td align="center"><img src="screenshots/azkar/azkar_home_default_dark.png" width="180"></td>
           </tr>
         </table>
         <a href="docs/modules/features/azkar/README.md#screenshots"><kbd>المعرض الكامل</kbd></a>
@@ -118,7 +115,7 @@
 <summary><b>📖 Quran</b></summary>
 <br>
 
-> **Status:** Stable · **Docs:** [`docs/modules/features/quran/README.md`](docs/modules/features/quran/README.md) · **Spec:** [`docs/modules/features/quran/spec.md`](docs/modules/features/quran/spec.md) · **Screenshots:** [`docs/modules/features/quran/README.md#screenshots`](docs/modules/features/quran/README.md#screenshots) · **Local library maintenance:** [`docs/modules/features/quran/local_library_maintenance.md`](docs/modules/features/quran/local_library_maintenance.md)
+> **Status:** In development · **Docs:** [`docs/modules/features/quran/README.md`](docs/modules/features/quran/README.md) · **Spec:** [`docs/modules/features/quran/spec.md`](docs/modules/features/quran/spec.md) · **Screenshots:** [`docs/modules/features/quran/README.md#screenshots`](docs/modules/features/quran/README.md#screenshots) · **Local library maintenance:** [`docs/modules/features/quran/local_library_maintenance.md`](docs/modules/features/quran/local_library_maintenance.md)
 
 **ببساطة:** افتح المصحف من الهوم، اقرأ من القارئ، ووصل للفهرس والتسميع بسرعة — مع أدوات تحكم مدمجة جوّه القارئ.
 
@@ -134,7 +131,7 @@
 <summary><b>🧭 Qibla</b></summary>
 <br>
 
-> **Status:** Stable · **Docs:** [`docs/modules/features/qibla/README.md`](docs/modules/features/qibla/README.md) · **Spec:** [`docs/modules/features/qibla/spec.md`](docs/modules/features/qibla/spec.md) · **Screenshots:** [`docs/modules/features/qibla/README.md#screenshots`](docs/modules/features/qibla/README.md#screenshots)
+> **Status:** In development · **Docs:** [`docs/modules/features/qibla/README.md`](docs/modules/features/qibla/README.md) · **Spec:** [`docs/modules/features/qibla/spec.md`](docs/modules/features/qibla/spec.md) · **Screenshots:** [`docs/modules/features/qibla/README.md#screenshots`](docs/modules/features/qibla/README.md#screenshots)
 
 **ببساطة: اعرف اتجاه القبلة من موقعك الحالي بالبوصلة، وبلا إنترنت أو حساب، وعرف إنك بتواجهها.**
 
@@ -145,7 +142,7 @@
 <summary><b>📿 Azkar</b></summary>
 <br>
 
-> **Status:** Stable · **Docs:** [`docs/modules/features/azkar/README.md`](docs/modules/features/azkar/README.md) · **Spec:** [`docs/modules/features/azkar/spec.md`](docs/modules/features/azkar/spec.md) · **Screenshots:** [`docs/modules/features/azkar/README.md#screenshots`](docs/modules/features/azkar/README.md#screenshots)
+> **Status:** In development · **Docs:** [`docs/modules/features/azkar/README.md`](docs/modules/features/azkar/README.md) · **Spec:** [`docs/modules/features/azkar/spec.md`](docs/modules/features/azkar/spec.md) · **Screenshots:** [`docs/modules/features/azkar/README.md#screenshots`](docs/modules/features/azkar/README.md#screenshots)
 
 **ببساطة:** أذكار جاهزة للتصفّح والقراءة والعدّ، مع سبحة مستقلة، وإنشاء أذكار وسبح خاصة بيك — كلها محفوظة على الجهاز من غير حساب.
 
@@ -165,7 +162,7 @@
 - **Language**: `Dart`
 - **Native Bridges**: `Platform Channels`
 - **Database**: `Hive` (High-speed local storage)
-- **Cloud Interface**: `Firebase` (Analytics, Crashlytics, Remote Config)
+- **Cloud Interface**: `Firebase` (Core)
 - **State Management**: `Cubit (flutter_bloc)` with **Sealed Classes** (Dart 3 native)
 
 ---

@@ -131,7 +131,7 @@ flowchart LR
 ## Verification
 
 - Unit and widget tests live in `test/core/services/notifications/` and cover the model, budget, service, store, navigation, platform adapter and the four notification state views.
-- Scroll tests confirm no unnecessary scrolling at `320×640` and `400×900`, including at text scale 1.5, in line with `docs/rules/ui/05_scroll.md`.
+- Scroll tests confirm no unnecessary scrolling at `320×640` and `400×900`, including at text scale 1.5, in line with `.agents/standards/ui.md`.
 - The developer confirmed the service on a real device (`SM A226B`) on 2026-11-29. No integration-test source exists in this repository.
 
 ## Notes

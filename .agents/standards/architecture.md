@@ -25,6 +25,7 @@ lib/
   l10n/                      gen-l10n ARB files and output
 ```
 Extra folders only when needed: data `mappers/ services/ constants/`; domain `params/ validators/ enums/ extensions/`; presentation `utils/ extensions/`. One public class per file, `snake_case`.
+Shared widgets inside a feature live in `presentation/widgets/common/`. A service is its own folder: contract + platform adapter + impl + constants.
 
 ## Dependency direction
 - `presentation -> domain <- data`. With no domain: `presentation -> data`.
@@ -42,25 +43,29 @@ Official guidance: the domain layer is optional because "not all applications or
 - State: `sealed class <Feature>State`; variants are `final class` in the same file, named for the real condition (`Initial`, `Loading`, `Loaded`, `Empty`, `Failed`...). Explicit states, not scattered booleans.
 - Layout: `presentation/cubits/<name>/<name>_cubit.dart` + `<name>_state.dart`. Cubits and Blocs share the folder.
 - After any `await`, check `isClosed` before `emit`.
+- The Cubit owns streams and lifecycle (`WidgetsBindingObserver`, subscriptions, a `close()` override); widgets own debounce/throttle and cancel timers in `dispose`.
 - Optimistic update rollback reads the latest `state` and reverts only the affected part, never a snapshot. `Loading` and `Error` states keep last known data when useful. Nullable `copyWith` fields use `T? Function()?` so explicit set-to-null works.
 - One-shot actions with feedback (`copyText`, share) use a shared helper, not a Cubit.
 - Cubits do not hold `BuildContext`, do not call other cubits (coordinate in the view with `BlocListener`, or through a repository stream), and never call GetIt.
 - Views use `BlocBuilder` with `buildWhen`, or `BlocSelector`, scoped to the smallest subtree; `BlocListener` for one-off effects (navigation, snackbars).
+- Features load lazily from a `BlocProvider` in the view (`create` resolves the cubit and kicks `unawaited(cubit.load…())`); use `unawaited()` for fire-and-forget futures.
+- Derive values (progress, selection, titles) in the cubit/state, not in `build`.
 - A `BlocObserver` is installed in `AppInitializer` (`core/utils`).
 - Cubits shared across the app (theme, locale) live in `core/app_cubit/<domain>/` and are provided in `app.dart`.
+- Types shared by several cubits go to `cubits/common/`.
 
 ## Dependency injection: GetIt
 There is no single official standard for GetIt layout, so this is a community-practice decision: one container and one composition root. (Do not add a second DI container.)
 1. One container, `GetIt.instance` aliased `sl`. Wiring lives in `core/di/app_injector.dart`.
-2. Per-feature registration: if the feature has more than about 4 registrations, a `setup<Feature>Dependencies(GetIt sl)` function in `core/di/features/<feature>_di.dart` that `app_injector` calls. Otherwise register directly in `app_injector`. Core services register in the injector too.
-3. Lifetimes: services, data sources, repositories: lazy singleton. Cubits/Blocs: factory (new per view). App-wide cubits: singleton.
-4. Constructor injection everywhere. `sl<T>()` is called only in the injector, route builders, and `BlocProvider(create: ...)`.
-5. Order: initializer runs async setup, then injector, then `runApp`. Tests reset the container and register fakes.
+2. Per-feature registration: if the feature has more than about 4 registrations, a `setup<Feature>Dependencies(GetIt sl)` function in `core/di/features/<feature>_di.dart` that `app_injector` calls. Otherwise register directly in `app_injector`. Core services register in the injector too. `setup<Feature>Dependencies` returns `void`; only the core setup returns `Future<void>`.
+3. Lifetimes: services, data sources, repositories: lazy singleton. Cubits/Blocs: factory (new per view). App-wide cubits: singleton. Exceptions: `ThemeCubit` and `AzkarRemindersCubit` are lazy singletons.
+4. Constructor injection everywhere. `sl<T>()` is called only in the injector, route builders, and `BlocProvider(create: ...)`. Data and domain never resolve it.
+5. Order: initializer runs async setup, then injector, then `runApp`. Tests reset the container and register fakes. Startup order in `AppInitializer` is fixed: `Bloc.observer` → core DI → notifications → feature DI → pending navigation.
 
 ## Routing: go_router
-- Path/name constants in `core/router/app_routes.dart`; no magic strings. A route with arguments uses typed args extending a base in `core/router`.
-- A feature with 2+ routes exposes `List<RouteBase>` from `core/router/features/<feature>_router.dart`; a feature with one route is registered directly in `core/router/app_router.dart`. `app_router` aggregates them. A feature never imports `app_router` or another feature's routes; cross-feature navigation uses path constants from `core/router`. Views never import other views; route-argument classes (`...Args`) live in their own file, not inside a view.
-- Bottom navigation uses `StatefulNavigationShell` and a `const List<BottomNavTabConfig>`; the bottom bar is presentational only (no router or cubit logic).
+- Path/name constants in `core/router/app_routes.dart`; no magic strings. A route with arguments uses typed args extending a base in `core/router`. Every `GoRoute` uses `path: AppRoutes.x, name: AppRoutes.x`; path parameter names are constants too.
+- A feature with 2+ routes exposes `List<RouteBase>` from `core/router/features/<feature>_router.dart`; a feature with one route is registered directly in `core/router/app_router.dart`. `app_router` aggregates them. A feature never imports `app_router` or another feature's routes; cross-feature navigation uses path constants from `core/router`. Views never import other views; route-argument classes (`...Args`) live in their own file, not inside a view. Router files are a flat list of `GoRoute`s, and a tabbed feature declares exactly one tab route. Names stay in step: `azkar_tasbeeh_router.dart` exports `azkarTasbeehRoutes` / `azkarTasbeehTabRoute`, while its DI file keeps the slice name (`azkar_di.dart`).
+- Bottom navigation uses `StatefulNavigationShell` and a `const List<BottomNavTabConfig>`; the bottom bar is presentational only (no router or cubit logic). The shell is `StatefulShellRoute.indexedStack` with fixed branches; `mainBottomNavTabs` must match them in order.
 - Auth redirects live in the router `redirect`. Deep-link ready from day one. App-level destinations never use raw `Navigator.push`. Pass IDs, not whole objects.
 - Stricter alternative (multi-package monorepos, Very Good Ventures): all route definitions in the app layer and features report events via callbacks. Choose it per project in `project.md` if features must be fully isolated.
 
