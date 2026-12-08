@@ -10,7 +10,7 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/widgets/inputs/app_text_area_field.dart';
-import 'package:sana/core/widgets/views/app_state_view.dart';
+import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
 import 'package:sana/features/azkar/domain/repositories/tasbeeh_repository.dart';

@@ -5,11 +5,11 @@ import 'package:sana/core/router/app_route_observer.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/features/azkar/router/azkar_tasbeeh_router.dart';
 import 'package:sana/features/quran/router/quran_router.dart';
-import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
+import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
 import 'package:sana/core/widgets/navigation/main_view.dart';
-import 'package:sana/core/widgets/views/app_state_view.dart';
-import 'package:sana/core/widgets/views/home_view.dart';
-import 'package:sana/core/widgets/views/settings_view.dart';
+import 'package:sana/core/widgets/states/app_state_view.dart';
+import 'package:sana/core/router/views/home_view.dart';
+import 'package:sana/core/router/views/settings_view.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_reading_section.dart';
 

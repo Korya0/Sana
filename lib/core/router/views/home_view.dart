@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/widgets/views/app_screen_bottom_inset.dart';
+import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({required this.readingSection, super.key});

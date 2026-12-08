@@ -4,7 +4,7 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/buttons/app_button.dart';
-import 'package:sana/core/widgets/views/app_state_view.dart';
+import 'package:sana/core/widgets/states/app_state_view.dart';
 
 Widget _pump(
   Widget child, {

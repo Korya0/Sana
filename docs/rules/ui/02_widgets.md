@@ -77,7 +77,7 @@ All new and redesigned cards use `AppInsetCard` in `core/widgets/app_inset_card.
 `AppSectionCard` is a thin wrapper over `AppInsetCard` (full width, `p16` default padding), kept for section-level call sites. It is not a separate card style and must not grow its own visual identity.
 
 ### State view (empty, error, denied, permission)
-`AppStateView` in `core/widgets/views/app_state_view.dart` is the only widget for empty, error, permission-rationale, permission-denied and device-guidance states (using named constructors like `AppStateView.empty`, `AppStateView.error`, `AppStateView.notificationPermission`, etc.). Screens and features never build their own or keep separate wrapper files. Named constructors cover the general states; the direct constructor is for feature-specific guidance with a custom icon, title or steps.
+`AppStateView` in `core/widgets/states/app_state_view.dart` is the only widget for empty, error, permission-rationale, permission-denied and device-guidance states (using named constructors like `AppStateView.empty`, `AppStateView.error`, `AppStateView.notificationPermission`, etc.). Screens and features never build their own or keep separate wrapper files. Named constructors cover the general states; the direct constructor is for feature-specific guidance with a custom icon, title or steps.
 
 **When to use it:**
 - A list, screen, sheet or dialog has nothing to show (empty).

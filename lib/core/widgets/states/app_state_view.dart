@@ -11,7 +11,7 @@ import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
-import 'package:sana/core/widgets/views/app_fade_through_switcher.dart';
+import 'package:sana/core/widgets/animations/app_fade_through_switcher.dart';
 import 'package:sana/core/constants/app_durations.dart';
 
 enum AppStateVariant { screen, sheet, dialog, inline }

@@ -9,7 +9,7 @@
 
 ## Sources of Truth
 - `lib/features/quran/router/quran_router.dart`
-- `lib/core/widgets/views/home_view.dart`
+- `lib/core/router/views/home_view.dart`
 - `lib/features/quran/presentation/widgets/quran_reading_section.dart`
 - `lib/features/quran/presentation/views/quran_view.dart`
 - `lib/features/quran/presentation/widgets/quran_help/quran_help_dialog.dart`
@@ -64,7 +64,7 @@ The reader remains the existing `QuranView`, now declared as a top-level pushed 
 
 ## Testing
 - Unit: `test/features/quran/domain/use_cases/initialize_quran_use_case_test.dart`, `test/features/quran/presentation/cubits/quran/quran_cubit_test.dart`, `test/features/quran/presentation/quran_library_shortcut_test.dart` — success/failure paths, emitted states, single-run guard, retry (including recovery after a failure), closed cubit, and shortcut-to-tab mapping for the 3-tab and 2-tab bars.
-- Widget: `test/core/widgets/views/home_view_test.dart`, `test/features/quran/presentation/views/quran_view_test.dart`, `test/features/quran/presentation/widgets/quran_reading_section_test.dart` — rendering, tap floor, shortcut extra passed to the reader route, retry tap, accessibility guidelines, `extentAfter == 0` at 320×640 and 400×900 with/without a 47 px top inset and at scaler 1.5, plus a tall-content positive case.
+- Widget: `test/core/router/views/home_view_test.dart`, `test/features/quran/presentation/views/quran_view_test.dart`, `test/features/quran/presentation/widgets/quran_reading_section_test.dart` — rendering, tap floor, shortcut extra passed to the reader route, retry tap, accessibility guidelines, `extentAfter == 0` at 320×640 and 400×900 with/without a 47 px top inset and at scaler 1.5, plus a tall-content positive case.
 - Integration (proposed, open task tracked in `docs/PLAN.md`): the journeys listed under Integration Tests (proposed) in `spec.md`. `integration_test/` is not present in the repository.
 - Gates: `flutter analyze` and `flutter test` must be green.
 

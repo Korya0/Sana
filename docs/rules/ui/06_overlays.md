@@ -187,7 +187,7 @@ Toasts are non-interactive.
   accessible label for the icon button and is excluded from the child
   semantics; the badge tooltip is non-interactive.
 - The theme selector in
-  [`settings_view.dart`](../../lib/core/widgets/views/settings_view.dart)
+  [`settings_view.dart`](../../lib/core/router/views/settings_view.dart)
   uses `AppDropdownButton`, a thin wrapper that applies the shared dropdown
   identity around the framework dropdown.
 - Native permission prompts are controlled by Android/iOS and are not app-owned

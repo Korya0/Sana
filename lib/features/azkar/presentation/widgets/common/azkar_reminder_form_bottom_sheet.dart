@@ -15,7 +15,7 @@ import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
 import 'package:sana/core/widgets/overlays/app_time_picker.dart';
-import 'package:sana/core/widgets/views/app_state_view.dart';
+import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_state.dart';
 
