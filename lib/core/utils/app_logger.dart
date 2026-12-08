@@ -39,6 +39,22 @@ class AppLogger {
     _log('SUCCESS', message);
   }
 
+  void app(String message) {
+    _log('APP', message);
+  }
+
+  void nav(String message) {
+    _log('NAV', message);
+  }
+
+  void cubit(String message) {
+    _log('CUBIT', message);
+  }
+
+  void button(String message) {
+    _log('BTN', message);
+  }
+
   void warning(String message, {Object? error, StackTrace? stackTrace}) {
     _log(
       'WARNING',

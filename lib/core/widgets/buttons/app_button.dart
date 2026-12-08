@@ -78,6 +78,7 @@ class AppButton extends StatelessWidget {
       // Buttons fade as one control: fill, border and label dim together.
       child: AppPressable(
         onPressed: onPressed,
+        semanticLabel: label,
         child: Container(
           width: isExpanded ? double.infinity : null,
           height: height,

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
+import 'package:sana/core/utils/app_logger.dart';
 
 class AppPressable extends StatefulWidget {
   const AppPressable({
@@ -130,6 +131,7 @@ class _AppPressableState extends State<AppPressable> {
     }
 
     setState(() => _pressed = false);
+    _logPress(isLongPress: true);
     (widget.onLongPress ?? widget.onPressed)?.call();
   }
 
@@ -146,7 +148,17 @@ class _AppPressableState extends State<AppPressable> {
     if (blocked) return;
 
     _startCooldown();
+    _logPress();
     widget.onPressed?.call();
+  }
+
+  void _logPress({bool isLongPress = false}) {
+    if (!widget.semanticButton) return;
+    final label = widget.semanticLabel;
+    final prefix = isLongPress ? 'longPress: ' : '';
+    const AppLogger().button(
+      label != null && label.isNotEmpty ? '$prefix$label' : '${prefix}tap',
+    );
   }
 
   void _startCooldown() {

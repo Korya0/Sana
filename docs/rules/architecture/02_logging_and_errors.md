@@ -18,12 +18,29 @@
   wiring stays behind a small sink interface inside `AppLogger`, and debug
   printing stays separate from sending.
 - Only `error` (and `warning` if wanted) is sent to the service — never
-  `debug` / `info`.
+  `debug` / `info` / `success` / `app` / `nav` / `cubit` / `button`.
 - The stack trace is always sent with an error.
 - Unexpected errors (`FlutterError.onError` and `PlatformDispatcher.onError`)
   are routed to the service too, not only through `AppLogger`.
 - Never log sensitive user data.
 - When the code changes, update the logging inventory in `docs/PLAN.md`.
+
+## Terminal Observability & Noise Control
+
+- Keep debug terminal output concise, single-line, and tagged via `AppLogger`:
+  - `app` (`[APP]`): app startup and key lifecycle milestones in `AppInitializer`.
+  - `nav` (`[NAV]`): route pushes/pops/replacements in `AppRouteObserver` and
+    bottom-navigation tab switches in `MainView`.
+  - `cubit` (`[CUBIT]`): Cubit/Bloc lifecycle (`+` / `-`) and state transitions
+    in `AppBlocObserver`. High-frequency stream cubits (e.g. `QiblaCubit`) skip
+    same-type state updates (`current == next`) so sensor ticks do not flood
+    the terminal.
+  - `button` (`[BTN]`): centralized tap logging inside `AppPressable` (when
+    `semanticButton` is `true`). Do not scatter manual button logs across
+    screens; pass a clear `semanticLabel` (or `tooltip`) from shared button
+    widgets instead.
+- Suppress noisy third-party logs at startup (`Get.isLogEnable = false` in
+  `AppInitializer`) so external/vendored packages do not drown out app logs.
 
 ## Errors & results
 

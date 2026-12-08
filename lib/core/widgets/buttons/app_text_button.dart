@@ -46,6 +46,7 @@ class AppTextButton extends StatelessWidget {
           : AppConstants.opacityDisabled,
       child: AppPressable(
         onPressed: onPressed,
+        semanticLabel: label,
         child: SizedBox(
           width: isExpanded ? double.infinity : null,
           height: height,

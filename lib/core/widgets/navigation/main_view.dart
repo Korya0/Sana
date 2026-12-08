@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/core/widgets/navigation/app_bottom_nav_bar.dart';
 import 'package:sana/core/widgets/navigation/bottom_nav_tab_config.dart';
 
@@ -34,10 +35,15 @@ class MainView extends StatelessWidget {
       bottomNavigationBar: AppBottomNavBar(
         tabs: mainBottomNavTabs,
         currentIndex: navigationShell.currentIndex,
-        onTabSelected: (index) => navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
-        ),
+        onTabSelected: (index) {
+          if (index != navigationShell.currentIndex) {
+            const AppLogger().nav('tab -> ${mainBottomNavTabs[index].label}');
+          }
+          navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
+          );
+        },
       ),
     ),
   );
