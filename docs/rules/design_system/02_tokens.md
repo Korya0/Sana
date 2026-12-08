@@ -238,14 +238,13 @@ Common roles: `p16` gutter/card · `p12` sheet/control · `p8` dense · `p4` mic
   the universal 0/1 aliases chosen by domain.
 - Per-feature constants may live in the feature (`azkar_reminder_constants`,
   `notification_budget`, entity bounds). Key namespaces: `AppStorageKeys`
-  (snake_case, `local_storage`), `AppMapKeys` (camelCase, `constants`), and
-  feature JSON keys in the feature's constants.
+  (snake_case, `local_storage`) and feature-local map/JSON keys in the feature's
+  `data/constants` (camelCase, e.g. `qiblaLatitudeKey`).
 - Physical or sensor constants keep the value and unit in the name
   (`qiblaLocationDistanceFilter10m`, `qiblaMagStrengthMin15uT`,
   `earthRadiusKm`); persisted enum-like strings live in `AppConstants`.
-- `AppConstants`, `AppDurations`, `AppMapKeys` and `AppStorageKeys` are
-  Flutter-free holder classes (`X._()` in core, `abstract final class` in
-  features).
+- `AppConstants`, `AppDurations` and `AppStorageKeys` are Flutter-free holder
+  classes (`X._()` in core, `abstract final class` in features).
 
 ### Adding a constant
 

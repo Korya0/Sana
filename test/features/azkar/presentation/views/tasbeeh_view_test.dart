@@ -131,7 +131,7 @@ void main() {
     expect(_selectedCount(tester), 1);
     expect(find.byKey(const ValueKey('counter_32')), findsOneWidget);
 
-    await tester.tap(find.byTooltip(AppStrings.azkarTasbeehSettingsTitle));
+    await tester.tap(find.byTooltip(AppStrings.readingSettingsTitle));
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.fontSize), findsOneWidget);
@@ -149,7 +149,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(TasbeehCard),
-        matching: find.text(AppStrings.chooseOrAddCustomTasbeeh),
+        matching: find.text(AppStrings.tasbeehTitle),
       ),
       findsOneWidget,
     );
@@ -214,7 +214,7 @@ void main() {
   ) async {
     await _pumpView(tester);
 
-    await tester.tap(find.byTooltip(AppStrings.azkarTasbeehSettingsTitle));
+    await tester.tap(find.byTooltip(AppStrings.readingSettingsTitle));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.fontSize), findsOneWidget);
     expect(find.text(AppStrings.hapticFeedback), findsOneWidget);

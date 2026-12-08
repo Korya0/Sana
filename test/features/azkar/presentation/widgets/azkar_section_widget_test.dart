@@ -94,7 +94,7 @@ void main() {
       await cubit.loadCategories();
       await _pump(tester, cubit);
 
-      expect(find.text(AppStrings.azkarHeader), findsOneWidget);
+      expect(find.text(AppStrings.azkarTitle), findsOneWidget);
       expect(find.text(AppStrings.manageCustomAzkar), findsNothing);
     });
 

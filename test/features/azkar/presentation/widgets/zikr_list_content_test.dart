@@ -85,22 +85,22 @@ void main() {
       expect(find.text('الحمد لله'), findsNothing);
       expect(find.text('قرأت 0 من 2'), findsOneWidget);
 
-      await tester.tap(find.text(AppStrings.nextZikr));
+      await tester.tap(find.text(AppStrings.next));
       await tester.pumpAndSettle();
 
       expect(find.byType(ZikrItemCard), findsOneWidget);
       expect(find.text('سبحان الله'), findsNothing);
       expect(find.text('الحمد لله'), findsOneWidget);
 
-      await tester.tap(find.text(AppStrings.nextZikr));
+      await tester.tap(find.text(AppStrings.next));
       await tester.pumpAndSettle();
       expect(find.text('سبحان الله'), findsOneWidget);
 
-      await tester.tap(find.text(AppStrings.nextZikr));
+      await tester.tap(find.text(AppStrings.next));
       await tester.pumpAndSettle();
       expect(find.text('الحمد لله'), findsOneWidget);
 
-      await tester.tap(find.text(AppStrings.previousZikr));
+      await tester.tap(find.text(AppStrings.previous));
       await tester.pumpAndSettle();
 
       expect(find.text('سبحان الله'), findsOneWidget);

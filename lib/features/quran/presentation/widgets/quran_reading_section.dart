@@ -68,7 +68,7 @@ class QuranReadingSection extends StatelessWidget {
             _QuickActionItem(
               width: AppSize.w64,
               icon: AppIcons.info,
-              label: AppStrings.quranHelpGuide,
+              label: AppStrings.helpGuide,
               iconColor: iconColor,
               onPressed: () => unawaited(QuranHelpDialog.show(context)),
             ),

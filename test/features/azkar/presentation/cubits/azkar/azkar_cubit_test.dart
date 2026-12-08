@@ -294,7 +294,7 @@ void main() {
 
         await cubit.loadAzkar(
           'custom_1',
-          categoryTitle: AppStrings.azkarHeader,
+          categoryTitle: AppStrings.azkarTitle,
         );
 
         expect(

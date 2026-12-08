@@ -116,8 +116,9 @@ allowed only when it clarifies the technology (`FirebaseAnalyticsServiceImpl`,
 - **Storage key:** `snake_case` — `hijri_adjustment`. Renaming a key breaks access
   to already-stored data. All persisted keys live in `AppStorageKeys` as
   camelCase members whose values are `snake_case`.
-- **Map/JSON key:** camelCase constant in `AppMapKeys` (or a
-  `<Service>Constants` class) whose value equals the serialized field name.
+- **Map/JSON key:** `<feature><Field>Key` constant in the feature's
+  `data/constants/` file (or a `<Service>Constants` class) whose value equals
+  the serialized field name.
 - **Enum:** type `PascalCase`, values `lowerCamelCase` — `PrayerType.fajr`.
 - **Mixin / extension / typedef:** `PascalCase` — `DateTimeFormatting`,
   `PrayerTimeCallback`.

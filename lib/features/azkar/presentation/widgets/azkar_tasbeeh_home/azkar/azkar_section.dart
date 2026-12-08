@@ -34,12 +34,12 @@ class AzkarSection extends StatelessWidget {
         padding: AppSize.shp.copyWith(top: AppSize.p12),
         sliver: SliverToBoxAdapter(
           child: AppSectionHeader(
-            title: AppStrings.azkarHeader,
+            title: AppStrings.azkarTitle,
             trailing: onOptionsPressed == null
                 ? null
                 : AppIconButton(
                     icon: AppIcons.more,
-                    tooltip: AppStrings.azkarHomeOptions,
+                    tooltip: AppStrings.azkarOptions,
                     onPressed: onOptionsPressed,
                   ),
           ),

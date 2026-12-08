@@ -196,7 +196,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
 
     final confirmed = await CustomConfirmationDialog.show(
       context: context,
-      title: AppStrings.deleteItemDialogTitle,
+      title: AppStrings.deleteZikr,
       message: AppStrings.deleteItemDialogMessage,
       confirmText: AppStrings.delete,
       cancelText: AppStrings.cancel,
@@ -292,7 +292,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                       actions: [
                         AppIconButton(
                           icon: AppIcons.info,
-                          tooltip: AppStrings.azkarHelpGuide,
+                          tooltip: AppStrings.helpGuide,
                           onPressed: () => unawaited(
                             AzkarHelpDialog.show(
                               context,

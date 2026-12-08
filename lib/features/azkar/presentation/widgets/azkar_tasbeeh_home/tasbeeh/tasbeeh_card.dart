@@ -261,7 +261,7 @@ class _CardHeader extends StatelessWidget {
     children: [
       Expanded(
         child: Text(
-          AppStrings.chooseOrAddCustomTasbeeh,
+          AppStrings.tasbeehTitle,
           maxLines: AppConstants.maxOneLine,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyles.font14W700Primary(context),

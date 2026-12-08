@@ -363,7 +363,7 @@ void main() {
         expectNoExtraScroll(tester, reason: 'reader screen must not scroll');
 
         for (var index = 0; index < 12; index++) {
-          await tester.tap(find.text(AppStrings.nextZikr));
+          await tester.tap(find.text(AppStrings.next));
           await tester.pumpAndSettle();
         }
 

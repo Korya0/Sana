@@ -66,8 +66,8 @@ void main() {
 
     expect(find.text(AppStrings.azkarHelpTitle), findsOneWidget);
     expect(find.text(AppStrings.azkarHelpStepCreate), findsOneWidget);
-    expect(find.text(AppStrings.helpNext), findsOneWidget);
-    expect(find.text(AppStrings.helpPrevious), findsOneWidget);
+    expect(find.text(AppStrings.next), findsOneWidget);
+    expect(find.text(AppStrings.previous), findsOneWidget);
     expect(find.text(AppStrings.helpGotIt), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -78,25 +78,25 @@ void main() {
     await _openDialog(tester);
 
     // Page 1 -> Page 2
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
     expect(find.text(AppStrings.azkarHelpStepCounter), findsOneWidget);
 
     // Page 2 -> Page 1 via Previous
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpPrevious));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.previous));
     expect(find.text(AppStrings.azkarHelpStepCreate), findsOneWidget);
 
     // Advance to Page 6
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
     expect(find.text(AppStrings.azkarHelpStepHapticAndVolume), findsOneWidget);
 
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
     expect(find.text(AppStrings.azkarHelpStepOpenCustomAzkar), findsOneWidget);
 
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
     expect(find.text(AppStrings.azkarHelpStepCustomAzkarForm), findsOneWidget);
 
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
     expect(find.text(AppStrings.azkarHelpStepCustomAzkarReorder), findsOneWidget);
     expect(find.text(AppStrings.helpGotIt), findsOneWidget);
 
@@ -120,7 +120,7 @@ void main() {
     await _openDialog(tester, scope: AzkarHelpScope.customAzkarForm);
 
     expect(find.text(AppStrings.azkarHelpStepCustomAzkarForm), findsOneWidget);
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
     expect(find.text(AppStrings.azkarHelpStepCustomAzkarReorder), findsOneWidget);
     expect(find.text(AppStrings.helpGotIt), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -168,7 +168,7 @@ void main() {
       AppStrings.azkarHelpStepCustomAzkarForm,
       AppStrings.azkarHelpStepCustomAzkarReorder,
     ]) {
-      await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
+      await _tapAndSettleFrame(tester, find.text(AppStrings.next));
       expect(find.text(step), findsOneWidget);
     }
     expect(tester.takeException(), isNull);

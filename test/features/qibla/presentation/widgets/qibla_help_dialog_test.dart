@@ -35,8 +35,8 @@ void main() {
 
     expect(find.text(AppStrings.qiblaHelpTitle), findsOneWidget);
     expect(find.text(AppStrings.qiblaHelpStepFlat), findsOneWidget);
-    expect(find.text(AppStrings.helpNext), findsOneWidget);
-    expect(find.text(AppStrings.helpPrevious), findsOneWidget);
+    expect(find.text(AppStrings.next), findsOneWidget);
+    expect(find.text(AppStrings.previous), findsOneWidget);
     expect(find.text(AppStrings.helpGotIt), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -47,28 +47,28 @@ void main() {
     await _openDialog(tester);
 
     // Tapping Previous on page 1 is a no-op.
-    await tester.tap(find.text(AppStrings.helpPrevious));
+    await tester.tap(find.text(AppStrings.previous));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.qiblaHelpStepFlat), findsOneWidget);
 
     // Page 1 -> Page 2 -> Page 3
-    await tester.tap(find.text(AppStrings.helpNext));
+    await tester.tap(find.text(AppStrings.next));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.qiblaHelpStepRotate), findsOneWidget);
 
-    await tester.tap(find.text(AppStrings.helpNext));
+    await tester.tap(find.text(AppStrings.next));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.qiblaHelpStepFacing), findsOneWidget);
     expect(find.text(AppStrings.helpGotIt), findsOneWidget);
-    expect(find.text(AppStrings.helpPrevious), findsOneWidget);
+    expect(find.text(AppStrings.previous), findsOneWidget);
 
     // Page 3 -> Page 2 via Previous
-    await tester.tap(find.text(AppStrings.helpPrevious));
+    await tester.tap(find.text(AppStrings.previous));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.qiblaHelpStepRotate), findsOneWidget);
 
     // Back to Page 3 and close on Got It
-    await tester.tap(find.text(AppStrings.helpNext));
+    await tester.tap(find.text(AppStrings.next));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.helpGotIt));
     await tester.pumpAndSettle();

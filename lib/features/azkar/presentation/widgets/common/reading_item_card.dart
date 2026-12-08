@@ -49,7 +49,7 @@ class ReadingItemCard extends StatelessWidget {
               start: AppSize.p8,
               child: ZikrActionChip(
                 icon: AppIcons.copy,
-                label: AppStrings.copyZikrText,
+                label: AppStrings.copy,
                 onPressed: onCopyTap,
               ),
             ),

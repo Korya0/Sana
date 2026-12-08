@@ -89,7 +89,7 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
             actions: [
               AppIconButton(
                 icon: AppIcons.info,
-                tooltip: AppStrings.qiblaHelpTooltip,
+                tooltip: AppStrings.helpGuide,
                 onPressed: () => unawaited(QiblaHelpDialog.show(context)),
               ),
             ],
@@ -131,12 +131,12 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
                           icon: AppIcons.locationOff,
                           title: AppStrings.locationPermissionDeniedTitle,
                           steps: const [
-                            AppStrings.qiblaDeniedStep1,
-                            AppStrings.qiblaDeniedStep2,
+                            AppStrings.permissionDeniedStep1,
+                            AppStrings.permissionDeniedStep2,
                             AppStrings.qiblaDeniedStep3,
-                            AppStrings.qiblaDeniedStep4,
+                            AppStrings.permissionDeniedStep4,
                           ],
-                          buttonLabel: AppStrings.qiblaOpenSettings,
+                          buttonLabel: AppStrings.openSettings,
                           onPressed: context.read<QiblaCubit>().openAppSettings,
                           fillHeight: fillHeight,
                         ),

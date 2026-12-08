@@ -114,7 +114,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(AppStrings.azkarHelpGuide));
+      await tester.tap(find.text(AppStrings.helpGuide));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 

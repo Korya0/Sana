@@ -1,6 +1,6 @@
 # Azkar
 
-> **Last reviewed:** 2026-12-07
+> **Last reviewed:** 2026-12-08
 > **Status:** In development
 
 ## Purpose & Scope
@@ -57,7 +57,7 @@ flowchart LR
 - **Categories:** `AzkarCategoriesCubit` merges built-in + custom, marks built-ins `isModified` when an override exists for the same key, and lists custom (`custom_`) first.
 - **Reader completion/exit:** auto-close triggers only when the session becomes fully completed with the same azkar list instance — not when edits make it appear complete. Exit confirms only if progress started and not all items completed.
 - **Volume buttons (Android):** `VolumeCounterBinding` attaches only while the setting is on, a counter is ready, the route is current, and the app is resumed. `MainActivity.dispatchKeyEvent` consumes keys and sends one event per physical press (`repeatCount == 0`). Reader counts the first incomplete zikr; tasbeeh counts the selected item. Volume down stops at zero. Guards and press handling are detailed under Edge Cases.
-- **Home gauge:** display-only — no tap counting, no fingerprint cue. The "متابعة التسبيح" button beside the bead gauge opens the counter screen. (D-032)
+- **Home gauge:** display-only — no tap counting, no fingerprint cue. The "متابعة التسبيح" button beside the 33-dot ring opens the counter screen. (D-032)
 - **Tasbeeh cycling:** reaching a target starts a new cycle at one on the next tap; free counting caps at 9999. The home dot gauge displays free counts modulo 1000 (`tasbeehFreeModeCount`) while its fill ceiling is 999.
 - **Reading settings:** a save failure emits `Error` carrying the persisted settings for untouched fields, so the UI can revert and show a toast. (`azkar_tasbeeh_settings_cubit.dart`, `widgets/common/font_size_section.dart`)
 - **Settings sheets:** the home azkar options sheet, tasbeeh app-bar sheet, and reading-screen options sheet share one inline settings section for haptics, volume-button counting, and font size. The reading screen's three-dot action keeps category actions in the same sheet. Home category long-press actions remain separate and unchanged.
@@ -75,7 +75,7 @@ flowchart LR
 - **Reading settings:** `AppStorageKeys.readingFontSize` (`reading_font_size`, `double`, default 20, clamped 14–32), `AppStorageKeys.readingHapticFeedback` (`reading_haptic_feedback`, `bool`, default true), and `AppStorageKeys.readingVolumeButtonCount` (`reading_volume_button_count`, `bool`, default true on first open) in `azkar_tasbeeh_settings_repository_impl.dart` / `azkar_tasbeeh_settings_entity.dart`.
 - **Tasbeeh items:** `AppStorageKeys.tasbeehItems` stores each item's text, count, optional target, and last-used time in the same `VersionedListStore` envelope (`TasbeehLocalDataSourceImpl`). On read, a target outside 1–9999 is dropped to `null`, the count is clamped to 0–9999, and a missing/invalid timestamp falls back to a fixed epoch (`DateTime.fromMillisecondsSinceEpoch(0)`) so ordering is deterministic (`tasbeeh_item_model.dart`).
 - **Reminder records:** `AppStorageKeys.azkarReminders` is a plain JSON list (not the versioned envelope) written with snake_case keys; reads still accept the legacy camelCase keys, and weekdays are saved sorted (`azkar_reminder_local_data_source_impl.dart`, `azkar_reminder_constants.dart`).
-- **IDs/rules:** custom category ids prefixed `custom_`, classified through the `isCustomCategoryId` extension (`azkar_constants.dart`). Zikr `is_user_added` is the single source of truth for user-added items: written explicitly by `toJson()` (true or false), read back with a `false` default when absent; `canBeDeleted => isUserAdded`. Bundled and stored zikr are sanitized on read: text whitespace collapsed, count clamped to 1–9999, and a missing id becomes a unique negative fallback derived from the item's list index (`-1 - index`) so counters of malformed items never collide. (`azkar_constants.dart`, `zikr_model.dart`, `zikr_entity.dart`)
+- **IDs/rules:** custom category ids prefixed `custom_`, classified through the `isCustomCategoryId` extension (`domain/extensions/custom_category_id_extension.dart`). Zikr `is_user_added` is the single source of truth for user-added items: written explicitly by `toJson()` (true or false), read back with a `false` default when absent; `canBeDeleted => isUserAdded`. Bundled and stored zikr are sanitized on read: text whitespace collapsed, count clamped to 1–9999, and a missing id becomes a unique negative fallback derived from the item's list index (`-1 - index`) so counters of malformed items never collide. (`azkar_constants.dart`, `zikr_model.dart`, `zikr_entity.dart`)
 
 ## Edge Cases & Limitations
 - **Corrupt/unexpected custom storage:** falls back to an empty usable state while preserving unreadable raw backup; partially corrupt items are skipped to avoid silent data loss on later writes. A stored schema version newer than the app understands is read best-effort with a warning instead of being rejected. (`versioned_list_store.dart`)

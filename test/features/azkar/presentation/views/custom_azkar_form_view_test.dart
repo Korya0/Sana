@@ -108,7 +108,7 @@ void main() {
   testWidgets('info icon opens custom azkar help dialog', (tester) async {
     await _pumpForm(tester, const CustomAzkarFormView());
 
-    await tester.tap(find.byTooltip(AppStrings.azkarHelpGuide));
+    await tester.tap(find.byTooltip(AppStrings.helpGuide));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 

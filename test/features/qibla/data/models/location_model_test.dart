@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/constants/app_map_keys.dart';
+import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/data/models/location_model.dart';
 
 void main() {
@@ -13,18 +13,18 @@ void main() {
     final map = model.toMap();
     final restored = LocationModel.fromMap(map);
 
-    expect(map[AppMapKeys.latitude], 30.0444);
-    expect(map[AppMapKeys.longitude], 31.2357);
-    expect(map[AppMapKeys.heading], 45.0);
+    expect(map[qiblaLatitudeKey], 30.0444);
+    expect(map[qiblaLongitudeKey], 31.2357);
+    expect(map[qiblaHeadingKey], 45.0);
     expect(restored, model);
     expect(restored.heading, 45.0);
   });
 
   test('LocationModel.fromMap accepts integer JSON numbers', () {
     final restored = LocationModel.fromMap({
-      AppMapKeys.latitude: 30,
-      AppMapKeys.longitude: 31,
-      AppMapKeys.heading: 90,
+      qiblaLatitudeKey: 30,
+      qiblaLongitudeKey: 31,
+      qiblaHeadingKey: 90,
     });
 
     expect(restored.latitude, 30.0);

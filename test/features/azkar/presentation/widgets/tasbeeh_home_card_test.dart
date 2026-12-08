@@ -69,7 +69,7 @@ void main() {
     await _pumpCard(tester);
 
     expect(find.byType(TasbeehCard), findsOneWidget);
-    expect(find.text(AppStrings.chooseOrAddCustomTasbeeh), findsOneWidget);
+    expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
     expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
     expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
     expect(find.text(AppStrings.tasbeehPresetIstighfar), findsOneWidget);

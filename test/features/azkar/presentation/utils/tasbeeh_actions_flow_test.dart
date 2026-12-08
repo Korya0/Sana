@@ -432,7 +432,7 @@ void main() {
 
           expect(find.byType(TasbeehItemFormBottomSheet), findsNothing);
           expect(
-            find.text(AppStrings.deleteTasbeehDialogTitle),
+            find.text(AppStrings.deleteTasbeeh),
             findsNothing,
           );
           if (stale) await setup.cubit.loadItems();
@@ -475,7 +475,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip(AppStrings.deleteTasbeeh));
         await tester.pumpAndSettle();
-        expect(find.text(AppStrings.deleteTasbeehDialogTitle), findsOneWidget);
+        expect(find.text(AppStrings.deleteTasbeeh), findsOneWidget);
 
         await tester.tap(find.text(AppStrings.delete));
         await tester.pumpAndSettle();

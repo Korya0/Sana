@@ -17,14 +17,14 @@ void main() {
       await _open(tester);
 
       expect(find.text(AppStrings.azkarOptions), findsOneWidget);
-      expect(find.text(AppStrings.azkarTasbeehSettingsTitle), findsNothing);
+      expect(find.text(AppStrings.readingSettingsTitle), findsNothing);
       expect(find.text(AppStrings.customAzkar), findsNothing);
       expect(find.text(AppStrings.fontSize), findsOneWidget);
       expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
       expect(find.text(AppStrings.volumeButtonCount), findsOneWidget);
       expect(find.text(AppStrings.addCustomAzkar), findsNothing);
       expect(find.text(AppStrings.manageCustomAzkar), findsOneWidget);
-      expect(find.text(AppStrings.azkarHelpGuide), findsOneWidget);
+      expect(find.text(AppStrings.helpGuide), findsOneWidget);
     });
 
     testWidgets('returns the tapped option', (tester) async {
@@ -43,7 +43,7 @@ void main() {
       AzkarHomeOption? captured;
       await _open(tester, onResult: (value) => captured = value);
 
-      await tester.tap(find.text(AppStrings.azkarHelpGuide));
+      await tester.tap(find.text(AppStrings.helpGuide));
       await tester.pumpAndSettle();
 
       expect(captured, AzkarHomeOption.guidance);

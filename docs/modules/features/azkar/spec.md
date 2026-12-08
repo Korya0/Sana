@@ -2,7 +2,7 @@
 
 > **Status:** In progress
 > **Created:** 2026-11-15
-> **Revised:** 2026-12-07 — added the proposed integration-test list and the expected screenshot list to Quality assurance; no requirement status changed. Same-day follow-up: documented the approved reminder-consistency, restore-keeps-reminder, deterministic-fallback and delivery-guidance behaviors, and dropped expected screenshots for the removed font-size sheet. Earlier revision (2026-12-05): reminder requirements were added on 2026-11-28; the azkar reader and tasbeeh screen now share focused reading-card patterns.
+> **Revised:** 2026-12-08 — corrected stale UI descriptions (category grid, empty-tasbeeh card, permission steps), removed the bead-arc, centered-chip, and tasbeeh-undo requirements, aligned wording with `AppStrings`, and added the missing screenshot and integration-test entries. Earlier revision (2026-12-07): added the proposed integration-test list and expected screenshots; documented reminder consistency, restore-keeps-reminder, deterministic fallback and delivery guidance; dropped the removed font-size sheet. Earlier revision (2026-12-05): reminder requirements were added on 2026-11-28; the azkar reader and tasbeeh screen now share focused reading-card patterns.
 > **Note:** Per project rules, `[x]` means implemented and verified in the running app by the developer. The reminder and shared-settings requirements remain unverified.
 
 ## Goal
@@ -14,7 +14,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 ### Home screen
 - [x] The home screen shows azkar categories in a responsive grid, each with an icon and a name.
-- [x] Azkar categories use circular icon surfaces, show each title on one moving line when needed, and have no entrance animation (skeleton loading only).
+- [x] Azkar categories use a plain icon above a centered two-line title, and the grid fades in over 200 ms (skipped under reduce motion); loading uses a skeleton.
 - [x] The azkar section header carries the options action (the home screen has no app bar); the options sheet remains the entry to management.
 - [x] Custom azkar categories appear before built-in categories in the grid.
 - [ ] The home azkar options sheet shows custom-azkar management and the shared inline settings for haptic feedback, volume-button counting, and font size. Creating a custom azkar category is done from the custom azkar management screen (including its empty state and the in-list create action when items exist), and creation may also be offered from relevant empty states.
@@ -60,15 +60,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 ### Tasbeeh card on the home screen
 - [x] A full-width tasbeeh card appears above the azkar categories.
-- [x] The saved tasbeeh card shows a bead-arc gauge with its count and one centered text action.
 - [ ] When I have no saved tasbeeh items, the home card and tasbeeh screen share the same initial card: the title is "السبحة", the hint is "اختر ذكر", the three preset chips are shown, and "إنشاء سبحة" opens the custom-tasbeeh form.
-- [x] When I have saved tasbeeh items, the card shows the most recently used item's text on up to two lines, its count inside the bead-arc gauge, and no remaining-count line.
-- [x] On first appearance, the saved-tasbeeh count counts up from zero to the saved value, and the bead gauge fills bead by bead; both are skipped when motion is reduced.
-- [x] A saved free tasbeeh with a zero count shows an inactive (empty) bead gauge; after the first count the arc is full.
-- [x] The "متابعة التسبيح" chip below the beads opens the most recently used tasbeeh item.
-- [x] ~~The "All" button (list icon) opens a bottom sheet where I can choose a tasbeeh item or add one.~~ Removed on 2026-11-20; the home card shows only the "متابعة التسبيح" chip.
-- [x] ~~Tapping the bead gauge counts the most recent tasbeeh without leaving the home screen~~ (removed 2026-11-20); the card is display-only and the centered "متابعة التسبيح" chip below the beads opens the tasbeeh screen.
-- [x] ~~The home "All" bottom sheet does not include reading settings~~ (the home All entry is removed); the tasbeeh screen's app-bar sheet keeps its current reading settings.
 
 ### Tasbeeh screen
 - [x] The tasbeeh has its own screen.
@@ -135,8 +127,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] The options sheet lists custom-azkar management and the shared reading settings rows; creation is reached from management.
 - [x] The saved-tasbeeh card shows the zikr on up to two lines and no remaining-count line.
 - [x] The saved-tasbeeh card does not show a remaining-count line (for example, "remaining 0 of 3").
-- [x] The saved-tasbeeh card shows only a centered "متابعة التسبيح" chip below the beads (label then left-pointing arrow); the "كل السبح" button and the experimental adjust control were removed.
-- [x] When no tasbeeh is saved, the card shows "السبحة المخصصة" as a text button with an add icon. *(Label shortened to "السبحة" on 2026-12-05; see D-038 in [decisions.md](decisions.md).)*
+- [x] When no tasbeeh is saved, the card is titled "السبحة" and its header action is the "إنشاء سبحة" text button with an add icon. *(Updated 2026-12-08; see D-031 and D-038 in [decisions.md](decisions.md).)*
 - [x] Long-press category sheets show icons beside "استعادة الأصل" and "حذف".
 
 ### Tasbeeh
@@ -244,6 +235,13 @@ Only the critical, stable user journeys; run on a device/emulator.
 - [ ] Add a tasbeeh from a preset, count it, reopen the app, and see the saved count and target again.
 - [ ] Open the shared settings sheet from the home, tasbeeh and reader surfaces, change font size and haptics, and see both values after an app restart.
 - [ ] With notification permission granted: create a reminder, edit its time and weekdays, then delete it; deleting the category also removes its reminder.
+- [ ] Start reading, count one zikr, try to leave, cancel the exit confirmation, and continue from the same progress.
+- [ ] Long-press a custom category to edit it, then long-press a built-in category to restore its original content, and long-press again to delete a custom category.
+- [ ] Open a saved tasbeeh, use the counter pill to decrement one and then reset to zero, then edit and delete the item from the list sheet.
+- [ ] Open the reminder sheet with notification permission denied, then delete an existing reminder from the denied sheet.
+- [ ] Add reminders to five eligible categories, then confirm the sixth category is blocked by the limit message.
+- [ ] Create a free-mode tasbeeh with no target, count through 1000, and confirm the displayed count wraps to 0 while the ring stays full.
+- [ ] Copy a zikr that has a virtue and confirm the copied text contains the category, the zikr, and the labeled virtue.
 
 ### Screenshots (expected)
 
@@ -273,10 +271,30 @@ Target naming: `screenshots/azkar/<screen>_<state>_<light|dark>.png`. Every entr
 - [ ] `screenshots/azkar/home_categories_partial_dark.png`
 - [ ] `screenshots/azkar/home_options_sheet_light.png`
 - [ ] `screenshots/azkar/home_options_sheet_dark.png`
+- [ ] `screenshots/azkar/home_options_sheet_unsupported_light.png`
+- [ ] `screenshots/azkar/home_options_sheet_unsupported_dark.png`
+- [ ] `screenshots/azkar/home_tasbeeh_free_mode_light.png`
+- [ ] `screenshots/azkar/home_tasbeeh_free_mode_dark.png`
 - [ ] `screenshots/azkar/home_delete_category_dialog_light.png`
 - [ ] `screenshots/azkar/home_delete_category_dialog_dark.png`
 - [ ] `screenshots/azkar/home_restore_category_dialog_light.png`
 - [ ] `screenshots/azkar/home_restore_category_dialog_dark.png`
+
+#### Category actions sheet (long press)
+
+- [ ] `screenshots/azkar/category_actions_custom_light.png`
+- [ ] `screenshots/azkar/category_actions_custom_dark.png`
+- [ ] `screenshots/azkar/category_actions_builtin_light.png`
+- [ ] `screenshots/azkar/category_actions_builtin_dark.png`
+- [ ] `screenshots/azkar/category_actions_with_reminder_light.png`
+- [ ] `screenshots/azkar/category_actions_with_reminder_dark.png`
+
+#### Azkar help dialog
+
+- [ ] `screenshots/azkar/azkar_help_dialog_light.png`
+- [ ] `screenshots/azkar/azkar_help_dialog_dark.png`
+- [ ] `screenshots/azkar/azkar_help_dialog_last_step_light.png`
+- [ ] `screenshots/azkar/azkar_help_dialog_last_step_dark.png`
 
 #### Zikr reader
 
@@ -319,6 +337,8 @@ Target naming: `screenshots/azkar/<screen>_<state>_<light|dark>.png`. Every entr
 - [ ] `screenshots/azkar/reminder_battery_optimization_dark.png`
 - [ ] `screenshots/azkar/reminder_exact_alarm_light.png`
 - [ ] `screenshots/azkar/reminder_exact_alarm_dark.png`
+- [ ] `screenshots/azkar/reminder_limit_toast_light.png`
+- [ ] `screenshots/azkar/reminder_limit_toast_dark.png`
 
 #### Custom azkar management list
 
@@ -349,6 +369,8 @@ Target naming: `screenshots/azkar/<screen>_<state>_<light|dark>.png`. Every entr
 - [ ] `screenshots/azkar/custom_form_delete_item_dialog_dark.png`
 - [ ] `screenshots/azkar/custom_form_item_actions_menu_light.png`
 - [ ] `screenshots/azkar/custom_form_item_actions_menu_dark.png`
+- [ ] `screenshots/azkar/custom_form_validation_errors_light.png`
+- [ ] `screenshots/azkar/custom_form_validation_errors_dark.png`
 
 #### Zikr form (full-screen add/edit)
 
@@ -371,6 +393,10 @@ Target naming: `screenshots/azkar/<screen>_<state>_<light|dark>.png`. Every entr
 - [ ] `screenshots/azkar/tasbeeh_screen_loading_dark.png`
 - [ ] `screenshots/azkar/tasbeeh_screen_error_light.png`
 - [ ] `screenshots/azkar/tasbeeh_screen_error_dark.png`
+- [ ] `screenshots/azkar/tasbeeh_screen_free_mode_light.png`
+- [ ] `screenshots/azkar/tasbeeh_screen_free_mode_dark.png`
+- [ ] `screenshots/azkar/tasbeeh_screen_free_mode_wrap_light.png`
+- [ ] `screenshots/azkar/tasbeeh_screen_free_mode_wrap_dark.png`
 - [ ] `screenshots/azkar/tasbeeh_list_sheet_light.png`
 - [ ] `screenshots/azkar/tasbeeh_list_sheet_dark.png`
 - [ ] `screenshots/azkar/tasbeeh_list_sheet_empty_light.png`
@@ -379,6 +405,8 @@ Target naming: `screenshots/azkar/<screen>_<state>_<light|dark>.png`. Every entr
 - [ ] `screenshots/azkar/tasbeeh_form_add_dark.png`
 - [ ] `screenshots/azkar/tasbeeh_form_edit_light.png`
 - [ ] `screenshots/azkar/tasbeeh_form_edit_dark.png`
+- [ ] `screenshots/azkar/tasbeeh_form_validation_errors_light.png`
+- [ ] `screenshots/azkar/tasbeeh_form_validation_errors_dark.png`
 - [ ] `screenshots/azkar/tasbeeh_delete_dialog_light.png`
 - [ ] `screenshots/azkar/tasbeeh_delete_dialog_dark.png`
 
@@ -386,6 +414,8 @@ Target naming: `screenshots/azkar/<screen>_<state>_<light|dark>.png`. Every entr
 
 - [ ] `screenshots/azkar/reading_settings_sheet_light.png`
 - [ ] `screenshots/azkar/reading_settings_sheet_dark.png`
+- [ ] `screenshots/azkar/reading_settings_sheet_unsupported_light.png`
+- [ ] `screenshots/azkar/reading_settings_sheet_unsupported_dark.png`
 
 ---
 
@@ -404,7 +434,6 @@ Decided by the developer; not part of this spec for now.
 - AI-generated azkar (no plan for it at the moment).
 - Saving daily reading progress between sessions.
 - Time-based category suggestions on the home screen (users need stable places).
-- A dedicated on-screen undo button for tasbeeh (an extra tap only adds to the count; subtracting is only available through the volume down button when that setting is on).
 - Statistics and streaks.
 - Search and favorites (about 20 categories; not needed).
 - Backup/export of custom azkar (cannot be done at this stage).

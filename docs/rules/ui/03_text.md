@@ -21,8 +21,7 @@ widget  ──►  AppStrings.*          ← the only place Arabic text lives
   and its length defines the layout.
 - Strings are `static const` where possible; a `static String` factory method is
   used only when interpolation or a conditional is needed.
-- `AppStrings` is organized feature-first (17 sections), then cross-cutting
-  groups. Names carry their role suffix (`Error`, `Hint`, `Required`,
+- `AppStrings` is organized feature-first, then cross-cutting groups. Names carry their role suffix (`Error`, `Hint`, `Required`,
   `DialogTitle` / `DialogMessage`, `Step1..4`).
 - A general string lives in the first feature that needed it; move it to a
   shared group only when a second feature reads it.
@@ -118,9 +117,8 @@ static const String note = '\n\n(تنبيه: يمكنك التعديل لاحق�
   groups that repeat the same value.
 - **No dead strings.** Never add a string that no widget reads — search for
   `AppStrings.<name>` before removing one.
-- **Name after meaning**, in camelCase, matching the feature or screen.
-  `azkarTasbeehSettingsTitle` currently holds reading-settings text; rename it to
-  match its meaning when touched.
+- **Name after meaning**, in camelCase, matching the feature or screen. If a name
+  no longer matches its text, rename it and update every call site.
 - **Group** related strings under a `//` section comment.
 
 ---

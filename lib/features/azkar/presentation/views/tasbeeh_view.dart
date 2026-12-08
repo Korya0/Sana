@@ -127,7 +127,7 @@ class TasbeehView extends StatelessWidget {
                     // Reading settings only
                     AppIconButton(
                       icon: AppIcons.more,
-                      tooltip: AppStrings.azkarTasbeehSettingsTitle,
+                      tooltip: AppStrings.readingSettingsTitle,
                       onPressed: () => unawaited(_openReadingSettings(context)),
                     ),
                   ],

@@ -1,4 +1,4 @@
-import 'package:sana/core/constants/app_map_keys.dart';
+import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 
 class LocationModel extends QiblaLocation {
@@ -14,9 +14,9 @@ class LocationModel extends QiblaLocation {
   // Parses from map (JSON numbers may arrive as int or double)
   factory LocationModel.fromMap(Map<String, dynamic> json) {
     return LocationModel(
-      latitude: (json[AppMapKeys.latitude] as num).toDouble(),
-      longitude: (json[AppMapKeys.longitude] as num).toDouble(),
-      heading: (json[AppMapKeys.heading] as num?)?.toDouble(),
+      latitude: (json[qiblaLatitudeKey] as num).toDouble(),
+      longitude: (json[qiblaLongitudeKey] as num).toDouble(),
+      heading: (json[qiblaHeadingKey] as num?)?.toDouble(),
     );
   }
 
@@ -24,9 +24,9 @@ class LocationModel extends QiblaLocation {
   @override
   Map<String, dynamic> toMap() {
     return {
-      AppMapKeys.latitude: latitude,
-      AppMapKeys.longitude: longitude,
-      AppMapKeys.heading: heading,
+      qiblaLatitudeKey: latitude,
+      qiblaLongitudeKey: longitude,
+      qiblaHeadingKey: heading,
     };
   }
 }

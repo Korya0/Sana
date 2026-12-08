@@ -261,7 +261,7 @@ void main() {
                     icon: AppIcons.locationOff,
                     title: AppStrings.locationPermissionDeniedTitle,
                     steps: List<String>.generate(25, (i) => 'Step ${i + 1}'),
-                    buttonLabel: AppStrings.qiblaOpenSettings,
+                    buttonLabel: AppStrings.openSettings,
                     onPressed: () {},
                     fillHeight: constraints.remainingPaintExtent,
                   ),

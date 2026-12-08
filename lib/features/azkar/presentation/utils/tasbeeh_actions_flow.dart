@@ -148,7 +148,7 @@ class TasbeehActionsFlow {
     TasbeehItemEntity item,
   ) => AzkarDestructiveAction.run(
     context,
-    title: AppStrings.deleteTasbeehDialogTitle,
+    title: AppStrings.deleteTasbeeh,
     message: AppStrings.deleteTasbeehDialogMessage,
     confirmText: AppStrings.delete,
     action: () => cubit.deleteTasbeehItem(item.id),

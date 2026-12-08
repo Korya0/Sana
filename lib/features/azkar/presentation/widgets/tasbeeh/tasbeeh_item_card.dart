@@ -75,7 +75,7 @@ class TasbeehItemCard extends StatelessWidget {
   Future<void> _handleDelete(BuildContext context) =>
       AzkarDestructiveAction.run(
         context,
-        title: AppStrings.deleteTasbeehDialogTitle,
+        title: AppStrings.deleteTasbeeh,
         message: AppStrings.deleteTasbeehDialogMessage,
         confirmText: AppStrings.delete,
         action: () => context.read<TasbeehCubit>().deleteTasbeehItem(item.id),

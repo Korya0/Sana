@@ -176,14 +176,14 @@ class _AppHelpDialogState extends State<AppHelpDialog> {
             children: [
               Expanded(
                 child: AppButton(
-                  label: _isLast ? AppStrings.helpGotIt : AppStrings.helpNext,
+                  label: _isLast ? AppStrings.helpGotIt : AppStrings.next,
                   onPressed: _isLast ? _close : _next,
                 ),
               ),
               AppGap.w(AppSize.p12),
               Expanded(
                 child: AppButton(
-                  label: AppStrings.helpPrevious,
+                  label: AppStrings.previous,
                   variant: AppButtonVariant.secondary,
                   onPressed: _isFirst ? null : _previous,
                 ),

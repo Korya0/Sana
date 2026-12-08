@@ -228,8 +228,8 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    expect(find.text(AppStrings.azkarHelpGuide), findsOneWidget);
-    await tester.tap(find.text(AppStrings.azkarHelpGuide));
+    expect(find.text(AppStrings.helpGuide), findsOneWidget);
+    await tester.tap(find.text(AppStrings.helpGuide));
     await tester.pumpAndSettle();
 
     expect(result, AzkarCategoryAction.guidance);

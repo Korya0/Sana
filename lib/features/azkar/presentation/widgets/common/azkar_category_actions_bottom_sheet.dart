@@ -48,7 +48,7 @@ class AzkarCategoryActionsBottomSheet extends StatelessWidget {
           if (hasSettings) ...[
             OptionTile(
               icon: AppIcons.info,
-              label: AppStrings.azkarHelpGuide,
+              label: AppStrings.helpGuide,
               onPressed: () => context.popOnce(AzkarCategoryAction.guidance),
             ),
             const AzkarTasbeehSettingsSection(),

@@ -65,8 +65,8 @@ void main() {
 
     expect(find.text(AppStrings.quranHelpTitle), findsOneWidget);
     expect(find.text(AppStrings.quranHelpStepLongPress), findsOneWidget);
-    expect(find.text(AppStrings.helpNext), findsOneWidget);
-    expect(find.text(AppStrings.helpPrevious), findsOneWidget);
+    expect(find.text(AppStrings.next), findsOneWidget);
+    expect(find.text(AppStrings.previous), findsOneWidget);
     expect(find.text(AppStrings.helpGotIt), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -77,21 +77,21 @@ void main() {
     await _openDialog(tester);
 
     // Page 1 -> Page 2
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
     expect(find.text(AppStrings.quranHelpStepTasmee), findsOneWidget);
-    expect(find.text(AppStrings.helpNext), findsOneWidget);
-    expect(find.text(AppStrings.helpPrevious), findsOneWidget);
+    expect(find.text(AppStrings.next), findsOneWidget);
+    expect(find.text(AppStrings.previous), findsOneWidget);
 
     // Page 2 -> Page 1 via Previous
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpPrevious));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.previous));
     expect(find.text(AppStrings.quranHelpStepLongPress), findsOneWidget);
 
     // Page 1 -> Page 2 -> Page 3
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
     expect(find.text(AppStrings.quranHelpStepAutoScroll), findsOneWidget);
     expect(find.text(AppStrings.helpGotIt), findsOneWidget);
-    expect(find.text(AppStrings.helpPrevious), findsOneWidget);
+    expect(find.text(AppStrings.previous), findsOneWidget);
 
     // Close on Got It
     await _tapAndSettleFrame(tester, find.text(AppStrings.helpGotIt));
@@ -139,9 +139,9 @@ void main() {
     );
 
     expect(find.text(AppStrings.quranHelpStepLongPress), findsOneWidget);
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
     expect(find.text(AppStrings.quranHelpStepTasmee), findsOneWidget);
-    await _tapAndSettleFrame(tester, find.text(AppStrings.helpNext));
+    await _tapAndSettleFrame(tester, find.text(AppStrings.next));
     expect(find.text(AppStrings.quranHelpStepAutoScroll), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

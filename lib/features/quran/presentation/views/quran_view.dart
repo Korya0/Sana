@@ -284,7 +284,7 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
           iconSize: AppSize.icon20,
           playButtonLabel: AppStrings.quranAudio,
           tafsirButtonLabel: AppStrings.quranTafsir,
-          copyButtonLabel: AppStrings.quranCopy,
+          copyButtonLabel: AppStrings.copy,
           bookmarksGroupLabel: AppStrings.quranBookmarks,
           actionLabelFontSize: AppSize.f10,
           actionLabelColor: context.color.textPrimary,

@@ -31,7 +31,7 @@ void main() {
       expect(find.text(item.text), findsOneWidget);
       expect(find.byType(CounterRing), findsOneWidget);
       expect(find.byType(ReadingItemCard), findsOneWidget);
-      expect(find.text(AppStrings.copyZikrText), findsOneWidget);
+      expect(find.text(AppStrings.copy), findsOneWidget);
       expect(find.text(AppStrings.editTasbeeh), findsNothing);
       expect(find.text(AppStrings.deleteTasbeeh), findsNothing);
       expect(
@@ -125,7 +125,7 @@ void main() {
       final item = _item();
       await _pump(tester, item);
 
-      await tester.tap(find.text(AppStrings.copyZikrText));
+      await tester.tap(find.text(AppStrings.copy));
       await tester.pumpAndSettle();
 
       expect(clipboardText, item.text);
@@ -164,7 +164,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(AppStrings.deleteTasbeehDialogTitle), findsOneWidget);
+      expect(find.text(AppStrings.deleteTasbeeh), findsOneWidget);
       await tester.tap(find.text(AppStrings.delete).last);
       await tester.pumpAndSettle();
 

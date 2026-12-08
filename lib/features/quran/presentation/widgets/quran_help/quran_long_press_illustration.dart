@@ -192,7 +192,7 @@ class _RealAyahMenuPreview extends StatelessWidget {
               _MenuActionItem(
                 icon: menuStyle.copyIconData ?? Icons.copy_rounded,
                 iconColor: iconColor,
-                label: AppStrings.quranCopy,
+                label: AppStrings.copy,
               ),
               _MenuDivider(color: dividerColor),
               Column(

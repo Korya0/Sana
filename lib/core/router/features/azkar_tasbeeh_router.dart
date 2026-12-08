@@ -18,7 +18,7 @@ final List<RouteBase> azkarTasbeehRoutes = [
     name: AppRoutes.zikrListView,
     builder: (context, state) {
       final categoryKey = state.pathParameters[AppRoutes.categoryParam] ?? '';
-      final categoryTitle = state.extraOf<String>() ?? AppStrings.azkarHeader;
+      final categoryTitle = state.extraOf<String>() ?? AppStrings.azkarTitle;
 
       return ZikrListView(
         categoryKey: categoryKey,

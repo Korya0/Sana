@@ -141,7 +141,7 @@ class _CustomAzkarOpenIllustrationState
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    AppStrings.azkarHeader,
+                                    AppStrings.azkarTitle,
                                     style: AppTextStyles.font14W700Primary(
                                       context,
                                     ),
@@ -223,7 +223,7 @@ class _CustomAzkarOpenIllustrationState
                                     vertical: AppSize.p20,
                                   ),
                                   child: Text(
-                                    AppStrings.azkarHomeOptions,
+                                    AppStrings.azkarOptions,
                                     style: AppTextStyles.font12W500Secondary(
                                       context,
                                     ),

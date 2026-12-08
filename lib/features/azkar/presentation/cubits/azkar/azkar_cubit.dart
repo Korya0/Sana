@@ -229,7 +229,7 @@ class AzkarCubit extends Cubit<AzkarState> {
     final isBuiltIn = !categoryKey.isCustomCategoryId;
     // Built-in names are app-owned; never trust a caller-supplied title.
     if (!isBuiltIn) {
-      if (fallback != AppStrings.azkarHeader) return fallback;
+      if (fallback != AppStrings.azkarTitle) return fallback;
 
       // Deep links may lack a title, so resolve the stored custom name.
       final custom = await _customCategoryRepository.getCustomCategoryById(

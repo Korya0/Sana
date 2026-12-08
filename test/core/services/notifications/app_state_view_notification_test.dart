@@ -80,8 +80,8 @@ void main() {
     );
 
     expect(find.text(AppStrings.notificationDeniedTitle), findsOneWidget);
-    expect(find.text(AppStrings.notificationDeniedStep1), findsOneWidget);
-    expect(find.text(AppStrings.notificationDeniedStep4), findsOneWidget);
+    expect(find.text(AppStrings.permissionDeniedStep1), findsOneWidget);
+    expect(find.text(AppStrings.permissionDeniedStep4), findsOneWidget);
 
     await tester.tap(find.byType(AppButton));
     await tester.pump(const Duration(milliseconds: 200));

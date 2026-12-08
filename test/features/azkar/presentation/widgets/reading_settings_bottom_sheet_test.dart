@@ -18,7 +18,7 @@ void main() {
     ) async {
       await _open(tester);
 
-      expect(find.text(AppStrings.azkarTasbeehSettingsTitle), findsOneWidget);
+      expect(find.text(AppStrings.readingSettingsTitle), findsOneWidget);
       expect(find.byType(AzkarTasbeehSettingsSection), findsOneWidget);
       expect(find.text(AppStrings.fontSize), findsOneWidget);
       expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
@@ -68,8 +68,8 @@ void main() {
       var guidanceOpened = false;
       await _open(tester, onOpenGuidance: () => guidanceOpened = true);
 
-      expect(find.text(AppStrings.azkarHelpGuide), findsOneWidget);
-      await tester.tap(find.text(AppStrings.azkarHelpGuide));
+      expect(find.text(AppStrings.helpGuide), findsOneWidget);
+      await tester.tap(find.text(AppStrings.helpGuide));
       await tester.pumpAndSettle();
 
       expect(guidanceOpened, isTrue);

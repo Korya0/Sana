@@ -32,7 +32,7 @@ class AzkarHomeOptionsBottomSheet extends StatelessWidget {
         ),
         OptionTile(
           icon: AppIcons.info,
-          label: AppStrings.azkarHelpGuide,
+          label: AppStrings.helpGuide,
           onPressed: () => context.popOnce(AzkarHomeOption.guidance),
         ),
         const AzkarTasbeehSettingsSection(),

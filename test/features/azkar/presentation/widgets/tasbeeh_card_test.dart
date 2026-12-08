@@ -34,7 +34,7 @@ void main() {
         ),
       );
 
-      expect(find.text(AppStrings.chooseOrAddCustomTasbeeh), findsOneWidget);
+      expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
       expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
       expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
       expect(find.text('${AppConstants.tasbeehDotCount}'), findsNWidgets(3));
@@ -164,7 +164,7 @@ void main() {
       );
 
       expect(find.byType(IgnorePointer), findsWidgets);
-      expect(find.text(AppStrings.chooseOrAddCustomTasbeeh), findsOneWidget);
+      expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
       expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

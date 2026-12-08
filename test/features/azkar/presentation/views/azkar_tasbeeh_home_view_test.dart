@@ -53,7 +53,7 @@ void main() {
   testWidgets('renders the header and the category cards', (tester) async {
     await _pump(tester);
 
-    expect(find.text(AppStrings.azkarHeader), findsOneWidget);
+    expect(find.text(AppStrings.azkarTitle), findsOneWidget);
     // Tab roots never show a back arrow.
     expect(find.byIcon(AppIcons.back), findsNothing);
     expect(find.byType(AzkarCategoriesGrid), findsOneWidget);
@@ -91,7 +91,7 @@ void main() {
 
     expect(find.byType(TasbeehHomeCard), findsOneWidget);
     expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
-    expect(find.text(AppStrings.chooseOrAddCustomTasbeeh), findsOneWidget);
+    expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
     expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
   });
 

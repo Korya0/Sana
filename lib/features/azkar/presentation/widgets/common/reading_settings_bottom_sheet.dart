@@ -18,14 +18,14 @@ class ReadingSettingsBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AzkarOptionsSheetScaffold(
-    title: AppStrings.azkarTasbeehSettingsTitle,
+    title: AppStrings.readingSettingsTitle,
     isNested: isNested,
     onDismiss: () => context.popOnce(isNested ? true : null),
     children: [
       if (onOpenGuidance != null)
         OptionTile(
           icon: AppIcons.info,
-          label: AppStrings.azkarHelpGuide,
+          label: AppStrings.helpGuide,
           onPressed: () {
             onOpenGuidance!();
             context.popOnce();

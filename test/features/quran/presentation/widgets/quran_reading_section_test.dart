@@ -93,7 +93,7 @@ void main() {
         AppStrings.quranStartReading,
         AppStrings.quranIndex,
         AppStrings.quranBookmarks,
-        AppStrings.quranHelpGuide,
+        AppStrings.helpGuide,
       ]) {
         expect(find.text(label), findsWidgets, reason: 'missing $label');
       }
@@ -150,7 +150,7 @@ void main() {
       await _pump(tester, size: const Size(400, 900));
       final action = find
           .ancestor(
-            of: find.text(AppStrings.quranHelpGuide).first,
+            of: find.text(AppStrings.helpGuide).first,
             matching: find.byType(AppPressable),
           )
           .first;

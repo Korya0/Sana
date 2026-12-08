@@ -1,6 +1,6 @@
 import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/constants/app_map_keys.dart';
 import 'package:sana/core/utils/angle_utils.dart';
+import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 
 class QiblaEntity {
   const QiblaEntity({
@@ -113,8 +113,8 @@ class QiblaLocation {
 
   // Converts to map
   Map<String, dynamic> toMap() => {
-    AppMapKeys.latitude: latitude,
-    AppMapKeys.longitude: longitude,
+    qiblaLatitudeKey: latitude,
+    qiblaLongitudeKey: longitude,
   };
 
   // Compares locations

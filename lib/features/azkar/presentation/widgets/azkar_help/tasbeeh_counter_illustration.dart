@@ -108,7 +108,7 @@ class _TasbeehCounterIllustrationState extends State<TasbeehCounterIllustration>
                             children: [
                               const ZikrActionChip(
                                 icon: AppIcons.copy,
-                                label: AppStrings.copyZikrText,
+                                label: AppStrings.copy,
                                 onPressed: _noop,
                               ),
                               Row(

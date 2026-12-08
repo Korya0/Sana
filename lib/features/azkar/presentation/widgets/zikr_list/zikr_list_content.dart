@@ -146,7 +146,7 @@ class _ZikrProgressHeader extends StatelessWidget {
     children: [
       _ProgressNavigationButton(
         icon: AppIcons.back,
-        label: AppStrings.previousZikr,
+        label: AppStrings.previous,
         onPressed: canGoPrevious ? onPrevious : null,
       ),
       AppGap.w(AppSize.p4),
@@ -211,7 +211,7 @@ class _ZikrProgressHeader extends StatelessWidget {
       AppGap.w(AppSize.p4),
       _ProgressNavigationButton(
         icon: AppIcons.arrowForward,
-        label: AppStrings.nextZikr,
+        label: AppStrings.next,
         onPressed: canGoNext ? onNext : null,
       ),
     ],

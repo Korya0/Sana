@@ -40,7 +40,7 @@
 - **Status:** Unconfirmed
 
 ### D-006: One shared implementation per UI pattern, thin public wrappers
-- **Decision:** Keep `CounterRing`, `AppFormSheet`, `AppStateView` (with named constructors `AppStateView.empty`, `AppStateView.error`, `AppStateView.notificationPermission`, etc.), `AppButton` and `VersionedListStore<T>` as the single implementations. Public names (`ZikrCounter`, `TasbeehCounter`, `ZikrFormBottomSheet`, `TasbeehItemFormBottomSheet`, `AppPrimaryButton`, `AppSecondaryButton`) stay as wrappers so call sites keep their intent.
+- **Decision:** Keep `CounterRing`, `AppFormSheet`, `AppStateView` (with named constructors `AppStateView.empty`, `AppStateView.error`, `AppStateView.notificationPermission`, etc.), `AppButton` and `VersionedListStore<T>` as the single implementations. Public names (`ZikrCounter`, `TasbeehCounter`, `TasbeehItemFormBottomSheet`, `AppPrimaryButton`, `AppSecondaryButton`) stay as wrappers so call sites keep their intent. The zikr add/edit flow is a full-screen `ZikrFormView` (D-039), so no `ZikrFormBottomSheet` wrapper exists.
 - **Reason:** Removes duplicated logic without touching call sites, which keeps tests and screen code stable.
 - **Rejected alternatives:** Rewriting every call site to the new names (wider diff, no behavioural gain).
 - **Date:** 2026-11-16
@@ -77,30 +77,28 @@
 - **Decision:** Hide reading settings from the All sheet opened by the home card, while keeping them in the tasbeeh screen's app-bar sheet.
 - **Reason:** The home All action is for choosing and managing tasbeeh; reading settings remain available in their established screen-level options.
 - **Rejected alternatives:** Showing reading settings in the home All sheet or removing them from the tasbeeh screen.
-- **Note:** The home All entry was removed by D-032; the sheet itself is still used from the counter screen.
+- **Note:** D-032 removed the home list-icon "All" button; the saved card still opens the same options sheet from its "تغيير" header action, and the counter screen keeps that sheet too.
 - **Date:** 2026-11-17
 - **Status:** Confirmed
 
 ### D-013: Use the shared All sheet to select a tasbeeh on the counter screen
-- **Decision:** Tapping the selected-item control opens the same All sheet used from home, without reading settings; selecting an item switches the current counter in place.
-- **Reason:** Reuses the All sheet the developer selected and keeps the counter screen's options sheet available for reading settings.
+- **Decision:** The "قائمة السبح" text button at the top of the tasbeeh screen opens the shared `TasbeehOptionsBottomSheet` (create/select/edit/delete) without reading settings; selecting an item switches the current counter in place.
+- **Reason:** Reuses one owned sheet for every tasbeeh action and keeps the counter screen's options sheet available for reading settings.
 - **Rejected alternatives:** Inline selection list and previous/next controls.
 - **Date:** 2026-11-18
-- **Status:** Confirmed
+- **Status:** Active
+- **Note:** The entry point was originally a selected-item control inside the counter; D-038 replaced it with the "قائمة السبح" button.
 
-### D-014: Center the tasbeeh and bound custom text
-- **Decision:** Center the zikr and counter as a group, limit custom tasbeeh text to 500 characters, and show reset with an icon and label.
-- **Reason:** Keeps the reading area balanced while making the reset action explicit.
-- **Rejected alternatives:** Allowing unbounded custom text or showing reset as an icon alone.
+### D-014: Bound custom tasbeeh text
+- **Decision:** Limit custom tasbeeh text to 500 characters (`AppConstants.tasbeehTextMaxLength`).
+- **Reason:** Keeps a custom label readable and bounded inside the card.
+- **Rejected alternatives:** Allowing unbounded custom text.
 - **Date:** 2026-11-18
-- **Status:** Confirmed
+- **Status:** Active
+- **Note:** The original decision also centered the zikr and counter as a group and showed reset as an icon with a label; those parts were superseded by D-034 and D-038, while the 500-character limit still stands.
 
 ### D-015: Keep reset beside the tasbeeh selector
-- **Decision:** Place a filled primary reset button next to the selected-item control, with its icon above a single-line label and matching height and corner radius.
-- **Reason:** Keeps related tasbeeh controls together and leaves the reading area for the zikr and counter.
-- **Rejected alternatives:** Placing reset below the counter.
-- **Date:** 2026-11-18
-- **Status:** Confirmed
+- **Status:** Superseded by D-034 and D-038 (the selector and its adjacent reset button no longer exist).
 
 ### D-016: Continue counting in a new cycle after the target
 - **Decision:** Once a target is reached, the next tap starts the next cycle at one; free counting remains capped at 9999.
@@ -121,7 +119,7 @@
 - **Status:** Superseded by D-021 (title now two lines, not one line).
 
 ### D-019: Screens declare whether they can go back
-- **Decision:** `CommonSliverAppBar.showBack` overrides the implicit navigator check. Shell tab roots that keep an app bar (the tasbeeh home) pass `false`; the azkar home has no app bar (see D-020); pushed screens keep the navigator check.
+- **Decision:** `CommonSliverAppBar.showBack` overrides the implicit navigator check. Shell tab roots that keep an app bar pass `false`; the azkar home has no app bar (see D-020); pushed screens keep the navigator check.
 - **Reason:** `Navigator.canPop()` reports the nested navigator's whole stack, not whether this screen has a screen behind it. Inside a shell branch it turns true while a bottom sheet or dialog is open **[Inferred]** (and can keep restored pages), so a tab root could show a back arrow with nowhere to go. It is also a one-time check that does not react to later route changes, so the wrong value can stick after its cause is gone. Declaring the intent per screen is deterministic.
 - **Rejected alternatives:** Inferring back visibility solely from `Navigator.canPop()` everywhere.
 - **Date:** 2026-11-18
@@ -134,18 +132,18 @@
 - **Date:** 2026-11-18
 - **Status:** Confirmed
 
-### D-021: Tasbeeh home uses a bead-arc gauge
-- **Decision:** Replace the circular progress ring and the preset tiles with one shared bead-arc gauge (`TasbeehBeadCounter`): 27 beads fill with progress, the count sits inside the arc, and the empty state shows `0` with "اختر سبحة للبدء". The saved card title uses up to two lines, and both states keep two 48 px actions.
-- **Reason:** The arc reads as a rosary and keeps the count inside the same shape, so the saved and empty states share one component instead of two divergent layouts.
+### D-021: Tasbeeh home uses a 33-dot ring gauge
+- **Decision:** The saved card shows one shared `TasbeehDotRing` (88 px): 33 dots fill in proportion to the count against the target, or against the 999 free-mode ceiling, and the count sits inside the ring. The card title uses up to two lines, and one compact "متابعة التسبيح" primary button sits under the title beside the ring. The empty state uses the same card surface without a ring.
+- **Reason:** The ring reads as a rosary and keeps the count inside the same shape, so the saved and empty states share one component instead of two divergent layouts.
 - **Rejected alternatives:** The 64 px progress ring, two-line titles inside the arc, or a separate saved/empty layout.
 - **Date:** 2026-11-18
-- **Status:** Confirmed
-- **Note:** The empty-state `0` is superseded by D-028; the bead-arc gauge itself stands.
+- **Status:** Active
+- **Note:** Originally a 27-bead arc; the gauge is now a 33-dot ring (`AppConstants.tasbeehDotCount`), and the empty state no longer shows a gauge (D-031).
 
-### D-022: Light motion inside the tasbeeh home gauge only
-- **Decision:** The saved-tasbeeh gauge fills bead by bead over about 1.4 s (the leading bead fades in), and its count counts up from zero to the saved value over 1.5 s. The tasbeeh card and its buttons stay still, and all motion is skipped under `context.shouldReduceMotion`. A free tasbeeh at zero shows an inactive bead gauge; after the first count the arc is full. The azkar grid keeps no entrance animation — skeleton loading only.
-- **Reason:** Motion is limited to the gauge's own data, so it adds polish without animating the actions or the grid, and the count change stays readable.
-- **Rejected alternatives:** Animating the card or its action buttons, a grid entrance animation, looping motion, or keeping the full free-mode arc at zero.
+### D-022: Light motion inside the tasbeeh gauge only
+- **Decision:** Motion covers the gauge, the start card, a 200 ms grid fade-in, and the zikr-name cross-fade on the saved card: the empty card's content slides in over 260 ms with the preset chips staggered by 40 ms, the saved count counts up from zero over 600 ms (`easeOutCubic`), the landing dot pops over 220 ms, and the ring and number pulse once when a round completes. The card's actions never animate, and every animation is skipped under `context.shouldReduceMotion`. In free mode the displayed count wraps to `0` at 1000 while the ring still fills against the 999 ceiling.
+- **Reason:** Motion is limited to data and state changes (the gauge, the start card's entrance, the grid reveal, and the zikr-name swap), so it adds polish without animating the actions, and the count change stays readable.
+- **Rejected alternatives:** Animating the card's action buttons, looping motion, or keeping a full free-mode ring at zero.
 - **Date:** 2026-11-18
 - **Status:** Active
 
@@ -171,11 +169,7 @@
 - **Status:** Superseded by D-032 (gauge is display-only; "متابعة التسبيح" is the only home action).
 
 ### D-028: Start-state gauge is a prompt only, not a control
-- **Decision:** When no tasbeeh is saved, the start gauge shows "اختر سبحة للبدء" without a `0` count and is not tappable. The count and tap behavior appear only when a saved tasbeeh exists; the empty state offers Astaghfirullah and the custom action.
-- **Reason:** The developer wants the start state to read as a prompt, with no number that suggests counting has begun and no tap target that implies an item is selected. [Confirmed]
-- **Rejected alternatives:** Keeping the `0` above the prompt, or keeping the gauge tappable to start Astaghfirullah.
-- **Date:** 2026-11-19
-- **Status:** Confirmed
+- **Status:** Superseded by D-031 (the empty state has no gauge or count; it is a header action plus preset chips).
 
 ### D-029: One header row controls every bottom sheet
 - **Decision:** Put each sheet's title at the start beside a close (`X`) icon, or a back icon when the sheet opens from another sheet. Form sheets move their text Save action to the end of the header, drop the bottom Save/Cancel buttons, and keep Save disabled until the fields are valid.
@@ -191,19 +185,21 @@
 - **Date:** 2026-11-19
 - **Status:** Confirmed
 
-### D-031: Start card uses a prompt action and three preset buttons
-- **Decision:** In the empty tasbeeh card, the gauge reserves no space for a hidden count; the prompt is a brand-colored text button "السبحة المخصصة" with an add icon that opens the custom-tasbeeh sheet, and three compact light-bordered chips centered offer أستغفر الله، الحمد لله، سبحان الله.
-- **Reason:** The developer wants no invisible count taking space and a simpler set of quick-start actions. [Confirmed]
-- **Rejected alternatives:** Keeping the hidden number slot, a separate custom button below the prompt, or a filled primary preset button.
+### D-031: Start card uses a header action and three preset buttons
+- **Decision:** The empty tasbeeh card has one header row: the title "السبحة" and, at its end, a brand-colored text button "إنشاء سبحة" with an add icon that opens the custom-tasbeeh sheet. Under the hint "اختر ذكر" sits one bordered 56 px toolbar holding three preset chips — سبحان الله، أستغفر الله، الحمد لله — each showing its label with "33" beneath it.
+- **Reason:** The developer wants a short single entry for a custom tasbeeh and a compact set of quick-start actions, without a separate button below the prompt. [Confirmed]
+- **Rejected alternatives:** Keeping a hidden number slot, a separate custom button below the prompt, or a filled primary preset button.
 - **Date:** 2026-11-19
 - **Status:** Confirmed
+- **Note:** The original prompt button "السبحة المخصصة" became the header action "إنشاء سبحة", and the three chips moved into one bordered toolbar.
 
-### D-032: Home card keeps one centered Continue action
-- **Decision:** Remove the "All" button from the saved-tasbeeh home card and center "Continue"; shift the saved gauge content slightly down. The empty state is untouched.
+### D-032: Home card keeps one count action
+- **Decision:** Remove the list-icon "All" button from the saved-tasbeeh home card, leaving one count action: the "متابعة التسبيح" compact primary button inside the card under the zikr title, beside the dot ring. The header "تغيير" action still opens the tasbeeh options sheet.
 - **Reason:** The developer wants fewer controls on the home card and a single clear next action. [Confirmed]
 - **Rejected alternatives:** Keeping the All button, or moving the empty-state gauge.
 - **Date:** 2026-11-20
 - **Status:** Confirmed
+- **Note:** The button fills the column beside the ring rather than being centered on its own; the empty state is untouched.
 
 ### D-034: Visible two-part count adjust control
 - **Decision:** Replace the single reset icon in both reading and tasbeeh cards with a shared control: minus = decrement one, refresh with a `0` badge = full reset.
@@ -213,11 +209,11 @@
 - **Status:** Confirmed
 
 ### D-035: Reminder form sheet — unified UX patterns
-- **Decision:** The azkar reminder form sheet (`azkar_reminder_form_sheet.dart`) uses: (a) `AppTimePicker.show(context, initialTime: _time ?? TimeOfDay.now())` for time selection — never raw `showTimePicker()`; (b) one row with three sections: a centered, unboxed clock icon, a start-aligned column containing the time label and selected time, and the time picker action; (c) all seven weekdays are selected by default for a new reminder, while editing retains the saved selection; (d) Save stays in the header and is enabled only when the time and at least one weekday are valid and differ from the values initially loaded; (e) Delete follows Save in the header, is red (`font14W700Error`), and is enabled only when a reminder already exists for the category (`hasExisting`); (f) weekday chips wrap into four in the first row and three centered in the second, ordered Saturday-first (Islamic week: 6,7,1,2,3,4,5); (g) `AppStateView` named constructors (`notificationPermission`, `notificationDenied`, `error`) with `AppStateVariant.sheet` for all permission/denied/error states, rendered directly on the sheet below its header without an extra card.
+- **Decision:** The azkar reminder form sheet (`azkar_reminder_form_bottom_sheet.dart`) uses: (a) `AppTimePicker.show(context, initialTime: _time)` for time selection — never raw `showTimePicker()`; (b) one row with three sections: a centered, unboxed clock icon, a start-aligned column containing the time label and selected time, and the time picker action; (c) all seven weekdays are selected by default for a new reminder, while editing retains the saved selection; (d) Save stays in the header and is enabled only when the time and at least one weekday are valid and differ from the values initially loaded; (e) Delete follows Save in the header, is red (`font14W700Error`), and is enabled only when a reminder already exists for the category (`hasExisting`); (f) weekday chips wrap into four in the first row and three centered in the second, ordered Saturday-first (Islamic week: 6,7,1,2,3,4,5); (g) `AppStateView` named constructors (`notificationPermission`, `notificationDenied`, `error`) with `AppStateVariant.sheet` for all permission/denied/error states, rendered directly on the sheet below its header without an extra card.
 - **Reason:** The two-row weekday layout follows the developer-provided design while keeping all seven day choices visible; the shared permission widget keeps states consistent. [Confirmed]
 - **Rejected alternatives:** Horizontal scrolling for weekdays; bottom Save/Cancel buttons; a separate permission screen.
 - **Date:** 2026-12-05
-- **Status:** In progress; awaiting widget tests and visual verification.
+- **Status:** In progress; widget tests pass, awaiting visual verification.
 
 ### D-036: Reminder eligibility — 4 daily built-ins + all custom categories (max 5 total)
 - **Decision:** Restrict azkar reminders to custom categories (`custom_*`) and the four built-in daily categories (`morning`, `evening`, `waking_up`, `sleep`), enforced via `AzkarReminderConstants.isCategoryEligible(categoryId)` in both `AzkarCategoryActionsBottomSheet` (UI) and `AzkarRemindersCubit.save` (cubit guard). The total cap remains `maxCategoriesWithReminder = 5` across any mix of eligible categories.
@@ -232,14 +228,14 @@
 - **Rejected alternatives:** Keeping separate app-bar sheets for settings and category actions.
 - **Note:** Long-press category actions on the home screen are unchanged.
 - **Date:** 2026-12-05
-- **Status:** In progress; awaiting unit and widget tests before confirmation.
+- **Status:** In progress; unit and widget tests pass, awaiting visual verification.
 
 ### D-038: Tasbeeh screen reuses the shared start and reading cards
 - **Decision:** Use the home tasbeeh card unchanged for the tasbeeh screen's empty state, titled "السبحة" with the hint "اختر ذكر", three preset chips, and the create action. In the loaded state, use the same reading-card surface as the azkar reader, with copy, an outlined counter/decrement/reset pill, and icon-only edit/delete actions inside the card. Keep the create and list actions. The tasbeeh item has no virtue field, so no virtue section is shown. The screen does not scroll; long text scrolls inside the card.
 - **Reason:** The developer wants the tasbeeh screen to follow the home start card and azkar reading experience while retaining its current item-management entry points.
 - **Supersedes:** The tasbeeh screen's standalone preset-grid start state and menu-based counter adjustments. D-031's label is shortened from "السبحة المخصصة" to "السبحة".
 - **Date:** 2026-12-05
-- **Status:** In progress; awaiting unit/widget tests and visual verification.
+- **Status:** In progress; unit and widget tests pass, awaiting visual verification.
 
 ### D-039: Use a full-screen form for adding or editing a zikr
 - **Decision:** Open the zikr text, optional virtue, and target-count form as a dedicated full-screen view from the custom-category editor. Saving returns to the editor and keeps its unsaved category draft.

@@ -231,7 +231,7 @@ class _CardActionMenuState extends State<CardActionMenu> {
           key: _infoKey,
           icon: AppIcons.info,
           size: AppSize.icon24,
-          tooltip: AppStrings.azkarHomeOptions,
+          tooltip: AppStrings.azkarOptions,
           onPressed: () => _openMenu(fromInfo: true),
         ),
     ],

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -176,7 +175,7 @@ class _CounterRingState extends State<CounterRing>
                       )
                     : RollingNumberText(
                         key: numberKey,
-                        value: AppStrings.counterValue(display),
+                        value: '$display',
                         style:
                             widget.numberStyle ??
                             (display > AppConstants.counterCompactLimit

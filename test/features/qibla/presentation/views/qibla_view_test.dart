@@ -108,7 +108,7 @@ void main() {
 
     expect(find.text(AppStrings.locationPermissionDeniedTitle), findsOneWidget);
     final button = find.ancestor(
-      of: find.text(AppStrings.qiblaOpenSettings),
+      of: find.text(AppStrings.openSettings),
       matching: find.byType(AppPressable),
     );
     expect(button, findsOneWidget);
