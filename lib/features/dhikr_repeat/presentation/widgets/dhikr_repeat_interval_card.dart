@@ -65,7 +65,7 @@ class DhikrRepeatIntervalCard extends StatelessWidget {
                     child: Container(
                       key: ValueKey<int>(minutes),
                       padding: EdgeInsets.symmetric(
-                        horizontal: AppSize.p16,
+                        horizontal: AppSize.p12,
                         vertical: AppSize.p4,
                       ),
                       decoration: BoxDecoration(
@@ -124,21 +124,29 @@ class _StepButton extends StatelessWidget {
         onPressed: onPressed,
         enabled: enabled,
         semanticLabel: semanticLabel,
-        child: Container(
-          width: AppSize.h48,
-          height: AppSize.h48,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: enabled
-                ? context.color.surfaceBrand
-                : context.color.surfaceDisabled,
-          ),
-          child: Icon(
-            icon,
-            size: AppSize.icon20,
-            color: enabled
-                ? context.color.textOnPrimary
-                : context.color.iconDisabled,
+        // The disc stays small, as the board draws it; the tap box around
+        // it keeps the 48 floor.
+        child: SizedBox(
+          width: AppSize.p48,
+          height: AppSize.p48,
+          child: Center(
+            child: Container(
+              width: AppSize.icon32,
+              height: AppSize.icon32,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: enabled
+                    ? context.color.surfaceBrand
+                    : context.color.surfaceDisabled,
+              ),
+              child: Icon(
+                icon,
+                size: AppSize.icon16,
+                color: enabled
+                    ? context.color.textOnPrimary
+                    : context.color.iconDisabled,
+              ),
+            ),
           ),
         ),
       ),

@@ -37,7 +37,7 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 
 ## State & UI
 
-- One page, no bottom sheet: slot card, switch card, sound rows, interval card, window rows, and a compact permission card when something is missing.
+- One page, no bottom sheet: switch card, sound rows, interval card, window rows, and a compact permission card when something is missing. Nothing about the notification budget is shown (D-012).
 - The page fits one phone screen without scrolling; the interval and window rows are the parts that grow.
 - Dark and light come from the theme tokens; nothing branches on brightness in a widget. The screen carries no brand override, so light shows the app's green primary and dark shows the app's gold (D-009).
 
@@ -51,9 +51,9 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 
 - Missing sound file: the reminder falls back to the device sound, and activation stays on.
 - Window end equal to window start is treated as all day.
-- The app-wide budget keeps 5 of its 30 slots free for the adhan (`NotificationBudget.adhanReserve`), so this reminder cannot be enabled once 25 slots are in use; the notice names the reason and how to free a slot.
+- The reminder never shows or checks the app-wide budget: it is one reminder on one slot, and the azkar reminders use at most five in seven days, so the ceiling is out of reach in practice (D-012). The core `NotificationBudget` guard is untouched for the features that share it.
 - The save confirmation is an immediate notification on the sound's own channel (`DhikrRepeatScheduler.confirm`, id 4102). It takes no scheduled slot: it is not an alarm and never enters the app-wide budget.
-- One page fits one screen from 360x800 up, and from a 600x1024 tablet window (at 600 wide every size token scales by 1.3, so a 900 tall window of that width scrolls too). The custom window, a permission card and the budget notice each add height and make the page scroll at 400x900 (96 px, 194 px and 271 px measured in the widget tests); nothing is clipped, the scroll reaches every row.
+- One page fits one screen from 360x800 up, and from a 600x1024 tablet window (at 600 wide every size token scales by 1.3, so a 900 tall window of that width scrolls too). The open custom window and a permission card also fit at 400x900 now that the slot card is gone (widget tests); nothing is clipped.
 - A custom window crossing midnight is computed from the window start, not from the calendar day.
 - Without the exact-alarm permission the alarm is inexact and the screen shows the delay warning.
 - A failed load fills only the space under the app bar, so its retry button is visible without scrolling at 400x900.
@@ -154,6 +154,15 @@ The developer captures them under `screenshots/dhikr_repeat/` once the screen is
 - **Rejected alternatives:** Keeping the app's accent bar and filled preview buttons (they read as a different design); a dead info icon (the button opens a three line explanation of what the reminder does).
 - **Where:** `DhikrRepeatHomeCard`, `_DhikrRepeatInfoAction`, `AppSectionHeader.showAccent`, `DhikrRepeatSoundRow`, `DhikrRepeatWindowSection`, `DhikrRepeatIntervalCard`, `_Reveal`.
 - **Limit copy:** the notice keeps the board's short stack and still says why the ceiling exists («خمسة أماكن محفوظة للأذان»), because dropping the reason left the number unexplained.
-- **Not changed, and why:** the slot meter keeps `NotificationBudget.schedulableLimit` (25) instead of the board's 30, because the meter and the scheduling gate must agree (review finding N2); the limit card keeps the card surface with a red border instead of the board's red tint, because the theme has no error surface token and this branch does not invent one.
+- **Not changed, and why:** the limit card kept the card surface with a red border instead of the board's red tint, because the theme has no error surface token and this branch does not invent one. (Both the meter and the limit card are gone since D-012.)
+- **Date:** 2026-12-09
+- **Status:** Active
+
+### D-012: The user never sees how many slots are used
+- **Decision:** The screen shows no slot meter and no ceiling notice, and the feature does not check the notification budget at all: the switch is always live. `DhikrRepeatSlotsCard`, `DhikrRepeatLimitCard`, the ready state's `usedSlots`/`totalSlots`/`canEnable`, `DhikrRepeatConstants.ownerSlotLimit` and their copy are removed.
+- **Reason:** Developer decision on 2026-12-09 (message 85944178): this is one reminder that takes one slot, and the azkar reminders use at most five in seven days, so the ceiling is out of reach in practice and the meter tells the user nothing he can act on.
+- **Rejected alternatives:** A meter without the notice (still shows a number that does not matter); keeping the gate with no UI (it would block the switch with no way for the user to understand why).
+- **Where:** `NotificationBudget` stays in core for the notification service and the features that share it; this feature no longer reads it. The core service still refuses a schedule over the app-wide budget, so nothing silently overflows.
+- **Supersedes:** the meter clause of D-011 and the slot requirements in `spec.md` (lines 17 and 50), which the developer still owns and needs to edit.
 - **Date:** 2026-12-09
 - **Status:** Active

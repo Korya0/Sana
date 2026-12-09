@@ -148,35 +148,47 @@ class _SoundRowBody extends StatelessWidget {
           AppSelectionMark(isSelected: isSelected),
           AppGap.w(AppSize.p8),
 
-          // Label, spoken by the row itself
+          // Label and length sit together at the row's start, the way the
+          // board draws them; the slack between them and the play disc is
+          // what holds the disc on the row's outer edge.
           Expanded(
-            child: ExcludeSemantics(
-              child: Text(
-                AppStrings.dhikrRepeatSoundLabel(sound.number),
-                maxLines: AppConstants.maxOneLine,
-                overflow: TextOverflow.ellipsis,
-                style: isSelected
-                    ? AppTextStyles.font12W700OnPrimary(context)
-                    : AppTextStyles.font13W700Primary(context),
-              ),
-            ),
-          ),
-          AppGap.w(AppSize.p8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Label, spoken by the row itself
+                  Flexible(
+                    child: ExcludeSemantics(
+                      child: Text(
+                        AppStrings.dhikrRepeatSoundLabel(sound.number),
+                        maxLines: AppConstants.maxOneLine,
+                        overflow: TextOverflow.ellipsis,
+                        style: isSelected
+                            ? AppTextStyles.font12W700OnPrimary(context)
+                            : AppTextStyles.font13W700Primary(context),
+                      ),
+                    ),
+                  ),
+                  AppGap.w(AppSize.p8),
 
-          // Length, part of the row's spoken value
-          Flexible(
-            child: ExcludeSemantics(
-              child: Text(
-                AppStrings.dhikrRepeatSoundDuration(sound.durationSeconds),
-                maxLines: AppConstants.maxOneLine,
-                overflow: TextOverflow.ellipsis,
-                style: isSelected
-                    ? AppTextStyles.font11W700OnPrimary(context)
-                    : AppTextStyles.font12W500Secondary(context),
+                  // Length, part of the row's spoken value
+                  ExcludeSemantics(
+                    child: Text(
+                      AppStrings.dhikrRepeatSoundDuration(
+                        sound.durationSeconds,
+                      ),
+                      maxLines: AppConstants.maxOneLine,
+                      overflow: TextOverflow.ellipsis,
+                      style: isSelected
+                          ? AppTextStyles.font11W700OnPrimary(context)
+                          : AppTextStyles.font12W500Secondary(context),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          AppGap.w(AppSize.p8),
           _PreviewButton(
             isPlaying: isPlaying,
             isOnBrand: isSelected,
@@ -213,13 +225,16 @@ class _PreviewButton extends StatelessWidget {
       semanticLabel: isPlaying
           ? AppStrings.dhikrRepeatPreviewStop
           : AppStrings.dhikrRepeatPreview,
+      // The tap box keeps the 48 floor while the ring it draws stays small
+      // and hugs the row's outer edge, as the board shows it.
       child: SizedBox(
-        width: AppSize.h40,
-        height: AppSize.h40,
-        child: Center(
+        width: AppSize.p48,
+        height: AppSize.p48,
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
           child: Container(
-            width: AppSize.h40,
-            height: AppSize.h40,
+            width: AppSize.w24,
+            height: AppSize.w24,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isOnBrand ? AppColorsCommon.white : null,
@@ -230,7 +245,7 @@ class _PreviewButton extends StatelessWidget {
             ),
             child: Icon(
               isPlaying ? AppIcons.stop : AppIcons.play,
-              size: AppSize.icon16,
+              size: AppSize.icon10,
               color: foreground,
             ),
           ),

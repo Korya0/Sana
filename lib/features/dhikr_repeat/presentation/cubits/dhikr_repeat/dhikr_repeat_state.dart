@@ -22,9 +22,6 @@ final class DhikrRepeatReady extends DhikrRepeatState {
   // Creates state
   const DhikrRepeatReady({
     required this.settings,
-    required this.usedSlots,
-    required this.totalSlots,
-    required this.canEnable,
     this.nextFireAt,
     this.needsNotificationPermission = false,
     this.notificationDenied = false,
@@ -36,9 +33,6 @@ final class DhikrRepeatReady extends DhikrRepeatState {
   });
 
   final DhikrRepeatSettingsEntity settings;
-  final int usedSlots;
-  final int totalSlots;
-  final bool canEnable;
   final DateTime? nextFireAt;
   final bool needsNotificationPermission;
   final bool notificationDenied;
@@ -57,9 +51,6 @@ final class DhikrRepeatReady extends DhikrRepeatState {
   // Copies state
   DhikrRepeatReady copyWith({
     DhikrRepeatSettingsEntity? settings,
-    int? usedSlots,
-    int? totalSlots,
-    bool? canEnable,
     DateTime? Function()? nextFireAt,
     bool? needsNotificationPermission,
     bool? notificationDenied,
@@ -70,9 +61,6 @@ final class DhikrRepeatReady extends DhikrRepeatState {
     String? Function()? errorMessage,
   }) => DhikrRepeatReady(
     settings: settings ?? this.settings,
-    usedSlots: usedSlots ?? this.usedSlots,
-    totalSlots: totalSlots ?? this.totalSlots,
-    canEnable: canEnable ?? this.canEnable,
     nextFireAt: nextFireAt != null ? nextFireAt() : this.nextFireAt,
     needsNotificationPermission:
         needsNotificationPermission ?? this.needsNotificationPermission,

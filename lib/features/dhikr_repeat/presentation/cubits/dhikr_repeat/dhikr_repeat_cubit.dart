@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/services/notifications/notification_budget.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/features/dhikr_repeat/data/constants/dhikr_repeat_constants.dart';
 import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
@@ -80,12 +79,6 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
   Future<void> setEnabled(bool isEnabled) async {
     final ready = _ready;
     if (ready == null || _isBusy) return;
-    if (isEnabled && !ready.canEnable) {
-      emit(
-        ready.copyWith(errorMessage: () => AppStrings.notificationLimitReached),
-      );
-      return;
-    }
     await _persist(ready.settings.copyWith(isEnabled: isEnabled));
   }
 
@@ -318,7 +311,6 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
     required DateTime? nextFireAt,
     bool showSavedNotice = false,
   }) async {
-    final stored = notificationService.storedReminders();
     final granted = await notificationService.hasNotificationPermission();
     if (isClosed) return;
 
@@ -338,15 +330,6 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
     emit(
       DhikrRepeatReady(
         settings: settings,
-        usedSlots: stored.length + (settings.isEnabled ? 1 : 0),
-        totalSlots: NotificationBudget.schedulableLimit,
-        canEnable:
-            settings.isEnabled ||
-            NotificationBudget.canAdd(
-              existing: stored,
-              owner: DhikrRepeatConstants.owner,
-              ownerLimit: DhikrRepeatConstants.ownerSlotLimit,
-            ),
         nextFireAt: nextFireAt,
         needsNotificationPermission: !granted,
         needsExactAlarm: needsExactAlarm,

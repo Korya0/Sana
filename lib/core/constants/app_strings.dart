@@ -345,10 +345,6 @@ class AppStrings {
   // Dhikr repeat
   static const String dhikrRepeatTitle = 'الصلاة على النبي';
   static const String dhikrRepeatHomeHint = 'تذكير متكرر بصوت تختاره';
-  static const String dhikrRepeatSlotsTitle = 'الأماكن المستخدمة';
-  static String dhikrRepeatSlotsUsed(int used, int total) =>
-      '$used من $total للتطبيق كله';
-  static String dhikrRepeatSlotsRing(int used) => '$used';
   static const String dhikrRepeatSoundSection = 'الصوت';
   static String dhikrRepeatSoundCount(int count) => '$count أصوات';
   static String dhikrRepeatSoundLabel(int number) => 'الصوت $number';
@@ -378,9 +374,6 @@ class AppStrings {
       'مفعّل · متوقف ويعود $time';
   static String dhikrRepeatCustomSummary(String start, String end) =>
       '$start إلى $end';
-  static const String dhikrRepeatManageReminders = 'إدارة التذكيرات';
-  static const String dhikrRepeatLimitBody =
-      'أوقف تذكيرًا آخر لتوفير مكان. خمسة أماكن محفوظة للأذان.';
   static const String dhikrRepeatNotificationTitle = 'الصلاة على النبي';
   static const String dhikrRepeatNotificationBody = 'تذكير الصلاة على النبي';
   static const String dhikrRepeatConfirmTitle = 'تم حفظ التذكير';

@@ -2,13 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
-import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -27,10 +24,8 @@ import 'package:sana/features/dhikr_repeat/domain/utils/dhikr_repeat_schedule.da
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_cubit.dart';
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_state.dart';
 import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_limit_card.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_permission_section.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_settings_section.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_slots_card.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_status_card.dart';
 
 class DhikrRepeatView extends StatelessWidget {
@@ -143,32 +138,14 @@ class _DhikrRepeatBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<DhikrRepeatCubit>();
     final settings = state.settings;
-    final isLocked = !state.canEnable;
 
     return Padding(
       padding: AppSize.shp.copyWith(top: AppSize.p8),
       child: _FadeIn(
         child: Column(
           children: [
-            DhikrRepeatSlotsCard(
-              used: state.usedSlots,
-              total: state.totalSlots,
-            ),
-            AppGap.h(AppSize.p8),
-
-            // The budget is full: nothing can be turned on until a slot frees
-            if (!state.canEnable) ...[
-              _Reveal(
-                child: DhikrRepeatLimitCard(
-                  onManage: () => context.goNamed(AppRoutes.adhkarView),
-                ),
-              ),
-              AppGap.h(AppSize.p8),
-            ],
-
             DhikrRepeatStatusCard(
               isEnabled: settings.isEnabled,
-              canToggle: state.canEnable,
               statusText: _statusLabel(context, settings, state.nextFireAt),
               onToggle: (value) => unawaited(cubit.setEnabled(value)),
             ),
@@ -189,8 +166,7 @@ class _DhikrRepeatBody extends StatelessWidget {
             ],
 
             AppGap.h(AppSize.p8),
-            _DhikrRepeatLockedSettings(
-              isLocked: isLocked,
+            _DhikrRepeatSettings(
               settings: settings,
               playing: state.previewSound,
             ),
@@ -220,15 +196,10 @@ class _DhikrRepeatBody extends StatelessWidget {
   }
 }
 
-// The settings dim and stop responding when the budget blocks the reminder
-class _DhikrRepeatLockedSettings extends StatelessWidget {
-  const _DhikrRepeatLockedSettings({
-    required this.isLocked,
-    required this.settings,
-    required this.playing,
-  });
+// The three settings sections, always live
+class _DhikrRepeatSettings extends StatelessWidget {
+  const _DhikrRepeatSettings({required this.settings, required this.playing});
 
-  final bool isLocked;
   final DhikrRepeatSettingsEntity settings;
   final DhikrRepeatSound? playing;
 
@@ -236,28 +207,16 @@ class _DhikrRepeatLockedSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<DhikrRepeatCubit>();
 
-    return IgnorePointer(
-      ignoring: isLocked,
-      child: AnimatedOpacity(
-        opacity: isLocked
-            ? AppConstants.opacityDisabled
-            : AppConstants.opacityFull,
-        duration: context.shouldReduceMotion
-            ? Duration.zero
-            : AppDurations.ms200,
-        child: DhikrRepeatSettingsSection(
-          settings: settings,
-          playing: playing,
-          onSoundSelected: (sound) => unawaited(cubit.setSound(sound)),
-          onPreviewToggle: (sound) => unawaited(cubit.togglePreview(sound)),
-          onPreviewEnded: () => unawaited(cubit.stopPreview()),
-          onIntervalChanged: (minutes) => unawaited(cubit.setInterval(minutes)),
-          onWindowChanged: (window) => unawaited(cubit.setWindow(window)),
-          onCustomStartChanged: (minute) =>
-              unawaited(cubit.setCustomStart(minute)),
-          onCustomEndChanged: (minute) => unawaited(cubit.setCustomEnd(minute)),
-        ),
-      ),
+    return DhikrRepeatSettingsSection(
+      settings: settings,
+      playing: playing,
+      onSoundSelected: (sound) => unawaited(cubit.setSound(sound)),
+      onPreviewToggle: (sound) => unawaited(cubit.togglePreview(sound)),
+      onPreviewEnded: () => unawaited(cubit.stopPreview()),
+      onIntervalChanged: (minutes) => unawaited(cubit.setInterval(minutes)),
+      onWindowChanged: (window) => unawaited(cubit.setWindow(window)),
+      onCustomStartChanged: (minute) => unawaited(cubit.setCustomStart(minute)),
+      onCustomEndChanged: (minute) => unawaited(cubit.setCustomEnd(minute)),
     );
   }
 }
@@ -339,30 +298,4 @@ class _DhikrRepeatInfoDialog extends StatelessWidget {
       ],
     ),
   );
-}
-
-// A card that arrives with the approved short lift instead of appearing
-class _Reveal extends StatelessWidget {
-  const _Reveal({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (context.shouldReduceMotion) return child;
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: AppDurations.ms200,
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) => Opacity(
-        opacity: value,
-        child: Transform.translate(
-          offset: Offset(0, AppSize.p6 * (1 - value)),
-          child: child,
-        ),
-      ),
-      child: child,
-    );
-  }
 }

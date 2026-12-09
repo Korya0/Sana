@@ -11,7 +11,6 @@ class DhikrRepeatConstants {
   static const int defaultIntervalMinutes = 30;
 
   // Slots this feature may take out of the shared budget
-  static const int ownerSlotLimit = 1;
 
   // The 10:00 to 22:00 window
   static const int tenToTenStartMinute = 600;

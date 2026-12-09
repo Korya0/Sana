@@ -169,8 +169,6 @@ DhikrRepeatReady _ready({
   DhikrRepeatSound sound = DhikrRepeatSound.salawatNabi1,
   int intervalMinutes = 30,
   DhikrRepeatWindow window = DhikrRepeatWindow.allDay,
-  int usedSlots = 6,
-  bool canEnable = true,
   DateTime? nextFireAt,
   bool needsNotificationPermission = false,
   bool needsExactAlarm = false,
@@ -184,9 +182,6 @@ DhikrRepeatReady _ready({
     intervalMinutes: intervalMinutes,
     window: window,
   ),
-  usedSlots: usedSlots,
-  totalSlots: 25,
-  canEnable: canEnable,
   nextFireAt: nextFireAt,
   needsNotificationPermission: needsNotificationPermission,
   needsExactAlarm: needsExactAlarm,
@@ -250,15 +245,15 @@ Future<_TestCubit> _pump(
 }
 
 void main() {
-  testWidgets('shows the title and the used slots', (tester) async {
+  testWidgets('shows the title and the three settings sections', (
+    tester,
+  ) async {
     await _pump(tester, _ready());
 
     expect(find.text(AppStrings.dhikrRepeatTitle), findsWidgets);
-    expect(find.text(AppStrings.dhikrRepeatSlotsTitle), findsOneWidget);
-    expect(
-      find.text(AppStrings.dhikrRepeatSlotsUsed(6, 25)),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.dhikrRepeatSoundSection), findsOneWidget);
+    expect(find.text(AppStrings.dhikrRepeatIntervalSection), findsOneWidget);
+    expect(find.text(AppStrings.dhikrRepeatWindowSection), findsOneWidget);
   });
 
   testWidgets('off state asks to turn the reminder on', (tester) async {
@@ -290,17 +285,16 @@ void main() {
     expect(cubit.enabledCalls, 1);
   });
 
-  testWidgets('a full budget shows the limit card and locks the switch', (
+  testWidgets('the screen never shows how many slots are used', (
     tester,
   ) async {
-    await _pump(tester, _ready(canEnable: false, usedSlots: 25));
+    await _pump(tester, _ready());
 
-    expect(find.text(AppStrings.notificationLimitReached), findsOneWidget);
-    expect(find.text(AppStrings.dhikrRepeatLimitBody), findsOneWidget);
-    expect(
-      tester.widget<Switch>(find.byType(Switch)).onChanged,
-      isNull,
-    );
+    // The budget is not the user's business: no meter, no ceiling notice
+    expect(find.text(AppStrings.notificationLimitReached), findsNothing);
+    expect(find.textContaining('من 25'), findsNothing);
+    expect(find.textContaining('الأماكن'), findsNothing);
+    expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNotNull);
   });
 
   testWidgets('the notification card asks for the permission', (tester) async {
@@ -542,23 +536,18 @@ void main() {
     expect(scrollable.position.extentAfter, greaterThan(0));
   });
 
-  testWidgets('the custom window state scrolls to its last row', (
-    tester,
-  ) async {
+  testWidgets('the custom window fits on one screen', (tester) async {
     await _pump(tester, _ready(window: DhikrRepeatWindow.custom));
 
+    // Without the slot card the page no longer needs to scroll for it
     final scrollable = tester.state<ScrollableState>(
       find.byType(Scrollable).first,
     );
-    expect(scrollable.position.extentAfter, greaterThan(0));
-
-    await tester.scrollUntilVisible(
-      find.text(AppStrings.dhikrRepeatEndTime),
-      AppSize.h48,
-      scrollable: find.byType(Scrollable).first,
+    expect(scrollable.position.extentAfter, 0);
+    expect(
+      tester.getRect(find.text(AppStrings.dhikrRepeatEndTime)).bottom,
+      lessThanOrEqualTo(900),
     );
-
-    expect(find.text(AppStrings.dhikrRepeatEndTime), findsOneWidget);
   });
 
   testWidgets('the permission state scrolls to the window section', (
@@ -575,8 +564,10 @@ void main() {
     expect(find.text(AppStrings.dhikrRepeatWindowSection), findsOneWidget);
   });
 
-  testWidgets('the limit state scrolls to the window section', (tester) async {
-    await _pump(tester, _ready(canEnable: false, usedSlots: 25));
+  testWidgets('a missing permission scrolls to the window section', (
+    tester,
+  ) async {
+    await _pump(tester, _ready(needsBatteryOptimization: true));
 
     await tester.scrollUntilVisible(
       find.text(AppStrings.dhikrRepeatWindowSection),

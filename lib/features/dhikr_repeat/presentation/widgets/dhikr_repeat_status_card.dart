@@ -12,14 +12,12 @@ import 'package:sana/core/widgets/app_inset_card.dart';
 class DhikrRepeatStatusCard extends StatelessWidget {
   const DhikrRepeatStatusCard({
     required this.isEnabled,
-    required this.canToggle,
     required this.statusText,
     required this.onToggle,
     super.key,
   });
 
   final bool isEnabled;
-  final bool canToggle;
   final String statusText;
   final ValueChanged<bool> onToggle;
 
@@ -50,13 +48,14 @@ class DhikrRepeatStatusCard extends StatelessWidget {
               child: Switch(
                 value: isEnabled,
                 // A white knob on the on state keeps the control readable on
-                // the brand track; the off state keeps the theme's own thumb
+                // the brand track; the off state needs a knob the track cannot
+                // swallow, the way the board draws it
                 thumbColor: WidgetStateProperty.resolveWith(
                   (states) => states.contains(WidgetState.selected)
                       ? AppColorsCommon.white
-                      : null,
+                      : context.color.iconSecondary,
                 ),
-                onChanged: canToggle || isEnabled ? onToggle : null,
+                onChanged: onToggle,
               ),
             ),
           ],
