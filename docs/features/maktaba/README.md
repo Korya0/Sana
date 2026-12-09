@@ -1,6 +1,6 @@
 # Maktaba
 
-> **Last reviewed:** 2026-12-04
+> **Last reviewed:** 2026-12-09
 > **Status:** In development
 
 ## Purpose & Scope
@@ -82,6 +82,7 @@ The index (7,695 rows) ships inside the app; book texts read online stay in memo
 - **Hide-Shia** filters category counts, search results, and the recent row on the next load — nothing is rewritten in storage.
 - **Large books** show a confirmation dialog before the download starts; cancelling does not open the reader or mark the book opened.
 - **Offline:** works fully offline for anything already downloaded; no offline banner is shown. Deleting one downloaded tafsir keeps the shared Quran text while another downloaded tafsir still needs it.
+- **Source markup:** stripped at parse time in `lib/features/maktaba/data/parsers/maktaba_parsers.dart` for every book kind (OpenITI, hadith, tafsir) — Markdown cover images and bare URLs, `@TAG@<number>` markers such as `@QUR@014`, `ms` manuscript markers, `AUT`/`NOTMATCH` heading tags, and markup symbols (`| * ~ # < > { } [ ] \ ^ $ % &` and backticks/underscores) never reach the reader as text.
 
 ## Decisions
 
@@ -139,6 +140,14 @@ The index (7,695 rows) ships inside the app; book texts read online stay in memo
 - **Reason:** The user explicitly requested permanent deletion with no restore from Settings. [Confirmed]
 - **Rejected alternatives:** Session-only hide; a settings toggle to restore; resetting the stored flag when settings are saved.
 - **Date:** 2026-12-04
+- **Status:** Active
+
+### D-011: Maktaba files split to at most 100 lines
+
+- **Decision:** Every file in `lib/features/maktaba/` stays at or under 100 lines. Extracted widgets and helpers live in their own files under public, responsibility-based names; the original file re-exports them where existing imports must keep working.
+- **Reason:** Developer requested the 100-line ceiling for this feature and chose proper extraction over Dart `part` files. [Confirmed]
+- **Rejected alternatives:** `part`/`part of` splits (the giant classes stay one class artificially divided across files); leaving oversized files as they are.
+- **Date:** 2026-12-09
 - **Status:** Active
 
 ### D-007: Covers only in the category list and the recent row
