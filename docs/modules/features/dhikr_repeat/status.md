@@ -28,7 +28,7 @@
 - The info dialog is gone with the info button (D-014). `spec.md` does not mention it, so nothing to edit there.
 - `spec.md:17` («A slot meter showing the app-wide 30-notification budget») and `spec.md:50` (the 25-slot ceiling notice) describe the meter this branch removed on his instruction (D-012). `spec.md` is his file and was not edited; those two lines need his edit.
 - The board draws the sound rows and the window rows about 35 px tall. The branch keeps 48 px: `AppPressable` floors a tap target at 48 and `ui.md:93` requires it, so the row height follows the standard, not the board.
-- On the selected row the board uses white text and a white play ring (2.10:1). The branch keeps the ink foreground from the earlier review finding, so the row's label reads at 21:1; the board's white-on-gold is the one board detail left on purpose.
+- On the selected row the board uses white text and a white play ring (2.10:1). The window row's label follows the render and is white on the muted fill: 5.58:1 in dark on `#7B6620` and 4.65:1 in light on `#3C8341`, both above the 4.5 floor. The sound tile keeps the brand label on its tinted fill rather than the board's white-on-gold, which is the one board detail left on purpose.
 - `spec.md:38` says the preview button switches to a pause icon. The approved board (frame 4) shows a stop square, and the row now shows `AppIcons.stop` to match the board. `spec.md` was not edited; the developer decides whether the spec line or the board wins.
 
 ## Next

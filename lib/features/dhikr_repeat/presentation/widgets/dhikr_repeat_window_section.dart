@@ -68,7 +68,7 @@ class DhikrRepeatWindowSection extends StatelessWidget {
           showAccent: false,
           titleStyle: AppTextStyles.font16W700Brand(context),
         ),
-        AppGap.h(AppSize.p8),
+        AppGap.h(AppSize.p16 + AppSize.borderWidth),
         _WindowOption(
           label: AppStrings.dhikrRepeatWindowAllDay,
           isSelected: settings.window == DhikrRepeatWindow.allDay,
@@ -191,7 +191,7 @@ class _WindowOption extends StatelessWidget {
                       maxLines: AppConstants.maxOneLine,
                       overflow: TextOverflow.ellipsis,
                       style: isSelected
-                          ? AppTextStyles.font12W700OnPrimary(context)
+                          ? AppTextStyles.font12W700White(context)
                           : AppTextStyles.font13W700Primary(context),
                     ),
                     if (subtitle != null) ...[
@@ -201,7 +201,7 @@ class _WindowOption extends StatelessWidget {
                         maxLines: AppConstants.maxOneLine,
                         overflow: TextOverflow.ellipsis,
                         style: isSelected
-                            ? AppTextStyles.font11W700OnPrimary(context)
+                            ? AppTextStyles.font11W700White(context)
                             : AppTextStyles.font12W500Secondary(context),
                       ),
                     ],

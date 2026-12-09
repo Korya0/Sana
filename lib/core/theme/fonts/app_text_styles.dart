@@ -52,6 +52,14 @@ class AppTextStyles {
     color: context.color.textOnPrimary,
   );
 
+  // Fixed white foreground on a brand surface whose fill is not the primary
+  static TextStyle font11W700White(BuildContext context) => _app.copyWith(
+    fontSize: AppSize.f11,
+    height: AppConstants.lineHeightCompact,
+    fontWeight: CairoFontWeight.w700.weight,
+    color: AppColorsCommon.white,
+  );
+
   static TextStyle font11W500Disabled(BuildContext context) => _app.copyWith(
     fontSize: AppSize.f11,
     height: AppConstants.lineHeightCompact,
