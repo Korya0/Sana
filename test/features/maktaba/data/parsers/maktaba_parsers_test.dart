@@ -99,6 +99,14 @@ void main() {
         2: 'تفسير الآية الثانية',
       });
     });
+
+    test('strips markup symbols from the tafsir text', () {
+      final json = jsonEncode(<dynamic>[
+        <String, dynamic>{'ayah': 1, 'text': 'شرح {آية} \$'},
+      ]);
+
+      expect(parseMaktabaTafsirSurah(json), <int, String>{1: 'شرح آية'});
+    });
   });
 
   group('parseMaktabaHadithSection', () {
@@ -124,6 +132,21 @@ void main() {
       expect(passage.text, 'إنما الأعمال بالنيات');
       expect(passage.note, 'Albani: Sahih · Hasan');
       expect(passage.normalized, contains('الاعمال'));
+    });
+
+    test('strips markup symbols from the hadith text', () {
+      final json = jsonEncode(<String, dynamic>{
+        'hadiths': <dynamic>[
+          <String, dynamic>{
+            'hadithnumber': 3,
+            'text': 'قال {ربنا الله} * ثم',
+          },
+        ],
+      });
+
+      final passage = parseMaktabaHadithSection(json, 'قسم').single;
+
+      expect(passage.text, 'قال ربنا الله ثم');
     });
 
     test('keeps a decimal reference and omits an empty note', () {
@@ -178,6 +201,53 @@ More text after the page break.
         expect(parsed.passages.single.section, 'عنوان الباب');
       },
     );
+
+    test('strips cover images, QUR tags, pipes and asterisks', () {
+      const text = '''
+#META#Header#End#
+![cover](https://books.rafed.net/Books/1121_alehtejaj-01-02/images/image002.gif)
+### ||| * بسم الله الرحمن الرحيم
+~~الحمد لله ( @QUR@014 وربك يخلق ما يشاء ويختار
+||في ذكر طرف|
+''';
+
+      final parsed = parseMaktabaOpeniti(text);
+
+      expect(parsed.passages, hasLength(1));
+      final passage = parsed.passages.single;
+      expect(passage.section, 'بسم الله الرحمن الرحيم');
+      expect(passage.text, isNot(contains('cover')));
+      expect(passage.text, isNot(contains('QUR')));
+      expect(passage.text, isNot(contains('014')));
+      expect(passage.text, isNot(contains('@')));
+      expect(passage.text, isNot(contains('|')));
+      expect(passage.text, isNot(contains('*')));
+      expect(passage.text, contains('الحمد لله'));
+      expect(passage.text, contains('في ذكر طرف'));
+    });
+
+    test('strips markup symbols used across OpenITI books', () {
+      const text = r'''
+#META#Header#End#
+### || فصل
+# قال تعالى ^ {إن الذين قالوا ربنا الله} [فصلت: 30] $ %
+~~قد كان بعدك أنباء %~% وهنبثة \ ح \
+# <
+~~نص [توضيح] عادي
+''';
+
+      final parsed = parseMaktabaOpeniti(text);
+
+      expect(parsed.passages, hasLength(1));
+      final body = parsed.passages.single.text;
+      for (final char in <String>['^', '{', '}', '[', ']', r'$', '%', '~', r'\', '<', '>']) {
+        expect(body, isNot(contains(char)), reason: 'leftover markup: $char');
+      }
+      expect(body, contains('إن الذين قالوا ربنا الله'));
+      expect(body, contains('فصلت: 30'));
+      expect(body, contains('قد كان بعدك أنباء وهنبثة'));
+      expect(body, contains('نص توضيح عادي'));
+    });
 
     test('ignores metadata and strips markdown markers', () {
       const text = '''
