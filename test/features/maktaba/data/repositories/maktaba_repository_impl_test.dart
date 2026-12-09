@@ -595,7 +595,7 @@ void main() {
 
       final sections = (result as Success<List<dynamic>>).data;
       expect(sections.single.number, 1);
-      expect(sections.single.title, 'Forty Hadith of an-Nawawi');
+      expect(sections.single.title, 'الأربعون النووية');
     });
 
     test(
@@ -632,7 +632,7 @@ void main() {
       final sections = repository.hadithSectionsSnapshot(book);
 
       expect(sections?.single.number, 1);
-      expect(sections?.single.title, 'Forty Hadith of an-Nawawi');
+      expect(sections?.single.title, 'الأربعون النووية');
       expect(remote.requested, isEmpty);
     });
 
