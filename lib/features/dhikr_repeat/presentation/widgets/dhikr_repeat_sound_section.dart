@@ -28,6 +28,8 @@ class DhikrRepeatSoundSection extends StatelessWidget {
     children: [
       AppSectionHeader(
         title: AppStrings.dhikrRepeatSoundSection,
+        showAccent: false,
+        titleStyle: AppTextStyles.font16W700Brand(context),
         trailing: ExcludeSemantics(
           child: Text(
             AppStrings.dhikrRepeatSoundCount(DhikrRepeatSound.values.length),

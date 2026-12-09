@@ -5,7 +5,6 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
-import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
 
@@ -27,66 +26,46 @@ class DhikrRepeatStatusCard extends StatelessWidget {
       horizontal: AppSize.p12,
       vertical: AppSize.p6,
     ),
-    child: Column(
+    child: Row(
       children: [
-        Row(
-          children: [
-            // Title
-            Expanded(
-              child: Text(
-                AppStrings.dhikrRepeatTitle,
+        // Title and its status line, read together at the card's start
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppStrings.dhikrRepeatEnableTitle,
                 maxLines: AppConstants.maxOneLine,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.font14W700Primary(context),
               ),
-            ),
-            AppGap.w(AppSize.p8),
-
-            // Toggle
-            Semantics(
-              label: AppStrings.dhikrRepeatToggleLabel,
-              child: Switch(
-                value: isEnabled,
-                // A white knob on the on state keeps the control readable on
-                // the brand track; the off state needs a knob the track cannot
-                // swallow, the way the board draws it
-                thumbColor: WidgetStateProperty.resolveWith(
-                  (states) => states.contains(WidgetState.selected)
-                      ? AppColorsCommon.white
-                      : context.color.iconSecondary,
-                ),
-                onChanged: onToggle,
-              ),
-            ),
-          ],
-        ),
-        AppGap.h(AppSize.p2),
-        const AppDivider(),
-        AppGap.h(AppSize.p4),
-
-        // Status line
-        Row(
-          children: [
-            Container(
-              width: AppSize.p6,
-              height: AppSize.p6,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isEnabled
-                    ? context.color.primary
-                    : context.color.iconSecondary,
-              ),
-            ),
-            AppGap.w(AppSize.p6),
-            Expanded(
-              child: Text(
+              AppGap.h(AppSize.p2),
+              Text(
                 statusText,
                 maxLines: AppConstants.maxOneLine,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.font12W500Secondary(context),
               ),
+            ],
+          ),
+        ),
+        AppGap.w(AppSize.p8),
+
+        // Toggle
+        Semantics(
+          label: AppStrings.dhikrRepeatToggleLabel,
+          child: Switch(
+            value: isEnabled,
+            // A white knob on the on state keeps the control readable on the
+            // brand track; the off state needs a knob the track cannot
+            // swallow, the way the board draws it
+            thumbColor: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.selected)
+                  ? AppColorsCommon.white
+                  : context.color.iconSecondary,
             ),
-          ],
+            onChanged: onToggle,
+          ),
         ),
       ],
     ),

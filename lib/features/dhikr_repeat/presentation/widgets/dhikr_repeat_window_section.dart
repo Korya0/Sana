@@ -53,18 +53,12 @@ class DhikrRepeatWindowSection extends StatelessWidget {
 
     return Column(
       children: [
-        const AppSectionHeader(
+        AppSectionHeader(
           title: AppStrings.dhikrRepeatWindowSection,
+          showAccent: false,
+          titleStyle: AppTextStyles.font16W700Brand(context),
         ),
-        AppGap.h(AppSize.p2),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            AppStrings.dhikrRepeatWindowHint,
-            style: AppTextStyles.font12W500Secondary(context),
-          ),
-        ),
-        AppGap.h(AppSize.p6),
+        AppGap.h(AppSize.p4),
         _WindowOption(
           label: AppStrings.dhikrRepeatWindowAllDay,
           isSelected: settings.window == DhikrRepeatWindow.allDay,
@@ -177,11 +171,14 @@ class _WindowOption extends StatelessWidget {
           ),
           child: Row(
             children: [
-              AppSelectionMark(
-                isSelected: isSelected,
-                style: AppSelectionMarkStyle.disc,
-              ),
-              AppGap.w(AppSize.p8),
+              // Only the chosen row carries a mark, as the render draws it
+              if (isSelected) ...[
+                const AppSelectionMark(
+                  isSelected: true,
+                  style: AppSelectionMarkStyle.disc,
+                ),
+                AppGap.w(AppSize.p8),
+              ],
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

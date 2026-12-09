@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/features/dhikr_repeat/data/constants/dhikr_repeat_constants.dart';
 import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
@@ -37,17 +35,6 @@ class DhikrRepeatSettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      DhikrRepeatSoundSection(
-        selected: settings.sound,
-        playing: playing,
-        onSelected: onSoundSelected,
-        onPreviewEnded: onPreviewEnded,
-      ),
-      AppGap.h(AppSize.p6),
-      const AppSectionHeader(
-        title: AppStrings.dhikrRepeatIntervalSection,
-      ),
-      AppGap.h(AppSize.p6),
       DhikrRepeatIntervalCard(
         minutes: settings.intervalMinutes,
         canDecrease:
@@ -60,6 +47,13 @@ class DhikrRepeatSettingsSection extends StatelessWidget {
         onIncrease: () => onIntervalChanged(
           settings.intervalMinutes + DhikrRepeatConstants.intervalStepMinutes,
         ),
+      ),
+      AppGap.h(AppSize.p8),
+      DhikrRepeatSoundSection(
+        selected: settings.sound,
+        playing: playing,
+        onSelected: onSoundSelected,
+        onPreviewEnded: onPreviewEnded,
       ),
       AppGap.h(AppSize.p8),
       DhikrRepeatWindowSection(

@@ -200,3 +200,12 @@ The developer captures them under `screenshots/dhikr_repeat/` once the screen is
 - **Supersedes:** the sound row clauses of D-011 and `spec.md` line 38.
 - **Date:** 2026-12-09
 - **Status:** Active
+
+### D-017: The screen follows the approved render over the board where they disagree
+- **Decision:** the three approved renders and the v3 board win over the board-era layout. The interval card sits second, right under the enable card, with its own title «تكرار التنبيه (بالدقائق)» and the range paragraph inside it, and one pill holding minus on the right, the value, and plus on the left. The enable card is titled «تفعيل التذكير», not the screen title. The window rows carry a mark only when chosen (the white disc with a dark tick), with nothing under the «فترة التفعيل» header. Section titles in this feature carry no accent bar and read in the brand colour.
+- **Reason:** developer decision on 2026-12-09, relayed at 11:32 PM: he approved that exact screen and said apply it, so D-011 is overridden where it disagrees.
+- **Rejected alternatives:** keeping the board-era «الفاصل» header, the question line and the round step discs (they are what the render replaces); a feature-local header widget (the accent bar and the title style became optional on `AppSectionHeader` instead, so every other screen is untouched).
+- **Where:** `DhikrRepeatIntervalCard`, `DhikrRepeatStatusCard`, `DhikrRepeatWindowSection`, `DhikrRepeatSettingsSection`, `AppSectionHeader.showAccent`/`titleStyle`.
+- **Supersedes:** the layout clauses of D-011, and `spec.md` line 34 (the question line and the «الحفظ تلقائي» range line).
+- **Date:** 2026-12-09
+- **Status:** Active

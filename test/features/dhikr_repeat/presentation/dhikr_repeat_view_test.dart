@@ -274,9 +274,10 @@ void main() {
   ) async {
     await _pump(tester, _ready());
 
-    expect(find.text(AppStrings.dhikrRepeatTitle), findsWidgets);
+    expect(find.text(AppStrings.dhikrRepeatTitle), findsOneWidget);
     expect(find.text(AppStrings.dhikrRepeatSoundSection), findsOneWidget);
-    expect(find.text(AppStrings.dhikrRepeatIntervalSection), findsOneWidget);
+    expect(find.text(AppStrings.dhikrRepeatIntervalTitle), findsOneWidget);
+    expect(find.text(AppStrings.dhikrRepeatEnableTitle), findsOneWidget);
     expect(find.text(AppStrings.dhikrRepeatWindowSection), findsOneWidget);
   });
 

@@ -10,6 +10,8 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 
+/// The reminder's rhythm: one card with its own title, one line about the
+/// range, and one pill holding the minus, the value and the plus.
 class DhikrRepeatIntervalCard extends StatelessWidget {
   const DhikrRepeatIntervalCard({
     required this.minutes,
@@ -31,67 +33,13 @@ class DhikrRepeatIntervalCard extends StatelessWidget {
     final reduceMotion = context.shouldReduceMotion;
 
     return AppInsetCard(
-      padding: EdgeInsets.all(AppSize.p6),
+      padding: EdgeInsets.all(AppSize.p12),
       child: Column(
         children: [
           Text(
-            AppStrings.dhikrRepeatIntervalQuestion,
+            AppStrings.dhikrRepeatIntervalTitle,
             textAlign: TextAlign.center,
-            style: AppTextStyles.font12W500Secondary(context),
-          ),
-          AppGap.h(AppSize.p6),
-          Row(
-            children: [
-              // Down
-              _StepButton(
-                icon: AppIcons.minusSign,
-                semanticLabel: AppStrings.dhikrRepeatIntervalDecrease,
-                onPressed: canDecrease ? onDecrease : null,
-              ),
-              Expanded(
-                child: Center(
-                  child: AnimatedSwitcher(
-                    duration: reduceMotion ? Duration.zero : AppDurations.ms160,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: ScaleTransition(
-                        scale: Tween<double>(
-                          begin: AppConstants.popupStartScale,
-                          end: 1,
-                        ).animate(animation),
-                        child: child,
-                      ),
-                    ),
-                    child: Container(
-                      key: ValueKey<int>(minutes),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppSize.p12,
-                        vertical: AppSize.p4,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppSize.r12),
-                        border: Border.all(
-                          width: AppSize.borderWidth,
-                          color: context.color.borderBrand,
-                        ),
-                      ),
-                      child: Text(
-                        AppStrings.dhikrRepeatIntervalValue(minutes),
-                        maxLines: AppConstants.maxOneLine,
-                        style: AppTextStyles.font14W700Brand(context),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Up
-              _StepButton(
-                icon: AppIcons.plusSign,
-                semanticLabel: AppStrings.dhikrRepeatIntervalIncrease,
-                onPressed: canIncrease ? onIncrease : null,
-              ),
-            ],
+            style: AppTextStyles.font14W700Primary(context),
           ),
           AppGap.h(AppSize.p4),
           Text(
@@ -99,10 +47,77 @@ class DhikrRepeatIntervalCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppTextStyles.font12W500Secondary(context),
           ),
+          AppGap.h(AppSize.p12),
+
+          // One pill: minus on the right of the reading direction, the value
+          // in the middle, plus on the left
+          Container(
+            height: AppSize.h48,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppSize.circularRadius),
+              border: Border.all(
+                width: AppSize.borderWidth,
+                color: context.color.dividerColor,
+              ),
+            ),
+            child: Row(
+              children: [
+                _StepButton(
+                  icon: AppIcons.minusSign,
+                  semanticLabel: AppStrings.dhikrRepeatIntervalDecrease,
+                  onPressed: canDecrease ? onDecrease : null,
+                ),
+                const _PillDivider(),
+                Expanded(
+                  child: Center(
+                    child: AnimatedSwitcher(
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : AppDurations.ms160,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(
+                          scale: Tween<double>(
+                            begin: AppConstants.popupStartScale,
+                            end: 1,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: Text(
+                        AppStrings.dhikrRepeatIntervalValue(minutes),
+                        key: ValueKey<int>(minutes),
+                        maxLines: AppConstants.maxOneLine,
+                        style: AppTextStyles.font14W700Primary(context),
+                      ),
+                    ),
+                  ),
+                ),
+                const _PillDivider(),
+                _StepButton(
+                  icon: AppIcons.plusSign,
+                  semanticLabel: AppStrings.dhikrRepeatIntervalIncrease,
+                  onPressed: canIncrease ? onIncrease : null,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
+}
+
+// The hairline that separates the two steps from the value
+class _PillDivider extends StatelessWidget {
+  const _PillDivider();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: AppSize.borderWidth,
+    height: AppSize.h18,
+    color: context.color.dividerColor,
+  );
 }
 
 class _StepButton extends StatelessWidget {
@@ -124,28 +139,17 @@ class _StepButton extends StatelessWidget {
         onPressed: onPressed,
         enabled: enabled,
         semanticLabel: semanticLabel,
-        // The disc stays small, as the board draws it; the tap box around
-        // it keeps the 48 floor.
+        // The tap box keeps the 48 floor inside the pill's height
         child: SizedBox(
           width: AppSize.p48,
-          height: AppSize.p48,
+          height: AppSize.h48,
           child: Center(
-            child: Container(
-              width: AppSize.icon32,
-              height: AppSize.icon32,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: enabled
-                    ? context.color.surfaceBrand
-                    : context.color.surfaceDisabled,
-              ),
-              child: Icon(
-                icon,
-                size: AppSize.icon16,
-                color: enabled
-                    ? context.color.textOnPrimary
-                    : context.color.iconDisabled,
-              ),
+            child: Icon(
+              icon,
+              size: AppSize.icon20,
+              color: enabled
+                  ? context.color.iconPrimary
+                  : context.color.iconDisabled,
             ),
           ),
         ),
@@ -154,7 +158,7 @@ class _StepButton extends StatelessWidget {
   }
 }
 
-// The approved press: the button gives a little while it is held
+// The approved press: the step gives a little while it is held
 class _PressScale extends StatefulWidget {
   const _PressScale({required this.child});
 
