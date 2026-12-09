@@ -9,6 +9,14 @@ String maktabaSizeLabel(int kb) {
   return AppStrings.maktabaSizeMb((kb / 1024).toStringAsFixed(1));
 }
 
+// Death year when present, otherwise the file size
+String maktabaCoverMetadata(BookEntity book) {
+  if (book.authorDeathYear > 0) {
+    return AppStrings.maktabaAuthorDeath(book.authorDeathYear);
+  }
+  return maktabaSizeLabel(book.sizeKb);
+}
+
 // Author, death year and size, joined for a book row
 String maktabaBookSubtitle(BookEntity book, {bool includeCategory = false}) {
   final parts = <String>[
