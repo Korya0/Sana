@@ -51,9 +51,6 @@ class DhikrRepeatConstants {
   static const String payloadBody = 'body';
   static const String payloadNotificationId = 'notification_id';
 
-  // Native sync result key, milliseconds since the epoch
-  static const String resultNextFireEpochMs = 'next_fire_epoch_ms';
-
   // Channel id for a sound key
   static String channelIdFor(String soundKey) =>
       '$channelIdPrefix${soundKey}_v$channelVersion';

@@ -378,18 +378,9 @@ class AppStrings {
       'مفعّل · متوقف ويعود $time';
   static String dhikrRepeatCustomSummary(String start, String end) =>
       '$start إلى $end';
-  static const String dhikrRepeatNotificationPermissionTitle =
-      'إذن الإشعارات غير ممنوح';
-  static const String dhikrRepeatNotificationPermissionBody =
-      'بدون إذن الإشعارات لا يصلك التذكير.';
-  static const String dhikrRepeatExactAlarmBody =
-      'بدونه قد يتأخر التذكير دقائق.';
-  static const String dhikrRepeatBatteryBody =
-      'بعض الهواتف توقف التذكيرات المتكررة.';
   static const String dhikrRepeatManageReminders = 'إدارة التذكيرات';
   static const String dhikrRepeatLimitBody =
       'لا توجد أماكن متاحة. أوقف تذكيرًا آخر لتوفير مكان.';
-  static const String dhikrRepeatOpen = 'فتح';
   static const String dhikrRepeatNotificationTitle = 'الصلاة على النبي';
   static const String dhikrRepeatNotificationBody = 'تذكير الصلاة على النبي';
   static const String dhikrRepeatConfirmTitle = 'تم حفظ التذكير';

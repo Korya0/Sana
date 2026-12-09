@@ -49,8 +49,8 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
 
   // A permission was granted or revoked in the system settings
   @override
-  void didChangeAppLifecycleState(AppLifecycleState lifecycle) {
-    if (lifecycle != AppLifecycleState.resumed) return;
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
     if (_isRequestingPermission) return;
     unawaited(_refreshOnResume());
   }
@@ -250,7 +250,7 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
   // Re-checks the permissions and the chain when the app comes back
   Future<void> _refreshOnResume() async {
     final ready = _ready;
-    if (ready == null) return;
+    if (ready == null || _isBusy) return;
     await _rearm(ready.settings);
   }
 
@@ -270,8 +270,12 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
     final ready = _ready;
     if (ready == null || _isBusy) return;
     _isBusy = true;
-    final result = await repository.save(next);
-    _isBusy = false;
+    final Result<DateTime?> result;
+    try {
+      result = await repository.save(next);
+    } finally {
+      _isBusy = false;
+    }
     if (isClosed) return;
     switch (result) {
       case Success(:final data):

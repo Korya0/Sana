@@ -6,9 +6,6 @@ import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart'
 sealed class DhikrRepeatState {
   // Creates state
   const DhikrRepeatState();
-
-  // True when the settings are known and the page can be shown
-  bool get isReady => this is DhikrRepeatReady;
 }
 
 final class DhikrRepeatInitial extends DhikrRepeatState {

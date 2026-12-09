@@ -78,7 +78,7 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - **Decision:** This screen keeps the board's gold in light mode too. The light theme's green brand is replaced for this feature's surfaces only, by wrapping the screen and its Home entry in a `Theme` whose `AppColors` extension carries the board's gold.
 - **Reason:** The approved board is gold in dark and light; the green light palette would change the selected rows, the stepper and the accent bars.
 - **Rejected alternatives:** Following the app's light tokens (the developer asked for the board instead); raw colors inside widgets (the project keeps tokens only).
-- **Where:** `presentation/theme/dhikr_repeat_palette.dart` holds the values, `presentation/theme/dhikr_repeat_theme.dart` builds the override, and the widgets keep reading `context.color` tokens. Fills keep the board gold (`gold`); rings, hairlines and icons on a light card use `goldUi` (3.95:1 on white) and gold text uses `goldText` (6.05:1), because the board gold is 2.10:1 and fails the 3:1 floor for a UI component.
+- **Where:** `presentation/theme/dhikr_repeat_palette.dart` holds the values, `presentation/theme/dhikr_repeat_theme.dart` builds the override, and the widgets keep reading `context.color` tokens. Fills keep the board gold (`gold`); rings, hairlines and icons on a light card use `goldUi` (3.95:1 on a white card, 3.65:1 on the light scaffold) and gold text uses `goldText` (6.05:1 on white), because the board gold is 2.10:1 and fails the 3:1 floor for a UI component.
 - **Date:** 2026-12-09
 - **Status:** Active
 
@@ -109,6 +109,10 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - **Rejected alternatives:** The hand-built compact card the first draft used (it duplicated a core widget); the `sheet` variant (this screen has no bottom sheets).
 - **Date:** 2026-12-09
 - **Status:** Active
+
+## Review passes
+
+- Two independent review passes over every line of the feature (2026-12-09). The second one split the sound row into its own widget file, moved the permission cards onto `AppStateView`'s inline variants, took the row's selection mark into `core/widgets/app_selection_mark.dart`, and removed the strings and getters the move left unused.
 
 ## Tech Debt
 

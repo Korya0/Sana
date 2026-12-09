@@ -130,11 +130,7 @@ class _DhikrRepeatBody extends StatelessWidget {
     final isLocked = !state.canEnable;
 
     return Padding(
-      padding: EdgeInsets.only(
-        left: AppSize.p16,
-        right: AppSize.p16,
-        bottom: AppSize.p8,
-      ),
+      padding: AppSize.shp.copyWith(top: AppSize.p8),
       child: _FadeIn(
         child: Column(
           children: [
@@ -155,7 +151,7 @@ class _DhikrRepeatBody extends StatelessWidget {
             DhikrRepeatStatusCard(
               isEnabled: settings.isEnabled,
               canToggle: state.canEnable,
-              statusText: _statusLabel(settings, state.nextFireAt, context),
+              statusText: _statusLabel(context, settings, state.nextFireAt),
               onToggle: (value) => unawaited(cubit.setEnabled(value)),
             ),
 
@@ -188,9 +184,9 @@ class _DhikrRepeatBody extends StatelessWidget {
 
   // Status line: off, next fire, or paused until the window opens
   String _statusLabel(
+    BuildContext context,
     DhikrRepeatSettingsEntity settings,
     DateTime? nextFireAt,
-    BuildContext context,
   ) {
     if (!settings.isEnabled) return AppStrings.dhikrRepeatDisabledHint;
 

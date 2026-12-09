@@ -10,6 +10,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
+import 'package:sana/core/widgets/app_selection_mark.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/core/widgets/overlays/app_time_picker.dart';
 import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
@@ -87,10 +88,9 @@ class DhikrRepeatWindowSection extends StatelessWidget {
           alignment: AlignmentDirectional.topCenter,
           child: isCustom
               ? Padding(
-                  padding: EdgeInsets.only(top: AppSize.p6),
+                  padding: EdgeInsets.only(top: AppSize.p8),
                   child: Column(
                     children: [
-                      AppGap.h(AppSize.p2),
                       Text(
                         AppStrings.dhikrRepeatCustomSummary(
                           DhikrRepeatTime.label(
@@ -181,24 +181,7 @@ class _WindowOption extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (isSelected)
-                Icon(
-                  AppIcons.checkCircle,
-                  size: AppSize.icon20,
-                  color: colors.textOnPrimary,
-                )
-              else
-                Container(
-                  width: AppSize.icon20,
-                  height: AppSize.icon20,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      width: AppSize.borderWidth,
-                      color: colors.iconSecondary,
-                    ),
-                  ),
-                ),
+              AppSelectionMark(isSelected: isSelected),
               AppGap.w(AppSize.p8),
               Expanded(
                 child: Text(

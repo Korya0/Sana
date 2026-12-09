@@ -22,10 +22,12 @@ class DhikrRepeatPermissionSection extends StatelessWidget {
   final VoidCallback onExactAlarm;
   final VoidCallback onBatteryOptimization;
 
-  // One permission at a time, in the order that matters
-  AppStateView? _view() {
+  @override
+  Widget build(BuildContext context) {
+    // One permission at a time, in the order that matters
+    final Widget? view;
     if (state.needsNotificationPermission) {
-      return state.notificationDenied
+      view = state.notificationDenied
           ? AppStateView.notificationDenied(
               onOpenSettings: onOpenNotificationSettings,
               variant: AppStateVariant.inline,
@@ -34,25 +36,19 @@ class DhikrRepeatPermissionSection extends StatelessWidget {
               onAllow: onNotificationAllow,
               variant: AppStateVariant.inline,
             );
-    }
-    if (state.needsExactAlarm) {
-      return AppStateView.exactAlarm(
+    } else if (state.needsExactAlarm) {
+      view = AppStateView.exactAlarm(
         onOpenSettings: onExactAlarm,
         variant: AppStateVariant.inline,
       );
-    }
-    if (state.needsBatteryOptimization) {
-      return AppStateView.batteryOptimization(
+    } else if (state.needsBatteryOptimization) {
+      view = AppStateView.batteryOptimization(
         onOpenSettings: onBatteryOptimization,
         variant: AppStateVariant.inline,
       );
+    } else {
+      view = null;
     }
-    return null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final view = _view();
     if (view == null) return const SizedBox.shrink();
 
     return AppInsetCard(

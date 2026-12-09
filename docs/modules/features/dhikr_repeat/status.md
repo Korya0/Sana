@@ -10,6 +10,7 @@
 
 ## In progress
 - Nothing open on the code side.
+- Open for the developer: the permission card, the custom window and the budget notice each add height, so the page scrolls at 400x900 (spec Part 2 asks for one screen with no scrolling). Nothing is clipped and every row is reachable; the fix would be a shorter state view, which is a shared widget.
 
 ## Next
 - Developer check on a device: the save confirmation and its sound, preview playback, permission flow, a window that crosses midnight, and a reboot while the reminder is on.
