@@ -5,9 +5,11 @@ import 'package:sana/features/maktaba/domain/use_cases/clear_maktaba_cache_use_c
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_cache_size_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_settings_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/update_maktaba_settings_use_case.dart';
+import 'package:sana/features/maktaba/presentation/cubits/maktaba_settings/maktaba_settings_saver.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_settings/maktaba_settings_state.dart';
 
-class MaktabaSettingsCubit extends Cubit<MaktabaSettingsState> {
+class MaktabaSettingsCubit extends Cubit<MaktabaSettingsState>
+    with MaktabaSettingsSaverMixin {
   // Creates cubit
   MaktabaSettingsCubit(
     this._getSettingsUseCase,
@@ -20,6 +22,13 @@ class MaktabaSettingsCubit extends Cubit<MaktabaSettingsState> {
   final UpdateMaktabaSettingsUseCase _updateSettingsUseCase;
   final GetMaktabaCacheSizeUseCase _getCacheSizeUseCase;
   final ClearMaktabaCacheUseCase _clearCacheUseCase;
+
+  @override
+  UpdateMaktabaSettingsUseCase get updateSettingsUseCase =>
+      _updateSettingsUseCase;
+
+  @override
+  ClearMaktabaCacheUseCase get clearCacheUseCase => _clearCacheUseCase;
 
   // Loads the settings and the downloaded-text size. The form keeps showing
   // the current values while loading, so there is no loading state to emit.
@@ -35,9 +44,7 @@ class MaktabaSettingsCubit extends Cubit<MaktabaSettingsState> {
           Success(data: final value) => value,
           FailureResult() => 0.0,
         };
-        emit(
-          MaktabaSettingsLoaded(settings: settings, cacheMegabytes: size),
-        );
+        emitLoaded(settings: settings, cacheMegabytes: size);
       case FailureResult(:final failure):
         // A failed refresh keeps the values already on screen.
         if (state is MaktabaSettingsLoaded) return;
@@ -45,69 +52,23 @@ class MaktabaSettingsCubit extends Cubit<MaktabaSettingsState> {
     }
   }
 
+  // Emits the loaded form with the busy flag.
+  @override
+  void emitLoaded({
+    required MaktabaSettingsEntity settings,
+    required double cacheMegabytes,
+    bool isBusy = false,
+  }) {
+    emit(
+      MaktabaSettingsLoaded(
+        settings: settings,
+        cacheMegabytes: cacheMegabytes,
+        isBusy: isBusy,
+      ),
+    );
+  }
+
   // Sets the reader font size
-  Future<bool> setReaderFontSize(double value) async =>
-      _save((current) => current.copyWith(readerFontSize: value));
-
-  // Persists a changed setting, reverting it if the write fails
-  Future<bool> _save(
-    MaktabaSettingsEntity Function(MaktabaSettingsEntity current) change,
-  ) async {
-    final current = state;
-    if (current is! MaktabaSettingsLoaded || current.isBusy) return false;
-
-    final previous = current.settings;
-    final next = change(previous);
-    emit(
-      MaktabaSettingsLoaded(
-        settings: next,
-        cacheMegabytes: current.cacheMegabytes,
-        isBusy: true,
-      ),
-    );
-
-    final result = await _updateSettingsUseCase(next);
-    if (isClosed) return false;
-    switch (result) {
-      case Success():
-        emit(
-          MaktabaSettingsLoaded(
-            settings: next,
-            cacheMegabytes: current.cacheMegabytes,
-          ),
-        );
-        return true;
-      case FailureResult():
-        emit(
-          MaktabaSettingsLoaded(
-            settings: previous,
-            cacheMegabytes: current.cacheMegabytes,
-          ),
-        );
-        return false;
-    }
-  }
-
-  // Deletes every downloaded text
-  Future<bool> clearCache() async {
-    final current = state;
-    if (current is! MaktabaSettingsLoaded || current.isBusy) return false;
-
-    emit(
-      MaktabaSettingsLoaded(
-        settings: current.settings,
-        cacheMegabytes: current.cacheMegabytes,
-        isBusy: true,
-      ),
-    );
-    final result = await _clearCacheUseCase();
-    if (isClosed) return false;
-    emit(
-      MaktabaSettingsLoaded(
-        settings: current.settings,
-        cacheMegabytes: result is Success<void> ? 0 : current.cacheMegabytes,
-      ),
-    );
-    return result is Success<void>;
-  }
+  Future<bool> setReaderFontSize(double value) =>
+      saveSettings((current) => current.copyWith(readerFontSize: value));
 }
