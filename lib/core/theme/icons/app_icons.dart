@@ -18,6 +18,7 @@ class AppIcons {
   static const IconData back = SolarIconsBold.altArrowRight;
   static const IconData arrowForward = SolarIconsBold.altArrowLeft;
   static const IconData checkCircle = SolarIconsBold.checkCircle;
+  static const IconData check = Icons.check_rounded;
   static const IconData sparkle = SolarIconsBold.star2;
   static const IconData tuning = SolarIconsBold.tuning2;
   static const IconData add = SolarIconsBold.addCircle;
@@ -29,7 +30,6 @@ class AppIcons {
   static const IconData stop = SolarIconsBold.stop;
   static const IconData plusSign = SolarIconsBold.add;
   static const IconData minusSign = SolarIconsBold.minus;
-  static const IconData warning = SolarIconsBold.dangerTriangle;
   static const IconData microphone = SolarIconsBold.microphone;
   static const IconData reminder = SolarIconsBold.bell;
   static const IconData clock = SolarIconsBold.clockCircle;

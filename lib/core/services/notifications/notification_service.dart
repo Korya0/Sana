@@ -125,7 +125,6 @@ class NotificationService {
 
   // Reminders already stored, for a feature that keeps its own schedule but
   // shares the app-wide budget
-  List<AppNotification> storedReminders() => store.load();
 
   // Schedule
   Future<Result<void>> schedule(

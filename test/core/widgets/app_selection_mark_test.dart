@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
+import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -18,6 +19,22 @@ void main() {
     expect(icon.icon, AppIcons.checkCircle);
     expect(icon.size, AppSize.icon20);
     expect(icon.color, context.color.textOnPrimary);
+  });
+
+  testWidgets('the disc style draws a white disc with a dark check', (
+    tester,
+  ) async {
+    await _pump(tester, isSelected: true, style: AppSelectionMarkStyle.disc);
+
+    final disc = tester.widget<Container>(find.byType(Container));
+    final decoration = disc.decoration! as BoxDecoration;
+    final icon = tester.widget<Icon>(find.byType(Icon));
+
+    expect(decoration.shape, BoxShape.circle);
+    expect(decoration.color, AppColorsCommon.white);
+    expect(icon.icon, AppIcons.check);
+    expect(icon.size, AppSize.icon16);
+    expect(icon.color, AppColorsCommon.black);
   });
 
   testWidgets('an unchosen row shows the empty circle', (tester) async {
@@ -38,19 +55,24 @@ void main() {
   });
 }
 
-Future<void> _pump(WidgetTester tester, {required bool isSelected}) =>
-    tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        builder: (context, child) {
-          AppSize.init(context);
-          return Directionality(
-            textDirection: TextDirection.rtl,
-            child: child!,
-          );
-        },
-        home: Scaffold(
-          body: Center(child: AppSelectionMark(isSelected: isSelected)),
-        ),
+Future<void> _pump(
+  WidgetTester tester, {
+  required bool isSelected,
+  AppSelectionMarkStyle style = AppSelectionMarkStyle.glyph,
+}) => tester.pumpWidget(
+  MaterialApp(
+    theme: AppTheme.light,
+    builder: (context, child) {
+      AppSize.init(context);
+      return Directionality(
+        textDirection: TextDirection.rtl,
+        child: child!,
+      );
+    },
+    home: Scaffold(
+      body: Center(
+        child: AppSelectionMark(isSelected: isSelected, style: style),
       ),
-    );
+    ),
+  ),
+);

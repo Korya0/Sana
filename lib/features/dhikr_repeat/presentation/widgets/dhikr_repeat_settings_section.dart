@@ -49,7 +49,6 @@ class DhikrRepeatSettingsSection extends StatelessWidget {
       AppGap.h(AppSize.p6),
       const AppSectionHeader(
         title: AppStrings.dhikrRepeatIntervalSection,
-        showAccent: false,
       ),
       AppGap.h(AppSize.p6),
       DhikrRepeatIntervalCard(

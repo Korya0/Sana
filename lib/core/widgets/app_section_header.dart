@@ -10,30 +10,24 @@ class AppSectionHeader extends StatelessWidget {
     required this.title,
     super.key,
     this.trailing,
-    this.showAccent = true,
   });
 
   final String title;
   final Widget? trailing;
 
-  /// Screens designed without the leading accent bar pass `false`.
-  final bool showAccent;
-
   @override
   Widget build(BuildContext context) => Row(
     children: [
       // Accent bar
-      if (showAccent) ...[
-        Container(
-          width: AppSize.w4,
-          height: AppSize.h18,
-          decoration: BoxDecoration(
-            color: context.color.primary,
-            borderRadius: BorderRadius.circular(AppSize.r4),
-          ),
+      Container(
+        width: AppSize.w4,
+        height: AppSize.h18,
+        decoration: BoxDecoration(
+          color: context.color.primary,
+          borderRadius: BorderRadius.circular(AppSize.r4),
         ),
-        AppGap.w(AppSize.p8),
-      ],
+      ),
+      AppGap.w(AppSize.p8),
 
       // Title
       Expanded(

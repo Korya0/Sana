@@ -149,10 +149,10 @@ The developer captures them under `screenshots/dhikr_repeat/` once the screen is
 - **Status:** Active
 
 ### D-011: The screen follows the approved board layout
-- **Decision:** The screen and its Home entry follow the approved board frame by frame: a centred Home card with the repeat mark, the app bar info button, plain section titles without the accent bar, outlined preview buttons that invert on the selected row, the chosen custom range inside its own row, the interval stepper with a plain plus and minus, and the approved motion (200 ms page lift, 400 ms ring, 220 ms custom rows, 160 ms number and press, 200 ms limit notice).
+- **Decision:** The screen and its Home entry follow the approved board frame by frame: a centred Home card with the repeat mark, the app bar info button, section titles with the app's accent bar, outlined preview buttons that invert on the selected row, the chosen custom range inside its own row, the interval stepper with a plain plus and minus, and the approved motion (200 ms page lift, 400 ms ring, 220 ms custom rows, 160 ms number and press, 200 ms limit notice).
 - **Reason:** Developer decision on 2026-12-09 (voice notes 85281925 and 85282304): the built screen did not match the approved board. Colours stay as D-009 decided.
-- **Rejected alternatives:** Keeping the app's accent bar and filled preview buttons (they read as a different design); a dead info icon (the button opens a three line explanation of what the reminder does).
-- **Where:** `DhikrRepeatHomeCard`, `_DhikrRepeatInfoAction`, `AppSectionHeader.showAccent`, `DhikrRepeatSoundRow`, `DhikrRepeatWindowSection`, `DhikrRepeatIntervalCard`, `_Reveal`.
+- **Rejected alternatives:** Filled preview buttons (they read as a different design); a dead info icon (the button opens a three line explanation of what the reminder does).
+- **Where:** `DhikrRepeatHomeCard`, `_DhikrRepeatInfoAction`, `AppSectionHeader`, `DhikrRepeatSoundRow`, `DhikrRepeatWindowSection`, `DhikrRepeatIntervalCard`.
 - **Limit copy:** the notice keeps the board's short stack and still says why the ceiling exists («خمسة أماكن محفوظة للأذان»), because dropping the reason left the number unexplained.
 - **Not changed, and why:** the limit card kept the card surface with a red border instead of the board's red tint, because the theme has no error surface token and this branch does not invent one. (Both the meter and the limit card are gone since D-012.)
 - **Date:** 2026-12-09
@@ -162,7 +162,7 @@ The developer captures them under `screenshots/dhikr_repeat/` once the screen is
 - **Decision:** The screen shows no slot meter and no ceiling notice, and the feature does not check the notification budget at all: the switch is always live. `DhikrRepeatSlotsCard`, `DhikrRepeatLimitCard`, the ready state's `usedSlots`/`totalSlots`/`canEnable`, `DhikrRepeatConstants.ownerSlotLimit` and their copy are removed.
 - **Reason:** Developer decision on 2026-12-09 (message 85944178): this is one reminder that takes one slot, and the azkar reminders use at most five in seven days, so the ceiling is out of reach in practice and the meter tells the user nothing he can act on.
 - **Rejected alternatives:** A meter without the notice (still shows a number that does not matter); keeping the gate with no UI (it would block the switch with no way for the user to understand why).
-- **Where:** `NotificationBudget` stays in core for the notification service and the features that share it; this feature no longer reads it. The core service still refuses a schedule over the app-wide budget, so nothing silently overflows.
+- **Where:** `NotificationBudget` stays in core for the notification service and the features that share it; this feature sits outside the app-wide budget and no longer reads it.
 - **Supersedes:** the meter clause of D-011 and the slot requirements in `spec.md` (lines 17 and 50), which the developer still owns and needs to edit.
 - **Date:** 2026-12-09
 - **Status:** Active

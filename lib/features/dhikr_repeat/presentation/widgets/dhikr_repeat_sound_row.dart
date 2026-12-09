@@ -145,7 +145,10 @@ class _SoundRowBody extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AppSelectionMark(isSelected: isSelected),
+          AppSelectionMark(
+            isSelected: isSelected,
+            style: AppSelectionMarkStyle.disc,
+          ),
           AppGap.w(AppSize.p8),
 
           // Label and length sit together at the row's start, the way the

@@ -55,7 +55,6 @@ class DhikrRepeatWindowSection extends StatelessWidget {
       children: [
         const AppSectionHeader(
           title: AppStrings.dhikrRepeatWindowSection,
-          showAccent: false,
         ),
         AppGap.h(AppSize.p2),
         Align(
@@ -178,7 +177,10 @@ class _WindowOption extends StatelessWidget {
           ),
           child: Row(
             children: [
-              AppSelectionMark(isSelected: isSelected),
+              AppSelectionMark(
+                isSelected: isSelected,
+                style: AppSelectionMarkStyle.disc,
+              ),
               AppGap.w(AppSize.p8),
               Expanded(
                 child: Column(

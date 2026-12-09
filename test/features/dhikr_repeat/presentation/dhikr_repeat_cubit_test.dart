@@ -346,4 +346,106 @@ void main() {
 
     expect(repository.stopPreviewCount, greaterThanOrEqualTo(1));
   });
+  test('turning the reminder on saves and reports the next fire', () async {
+    await cubit.load();
+
+    await cubit.setEnabled(true);
+
+    final state = cubit.state as DhikrRepeatReady;
+    expect(repository.settings.isEnabled, isTrue);
+    expect(state.nextFireAt, DateTime(2026, 3, 10, 12, 30));
+    expect(state.showSavedNotice, isTrue);
+  });
+
+  test('interval changes stay on the grid and persist', () async {
+    await cubit.load();
+
+    await cubit.setInterval(33);
+
+    expect(repository.settings.intervalMinutes, 35);
+
+    await cubit.setInterval(5);
+
+    expect(repository.settings.intervalMinutes, 15);
+  });
+
+  test('the sound and the window persist', () async {
+    await cubit.load();
+
+    await cubit.setSound(DhikrRepeatSound.salawatNabi3);
+    await cubit.setWindow(DhikrRepeatWindow.custom);
+    await cubit.setCustomStart(1320);
+    await cubit.setCustomEnd(360);
+
+    expect(repository.settings.sound, DhikrRepeatSound.salawatNabi3);
+    expect(repository.settings.window, DhikrRepeatWindow.custom);
+    expect(repository.settings.customStartMinute, 1320);
+    expect(repository.settings.customEndMinute, 360);
+  });
+
+  test('preview toggles on and off', () async {
+    await cubit.load();
+
+    await cubit.togglePreview(DhikrRepeatSound.salawatNabi2);
+    expect(
+      (cubit.state as DhikrRepeatReady).previewSound,
+      DhikrRepeatSound.salawatNabi2,
+    );
+    expect(repository.previewCount, 1);
+
+    await cubit.togglePreview(DhikrRepeatSound.salawatNabi2);
+    expect((cubit.state as DhikrRepeatReady).previewSound, isNull);
+    expect(repository.stopPreviewCount, greaterThanOrEqualTo(1));
+  });
+
+  test('a denied permission request shows the denied card', () async {
+    platform
+      ..granted = false
+      ..requestResult = false;
+    await cubit.load();
+
+    await cubit.requestNotificationPermission();
+
+    final state = cubit.state as DhikrRepeatReady;
+    expect(state.notificationDenied, isTrue);
+    expect(state.needsNotificationPermission, isTrue);
+  });
+
+  test('a granted permission request clears the card', () async {
+    platform
+      ..granted = false
+      ..requestResult = true;
+    await cubit.load();
+
+    await cubit.requestNotificationPermission();
+
+    expect(
+      (cubit.state as DhikrRepeatReady).needsNotificationPermission,
+      isFalse,
+    );
+  });
+
+  test('a save failure keeps the old settings and shows the error', () async {
+    await cubit.load();
+    repository.failSave = true;
+
+    await cubit.setInterval(60);
+
+    final state = cubit.state as DhikrRepeatReady;
+    expect(state.settings.intervalMinutes, 30);
+    expect(state.errorMessage, 'save failed');
+  });
+
+  test('clearError and clearSavedNotice reset their flags', () async {
+    await cubit.load();
+    await cubit.setEnabled(true);
+
+    cubit
+      ..clearSavedNotice()
+      ..clearError();
+
+    final state = cubit.state as DhikrRepeatReady;
+    expect(state.showSavedNotice, isFalse);
+    expect(state.errorMessage, isNull);
+  });
 }
