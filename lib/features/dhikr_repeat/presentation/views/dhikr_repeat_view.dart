@@ -7,14 +7,10 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/buttons/app_button.dart';
-import 'package:sana/core/widgets/buttons/app_icon_button.dart';
+import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
-import 'package:sana/core/widgets/overlays/app_dialog.dart';
-import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
@@ -25,6 +21,7 @@ import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhik
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_state.dart';
 import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_permission_section.dart';
+import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_permission_sheet.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_settings_section.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_status_card.dart';
 
@@ -81,7 +78,7 @@ class _DhikrRepeatPage extends StatelessWidget {
             slivers: [
               const CommonSliverAppBar(
                 title: AppStrings.dhikrRepeatTitle,
-                actions: [_DhikrRepeatInfoAction()],
+                actions: [_DhikrRepeatSaveAction()],
               ),
               SliverLayoutBuilder(
                 builder: (context, sliverConstraints) =>
@@ -134,6 +131,21 @@ class _DhikrRepeatBody extends StatelessWidget {
 
   final DhikrRepeatReady state;
 
+  // Turning the reminder on offers the permissions it needs first; either
+  // answer turns it on, so saying no never blocks the user
+  Future<void> _onToggle(BuildContext context, bool isEnabled) async {
+    final cubit = context.read<DhikrRepeatCubit>();
+    if (!isEnabled) {
+      await cubit.setEnabled(false);
+      return;
+    }
+    if (state.hasPermissionGap) {
+      await DhikrRepeatPermissionSheet.show(context, cubit: cubit);
+      if (!context.mounted) return;
+    }
+    await cubit.setEnabled(true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<DhikrRepeatCubit>();
@@ -146,8 +158,12 @@ class _DhikrRepeatBody extends StatelessWidget {
           children: [
             DhikrRepeatStatusCard(
               isEnabled: settings.isEnabled,
-              statusText: _statusLabel(context, settings, state.nextFireAt),
-              onToggle: (value) => unawaited(cubit.setEnabled(value)),
+              statusText: _statusLabel(
+                context,
+                state.savedSettings,
+                state.nextFireAt,
+              ),
+              onToggle: (value) => unawaited(_onToggle(context, value)),
             ),
 
             // One missing permission at a time, in the order that matters
@@ -176,20 +192,21 @@ class _DhikrRepeatBody extends StatelessWidget {
     );
   }
 
-  // Status line: off, next fire, or paused until the window opens
+  // Status line: off, next fire, or paused until the window opens. It reads
+  // the saved settings, because those are the ones that run.
   String _statusLabel(
     BuildContext context,
-    DhikrRepeatSettingsEntity settings,
+    DhikrRepeatSettingsEntity saved,
     DateTime? nextFireAt,
   ) {
-    if (!settings.isEnabled) return AppStrings.dhikrRepeatDisabledHint;
+    if (!saved.isEnabled) return AppStrings.dhikrRepeatDisabledHint;
 
     final now = DateTime.now();
-    final nextFire = nextFireAt ?? DhikrRepeatSchedule.nextFire(settings, now);
+    final nextFire = nextFireAt ?? DhikrRepeatSchedule.nextFire(saved, now);
     if (nextFire == null) return AppStrings.dhikrRepeatDisabledHint;
 
     final label = DhikrRepeatTime.labelForMoment(context, nextFire);
-    if (DhikrRepeatSchedule.isInsideWindow(now, settings)) {
+    if (DhikrRepeatSchedule.isInsideWindow(now, saved)) {
       return AppStrings.dhikrRepeatNextAt(label);
     }
     return AppStrings.dhikrRepeatPausedUntil(label);
@@ -210,8 +227,7 @@ class _DhikrRepeatSettings extends StatelessWidget {
     return DhikrRepeatSettingsSection(
       settings: settings,
       playing: playing,
-      onSoundSelected: (sound) => unawaited(cubit.setSound(sound)),
-      onPreviewToggle: (sound) => unawaited(cubit.togglePreview(sound)),
+      onSoundSelected: (sound) => unawaited(cubit.selectSound(sound)),
       onPreviewEnded: () => unawaited(cubit.stopPreview()),
       onIntervalChanged: (minutes) => unawaited(cubit.setInterval(minutes)),
       onWindowChanged: (window) => unawaited(cubit.setWindow(window)),
@@ -247,55 +263,29 @@ class _FadeIn extends StatelessWidget {
   }
 }
 
-// The info button in the app bar: what the reminder does, in three lines
-class _DhikrRepeatInfoAction extends StatelessWidget {
-  const _DhikrRepeatInfoAction();
+// The save action in the app bar: a word, dead until the screen is worth
+// saving and lit once a valid change is waiting
+class _DhikrRepeatSaveAction extends StatelessWidget {
+  const _DhikrRepeatSaveAction();
 
   @override
-  Widget build(BuildContext context) => AppIconButton(
-    icon: AppIcons.info,
-    tooltip: AppStrings.dhikrRepeatInfoTitle,
-    onPressed: () => unawaited(
-      AppDialog.show<void>(
-        context: context,
-        builder: (_) => const _DhikrRepeatInfoDialog(),
-      ),
-    ),
-  );
-}
-
-class _DhikrRepeatInfoDialog extends StatelessWidget {
-  const _DhikrRepeatInfoDialog();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.all(AppSize.p16),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AppSheetHeader(
-          title: AppStrings.dhikrRepeatInfoTitle,
-          onDismiss: () => context.popOnce(),
-        ),
-        AppGap.h(AppSize.p12),
-        for (final line in const [
-          AppStrings.dhikrRepeatInfoBody1,
-          AppStrings.dhikrRepeatInfoBody2,
-          AppStrings.dhikrRepeatInfoBody3,
-        ]) ...[
-          Text(
-            line,
-            style: AppTextStyles.font12W500Secondary(context),
-          ),
-          AppGap.h(AppSize.p8),
-        ],
-        AppGap.h(AppSize.p8),
-        AppButton(
-          label: AppStrings.close,
-          isExpanded: true,
-          onPressed: () => context.popOnce(),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) =>
+      BlocBuilder<DhikrRepeatCubit, DhikrRepeatState>(
+        buildWhen: (previous, current) =>
+            current is DhikrRepeatReady &&
+            (previous is! DhikrRepeatReady ||
+                previous.canSave != current.canSave),
+        builder: (context, state) {
+          final canSave = state is DhikrRepeatReady && state.canSave;
+          return AppTextButton(
+            label: AppStrings.dhikrRepeatSave,
+            textStyle: canSave
+                ? AppTextStyles.font14W700Brand(context)
+                : AppTextStyles.font14W700Secondary(context),
+            onPressed: canSave
+                ? () => unawaited(context.read<DhikrRepeatCubit>().save())
+                : null,
+          );
+        },
+      );
 }

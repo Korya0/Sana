@@ -166,3 +166,37 @@ The developer captures them under `screenshots/dhikr_repeat/` once the screen is
 - **Supersedes:** the meter clause of D-011 and the slot requirements in `spec.md` (lines 17 and 50), which the developer still owns and needs to edit.
 - **Date:** 2026-12-09
 - **Status:** Active
+
+### D-013: The screen saves only when the user asks
+- **Decision:** every control on the screen edits a draft. Nothing reaches the repository until the «حفظ» action in the app bar runs: the switch, the interval, the sound and the window all wait for it. The interval card's range line no longer says «الحفظ تلقائي», and nothing is written when the user leaves.
+- **Reason:** developer decision on 2026-12-09 («متفعلش الحفظ التلقائي لا»). He wants the reminder to change when he says so, not while he is still choosing.
+- **Rejected alternatives:** Saving on each change (his instruction removes it); a save bar at the bottom of the page (he asked for the app bar); a leave guard that asks to save (not asked for, and it would trap a user who wants to walk away).
+- **Where:** `DhikrRepeatCubit` keeps a draft and writes only in `save()`; `DhikrRepeatReady` carries `savedSettings` next to `settings` with `isDirty` and `canSave`; `_DhikrRepeatSaveAction` is the only trigger. The status line reads the saved settings, because those are the ones that run.
+- **Supersedes:** the save-on-change clauses of D-005 and `spec.md` lines 15, 43 and 45.
+- **Date:** 2026-12-09
+- **Status:** Active
+
+### D-014: A «حفظ» word replaces the info button, and it only lights for a valid change
+- **Decision:** the app bar's info button and its three-line dialog are gone. A text «حفظ» sits where it was, dead until the draft differs from the saved settings and passes validation. The rules are: the interval stays between 15 and 120 minutes on the 5-minute grid; a custom window needs two different ends, both inside the day; the sound and the switch need no rule because the type already holds them. Permissions are not part of validation: a save is allowed while a permission is missing, and the cards under the switch still say what is missing.
+- **Reason:** developer decision on 2026-12-09 («بدل ايقونة انفو اللي في الاب بار اللي ملهاش لازمة ضع مكانها زر نصي حفظ وخلاص ويفعل لما يكون الفالديشن مظبوط»). A custom window with the same minute at both ends would silently become a window around the clock, which is the one state the screen must not save.
+- **Rejected alternatives:** Keeping the info dialog behind another entry (he called it useless); enabling the action whenever the screen is open (it would write the same values back).
+- **Where:** `DhikrRepeatValidation`, `_DhikrRepeatSaveAction` over `AppTextButton`; `AppStrings.dhikrRepeatInfo*` are removed.
+- **Date:** 2026-12-09
+- **Status:** Active
+
+### D-015: Turning the reminder on offers the permissions in a sheet first
+- **Decision:** when the switch goes on and a permission is still missing, a bottom sheet opens with one short line and the app's reminder pattern inside it: `AppStateView`'s inline cards for the notification permission and the battery exemption, each with the button that asks for it. A «متابعة» button closes the sheet. Either answer continues: the switch ends up on, and the same cards stay under it on the screen.
+- **Reason:** developer decision on 2026-12-09 («لما المستخدم يفعل التذكير اعرضله دايلوج بسيط او بوتم شيت ... بطلب منه يفتح الاشعارات والبطارية ... وهو لو وافق يكمل»). It is the same sheet pattern the azkar reminder form uses, so the app asks for these permissions one way.
+- **Rejected alternatives:** Blocking the switch until both permissions are granted (he said declining does not block); a plain dialog with two buttons (the sheet is the app's reminder pattern).
+- **Where:** `DhikrRepeatPermissionSheet` over `AppBottomSheet`, opened from `_DhikrRepeatBody._onToggle`.
+- **Date:** 2026-12-09
+- **Status:** Active
+
+### D-016: A sound is one tile and one tap, with no durations
+- **Decision:** the three sounds sit side by side as tiles: a disc, the sound's name, and nothing else. One tap picks the sound and plays it; a second tap on the playing tile stops it. The playing tile fills its disc and draws a progress ring around it; the chosen tile keeps the brand border and tint. No duration appears anywhere.
+- **Reason:** developer decision on 2026-12-09 («مش عاوز الثواني تظظهر اصلا», the v3 board, and the three approved renders). He wanted the length out of the screen and the play action folded into the tile.
+- **Rejected alternatives:** Keeping the row's separate play disc (he asked for one tap); showing the duration under the name (he refused the seconds); a list of full-width rows (the approved design is three tiles).
+- **Where:** `DhikrRepeatSoundTile` replaces `DhikrRepeatSoundRow`; `DhikrRepeatSoundSection` lays the three out in one row; `AppStrings.dhikrRepeatSoundDuration` is removed.
+- **Supersedes:** the sound row clauses of D-011 and `spec.md` line 38.
+- **Date:** 2026-12-09
+- **Status:** Active

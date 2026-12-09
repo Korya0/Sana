@@ -3,7 +3,9 @@
 ## Done
 - Settings entity, window and interval rules, local storage with schema version.
 - Native chain: `DhikrRepeatScheduler`, `DhikrRepeatReceiver`, `DhikrRepeatBootReceiver`, one notification channel per sound.
-- Screen: switch with status line, three sounds with preview, interval stepper, activation window, the compact permission row.
+- Screen: switch with status line, three sound tiles (one tap picks and plays), interval stepper, activation window, the compact permission row.
+- The screen holds a draft and writes only when «حفظ» in the app bar runs (D-013); that action is dead until the draft differs and passes validation (D-014).
+- Turning the reminder on offers the missing permissions in a bottom sheet built on the app's reminder pattern, and either answer continues (D-015).
 - Layout matches the approved board frame by frame (D-011), including the centred Home card, the app bar info button and the approved motion.
 - Every state is asserted to scroll only when its content is taller than the screen, at 400x900, 360x640 and 412x915 with text scale 1, 1.3 and 2: a page that fits keeps a zero extent and does not move under a drag, and a page that does not fit reveals its last row at the end of the scroll. The Home card is asserted not to scroll at the same sizes.
 - Second board pass: the play disc sits on the row's outer edge with the label and length grouped at the row's start (the board's order), the disc is 24 px, the stepper discs are 32 px, and the off switch keeps a visible knob.
@@ -18,6 +20,10 @@
 - Open for the developer: nothing on the code side. The open custom window and a permission card both fit one screen at 400x900 now that the slot card is gone.
 
 ## Open question for the developer
+- `spec.md` lines 15, 43 and 45 say a setting is saved as soon as it changes, and line 34 names the range line «الحفظ تلقائي». The screen now saves only on «حفظ» (D-013) and the line no longer says it. `spec.md` is his file and was not edited.
+- `spec.md:38` says the preview button switches to a pause icon, and the row copy carries a duration. The tiles have neither a preview button nor a duration (D-016). `spec.md` was not edited.
+- The approved renders (dark resting, dark playing, light resting, plus the v3 board) differ from the built screen in four places that earlier decisions had already settled: the render puts the interval card before the sound section where the screen keeps the sound first (D-011); the render titles that card «تكرار التنبيه (بالدقائق)» inside it where the screen keeps the «الفاصل» section header and the question line; the render's stepper puts plus on the right; and the render has no line under «فترة التفعيل». The accent bar stays, as D-011 requires. If the renders win over the board on these, they are a small follow-up: `DhikrRepeatIntervalCard`, the order in `DhikrRepeatSettingsSection`, and the window hint.
+- The info dialog is gone with the info button (D-014). `spec.md` does not mention it, so nothing to edit there.
 - `spec.md:17` («A slot meter showing the app-wide 30-notification budget») and `spec.md:50` (the 25-slot ceiling notice) describe the meter this branch removed on his instruction (D-012). `spec.md` is his file and was not edited; those two lines need his edit.
 - The board draws the sound rows and the window rows about 35 px tall. The branch keeps 48 px: `AppPressable` floors a tap target at 48 and `ui.md:93` requires it, so the row height follows the standard, not the board.
 - On the selected gold row the board uses white text and a white play ring (2.10:1). The branch keeps the ink foreground and the white disc (21:1) from the earlier review finding; the board's white-on-gold is the one board detail left on purpose.

@@ -6,15 +6,14 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_sound_row.dart';
+import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_sound_tile.dart';
 
-/// The three bundled sounds, one row each.
+/// The three bundled sounds, side by side as tiles.
 class DhikrRepeatSoundSection extends StatelessWidget {
   const DhikrRepeatSoundSection({
     required this.selected,
     required this.playing,
     required this.onSelected,
-    required this.onPreviewToggle,
     required this.onPreviewEnded,
     super.key,
   });
@@ -22,7 +21,6 @@ class DhikrRepeatSoundSection extends StatelessWidget {
   final DhikrRepeatSound selected;
   final DhikrRepeatSound? playing;
   final ValueChanged<DhikrRepeatSound> onSelected;
-  final ValueChanged<DhikrRepeatSound> onPreviewToggle;
   final VoidCallback onPreviewEnded;
 
   @override
@@ -39,18 +37,28 @@ class DhikrRepeatSoundSection extends StatelessWidget {
         ),
       ),
       AppGap.h(AppSize.p4),
-      for (final sound in DhikrRepeatSound.values) ...[
-        DhikrRepeatSoundRow(
-          key: ValueKey(sound),
-          sound: sound,
-          isSelected: sound == selected,
-          isPlaying: sound == playing,
-          onSelected: () => onSelected(sound),
-          onPreviewToggle: () => onPreviewToggle(sound),
-          onPreviewEnded: onPreviewEnded,
+
+      // The three tiles share one height, whichever of them wraps its name
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final sound in DhikrRepeatSound.values) ...[
+              if (sound != DhikrRepeatSound.values.first) AppGap.w(AppSize.p12),
+              Expanded(
+                child: DhikrRepeatSoundTile(
+                  key: ValueKey(sound),
+                  sound: sound,
+                  isSelected: sound == selected,
+                  isPlaying: sound == playing,
+                  onPressed: () => onSelected(sound),
+                  onPreviewEnded: onPreviewEnded,
+                ),
+              ),
+            ],
+          ],
         ),
-        if (sound != DhikrRepeatSound.values.last) AppGap.h(AppSize.p2),
-      ],
+      ),
     ],
   );
 }

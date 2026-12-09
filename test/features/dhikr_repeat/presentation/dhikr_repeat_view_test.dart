@@ -15,6 +15,7 @@ import 'package:sana/core/services/notifications/notification_store.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/states/app_permission_card.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
@@ -130,6 +131,7 @@ class _TestCubit extends DhikrRepeatCubit {
   int settingsCalls = 0;
   int exactAlarmCalls = 0;
   int batteryCalls = 0;
+  int saveCalls = 0;
 
   @override
   Future<void> load() async => emit(testState);
@@ -141,13 +143,13 @@ class _TestCubit extends DhikrRepeatCubit {
   Future<void> setInterval(int minutes) async => intervals.add(minutes);
 
   @override
-  Future<void> setSound(DhikrRepeatSound sound) async {}
+  Future<void> selectSound(DhikrRepeatSound sound) async => previewCalls++;
 
   @override
   Future<void> setWindow(DhikrRepeatWindow window) async => windowCalls++;
 
   @override
-  Future<void> togglePreview(DhikrRepeatSound sound) async => previewCalls++;
+  Future<void> save() async => saveCalls++;
 
   @override
   Future<void> stopPreview() async {}
@@ -170,25 +172,39 @@ DhikrRepeatReady _ready({
   DhikrRepeatSound sound = DhikrRepeatSound.salawatNabi1,
   int intervalMinutes = 30,
   DhikrRepeatWindow window = DhikrRepeatWindow.allDay,
+  int customStartMinute = 600,
+  int customEndMinute = 1320,
   DateTime? nextFireAt,
   bool needsNotificationPermission = false,
   bool needsExactAlarm = false,
   bool needsBatteryOptimization = false,
   bool notificationDenied = false,
   DhikrRepeatSound? previewSound,
-}) => DhikrRepeatReady(
-  settings: DhikrRepeatSettingsEntity(
+  DhikrRepeatSettingsEntity? saved,
+}) {
+  final draft = DhikrRepeatSettingsEntity(
     isEnabled: isEnabled,
     sound: sound,
     intervalMinutes: intervalMinutes,
     window: window,
-  ),
-  nextFireAt: nextFireAt,
-  needsNotificationPermission: needsNotificationPermission,
-  needsExactAlarm: needsExactAlarm,
-  needsBatteryOptimization: needsBatteryOptimization,
-  notificationDenied: notificationDenied,
-  previewSound: previewSound,
+    customStartMinute: customStartMinute,
+    customEndMinute: customEndMinute,
+  );
+  return DhikrRepeatReady(
+    savedSettings: saved ?? draft,
+    settings: draft,
+    nextFireAt: nextFireAt,
+    needsNotificationPermission: needsNotificationPermission,
+    needsExactAlarm: needsExactAlarm,
+    needsBatteryOptimization: needsBatteryOptimization,
+    notificationDenied: notificationDenied,
+    previewSound: previewSound,
+  );
+}
+
+// The save action in the app bar
+AppTextButton _saveAction(WidgetTester tester) => tester.widget<AppTextButton>(
+  find.widgetWithText(AppTextButton, AppStrings.dhikrRepeatSave),
 );
 
 Future<_TestCubit> _pump(
@@ -471,20 +487,155 @@ void main() {
     expect(find.text(AppStrings.dhikrRepeatEndTime), findsOneWidget);
   });
 
-  testWidgets('the preview swaps the play icon for pause', (tester) async {
-    await _pump(
-      tester,
-      _ready(previewSound: DhikrRepeatSound.salawatNabi2),
-    );
-
-    expect(find.byIcon(AppIcons.stop), findsOneWidget);
-    expect(find.byIcon(AppIcons.play), findsNWidgets(2));
-  });
-
-  testWidgets('every sound row offers a play button', (tester) async {
+  testWidgets('a sound tile carries its name and no length', (tester) async {
     await _pump(tester, _ready());
 
-    expect(find.byIcon(AppIcons.play), findsNWidgets(3));
+    // Three tiles, one name each, and not one duration anywhere
+    for (final sound in DhikrRepeatSound.values) {
+      expect(
+        find.text(AppStrings.dhikrRepeatSoundLabel(sound.number)),
+        findsOneWidget,
+      );
+    }
+    expect(find.textContaining(' ث'), findsNothing);
+  });
+
+  testWidgets('one tap on a tile plays that sound', (tester) async {
+    final handle = tester.ensureSemantics();
+    final cubit = await _pump(tester, _ready());
+
+    await tester.tap(
+      find.bySemanticsLabel(AppStrings.dhikrRepeatSoundLabel(2)),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(cubit.previewCalls, 1);
+    handle.dispose();
+  });
+
+  testWidgets('the tile that is playing rings itself', (tester) async {
+    await _pump(tester, _ready(previewSound: DhikrRepeatSound.salawatNabi2));
+
+    // The playing tile swaps its speaker for the ring; the other two rest
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byIcon(AppIcons.volume), findsNWidgets(2));
+  });
+
+  testWidgets('the save action waits for a valid change', (tester) async {
+    // The screen already matches the repository: nothing to save
+    await _pump(tester, _ready());
+    expect(_saveAction(tester).onPressed, isNull);
+
+    // A valid change lights it
+    await _pump(
+      tester,
+      _ready(intervalMinutes: 45, saved: const DhikrRepeatSettingsEntity()),
+    );
+    expect(_saveAction(tester).onPressed, isNotNull);
+  });
+
+  testWidgets('a custom window with one time at both ends cannot be saved', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _ready(
+        window: DhikrRepeatWindow.custom,
+        customStartMinute: 600,
+        customEndMinute: 600,
+        saved: const DhikrRepeatSettingsEntity(),
+      ),
+    );
+
+    expect(_saveAction(tester).onPressed, isNull);
+  });
+
+  testWidgets('the save action stores the change', (tester) async {
+    final cubit = await _pump(
+      tester,
+      _ready(intervalMinutes: 45, saved: const DhikrRepeatSettingsEntity()),
+    );
+
+    await tester.tap(
+      find.widgetWithText(AppTextButton, AppStrings.dhikrRepeatSave),
+    );
+    await tester.pumpAndSettle();
+
+    expect(cubit.saveCalls, 1);
+  });
+
+  testWidgets('a changed setting saves nothing on its own', (tester) async {
+    final handle = tester.ensureSemantics();
+    final cubit = await _pump(tester, _ready());
+
+    await tester.tap(
+      find.bySemanticsLabel(AppStrings.dhikrRepeatIntervalIncrease),
+    );
+    await tester.pumpAndSettle();
+
+    expect(cubit.intervals, <int>[35]);
+    expect(cubit.saveCalls, 0);
+    handle.dispose();
+  });
+
+  testWidgets('turning the reminder on offers the permissions first', (
+    tester,
+  ) async {
+    final cubit = await _pump(
+      tester,
+      _ready(needsNotificationPermission: true),
+    );
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+
+    // The sheet carries the app's own permission guidance, in the sheet
+    expect(
+      find.text(AppStrings.dhikrRepeatPermissionSheetTitle),
+      findsOneWidget,
+    );
+    expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
+    expect(find.byType(AppStateView), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.dhikrRepeatPermissionSheetContinue));
+    await tester.pumpAndSettle();
+
+    expect(cubit.enabledCalls, 1);
+  });
+
+  testWidgets('the permission sheet asks for the permission it names', (
+    tester,
+  ) async {
+    final cubit = await _pump(
+      tester,
+      _ready(needsNotificationPermission: true),
+    );
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.notificationAllow));
+    await tester.pumpAndSettle();
+
+    expect(cubit.permissionCalls, 1);
+  });
+
+  testWidgets('closing the permission sheet still turns the reminder on', (
+    tester,
+  ) async {
+    final cubit = await _pump(tester, _ready(needsBatteryOptimization: true));
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.batteryOptimizationTitle), findsWidgets);
+
+    // Saying no is allowed: the sheet goes and the reminder comes on
+    await tester.drag(
+      find.text(AppStrings.dhikrRepeatPermissionSheetTitle),
+      const Offset(0, 500),
+    );
+    await tester.pumpAndSettle();
+
+    expect(cubit.enabledCalls, 1);
   });
 
   testWidgets('a failed load offers a retry', (tester) async {
@@ -535,13 +686,12 @@ void main() {
     });
   }
 
-  testWidgets('the page scrolls at the 320x640 floor', (tester) async {
+  testWidgets('the page still fits the 320x640 floor', (tester) async {
     await _pump(tester, _ready(), size: const Size(320, 640));
 
-    final scrollable = tester.state<ScrollableState>(
-      find.byType(Scrollable).first,
-    );
-    expect(scrollable.position.extentAfter, greaterThan(0));
+    // The three tiles are shorter than the rows they replaced, so even the
+    // smallest phone holds the whole screen without scrolling
+    expectNoExtraScroll(tester);
   });
 
   testWidgets('the custom window fits on one screen', (tester) async {
@@ -586,16 +736,11 @@ void main() {
     expect(find.text(AppStrings.dhikrRepeatWindowSection), findsOneWidget);
   });
 
-  testWidgets('the sound rows expose the selection and a preview action', (
+  testWidgets('the sound tiles expose the selection and the play action', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
     await _pump(tester, _ready(sound: DhikrRepeatSound.salawatNabi2));
-
-    expect(
-      find.bySemanticsLabel(AppStrings.dhikrRepeatPreview),
-      findsNWidgets(3),
-    );
 
     final selected = tester.getSemantics(
       find.bySemanticsLabel(AppStrings.dhikrRepeatSoundLabel(2)),

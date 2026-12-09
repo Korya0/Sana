@@ -17,7 +17,6 @@ class DhikrRepeatSettingsSection extends StatelessWidget {
     required this.settings,
     required this.playing,
     required this.onSoundSelected,
-    required this.onPreviewToggle,
     required this.onPreviewEnded,
     required this.onIntervalChanged,
     required this.onWindowChanged,
@@ -29,7 +28,6 @@ class DhikrRepeatSettingsSection extends StatelessWidget {
   final DhikrRepeatSettingsEntity settings;
   final DhikrRepeatSound? playing;
   final ValueChanged<DhikrRepeatSound> onSoundSelected;
-  final ValueChanged<DhikrRepeatSound> onPreviewToggle;
   final VoidCallback onPreviewEnded;
   final ValueChanged<int> onIntervalChanged;
   final ValueChanged<DhikrRepeatWindow> onWindowChanged;
@@ -43,7 +41,6 @@ class DhikrRepeatSettingsSection extends StatelessWidget {
         selected: settings.sound,
         playing: playing,
         onSelected: onSoundSelected,
-        onPreviewToggle: onPreviewToggle,
         onPreviewEnded: onPreviewEnded,
       ),
       AppGap.h(AppSize.p6),

@@ -348,8 +348,6 @@ class AppStrings {
   static const String dhikrRepeatSoundSection = 'الصوت';
   static String dhikrRepeatSoundCount(int count) => '$count أصوات';
   static String dhikrRepeatSoundLabel(int number) => 'الصوت $number';
-  static String dhikrRepeatSoundDuration(double seconds) =>
-      '${seconds.toStringAsFixed(1)} ث';
   static const String dhikrRepeatPreview = 'تجربة الصوت';
   static const String dhikrRepeatPreviewStop = 'إيقاف التجربة';
   static const String dhikrRepeatIntervalSection = 'الفاصل';
@@ -359,7 +357,7 @@ class AppStrings {
   static const String dhikrRepeatIntervalDecrease = 'تقليل الفاصل';
   static const String dhikrRepeatIntervalIncrease = 'زيادة الفاصل';
   static const String dhikrRepeatIntervalHint =
-      'من 15 إلى 120 دقيقة بخطوة 5 دقائق. الحفظ تلقائي.';
+      'من 15 إلى 120 دقيقة بخطوة 5 دقائق.';
   static const String dhikrRepeatWindowSection = 'فترة التفعيل';
   static const String dhikrRepeatWindowHint =
       'تتوقف السلسلة عند نهاية الفترة وتعود مع بدايتها.';
@@ -398,13 +396,11 @@ class AppStrings {
       'بدونه قد يتأخر التذكير دقائق';
   static const String dhikrRepeatPermissionBatteryBody =
       'بعض الهواتف توقف التذكيرات المتكررة';
-  static const String dhikrRepeatInfoTitle = 'عن التذكير';
-  static const String dhikrRepeatInfoBody1 =
-      'تذكير متكرر بالصلاة على النبي يعمل والتطبيق مغلق.';
-  static const String dhikrRepeatInfoBody2 =
-      'تختار الصوت من ثلاثة أصوات، والفاصل بين 15 و120 دقيقة.';
-  static const String dhikrRepeatInfoBody3 =
-      'الحفظ تلقائي، والسلسلة تتوقف عند نهاية الفترة وتعود مع بدايتها.';
+  static const String dhikrRepeatSave = 'حفظ';
+  static const String dhikrRepeatPermissionSheetTitle = 'أذونات التذكير';
+  static const String dhikrRepeatPermissionSheetBody =
+      'ليصلك التذكير والتطبيق مغلق نحتاج الإشعارات وإيقاف تحسين البطارية. ويمكنك المتابعة بدونها، لكن التذكير قد يتأخر أو يتوقف.';
+  static const String dhikrRepeatPermissionSheetContinue = 'متابعة';
   static const String dhikrRepeatStartTime = 'من';
   static const String dhikrRepeatEndTime = 'إلى';
 

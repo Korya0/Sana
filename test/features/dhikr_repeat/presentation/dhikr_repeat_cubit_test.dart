@@ -27,6 +27,7 @@ class _FakeRepository implements DhikrRepeatRepository {
   int resyncCount = 0;
   bool lastSaveResync = false;
   int confirmCount = 0;
+  int saveCount = 0;
   String? lastConfirmBody;
   DateTime? next = DateTime(2026, 3, 10, 12, 30);
 
@@ -44,6 +45,7 @@ class _FakeRepository implements DhikrRepeatRepository {
     bool resync = false,
   }) async {
     lastSaveResync = resync;
+    saveCount++;
     if (failSave) {
       return const FailureResult(UnknownFailure(message: 'save failed'));
     }
@@ -194,6 +196,9 @@ void main() {
 
     final state = cubit.state as DhikrRepeatReady;
     expect(state.settings, const DhikrRepeatSettingsEntity());
+    expect(state.savedSettings, const DhikrRepeatSettingsEntity());
+    expect(state.isDirty, isFalse);
+    expect(state.canSave, isFalse);
     expect(state.needsNotificationPermission, isFalse);
     expect(state.nextFireAt, isNull);
   });
@@ -225,26 +230,29 @@ void main() {
     expect(state.needsExactAlarm, isFalse);
   });
 
-  test('a full budget never blocks enabling', () async {
-    cubit = build(
-      reminders: List<AppNotification>.generate(
-        30,
-        (index) => _reminder('r$index'),
-      ),
-    );
-
+  test('a change stays off the repository until it is saved', () async {
     await cubit.load();
 
-    // The budget is not the user's business: the switch stays live
     await cubit.setEnabled(true);
+    await cubit.setInterval(45);
+    await cubit.selectSound(DhikrRepeatSound.salawatNabi3);
+    await cubit.setWindow(DhikrRepeatWindow.tenToTen);
 
-    expect(repository.settings.isEnabled, isTrue);
-    expect((cubit.state as DhikrRepeatReady).errorMessage, isNull);
+    // Nothing saved itself
+    expect(repository.settings, const DhikrRepeatSettingsEntity());
+    expect(repository.confirmCount, 0);
+
+    final state = cubit.state as DhikrRepeatReady;
+    expect(state.settings.isEnabled, isTrue);
+    expect(state.settings.intervalMinutes, 45);
+    expect(state.isDirty, isTrue);
+    expect(state.canSave, isTrue);
   });
 
   test('a save while enabled confirms with the saved summary', () async {
     await cubit.load();
     await cubit.setEnabled(true);
+    await cubit.save();
 
     expect(repository.confirmCount, 1);
     expect(
@@ -258,8 +266,9 @@ void main() {
 
     await cubit.setInterval(45);
     await cubit.setWindow(DhikrRepeatWindow.tenToTen);
+    await cubit.save();
 
-    expect(repository.confirmCount, 3);
+    expect(repository.confirmCount, 2);
     expect(
       repository.lastConfirmBody,
       AppStrings.dhikrRepeatConfirmBody(
@@ -276,6 +285,7 @@ void main() {
     await cubit.setWindow(DhikrRepeatWindow.custom);
     await cubit.setCustomStart(1320);
     await cubit.setCustomEnd(360);
+    await cubit.save();
 
     expect(
       repository.lastConfirmBody,
@@ -288,13 +298,110 @@ void main() {
   });
 
   test('turning the reminder off sends no confirmation', () async {
+    repository.settings = const DhikrRepeatSettingsEntity(isEnabled: true);
     await cubit.load();
-    await cubit.setEnabled(true);
     final before = repository.confirmCount;
 
     await cubit.setEnabled(false);
+    await cubit.save();
 
     expect(repository.confirmCount, before);
+    expect(repository.settings.isEnabled, isFalse);
+  });
+
+  test('turning the reminder on saves and reports the next fire', () async {
+    await cubit.load();
+
+    await cubit.setEnabled(true);
+    await cubit.save();
+
+    final state = cubit.state as DhikrRepeatReady;
+    expect(repository.settings.isEnabled, isTrue);
+    expect(state.savedSettings.isEnabled, isTrue);
+    expect(state.isDirty, isFalse);
+    expect(state.nextFireAt, DateTime(2026, 3, 10, 12, 30));
+    expect(state.showSavedNotice, isTrue);
+  });
+
+  test('saving an unchanged screen writes nothing', () async {
+    await cubit.load();
+
+    await cubit.save();
+
+    expect(repository.saveCount, 0);
+    expect(repository.confirmCount, 0);
+  });
+
+  test('a custom window with one time at both ends cannot be saved', () async {
+    await cubit.load();
+    await cubit.setWindow(DhikrRepeatWindow.custom);
+    await cubit.setCustomStart(600);
+    await cubit.setCustomEnd(600);
+
+    final state = cubit.state as DhikrRepeatReady;
+    expect(state.isDirty, isTrue);
+    expect(state.canSave, isFalse);
+
+    await cubit.save();
+
+    expect(repository.saveCount, 0);
+  });
+
+  test('interval changes stay on the grid, in the draft', () async {
+    await cubit.load();
+
+    await cubit.setInterval(33);
+
+    expect((cubit.state as DhikrRepeatReady).settings.intervalMinutes, 35);
+
+    await cubit.setInterval(5);
+
+    expect((cubit.state as DhikrRepeatReady).settings.intervalMinutes, 15);
+    expect(repository.settings.intervalMinutes, 30);
+  });
+
+  test('the sound and the window stay in the draft', () async {
+    await cubit.load();
+
+    await cubit.selectSound(DhikrRepeatSound.salawatNabi3);
+    await cubit.setWindow(DhikrRepeatWindow.custom);
+    await cubit.setCustomStart(1320);
+    await cubit.setCustomEnd(360);
+
+    final draft = (cubit.state as DhikrRepeatReady).settings;
+    expect(draft.sound, DhikrRepeatSound.salawatNabi3);
+    expect(draft.window, DhikrRepeatWindow.custom);
+    expect(draft.customStartMinute, 1320);
+    expect(draft.customEndMinute, 360);
+    expect(repository.settings.sound, DhikrRepeatSound.salawatNabi1);
+  });
+
+  test('one tap picks a sound and plays it, a second stops it', () async {
+    await cubit.load();
+
+    await cubit.selectSound(DhikrRepeatSound.salawatNabi2);
+
+    var state = cubit.state as DhikrRepeatReady;
+    expect(state.settings.sound, DhikrRepeatSound.salawatNabi2);
+    expect(state.previewSound, DhikrRepeatSound.salawatNabi2);
+    expect(repository.previewCount, 1);
+
+    await cubit.selectSound(DhikrRepeatSound.salawatNabi2);
+
+    state = cubit.state as DhikrRepeatReady;
+    expect(state.previewSound, isNull);
+    expect(repository.stopPreviewCount, greaterThanOrEqualTo(1));
+  });
+
+  test('a preview that fails to start shows the error', () async {
+    await cubit.load();
+    repository.failPreview = true;
+
+    await cubit.selectSound(DhikrRepeatSound.salawatNabi2);
+
+    final state = cubit.state as DhikrRepeatReady;
+    expect(state.previewSound, isNull);
+    expect(state.errorMessage, AppStrings.dhikrRepeatPreviewError);
   });
 
   test(
@@ -338,66 +445,6 @@ void main() {
     expect(state.nextFireAt, DateTime(2026, 3, 10, 12, 30));
   });
 
-  test('closing the cubit stops a running preview', () async {
-    await cubit.load();
-    await cubit.togglePreview(DhikrRepeatSound.salawatNabi1);
-
-    await cubit.close();
-
-    expect(repository.stopPreviewCount, greaterThanOrEqualTo(1));
-  });
-  test('turning the reminder on saves and reports the next fire', () async {
-    await cubit.load();
-
-    await cubit.setEnabled(true);
-
-    final state = cubit.state as DhikrRepeatReady;
-    expect(repository.settings.isEnabled, isTrue);
-    expect(state.nextFireAt, DateTime(2026, 3, 10, 12, 30));
-    expect(state.showSavedNotice, isTrue);
-  });
-
-  test('interval changes stay on the grid and persist', () async {
-    await cubit.load();
-
-    await cubit.setInterval(33);
-
-    expect(repository.settings.intervalMinutes, 35);
-
-    await cubit.setInterval(5);
-
-    expect(repository.settings.intervalMinutes, 15);
-  });
-
-  test('the sound and the window persist', () async {
-    await cubit.load();
-
-    await cubit.setSound(DhikrRepeatSound.salawatNabi3);
-    await cubit.setWindow(DhikrRepeatWindow.custom);
-    await cubit.setCustomStart(1320);
-    await cubit.setCustomEnd(360);
-
-    expect(repository.settings.sound, DhikrRepeatSound.salawatNabi3);
-    expect(repository.settings.window, DhikrRepeatWindow.custom);
-    expect(repository.settings.customStartMinute, 1320);
-    expect(repository.settings.customEndMinute, 360);
-  });
-
-  test('preview toggles on and off', () async {
-    await cubit.load();
-
-    await cubit.togglePreview(DhikrRepeatSound.salawatNabi2);
-    expect(
-      (cubit.state as DhikrRepeatReady).previewSound,
-      DhikrRepeatSound.salawatNabi2,
-    );
-    expect(repository.previewCount, 1);
-
-    await cubit.togglePreview(DhikrRepeatSound.salawatNabi2);
-    expect((cubit.state as DhikrRepeatReady).previewSound, isNull);
-    expect(repository.stopPreviewCount, greaterThanOrEqualTo(1));
-  });
-
   test('a denied permission request shows the denied card', () async {
     platform
       ..granted = false
@@ -427,18 +474,32 @@ void main() {
 
   test('a save failure keeps the old settings and shows the error', () async {
     await cubit.load();
+    await cubit.setInterval(60);
     repository.failSave = true;
 
-    await cubit.setInterval(60);
+    await cubit.save();
 
     final state = cubit.state as DhikrRepeatReady;
-    expect(state.settings.intervalMinutes, 30);
+    expect(repository.settings.intervalMinutes, 30);
+    expect(state.savedSettings.intervalMinutes, 30);
+    // The draft is kept, so the user can try again
+    expect(state.settings.intervalMinutes, 60);
     expect(state.errorMessage, 'save failed');
+  });
+
+  test('closing the cubit stops a running preview', () async {
+    await cubit.load();
+    await cubit.selectSound(DhikrRepeatSound.salawatNabi1);
+
+    await cubit.close();
+
+    expect(repository.stopPreviewCount, greaterThanOrEqualTo(1));
   });
 
   test('clearError and clearSavedNotice reset their flags', () async {
     await cubit.load();
     await cubit.setEnabled(true);
+    await cubit.save();
 
     cubit
       ..clearSavedNotice()

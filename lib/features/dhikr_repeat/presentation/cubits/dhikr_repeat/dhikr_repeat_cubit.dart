@@ -14,6 +14,11 @@ import 'package:sana/features/dhikr_repeat/domain/repositories/dhikr_repeat_repo
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_state.dart';
 import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
 
+/// The reminder screen's state.
+///
+/// The screen edits a draft and nothing reaches the repository until [save]
+/// runs, so a change the user makes and does not save leaves the running
+/// reminder exactly as it was.
 class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
     with WidgetsBindingObserver {
   DhikrRepeatCubit({
@@ -71,71 +76,120 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
           if (isClosed) return;
           if (sync case Success(:final data)) nextFire = data;
         }
-        await _emitReady(data, nextFireAt: nextFire);
+        await _emitReady(saved: data, draft: data, nextFireAt: nextFire);
     }
   }
 
-  // Toggle
+  // The reminder switch, on the draft only
   Future<void> setEnabled(bool isEnabled) async {
     final ready = _ready;
     if (ready == null || _isBusy) return;
-    await _persist(ready.settings.copyWith(isEnabled: isEnabled));
+    if (ready.settings.isEnabled == isEnabled) return;
+    emit(
+      ready.copyWith(settings: ready.settings.copyWith(isEnabled: isEnabled)),
+    );
   }
 
-  // Interval
+  // Interval, on the draft only
   Future<void> setInterval(int minutes) async {
     final ready = _ready;
     if (ready == null || _isBusy) return;
     final clamped = DhikrRepeatConstants.clampInterval(minutes);
     if (clamped == ready.settings.intervalMinutes) return;
-    await _persist(ready.settings.copyWith(intervalMinutes: clamped));
+    emit(
+      ready.copyWith(
+        settings: ready.settings.copyWith(intervalMinutes: clamped),
+      ),
+    );
   }
 
-  // Sound
-  Future<void> setSound(DhikrRepeatSound sound) async {
-    final ready = _ready;
-    if (ready == null || _isBusy) return;
-    if (ready.settings.sound == sound) return;
-    await _persist(ready.settings.copyWith(sound: sound));
-  }
-
-  // Window
-  Future<void> setWindow(DhikrRepeatWindow window) async {
-    final ready = _ready;
-    if (ready == null || _isBusy) return;
-    if (ready.settings.window == window) return;
-    await _persist(ready.settings.copyWith(window: window));
-  }
-
-  // Custom window start, as a minute of the day
-  Future<void> setCustomStart(int minuteOfDay) async {
-    final ready = _ready;
-    if (ready == null || _isBusy) return;
-    if (minuteOfDay == ready.settings.customStartMinute) return;
-    await _persist(ready.settings.copyWith(customStartMinute: minuteOfDay));
-  }
-
-  // Custom window end, as a minute of the day
-  Future<void> setCustomEnd(int minuteOfDay) async {
-    final ready = _ready;
-    if (ready == null || _isBusy) return;
-    if (minuteOfDay == ready.settings.customEndMinute) return;
-    await _persist(ready.settings.copyWith(customEndMinute: minuteOfDay));
-  }
-
-  // Preview
-  Future<void> togglePreview(DhikrRepeatSound sound) async {
+  // One tap on a sound picks it and plays it; a second tap on the sound that
+  // is already playing stops it
+  Future<void> selectSound(DhikrRepeatSound sound) async {
     final ready = _ready;
     if (ready == null) return;
+
+    if (ready.settings.sound != sound) {
+      emit(ready.copyWith(settings: ready.settings.copyWith(sound: sound)));
+    }
     if (ready.previewSound == sound) {
       await stopPreview();
       return;
     }
+
     final result = await repository.preview(sound.key);
     if (isClosed) return;
+    final current = _ready;
+    if (current == null) return;
     switch (result) {
       case Success():
-        emit(ready.copyWith(previewSound: () => sound));
+        emit(current.copyWith(previewSound: () => sound));
+      case FailureResult(:final failure):
+        emit(current.copyWith(errorMessage: () => failure.message));
+    }
+  }
+
+  // Window, on the draft only
+  Future<void> setWindow(DhikrRepeatWindow window) async {
+    final ready = _ready;
+    if (ready == null || _isBusy) return;
+    if (ready.settings.window == window) return;
+    emit(ready.copyWith(settings: ready.settings.copyWith(window: window)));
+  }
+
+  // Custom window start, as a minute of the day, on the draft only
+  Future<void> setCustomStart(int minuteOfDay) async {
+    final ready = _ready;
+    if (ready == null || _isBusy) return;
+    if (minuteOfDay == ready.settings.customStartMinute) return;
+    emit(
+      ready.copyWith(
+        settings: ready.settings.copyWith(customStartMinute: minuteOfDay),
+      ),
+    );
+  }
+
+  // Custom window end, as a minute of the day, on the draft only
+  Future<void> setCustomEnd(int minuteOfDay) async {
+    final ready = _ready;
+    if (ready == null || _isBusy) return;
+    if (minuteOfDay == ready.settings.customEndMinute) return;
+    emit(
+      ready.copyWith(
+        settings: ready.settings.copyWith(customEndMinute: minuteOfDay),
+      ),
+    );
+  }
+
+  // Stores the draft: the only path to the repository
+  Future<void> save() async {
+    final ready = _ready;
+    if (ready == null || _isBusy || !ready.canSave) return;
+
+    final next = ready.settings;
+    _isBusy = true;
+    final Result<DateTime?> result;
+    try {
+      result = await repository.save(next);
+    } finally {
+      _isBusy = false;
+    }
+    if (isClosed) return;
+    switch (result) {
+      case Success(:final data):
+        // The confirmation proves the reminder works, so it only fires while
+        // the reminder is on; a failed confirmation never fails the save
+        if (next.isEnabled) {
+          await repository.confirm(next, _confirmationBody(next));
+          if (isClosed) return;
+        }
+        await _emitReady(
+          saved: next,
+          draft: next,
+          nextFireAt: data,
+          preview: ready.previewSound,
+          showSavedNotice: true,
+        );
       case FailureResult(:final failure):
         emit(ready.copyWith(errorMessage: () => failure.message));
     }
@@ -161,7 +215,12 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
       switch (result) {
         case Success(:final data):
           if (data) {
-            await _emitReady(ready.settings, nextFireAt: ready.nextFireAt);
+            await _emitReady(
+              saved: ready.savedSettings,
+              draft: ready.settings,
+              nextFireAt: ready.nextFireAt,
+              preview: ready.previewSound,
+            );
           } else {
             emit(
               ready.copyWith(
@@ -186,7 +245,12 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
       if (isClosed) return;
       final ready = _ready;
       if (ready == null) return;
-      await _emitReady(ready.settings, nextFireAt: ready.nextFireAt);
+      await _emitReady(
+        saved: ready.savedSettings,
+        draft: ready.settings,
+        nextFireAt: ready.nextFireAt,
+        preview: ready.previewSound,
+      );
     } finally {
       _isRequestingPermission = false;
     }
@@ -201,7 +265,7 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
     try {
       await notificationService.requestExactAlarms();
       if (isClosed) return;
-      await _rearm(ready.settings);
+      await _rearm(ready.savedSettings);
     } finally {
       _isRequestingPermission = false;
     }
@@ -218,7 +282,12 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
       if (isClosed) return;
       switch (result) {
         case Success():
-          await _emitReady(ready.settings, nextFireAt: ready.nextFireAt);
+          await _emitReady(
+            saved: ready.savedSettings,
+            draft: ready.settings,
+            nextFireAt: ready.nextFireAt,
+            preview: ready.previewSound,
+          );
         case FailureResult(:final failure):
           emit(ready.copyWith(errorMessage: () => failure.message));
       }
@@ -245,44 +314,25 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
   Future<void> _refreshOnResume() async {
     final ready = _ready;
     if (ready == null || _isBusy) return;
-    await _rearm(ready.settings);
+    await _rearm(ready.savedSettings);
   }
 
   // Re-arms the chain from the saved settings and re-reads the system state
-  Future<void> _rearm(DhikrRepeatSettingsEntity settings) async {
+  Future<void> _rearm(DhikrRepeatSettingsEntity saved) async {
     DateTime? nextFire;
-    if (settings.isEnabled) {
+    if (saved.isEnabled) {
       final sync = await repository.resync();
       if (isClosed) return;
       if (sync case Success(:final data)) nextFire = data;
     }
-    await _emitReady(settings, nextFireAt: nextFire);
-  }
-
-  // Persists, confirms the save and re-reads the system state
-  Future<void> _persist(DhikrRepeatSettingsEntity next) async {
     final ready = _ready;
-    if (ready == null || _isBusy) return;
-    _isBusy = true;
-    final Result<DateTime?> result;
-    try {
-      result = await repository.save(next);
-    } finally {
-      _isBusy = false;
-    }
-    if (isClosed) return;
-    switch (result) {
-      case Success(:final data):
-        // The confirmation proves the reminder works, so it only fires while
-        // the reminder is on; a failed confirmation never fails the save
-        if (next.isEnabled) {
-          await repository.confirm(next, _confirmationBody(next));
-          if (isClosed) return;
-        }
-        await _emitReady(next, nextFireAt: data, showSavedNotice: true);
-      case FailureResult(:final failure):
-        emit(ready.copyWith(errorMessage: () => failure.message));
-    }
+    if (ready == null) return;
+    await _emitReady(
+      saved: saved,
+      draft: ready.settings,
+      nextFireAt: nextFire,
+      preview: ready.previewSound,
+    );
   }
 
   // What the confirmation says the reminder will do
@@ -305,10 +355,12 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
     );
   }
 
-  // Builds the ready state from the settings and the system state
-  Future<void> _emitReady(
-    DhikrRepeatSettingsEntity settings, {
+  // Builds the ready state from the saved settings, the draft and the system
+  Future<void> _emitReady({
+    required DhikrRepeatSettingsEntity saved,
+    required DhikrRepeatSettingsEntity draft,
     required DateTime? nextFireAt,
+    DhikrRepeatSound? preview,
     bool showSavedNotice = false,
   }) async {
     final granted = await notificationService.hasNotificationPermission();
@@ -329,11 +381,13 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
 
     emit(
       DhikrRepeatReady(
-        settings: settings,
+        savedSettings: saved,
+        settings: draft,
         nextFireAt: nextFireAt,
         needsNotificationPermission: !granted,
         needsExactAlarm: needsExactAlarm,
         needsBatteryOptimization: needsBatteryOptimization,
+        previewSound: preview,
         showSavedNotice: showSavedNotice,
       ),
     );
