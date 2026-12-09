@@ -48,14 +48,14 @@ class DhikrRepeatSettingsSection extends StatelessWidget {
           settings.intervalMinutes + DhikrRepeatConstants.intervalStepMinutes,
         ),
       ),
-      AppGap.h(AppSize.p8),
+      AppGap.h(AppSize.p16),
       DhikrRepeatSoundSection(
         selected: settings.sound,
         playing: playing,
         onSelected: onSoundSelected,
         onPreviewEnded: onPreviewEnded,
       ),
-      AppGap.h(AppSize.p8),
+      AppGap.h(AppSize.p16),
       DhikrRepeatWindowSection(
         settings: settings,
         onWindowChanged: onWindowChanged,

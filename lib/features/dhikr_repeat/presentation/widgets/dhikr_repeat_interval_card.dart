@@ -33,7 +33,7 @@ class DhikrRepeatIntervalCard extends StatelessWidget {
     final reduceMotion = context.shouldReduceMotion;
 
     return AppInsetCard(
-      padding: EdgeInsets.all(AppSize.p12),
+      padding: EdgeInsets.all(AppSize.p16),
       child: Column(
         children: [
           Text(

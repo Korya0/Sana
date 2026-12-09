@@ -22,9 +22,11 @@ class DhikrRepeatStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppInsetCard(
+    // The toggle's 48 dp tap target sets the row height, so the vertical
+    // padding is what brings the card to the render's 78 dp
     padding: EdgeInsets.symmetric(
-      horizontal: AppSize.p12,
-      vertical: AppSize.p6,
+      horizontal: AppSize.p16,
+      vertical: AppSize.p12,
     ),
     child: Row(
       children: [

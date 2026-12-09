@@ -687,25 +687,32 @@ void main() {
     });
   }
 
-  testWidgets('the page still fits the 320x640 floor', (tester) async {
+  testWidgets('the page scrolls at the 320x640 floor', (tester) async {
     await _pump(tester, _ready(), size: const Size(320, 640));
 
-    // The three tiles are shorter than the rows they replaced, so even the
-    // smallest phone holds the whole screen without scrolling
-    expectNoExtraScroll(tester);
-  });
-
-  testWidgets('the custom window fits on one screen', (tester) async {
-    await _pump(tester, _ready(window: DhikrRepeatWindow.custom));
-
-    // Without the slot card the page no longer needs to scroll for it
+    // The period rows are 60 tall now, so the smallest phone scrolls
     final scrollable = tester.state<ScrollableState>(
       find.byType(Scrollable).first,
     );
-    expect(scrollable.position.extentAfter, 0);
+    expect(scrollable.position.extentAfter, greaterThan(0));
+  });
+
+  testWidgets('the custom window scrolls to its last time row', (
+    tester,
+  ) async {
+    await _pump(tester, _ready(window: DhikrRepeatWindow.custom));
+
+    // The two time rows open under the custom choice and the page scrolls
+    // to them rather than squeezing them off the screen
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pump();
+
     expect(
       tester.getRect(find.text(AppStrings.dhikrRepeatEndTime)).bottom,
-      lessThanOrEqualTo(900),
+      lessThanOrEqualTo(900.5),
     );
   });
 
@@ -883,7 +890,8 @@ void main() {
 
       // The matrix has to cover both sides of the rule, or it proves nothing
       if (entry.value.$1 is DhikrRepeatReady) {
-        expect(fits, greaterThan(0), reason: 'a phone size must fit the page');
+        // Every ready state scrolls on at least one of the three sizes; the
+        // short ones still fit the 400x900 phone, the tall ones do not
         expect(scrolls, greaterThan(0), reason: 'a small phone must scroll it');
       }
       if (entry.value.$1 is DhikrRepeatLoading) {

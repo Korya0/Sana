@@ -17,6 +17,19 @@ import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_window.dart';
 import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
 
+// The approved render draws the period rows 60 dp tall with 10 dp between
+// them; both are built from tokens so they still scale with the screen.
+final double _rowHeight = AppSize.h56 + AppSize.p4;
+final double _rowGap = AppSize.p8 + AppSize.p2;
+
+/// The chosen row's fill: the render mutes the brand gold in dark and keeps
+/// the brand green in light. No shared token carries the muted gold and the
+/// design system is not the place to add one, so it lives in this feature.
+Color _selectedFill(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? const Color(0xFF7B6620)
+    : context.color.surfaceBrand;
+
 class DhikrRepeatWindowSection extends StatelessWidget {
   const DhikrRepeatWindowSection({
     required this.settings,
@@ -58,19 +71,19 @@ class DhikrRepeatWindowSection extends StatelessWidget {
           showAccent: false,
           titleStyle: AppTextStyles.font16W700Brand(context),
         ),
-        AppGap.h(AppSize.p4),
+        AppGap.h(AppSize.p8),
         _WindowOption(
           label: AppStrings.dhikrRepeatWindowAllDay,
           isSelected: settings.window == DhikrRepeatWindow.allDay,
           onPressed: () => onWindowChanged(DhikrRepeatWindow.allDay),
         ),
-        AppGap.h(AppSize.p2),
+        AppGap.h(_rowGap),
         _WindowOption(
           label: AppStrings.dhikrRepeatWindowTenToTen,
           isSelected: settings.window == DhikrRepeatWindow.tenToTen,
           onPressed: () => onWindowChanged(DhikrRepeatWindow.tenToTen),
         ),
-        AppGap.h(AppSize.p2),
+        AppGap.h(_rowGap),
 
         // The chosen range sits inside the row itself
         _WindowOption(
@@ -154,14 +167,14 @@ class _WindowOption extends StatelessWidget {
         semanticValue: subtitle,
         excludeChildSemantics: true,
         child: Container(
-          constraints: BoxConstraints(minHeight: AppSize.h48),
+          constraints: BoxConstraints(minHeight: _rowHeight),
           padding: EdgeInsets.symmetric(
             horizontal: AppSize.p12,
             vertical: hasSubtitle ? AppSize.p8 : AppSize.p2,
           ),
           decoration: BoxDecoration(
             color: isSelected
-                ? colors.surfaceBrand
+                ? _selectedFill(context)
                 : colors.secondaryScaffoldBackgroundColor,
             borderRadius: BorderRadius.circular(AppSize.r16),
             border: Border.all(
@@ -171,14 +184,6 @@ class _WindowOption extends StatelessWidget {
           ),
           child: Row(
             children: [
-              // Only the chosen row carries a mark, as the render draws it
-              if (isSelected) ...[
-                const AppSelectionMark(
-                  isSelected: true,
-                  style: AppSelectionMarkStyle.disc,
-                ),
-                AppGap.w(AppSize.p8),
-              ],
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -206,6 +211,15 @@ class _WindowOption extends StatelessWidget {
                   ],
                 ),
               ),
+              // Only the chosen row carries a mark, at the row's far edge as
+              // the render draws it
+              if (isSelected) ...[
+                AppGap.w(AppSize.p8),
+                const AppSelectionMark(
+                  isSelected: true,
+                  style: AppSelectionMarkStyle.disc,
+                ),
+              ],
             ],
           ),
         ),
