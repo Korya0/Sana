@@ -45,10 +45,12 @@ object DhikrRepeatScheduler {
 
     // Saves the settings, arms the next alarm and returns when it will fire.
     //
-    // A resync (the screen opened, or the app came back) never moves a pending
-    // alarm that is still in the future: otherwise opening the app more often
-    // than the interval would push the reminder back forever. Only a real save,
-    // a lapsed alarm or a reboot computes a new time.
+    // A resync (the screen opened, or the app came back) never moves a reminder
+    // that is still in the future: otherwise opening the app more often than
+    // the interval would push it back forever. It re-arms the stored time with
+    // the same pending intent, which is idempotent, makes the alarm exact once
+    // the permission is granted, and repairs an alarm the system dropped. Only
+    // a real save or a lapsed time computes a new one.
     fun sync(
         context: Context,
         args: Map<*, *>,
@@ -74,7 +76,9 @@ object DhikrRepeatScheduler {
             .apply()
 
         val stored = read(context)
-        if (resync && enabled && stored.nextFireEpochMs > now && hasPendingAlarm(context)) {
+        if (resync && enabled && stored.nextFireEpochMs > now) {
+            arm(context, stored.nextFireEpochMs)
+            storeNextFire(context, stored.nextFireEpochMs)
             return stored.nextFireEpochMs
         }
 
@@ -94,18 +98,26 @@ object DhikrRepeatScheduler {
         storeNextFire(context, 0)
     }
 
-    // Re-arms after a reboot or an app update; the system drops every alarm
-    // there, so the chain starts a fresh interval
+    // Re-arms after a reboot or an app update.
+    //
+    // Alarms do not survive a reboot, and an update may drop them, so the alarm
+    // is always re-armed here. A stored time that is still in the future keeps
+    // its moment; only a lapsed one starts a fresh interval.
     fun restore(context: Context) {
         val state = read(context)
         if (!state.enabled) return
+        val now = System.currentTimeMillis()
         val next =
-            nextFireAt(
-                System.currentTimeMillis(),
-                state.intervalMinutes,
-                state.windowStartMinute,
-                state.windowEndMinute,
-            )
+            if (state.nextFireEpochMs > now) {
+                state.nextFireEpochMs
+            } else {
+                nextFireAt(
+                    now,
+                    state.intervalMinutes,
+                    state.windowStartMinute,
+                    state.windowEndMinute,
+                )
+            }
         arm(context, next)
         storeNextFire(context, next)
     }
@@ -246,19 +258,6 @@ object DhikrRepeatScheduler {
             return
         }
         alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-    }
-
-    // Whether the system still holds the chain alarm; a force stop drops it
-    private fun hasPendingAlarm(context: Context): Boolean {
-        val intent = Intent(context, DhikrRepeatReceiver::class.java)
-        val pending =
-            PendingIntent.getBroadcast(
-                context,
-                REQUEST_CODE,
-                intent,
-                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
-            )
-        return pending != null
     }
 
     // Pending intent for the chain alarm

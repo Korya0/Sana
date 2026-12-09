@@ -199,7 +199,8 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
     }
   }
 
-  // Exact alarms; a granted permission re-arms the chain as exact
+  // Exact alarms; a granted permission re-arms the pending alarm as exact
+  // without moving the time it was set for
   Future<void> requestExactAlarms() async {
     final ready = _ready;
     if (ready == null) return;

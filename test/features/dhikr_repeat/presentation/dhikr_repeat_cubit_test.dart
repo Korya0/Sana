@@ -25,6 +25,7 @@ class _FakeRepository implements DhikrRepeatRepository {
   int previewCount = 0;
   int stopPreviewCount = 0;
   int resyncCount = 0;
+  bool lastSaveResync = false;
   int confirmCount = 0;
   String? lastConfirmBody;
   DateTime? next = DateTime(2026, 3, 10, 12, 30);
@@ -42,6 +43,7 @@ class _FakeRepository implements DhikrRepeatRepository {
     DhikrRepeatSettingsEntity value, {
     bool resync = false,
   }) async {
+    lastSaveResync = resync;
     if (failSave) {
       return const FailureResult(UnknownFailure(message: 'save failed'));
     }
@@ -52,7 +54,7 @@ class _FakeRepository implements DhikrRepeatRepository {
   @override
   Future<Result<DateTime?>> resync() async {
     resyncCount++;
-    return save(settings);
+    return save(settings, resync: true);
   }
 
   @override
@@ -456,7 +458,7 @@ void main() {
     },
   );
 
-  test('granting exact alarms re-arms the chain', () async {
+  test('granting exact alarms re-arms the chain without moving it', () async {
     platform.exact = false;
     repository.settings = const DhikrRepeatSettingsEntity(isEnabled: true);
     await cubit.load();
@@ -468,6 +470,9 @@ void main() {
     final state = cubit.state as DhikrRepeatReady;
     expect(state.needsExactAlarm, isFalse);
     expect(repository.resyncCount, greaterThan(before));
+    // The chain is asked to keep the pending time, so granting the permission
+    // makes the alarm exact instead of postponing the reminder
+    expect(repository.lastSaveResync, isTrue);
     expect(state.nextFireAt, DateTime(2026, 3, 10, 12, 30));
   });
 

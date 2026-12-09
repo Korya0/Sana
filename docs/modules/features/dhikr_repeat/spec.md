@@ -49,7 +49,7 @@ A repeating reminder for «الصلاة على النبي» inside the app that 
 - If a sound file is missing, the reminder falls back to the device sound without turning the activation off.
 - The app keeps 5 of its 30 notification slots for the adhan, so the reminder cannot be turned on once 25 slots are in use; the slot card counts those 25 and a notice explains why and how to free a slot.
 - The chain is restored after a device reboot and re-synced every time the app opens.
-- A re-sync on open or resume never moves a reminder that is still coming: the pending alarm keeps its time while it is in the future, and only a save, a lapsed alarm, a dropped alarm or a reboot computes a new one.
+- A re-sync on open or resume never moves a reminder that is still coming: it re-arms the stored time, which also makes the alarm exact once the permission is granted. Only a save or a lapsed time computes a new one; a reboot or an app update re-arms the stored time while it is still in the future.
 
 ## Part 4: Android scheduling
 

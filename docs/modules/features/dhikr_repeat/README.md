@@ -112,9 +112,9 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - **Status:** Active
 
 ### D-008: Opening the screen never moves a reminder that is still coming
-- **Decision:** The native side remembers when the pending alarm will fire. A resync (screen opened, app resumed, permission re-check) keeps that alarm while it is still in the future and the system still holds it; only a real settings save, a lapsed alarm, a dropped alarm or a reboot computes a new time.
-- **Reason:** The screen re-syncs on every open and every resume. Re-arming at `now + interval` there meant a user who opens the app more often than the interval never received a reminder at all.
-- **Rejected alternatives:** Keeping the time only in Dart (the alarm lives in Kotlin, and a resume after a force stop must still recover), or trusting the pending intent alone (it outlives a fired one-shot alarm).
+- **Decision:** The native side remembers when the pending alarm will fire. A resync (screen opened, app resumed, permission re-check) re-arms that same moment with the same pending intent instead of computing a new one: the call is idempotent, it makes the alarm exact once the exact-alarm permission is granted, and it repairs an alarm the system dropped. A reboot or an app update also re-arms the stored moment while it is still in the future; only a real settings save or a lapsed time computes a new time.
+- **Reason:** The screen re-syncs on every open and every resume. Re-arming at `now + interval` there meant a user who opens the app more often than the interval never received a reminder at all, and returning the stored time without arming left the alarm inexact after the permission was granted.
+- **Rejected alternatives:** Keeping the time only in Dart (the alarm lives in Kotlin, and a resume after a force stop must still recover), returning the stored time without re-arming (inexact until the next firing, and a dropped alarm stays dropped), or trusting a pending-intent lookup as proof that the alarm is armed (the record outlives a force stop).
 - **Date:** 2026-12-09
 - **Status:** Active
 
