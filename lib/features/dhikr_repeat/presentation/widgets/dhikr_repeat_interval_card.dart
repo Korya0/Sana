@@ -22,6 +22,16 @@ class DhikrRepeatIntervalCard extends StatelessWidget {
     super.key,
   });
 
+  // Measured from the approved render at 360 dp wide: the pill is 170 x 38,
+  // its hairlines sit 33 dp in from each edge, and the step glyphs land 16 dp
+  // in from them. The tap boxes keep the 48 floor and reach 8 dp past the
+  // pill's edge, which is what puts the glyphs there.
+  static const double _pillWidth = 170;
+  static const double _hitInset = 8;
+  static const double _hairlineInset = 33;
+  static double get _pillHeight => AppSize.h40 - AppSize.p2;
+  static double get _pillInset => (AppSize.h48 - _pillHeight) / 2;
+
   final int minutes;
   final bool canDecrease;
   final bool canIncrease;
@@ -49,27 +59,41 @@ class DhikrRepeatIntervalCard extends StatelessWidget {
           ),
           AppGap.h(AppSize.p12),
 
-          // One pill: minus on the right of the reading direction, the value
-          // in the middle, plus on the left
-          Container(
-            height: AppSize.h48,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppSize.circularRadius),
-              border: Border.all(
-                width: AppSize.borderWidth,
-                color: context.color.dividerColor,
-              ),
-            ),
-            child: Row(
-              children: [
-                _StepButton(
-                  icon: AppIcons.minusSign,
-                  semanticLabel: AppStrings.dhikrRepeatIntervalDecrease,
-                  onPressed: canDecrease ? onDecrease : null,
-                ),
-                const _PillDivider(),
-                Expanded(
-                  child: Center(
+          // One pill the way the render draws it: minus on the right of the
+          // reading direction, the value between two full-height hairlines,
+          // plus on the left
+          Center(
+            child: SizedBox(
+              width: _pillWidth + _hitInset * 2,
+              height: AppSize.h48,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: _pillWidth,
+                    height: _pillHeight,
+                    decoration: BoxDecoration(
+                      color: context.color.surfaceDisabled,
+                      borderRadius: BorderRadius.circular(AppSize.r12),
+                      border: Border.all(
+                        width: AppSize.borderWidth,
+                        color: context.color.dividerColor,
+                      ),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    start: _hitInset + _hairlineInset,
+                    top: _pillInset,
+                    bottom: _pillInset,
+                    child: const _PillDivider(),
+                  ),
+                  PositionedDirectional(
+                    end: _hitInset + _hairlineInset,
+                    top: _pillInset,
+                    bottom: _pillInset,
+                    child: const _PillDivider(),
+                  ),
+                  Center(
                     child: AnimatedSwitcher(
                       duration: reduceMotion
                           ? Duration.zero
@@ -88,18 +112,33 @@ class DhikrRepeatIntervalCard extends StatelessWidget {
                         AppStrings.dhikrRepeatIntervalValue(minutes),
                         key: ValueKey<int>(minutes),
                         maxLines: AppConstants.maxOneLine,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.font14W700Primary(context),
                       ),
                     ),
                   ),
-                ),
-                const _PillDivider(),
-                _StepButton(
-                  icon: AppIcons.plusSign,
-                  semanticLabel: AppStrings.dhikrRepeatIntervalIncrease,
-                  onPressed: canIncrease ? onIncrease : null,
-                ),
-              ],
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: _StepButton(
+                      icon: AppIcons.minusSign,
+                      semanticLabel: AppStrings.dhikrRepeatIntervalDecrease,
+                      onPressed: canDecrease ? onDecrease : null,
+                    ),
+                  ),
+                  PositionedDirectional(
+                    end: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: _StepButton(
+                      icon: AppIcons.plusSign,
+                      semanticLabel: AppStrings.dhikrRepeatIntervalIncrease,
+                      onPressed: canIncrease ? onIncrease : null,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -108,15 +147,15 @@ class DhikrRepeatIntervalCard extends StatelessWidget {
   }
 }
 
-// The hairline that separates the two steps from the value
+// The hairline that separates the two steps from the value, drawn the pill's
+// full height the way the render draws it
 class _PillDivider extends StatelessWidget {
   const _PillDivider();
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => SizedBox(
     width: AppSize.borderWidth,
-    height: AppSize.h18,
-    color: context.color.dividerColor,
+    child: ColoredBox(color: context.color.dividerColor),
   );
 }
 
@@ -146,7 +185,7 @@ class _StepButton extends StatelessWidget {
           child: Center(
             child: Icon(
               icon,
-              size: AppSize.icon20,
+              size: AppSize.icon12,
               color: enabled
                   ? context.color.iconPrimary
                   : context.color.iconDisabled,

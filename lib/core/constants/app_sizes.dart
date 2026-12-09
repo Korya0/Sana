@@ -62,6 +62,7 @@ class AppSize {
 
   // Icons
   static double get icon10 => _scaled(10);
+  static double get icon12 => _scaled(12);
   static double get icon16 => _scaled(16);
   static double get icon20 => _scaled(20);
   static double get icon24 => _scaled(24);

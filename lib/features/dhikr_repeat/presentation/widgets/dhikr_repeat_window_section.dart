@@ -5,6 +5,7 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -29,6 +30,17 @@ Color _selectedFill(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
     ? const Color(0xFF7B6620)
     : context.color.surfaceBrand;
+
+/// The render fills the mark with the brand gold on the muted fill. In light
+/// mode our fill is the brand green itself, so the circle takes a light lift
+/// of the same green to stay visible; the shape and size are the render's.
+Color _markFill(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? context.color.primary
+    : Color.alphaBlend(
+        AppColorsCommon.white.withValues(alpha: 0.14),
+        _selectedFill(context),
+      );
 
 class DhikrRepeatWindowSection extends StatelessWidget {
   const DhikrRepeatWindowSection({
@@ -215,9 +227,10 @@ class _WindowOption extends StatelessWidget {
               // the render draws it
               if (isSelected) ...[
                 AppGap.w(AppSize.p8),
-                const AppSelectionMark(
+                AppSelectionMark(
                   isSelected: true,
-                  style: AppSelectionMarkStyle.disc,
+                  style: AppSelectionMarkStyle.tinted,
+                  selectedColor: _markFill(context),
                 ),
               ],
             ],

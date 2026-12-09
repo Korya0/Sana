@@ -21,19 +21,20 @@ void main() {
     expect(icon.color, context.color.textOnPrimary);
   });
 
-  testWidgets('the disc style draws a white disc with a dark check', (
+  testWidgets('the tinted style draws a brand circle with a dark check', (
     tester,
   ) async {
-    await _pump(tester, isSelected: true, style: AppSelectionMarkStyle.disc);
+    await _pump(tester, isSelected: true, style: AppSelectionMarkStyle.tinted);
 
     final disc = tester.widget<Container>(find.byType(Container));
     final decoration = disc.decoration! as BoxDecoration;
     final icon = tester.widget<Icon>(find.byType(Icon));
+    final context = tester.element(find.byType(AppSelectionMark));
 
     expect(decoration.shape, BoxShape.circle);
-    expect(decoration.color, AppColorsCommon.white);
+    expect(decoration.color, context.color.primary);
     expect(icon.icon, AppIcons.check);
-    expect(icon.size, AppSize.icon16);
+    expect(icon.size, AppSize.icon12);
     expect(icon.color, AppColorsCommon.black);
   });
 

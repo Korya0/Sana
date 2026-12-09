@@ -9,9 +9,10 @@ enum AppSelectionMarkStyle {
   /// A check glyph in the on-brand colour. The default.
   glyph,
 
-  /// A white disc with a dark check, for a chosen row that carries a brand
-  /// fill, the way the approved board draws it.
-  disc,
+  /// A small circle filled with the mark colour and a dark check inside it,
+  /// for a chosen row that carries a brand fill, the way the approved render
+  /// draws it.
+  tinted,
 }
 
 /// The round mark on a selectable row: a filled check when the row is chosen,
@@ -29,8 +30,8 @@ class AppSelectionMark extends StatelessWidget {
   final AppSelectionMarkStyle style;
 
   /// Colour of the check. Defaults to the colour that reads on a brand
-  /// surface, or to the fixed ink on the disc; a row with its own selected
-  /// surface passes its own.
+  /// surface; for [AppSelectionMarkStyle.tinted] it is the circle's fill and
+  /// defaults to the brand colour.
   final Color? selectedColor;
 
   /// Colour of the empty circle. Defaults to the secondary icon colour.
@@ -39,20 +40,21 @@ class AppSelectionMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isSelected) {
-      // The disc is always white, so its check is the fixed ink: it keeps
-      // 21:1 in both themes
-      if (style == AppSelectionMarkStyle.disc) {
+      // A small circle with the fixed dark check inside it, 18 dp across with
+      // a 16 px tick, the size the approved render draws
+      if (style == AppSelectionMarkStyle.tinted) {
         return Container(
-          width: AppSize.icon20,
-          height: AppSize.icon20,
-          decoration: const BoxDecoration(
+          width: AppSize.icon20 - AppSize.p2,
+          height: AppSize.icon20 - AppSize.p2,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColorsCommon.white,
+            color: selectedColor ?? context.color.primary,
           ),
           child: Icon(
             AppIcons.check,
-            size: AppSize.icon16,
-            color: selectedColor ?? AppColorsCommon.black,
+            size: AppSize.icon12,
+            color: AppColorsCommon.black,
           ),
         );
       }
