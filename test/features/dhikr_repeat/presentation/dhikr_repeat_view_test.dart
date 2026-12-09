@@ -476,6 +476,20 @@ void main() {
     expect(find.text(AppStrings.tryAgain), findsOneWidget);
   });
 
+  testWidgets('a failed load keeps its retry on the first screen', (
+    tester,
+  ) async {
+    await _pump(tester, const DhikrRepeatFailure('boom'));
+
+    // The state view fills the sliver's remaining extent, not a whole screen,
+    // so the button is on the first screen instead of below the fold
+    expectNoExtraScroll(tester);
+    expect(
+      tester.getRect(find.text(AppStrings.tryAgain)).bottom,
+      lessThanOrEqualTo(900),
+    );
+  });
+
   // The page fits from the four phone sizes the design was checked on, and
   // from the 400x900 and 800x1200 configurations the standards name. The 600
   // wide window is 1024 tall because every size token scales by 1.3 there

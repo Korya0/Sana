@@ -7,6 +7,7 @@
 - Save confirmation notification with the chosen sound, and the first reminder one interval after the save (or at the window start).
 - A resync on open or resume keeps a pending alarm that is still in the future, so opening the app cannot push the reminder back forever.
 - Home entry card under the reading section.
+- Brand follows the app: green primary in light mode, gold in dark (D-009); the failure state's retry button stays on the first screen.
 - Three bundled sounds under `android/app/src/main/res/raw/`.
 
 ## In progress
@@ -18,7 +19,7 @@
 - Merge by the developer.
 
 ## Decisions
-- D-001 to D-008 in `README.md`; D-008 of the notifications service in `services/notifications/README.md`.
+- D-001 to D-009 in `README.md`; D-008 of the notifications service in `services/notifications/README.md`.
 
 ## Commands to resume
 - `flutter analyze`

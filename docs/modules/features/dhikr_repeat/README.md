@@ -39,7 +39,7 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 
 - One page, no bottom sheet: slot card, switch card, sound rows, interval card, window rows, and a compact permission card when something is missing.
 - The page fits one phone screen without scrolling; the interval and window rows are the parts that grow.
-- Dark and light come from the theme tokens; nothing branches on brightness in a widget.
+- Dark and light come from the theme tokens; nothing branches on brightness in a widget. The screen carries no brand override, so light shows the app's green primary and dark shows the app's gold (D-009).
 
 ## Data & Storage
 
@@ -56,6 +56,7 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - One page fits one screen from 360x800 up, and from a 600x1024 tablet window (at 600 wide every size token scales by 1.3, so a 900 tall window of that width scrolls too). The custom window, a permission card and the budget notice each add height and make the page scroll at 400x900 (96 px, 194 px and 271 px measured in the widget tests); nothing is clipped, the scroll reaches every row.
 - A custom window crossing midnight is computed from the window start, not from the calendar day.
 - Without the exact-alarm permission the alarm is inexact and the screen shows the delay warning.
+- A failed load fills only the space under the app bar, so its retry button is visible without scrolling at 400x900.
 - The preview plays inside the screen and stops when the page closes; its progress line follows the sound's known duration rather than the playback position. A missing sound file fails the preview with a notice instead of pretending to play.
 
 ## Decisions
@@ -81,7 +82,7 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - **Where:** the selected fill keeps the board gold itself, which is 2.10:1 against a white card: below the 3:1 floor for a boundary, so the state is carried by the check mark (black on gold, 9.99:1), the brand border (3.95:1) and the row's `selected` semantics flag, and not by the fill alone.
 - **Where:** `presentation/theme/dhikr_repeat_palette.dart` holds the values, `presentation/theme/dhikr_repeat_theme.dart` builds the override, and the widgets keep reading `context.color` tokens. Fills keep the board gold (`gold`); rings, hairlines and icons on a light card use `goldUi` (3.95:1 on a white card, 3.65:1 on the light scaffold) and gold text uses `goldText` (6.05:1 on white), because the board gold is 2.10:1 and fails the 3:1 floor for a UI component.
 - **Date:** 2026-12-09
-- **Status:** Active
+- **Status:** Superseded by D-009 (2026-12-09): the developer reversed the light-mode gold, so the override and the palette are gone and light mode follows the app's green.
 
 ### D-004: The first reminder comes one interval after the save, or at the window start
 - **Decision:** A save arms the chain one interval later when that moment is inside the window; when it is not, the chain arms at the next window start. A resume after the window end arms at the window start, and each firing arms the next one an interval later.
@@ -108,6 +109,7 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - **Decision:** A missing permission shows `AppStateView`'s permission constructors in its `inline` variant, inside the screen card, one permission at a time.
 - **Reason:** Developer decision on 2026-12-09 (message 84855955): follow the app's own widget, as `ui.md` requires; the azkar reminders already use the same four constructors.
 - **Rejected alternatives:** The hand-built compact card the first draft used (it duplicated a core widget); the `sheet` variant (this screen has no bottom sheets).
+- **Where:** the state sliver passes its remaining extent as `fillHeight`, the way `qibla_view` does, so the error state's retry button stays on the first screen instead of falling below the fold (without it `AppStateView` asks for a full screen height inside the sliver and scrolls).
 - **Date:** 2026-12-09
 - **Status:** Active
 
@@ -115,6 +117,14 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - **Decision:** The native side remembers when the pending alarm will fire. A resync (screen opened, app resumed, permission re-check) re-arms that same moment with the same pending intent instead of computing a new one: the call is idempotent, it makes the alarm exact once the exact-alarm permission is granted, and it repairs an alarm the system dropped. A reboot or an app update also re-arms the stored moment while it is still in the future; only a real settings save or a lapsed time computes a new time.
 - **Reason:** The screen re-syncs on every open and every resume. Re-arming at `now + interval` there meant a user who opens the app more often than the interval never received a reminder at all, and returning the stored time without arming left the alarm inexact after the permission was granted.
 - **Rejected alternatives:** Keeping the time only in Dart (the alarm lives in Kotlin, and a resume after a force stop must still recover), returning the stored time without re-arming (inexact until the next firing, and a dropped alarm stays dropped), or trusting a pending-intent lookup as proof that the alarm is armed (the record outlives a force stop).
+- **Date:** 2026-12-09
+- **Status:** Active
+
+### D-009: Light mode uses the app's green brand, dark keeps the gold
+- **Decision:** This screen and its Home entry carry no brand override. They read the app's own `AppColors`, so light mode shows the app's green primary (`#2E7D32`) and dark mode shows the app's gold (`#D4AF37`). `presentation/theme/dhikr_repeat_palette.dart` and `presentation/theme/dhikr_repeat_theme.dart` are removed.
+- **Reason:** Developer decision on 2026-12-09 (voice note 85229575): the gold primary in light mode was wrong and light mode should use the app's normal green; gold in dark is correct and stays. This reverses D-003.
+- **Rejected alternatives:** Keeping the override and copying the app's green into it (a wrapper that would drift from the core palette); keeping the gold in light with a deeper fill (the value was never the problem, the hue was).
+- **Where:** every widget already reads `context.color` tokens, so nothing else moved: selected rows, the check mark, the stepper, the accent bars and the sound rows follow the theme in both modes.
 - **Date:** 2026-12-09
 - **Status:** Active
 

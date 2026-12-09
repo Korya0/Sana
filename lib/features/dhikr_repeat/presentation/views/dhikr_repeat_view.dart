@@ -20,7 +20,6 @@ import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart'
 import 'package:sana/features/dhikr_repeat/domain/utils/dhikr_repeat_schedule.dart';
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_cubit.dart';
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_state.dart';
-import 'package:sana/features/dhikr_repeat/presentation/theme/dhikr_repeat_theme.dart';
 import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_limit_card.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_permission_section.dart';
@@ -32,16 +31,13 @@ class DhikrRepeatView extends StatelessWidget {
   const DhikrRepeatView({super.key});
 
   @override
-  Widget build(BuildContext context) => Theme(
-    data: DhikrRepeatTheme.of(context),
-    child: BlocProvider<DhikrRepeatCubit>(
-      create: (_) {
-        final cubit = sl<DhikrRepeatCubit>();
-        unawaited(cubit.load());
-        return cubit;
-      },
-      child: const _DhikrRepeatPage(),
-    ),
+  Widget build(BuildContext context) => BlocProvider<DhikrRepeatCubit>(
+    create: (_) {
+      final cubit = sl<DhikrRepeatCubit>();
+      unawaited(cubit.load());
+      return cubit;
+    },
+    child: const _DhikrRepeatPage(),
   );
 }
 
@@ -83,8 +79,17 @@ class _DhikrRepeatPage extends StatelessWidget {
           body: CustomScrollView(
             slivers: [
               const CommonSliverAppBar(title: AppStrings.dhikrRepeatTitle),
-              BlocBuilder<DhikrRepeatCubit, DhikrRepeatState>(
-                builder: (context, state) => _DhikrRepeatSliver(state: state),
+              SliverLayoutBuilder(
+                builder: (context, sliverConstraints) =>
+                    BlocBuilder<DhikrRepeatCubit, DhikrRepeatState>(
+                      builder: (context, state) => _DhikrRepeatSliver(
+                        state: state,
+                        // The app bar takes the top of the viewport; the state
+                        // view fills only what is left, so its button stays on
+                        // the first screen instead of scrolling out of it
+                        fillHeight: sliverConstraints.remainingPaintExtent,
+                      ),
+                    ),
               ),
             ],
           ),
@@ -95,9 +100,10 @@ class _DhikrRepeatPage extends StatelessWidget {
 
 // Loading, failure and the ready page as one sliver each
 class _DhikrRepeatSliver extends StatelessWidget {
-  const _DhikrRepeatSliver({required this.state});
+  const _DhikrRepeatSliver({required this.state, required this.fillHeight});
 
   final DhikrRepeatState state;
+  final double fillHeight;
 
   @override
   Widget build(BuildContext context) => switch (state) {
@@ -110,6 +116,7 @@ class _DhikrRepeatSliver extends StatelessWidget {
       child: AppStateView.error(
         message: message,
         onRetry: () => unawaited(context.read<DhikrRepeatCubit>().load()),
+        fillHeight: fillHeight,
       ),
     ),
     DhikrRepeatReady state => SliverToBoxAdapter(
