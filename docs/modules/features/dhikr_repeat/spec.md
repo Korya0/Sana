@@ -1,7 +1,7 @@
 # Dhikr repeat — spec
 
 > **Status:** In progress
-> **Note:** Requirements transcribed from the approved design board (`salawat-reminder-ui-final`, page 3) and the developer's messages of 2026-12-09. Nothing is marked `[x]`: the developer verifies in the running app.
+> **Note:** Requirements transcribed from the approved design board (`salawat-reminder-ui-final`, page 3) and the developer's messages of 2026-12-09. The Arabic quotes follow the copy register the developer chose on 2026-12-09 (D-006). Nothing is marked `[x]`: the developer verifies in the running app.
 
 ## Goal
 
@@ -29,11 +29,11 @@ A repeating reminder for «الصلاة على النبي» inside the app that 
 - The user opens «الصلاة على النبي» from an icon with a short line of text on the home screen.
 - The screen is a single page: the title, the slot card, the switch, the sound rows, the interval card and the window rows are all visible at once, with no scrolling on a phone.
 - The slot card shows a small ring, the used count and «من 30 للتطبيق كله».
-- The switch row shows «الصلاة على النبي» and, under it, a short status line: either «مفعّل · التالي <time>» or «موقوف · فعّل التذكير ليوصلك».
+- The switch row shows «الصلاة على النبي» and, under it, a short status line: either «مفعّل · التالي <time>» or «موقوف · فعّل التذكير ليصلك».
 - The sound section lists the three sounds, each row showing its name, its duration in seconds, a preview button and the selected mark. Only one is selected.
-- The interval card asks «كل كام دقيقة يوصلك التذكير», holds the stepper (minus, value, plus) and, under it, the range line «من 15 إلى 120 دقيقة، بخطوة 5 دقائق. الحفظ تلقائي.».
-- The window section lists the three options as full rows and, under the section title, «السلسلة توقف عند نهاية الفترة وترجع مع بدايتها.». Choosing the custom option opens two time lines in place.
-- When a permission is missing, a compact card appears with an icon, one line and a small «فتح» button; a granted permission shows no card.
+- The interval card asks «كل كم دقيقة يصلك التذكير», holds the stepper (minus, value, plus) and, under it, the range line «من 15 إلى 120 دقيقة بخطوة 5 دقائق. الحفظ تلقائي.».
+- The window section lists the three options as full rows and, under the section title, «تتوقف السلسلة عند نهاية الفترة وتعود مع بدايتها.». Choosing the custom option opens two time lines in place.
+- When a permission is missing, the app's own state view appears in a card: the missing permission, what it costs to skip it and its action button. Only one is shown at a time, and a granted permission shows no card.
 - There are no bottom sheets on this screen.
 - The user can preview a sound inside the screen: the row shows progress while it plays and the button switches to pause.
 
@@ -41,11 +41,13 @@ A repeating reminder for «الصلاة على النبي» inside the app that 
 
 - Turning the switch on schedules the chain; turning it off cancels it. There is one switch, not one per option.
 - The interval is saved as soon as it changes; a short notice confirms the save.
+- Every save also shows a confirmation notification right away, with the chosen sound, naming the sound, the interval and the window, so the user can see the reminder works before waiting for the first one. A save that turns the reminder off sends no confirmation.
 - Selecting a sound saves it immediately and changes the notification channel the reminder uses.
-- The chain fires only inside the activation window: it stops at the window end and resumes at the next window start, and the interval restarts from the window start.
+- The first reminder after a save comes one interval after the save when that moment is inside the window. When it is not, the first reminder comes at the window start: saving at 07:00 with a 10:00 to 22:00 window gives 10:00. After the first one the interval repeats from each firing.
+- The chain fires only inside the activation window: it stops at the window end and comes back at the next window start.
 - A custom window may cross midnight; a window whose end equals its start is treated as all day.
 - If a sound file is missing, the reminder falls back to the device sound without turning the activation off.
-- At the 30-notification cap the switch cannot be turned on; a notice explains why and how to free a slot.
+- The app keeps 5 of its 30 notification slots for the adhan, so the reminder cannot be turned on once 25 slots are in use; a notice explains why and how to free a slot.
 - The chain is restored after a device reboot and re-synced every time the app opens.
 
 ## Part 4: Android scheduling
@@ -61,7 +63,7 @@ A repeating reminder for «الصلاة على النبي» inside the app that 
 - Order: notifications, then exact alarms, then the battery-optimisation exemption.
 - A permission is requested only after checking that it is not already granted; a granted one shows no card and is skipped.
 - The check runs every time the screen opens and again when the user tries to activate.
-- Returning from the system settings continues the check with the next permission.
+- Returning to the app re-checks the permissions and the chain, and granting the exact-alarm permission re-arms the chain as exact without another save.
 
 ## Part 6: Quality assurance
 

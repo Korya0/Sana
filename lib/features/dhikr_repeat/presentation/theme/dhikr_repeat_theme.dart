@@ -19,13 +19,15 @@ abstract final class DhikrRepeatTheme {
     if (colors == null) return theme;
 
     final brand = colors.copyWith(
-      primary: DhikrRepeatPalette.gold,
-      actionPrimary: DhikrRepeatPalette.gold,
+      // Fills keep the board's gold; anything drawn on a light card is
+      // deepened so it stays above 3:1
+      primary: DhikrRepeatPalette.goldUi,
+      actionPrimary: DhikrRepeatPalette.goldUi,
       surfaceBrand: DhikrRepeatPalette.gold,
-      borderBrand: DhikrRepeatPalette.goldBorder,
+      borderBrand: DhikrRepeatPalette.goldUi,
       textBrand: DhikrRepeatPalette.goldText,
-      iconBrand: DhikrRepeatPalette.gold,
-      iconPrimary: DhikrRepeatPalette.gold,
+      iconBrand: DhikrRepeatPalette.goldUi,
+      iconPrimary: DhikrRepeatPalette.goldUi,
       textOnPrimary: DhikrRepeatPalette.onGold,
       iconOnPrimary: DhikrRepeatPalette.onGold,
     );

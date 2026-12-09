@@ -27,6 +27,7 @@ object DhikrRepeatScheduler {
     private const val PREFS = "dhikr_repeat"
     private const val REQUEST_CODE = 4101
     private const val NOTIFICATION_ID = 4101
+    private const val CONFIRM_NOTIFICATION_ID = 4102
     private const val MINUTES_PER_DAY = 24 * 60
 
     private const val KEY_ENABLED = "enabled"
@@ -92,13 +93,13 @@ object DhikrRepeatScheduler {
         arm(context, next)
     }
 
-    // One firing: notify, then chain the next one
+    // One firing: chain the next one, then notify
     fun onAlarm(context: Context) {
         val state = read(context)
         if (!state.enabled) return
 
-        showNotification(context, state)
-
+        // The next link is armed first, so a crash while notifying cannot
+        // end the chain
         val next =
             nextFireAt(
                 System.currentTimeMillis(),
@@ -107,21 +108,45 @@ object DhikrRepeatScheduler {
                 state.windowEndMinute,
             )
         arm(context, next)
+
+        showNotification(context, state)
     }
 
-    // Plays one bundled sound inside the screen
+    // Shows the save confirmation right away, with the chosen sound
+    fun confirm(
+        context: Context,
+        args: Map<*, *>,
+    ): Boolean {
+        val state =
+            State(
+                enabled = true,
+                sound = args["sound"] as? String ?: DEFAULT_SOUND,
+                intervalMinutes = (args["interval_minutes"] as? Number)?.toInt() ?: 30,
+                windowStartMinute = (args["window_start_minute"] as? Number)?.toInt() ?: 0,
+                windowEndMinute = (args["window_end_minute"] as? Number)?.toInt() ?: 0,
+                channelId = args["channel_id"] as? String ?: CHANNEL_NAME,
+                channelName = args["channel_name"] as? String ?: "",
+                title = args["title"] as? String ?: "",
+                body = args["body"] as? String ?: "",
+            )
+        return showNotification(context, state, CONFIRM_NOTIFICATION_ID)
+    }
+
+    // Plays one bundled sound inside the screen; false when it is missing
     fun preview(
         context: Context,
         soundKey: String,
-    ) {
+    ): Boolean {
         stopPreview()
         val resId = context.resources.getIdentifier(soundKey, "raw", context.packageName)
-        if (resId == 0) return
+        if (resId == 0) return false
+        val player = MediaPlayer.create(context, resId) ?: return false
         previewPlayer =
-            MediaPlayer.create(context, resId)?.apply {
+            player.apply {
                 setOnCompletionListener { stopPreview() }
                 start()
             }
+        return true
     }
 
     // Stops the preview
@@ -215,13 +240,14 @@ object DhikrRepeatScheduler {
         )
     }
 
-    // Shows the reminder with the chosen sound
+    // Shows the reminder with the chosen sound; false when it cannot show
     private fun showNotification(
         context: Context,
         state: State,
-    ) {
+        notificationId: Int = NOTIFICATION_ID,
+    ): Boolean {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (!manager.areNotificationsEnabled()) return
+        if (!manager.areNotificationsEnabled()) return false
 
         ensureChannel(context, state, manager)
 
@@ -245,7 +271,8 @@ object DhikrRepeatScheduler {
                 .setContentIntent(launchIntent(context))
                 .build()
 
-        manager.notify(NOTIFICATION_ID, notification)
+        manager.notify(notificationId, notification)
+        return true
     }
 
     // One channel per sound, created once per channel version

@@ -7,8 +7,11 @@ abstract interface class DhikrRepeatSchedulerDataSource {
   /// Cancels the native chain.
   Future<void> cancel();
 
-  /// Plays one bundled sound inside the screen.
-  Future<void> preview(String soundKey);
+  /// Shows one confirmation notification right away, with the chosen sound.
+  Future<bool> confirm(DhikrRepeatScheduleRequest request);
+
+  /// Plays one bundled sound inside the screen; false when it is missing.
+  Future<bool> preview(String soundKey);
 
   /// Stops the preview.
   Future<void> stopPreview();

@@ -24,6 +24,9 @@ class _FakeRepository implements DhikrRepeatRepository {
   int cancelCount = 0;
   int previewCount = 0;
   int stopPreviewCount = 0;
+  int resyncCount = 0;
+  int confirmCount = 0;
+  String? lastConfirmBody;
   DateTime? next = DateTime(2026, 3, 10, 12, 30);
 
   @override
@@ -44,7 +47,20 @@ class _FakeRepository implements DhikrRepeatRepository {
   }
 
   @override
-  Future<Result<DateTime?>> resync() async => save(settings);
+  Future<Result<DateTime?>> resync() async {
+    resyncCount++;
+    return save(settings);
+  }
+
+  @override
+  Future<Result<bool>> confirm(
+    DhikrRepeatSettingsEntity value,
+    String body,
+  ) async {
+    confirmCount++;
+    lastConfirmBody = body;
+    return const Success(true);
+  }
 
   @override
   Future<Result<void>> preview(String soundKey) async {
@@ -136,6 +152,8 @@ AppNotification _reminder(String id) => AppNotification(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late _FakeRepository repository;
   late _FakePlatform platform;
   late _FakeStore store;
@@ -257,8 +275,8 @@ void main() {
 
     await cubit.setSound(DhikrRepeatSound.salawatNabi3);
     await cubit.setWindow(DhikrRepeatWindow.custom);
-    await cubit.setCustomStart(const TimeOfDay(hour: 22, minute: 0));
-    await cubit.setCustomEnd(const TimeOfDay(hour: 6, minute: 0));
+    await cubit.setCustomStart(1320);
+    await cubit.setCustomEnd(360);
 
     expect(repository.settings.sound, DhikrRepeatSound.salawatNabi3);
     expect(repository.settings.window, DhikrRepeatWindow.custom);
@@ -330,6 +348,124 @@ void main() {
     final state = cubit.state as DhikrRepeatReady;
     expect(state.showSavedNotice, isFalse);
     expect(state.errorMessage, isNull);
+  });
+
+  test('the five slots kept for the adhan are never taken', () async {
+    cubit = build(
+      reminders: List<AppNotification>.generate(
+        24,
+        (index) => _reminder('r$index'),
+      ),
+    );
+
+    await cubit.load();
+    expect((cubit.state as DhikrRepeatReady).canEnable, isTrue);
+
+    await cubit.close();
+    cubit = build(
+      reminders: List<AppNotification>.generate(
+        25,
+        (index) => _reminder('r$index'),
+      ),
+    );
+
+    await cubit.load();
+    final state = cubit.state as DhikrRepeatReady;
+    expect(state.canEnable, isFalse);
+    expect(state.usedSlots, 25);
+  });
+
+  test('a save while enabled confirms with the saved summary', () async {
+    await cubit.load();
+    await cubit.setEnabled(true);
+
+    expect(repository.confirmCount, 1);
+    expect(
+      repository.lastConfirmBody,
+      AppStrings.dhikrRepeatConfirmBody(
+        AppStrings.dhikrRepeatSoundLabel(1),
+        AppStrings.dhikrRepeatIntervalEvery(30),
+        AppStrings.dhikrRepeatWindowAllDay,
+      ),
+    );
+
+    await cubit.setInterval(45);
+    await cubit.setWindow(DhikrRepeatWindow.tenToTen);
+
+    expect(repository.confirmCount, 3);
+    expect(
+      repository.lastConfirmBody,
+      AppStrings.dhikrRepeatConfirmBody(
+        AppStrings.dhikrRepeatSoundLabel(1),
+        AppStrings.dhikrRepeatIntervalEvery(45),
+        AppStrings.dhikrRepeatWindowTenToTen,
+      ),
+    );
+  });
+
+  test('a custom window is confirmed with its two times', () async {
+    await cubit.load();
+    await cubit.setEnabled(true);
+    await cubit.setWindow(DhikrRepeatWindow.custom);
+    await cubit.setCustomStart(1320);
+    await cubit.setCustomEnd(360);
+
+    expect(
+      repository.lastConfirmBody,
+      AppStrings.dhikrRepeatConfirmBody(
+        AppStrings.dhikrRepeatSoundLabel(1),
+        AppStrings.dhikrRepeatIntervalEvery(30),
+        AppStrings.dhikrRepeatCustomSummary('22:00', '06:00'),
+      ),
+    );
+  });
+
+  test('turning the reminder off sends no confirmation', () async {
+    await cubit.load();
+    await cubit.setEnabled(true);
+    final before = repository.confirmCount;
+
+    await cubit.setEnabled(false);
+
+    expect(repository.confirmCount, before);
+  });
+
+  test(
+    'returning from settings re-reads the permissions and the chain',
+    () async {
+      platform.granted = false;
+      repository.settings = const DhikrRepeatSettingsEntity(isEnabled: true);
+      await cubit.load();
+      expect(
+        (cubit.state as DhikrRepeatReady).needsNotificationPermission,
+        isTrue,
+      );
+
+      platform.granted = true;
+      final before = repository.resyncCount;
+      cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await pumpEventQueue();
+
+      final state = cubit.state as DhikrRepeatReady;
+      expect(state.needsNotificationPermission, isFalse);
+      expect(repository.resyncCount, greaterThan(before));
+      expect(state.nextFireAt, DateTime(2026, 3, 10, 12, 30));
+    },
+  );
+
+  test('granting exact alarms re-arms the chain', () async {
+    platform.exact = false;
+    repository.settings = const DhikrRepeatSettingsEntity(isEnabled: true);
+    await cubit.load();
+    expect((cubit.state as DhikrRepeatReady).needsExactAlarm, isTrue);
+
+    final before = repository.resyncCount;
+    await cubit.requestExactAlarms();
+
+    final state = cubit.state as DhikrRepeatReady;
+    expect(state.needsExactAlarm, isFalse);
+    expect(repository.resyncCount, greaterThan(before));
+    expect(state.nextFireAt, DateTime(2026, 3, 10, 12, 30));
   });
 
   test('closing the cubit stops a running preview', () async {

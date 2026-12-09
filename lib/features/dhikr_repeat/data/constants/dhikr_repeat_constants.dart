@@ -9,7 +9,7 @@ abstract final class DhikrRepeatConstants {
   static const int defaultIntervalMinutes = 30;
 
   // Slots this feature may take out of the shared budget
-  static const int ownerSlotLimit = 20;
+  static const int ownerSlotLimit = 1;
 
   // The 10:00 to 22:00 window
   static const int tenToTenStartMinute = 600;
@@ -19,6 +19,7 @@ abstract final class DhikrRepeatConstants {
   static const String methodChannel = 'sana/dhikr_repeat';
   static const String methodSync = 'sync';
   static const String methodCancel = 'cancel';
+  static const String methodConfirm = 'confirm';
   static const String methodPreview = 'preview';
   static const String methodStopPreview = 'stopPreview';
 

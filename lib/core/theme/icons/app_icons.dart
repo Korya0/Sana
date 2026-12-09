@@ -38,7 +38,6 @@ class AppIcons {
   static const IconData vibration = SolarIconsBold.smartphoneVibration;
   static const IconData volume = SolarIconsBold.volume;
   static const IconData lock = SolarIconsBold.lockKeyhole;
-  static const IconData battery = Icons.battery_std_rounded;
   static const IconData error = SolarIconsBold.dangerCircle;
   static const IconData empty = SolarIconsBold.inbox;
 

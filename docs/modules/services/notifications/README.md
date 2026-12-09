@@ -115,9 +115,16 @@ flowchart LR
 - **Status:** Active
 
 ### D-006: 30-reminder total budget
-- **Decision:** Cap active reminders at 30 across the app; each feature spec defines its own share.
+- **Decision:** Cap active reminders at 30 across the app and keep the last 5 free for the adhan, so features share 25 (`NotificationBudget.adhanReserve`, `schedulableLimit`); each feature spec defines its own share.
 - **Reason:** Developer-approved on 2026-11-29; leaves room for prayer times, Quran memorization and Azkar while staying far below the 500-alarm limit reported on Samsung devices. [Confirmed]
 - **Rejected alternatives:** No cap, or a much smaller single-digit cap.
+- **Date:** 2026-11-28
+- **Status:** Active
+
+### D-007: Battery optimization guidance in settings
+- **Decision:** Guide the user into the system settings screen to disable battery optimization with clear steps, rather than only showing a tip.
+- **Reason:** Developer decision on 2026-11-28; a guided action is more reliable than advice. [Confirmed]
+- **Rejected alternatives:** Showing a passive hint, or requesting battery-optimization exemption without explanation.
 - **Date:** 2026-11-28
 - **Status:** Active
 
@@ -126,13 +133,6 @@ flowchart LR
 - **Reason:** Developer decision on 2026-12-09 for this one reminder; D-002 stays in force for everything else. [Confirmed]
 - **Rejected alternatives:** One shared custom-sound channel (a replaced file would keep the old sound on an existing channel), or changing D-002 for the whole app.
 - **Date:** 2026-12-09
-- **Status:** Active
-
-### D-007: Battery optimization guidance in settings
-- **Decision:** Guide the user into the system settings screen to disable battery optimization with clear steps, rather than only showing a tip.
-- **Reason:** Developer decision on 2026-11-28; a guided action is more reliable than advice. [Confirmed]
-- **Rejected alternatives:** Showing a passive hint, or requesting battery-optimization exemption without explanation.
-- **Date:** 2026-11-28
 - **Status:** Active
 
 ## Verification

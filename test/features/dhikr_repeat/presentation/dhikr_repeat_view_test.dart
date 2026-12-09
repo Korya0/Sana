@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -39,6 +41,12 @@ class _StubRepository implements DhikrRepeatRepository {
   @override
   Future<Result<DateTime?>> resync() async =>
       Success(DateTime(2026, 3, 10, 15, 45));
+
+  @override
+  Future<Result<bool>> confirm(
+    DhikrRepeatSettingsEntity settings,
+    String body,
+  ) async => const Success(true);
 
   @override
   Future<Result<void>> preview(String soundKey) async {
@@ -114,6 +122,9 @@ class _TestCubit extends DhikrRepeatCubit {
   int previewCalls = 0;
   int permissionCalls = 0;
   int windowCalls = 0;
+  int settingsCalls = 0;
+  int exactAlarmCalls = 0;
+  int batteryCalls = 0;
 
   @override
   Future<void> load() async => emit(testState);
@@ -138,6 +149,15 @@ class _TestCubit extends DhikrRepeatCubit {
 
   @override
   Future<void> requestNotificationPermission() async => permissionCalls++;
+
+  @override
+  Future<void> openNotificationSettings() async => settingsCalls++;
+
+  @override
+  Future<void> requestExactAlarms() async => exactAlarmCalls++;
+
+  @override
+  Future<void> requestBatteryOptimizationExemption() async => batteryCalls++;
 }
 
 DhikrRepeatReady _ready({
@@ -151,6 +171,7 @@ DhikrRepeatReady _ready({
   bool needsNotificationPermission = false,
   bool needsExactAlarm = false,
   bool needsBatteryOptimization = false,
+  bool notificationDenied = false,
   DhikrRepeatSound? previewSound,
 }) => DhikrRepeatReady(
   settings: DhikrRepeatSettingsEntity(
@@ -166,6 +187,7 @@ DhikrRepeatReady _ready({
   needsNotificationPermission: needsNotificationPermission,
   needsExactAlarm: needsExactAlarm,
   needsBatteryOptimization: needsBatteryOptimization,
+  notificationDenied: notificationDenied,
   previewSound: previewSound,
 );
 
@@ -282,22 +304,68 @@ void main() {
       _ready(needsNotificationPermission: true),
     );
 
-    expect(
-      find.text(AppStrings.dhikrRepeatNotificationPermissionTitle),
-      findsOneWidget,
-    );
+    expect(find.byType(AppStateView), findsOneWidget);
+    expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
 
-    await tester.tap(find.text(AppStrings.dhikrRepeatOpen));
+    await tester.tap(find.text(AppStrings.notificationAllow));
     await tester.pumpAndSettle();
 
     expect(cubit.permissionCalls, 1);
   });
 
-  testWidgets('the exact alarm card comes after notifications', (tester) async {
-    await _pump(tester, _ready(needsExactAlarm: true));
+  testWidgets('a denied notification card opens the settings', (tester) async {
+    final cubit = await _pump(
+      tester,
+      _ready(needsNotificationPermission: true).copyWith(
+        notificationDenied: true,
+      ),
+    );
+
+    expect(find.text(AppStrings.notificationDeniedTitle), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.openSettings));
+    await tester.pumpAndSettle();
+
+    expect(cubit.settingsCalls, 1);
+  });
+
+  testWidgets('only the first missing permission is shown', (tester) async {
+    await _pump(
+      tester,
+      _ready(needsNotificationPermission: true, needsExactAlarm: true),
+    );
+
+    expect(find.byType(AppStateView), findsOneWidget);
+    expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
+    expect(find.text(AppStrings.exactAlarmTitle), findsNothing);
+  });
+
+  testWidgets('the exact alarm card follows the notification card', (
+    tester,
+  ) async {
+    final cubit = await _pump(tester, _ready(needsExactAlarm: true));
 
     expect(find.text(AppStrings.exactAlarmTitle), findsOneWidget);
-    expect(find.text(AppStrings.dhikrRepeatExactAlarmBody), findsOneWidget);
+    expect(find.text(AppStrings.exactAlarmMessage), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.exactAlarmAction));
+    await tester.pumpAndSettle();
+
+    expect(cubit.exactAlarmCalls, 1);
+  });
+
+  testWidgets('the battery card asks for the exemption', (tester) async {
+    final cubit = await _pump(
+      tester,
+      _ready(needsBatteryOptimization: true),
+    );
+
+    expect(find.text(AppStrings.batteryOptimizationTitle), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.batteryOptimizationAction));
+    await tester.pumpAndSettle();
+
+    expect(cubit.batteryCalls, 1);
   });
 
   testWidgets('the interval stepper steps by five', (tester) async {
@@ -384,11 +452,15 @@ void main() {
     expect(find.text(AppStrings.tryAgain), findsOneWidget);
   });
 
+  // The page fits from the four phone sizes the design was checked on, and
+  // from the 400x900 and 800x1200 configurations the standards name
   for (final size in <Size>[
     const Size(360, 800),
     const Size(390, 844),
+    const Size(400, 900),
     const Size(412, 915),
     const Size(430, 932),
+    const Size(800, 1200),
   ]) {
     testWidgets('the page fits one screen at ${size.width.toInt()}', (
       tester,
@@ -405,15 +477,95 @@ void main() {
     });
   }
 
-  testWidgets('the fit assertion catches a small screen that scrolls', (
-    tester,
-  ) async {
-    await _pump(tester, _ready(), size: const Size(320, 568));
+  testWidgets('the page scrolls at the 320x640 floor', (tester) async {
+    await _pump(tester, _ready(), size: const Size(320, 640));
 
     final scrollable = tester.state<ScrollableState>(
       find.byType(Scrollable).first,
     );
     expect(scrollable.position.extentAfter, greaterThan(0));
+  });
+
+  testWidgets('the custom window state scrolls to its last row', (
+    tester,
+  ) async {
+    await _pump(tester, _ready(window: DhikrRepeatWindow.custom));
+
+    final scrollable = tester.state<ScrollableState>(
+      find.byType(Scrollable).first,
+    );
+    expect(scrollable.position.extentAfter, greaterThan(0));
+
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.dhikrRepeatEndTime),
+      AppSize.h48,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text(AppStrings.dhikrRepeatEndTime), findsOneWidget);
+  });
+
+  testWidgets('the permission state scrolls to the window section', (
+    tester,
+  ) async {
+    await _pump(tester, _ready(needsNotificationPermission: true));
+
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.dhikrRepeatWindowSection),
+      AppSize.h48,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text(AppStrings.dhikrRepeatWindowSection), findsOneWidget);
+  });
+
+  testWidgets('the limit state scrolls to the window section', (tester) async {
+    await _pump(tester, _ready(canEnable: false, usedSlots: 30));
+
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.dhikrRepeatWindowSection),
+      AppSize.h48,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text(AppStrings.dhikrRepeatWindowSection), findsOneWidget);
+  });
+
+  testWidgets('the sound rows expose the selection and a preview action', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, _ready(sound: DhikrRepeatSound.salawatNabi2));
+
+    expect(
+      find.bySemanticsLabel(AppStrings.dhikrRepeatPreview),
+      findsNWidgets(3),
+    );
+
+    final selected = tester.getSemantics(
+      find.bySemanticsLabel(AppStrings.dhikrRepeatSoundLabel(2)),
+    );
+    final unselected = tester.getSemantics(
+      find.bySemanticsLabel(AppStrings.dhikrRepeatSoundLabel(1)),
+    );
+    expect(selected.flagsCollection.isSelected, Tristate.isTrue);
+    expect(unselected.flagsCollection.isSelected, Tristate.isFalse);
+    handle.dispose();
+  });
+
+  testWidgets('the window rows expose the selection', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, _ready());
+
+    final allDay = tester.getSemantics(
+      find.bySemanticsLabel(AppStrings.dhikrRepeatWindowAllDay),
+    );
+    final tenToTen = tester.getSemantics(
+      find.bySemanticsLabel(AppStrings.dhikrRepeatWindowTenToTen),
+    );
+    expect(allDay.flagsCollection.isSelected, Tristate.isTrue);
+    expect(tenToTen.flagsCollection.isSelected, Tristate.isFalse);
+    handle.dispose();
   });
 
   testWidgets('meets the accessibility guidelines', (tester) async {

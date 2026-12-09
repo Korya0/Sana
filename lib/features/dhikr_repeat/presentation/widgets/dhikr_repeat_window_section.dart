@@ -10,11 +10,11 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
+import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/core/widgets/overlays/app_time_picker.dart';
 import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_window.dart';
 import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_section_header.dart';
 
 class DhikrRepeatWindowSection extends StatelessWidget {
   const DhikrRepeatWindowSection({
@@ -50,9 +50,7 @@ class DhikrRepeatWindowSection extends StatelessWidget {
 
     return Column(
       children: [
-        const DhikrRepeatSectionHeader(
-          title: AppStrings.dhikrRepeatWindowSection,
-        ),
+        const AppSectionHeader(title: AppStrings.dhikrRepeatWindowSection),
         AppGap.h(AppSize.p2),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -161,55 +159,59 @@ class _WindowOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.color;
-    return AppPressable(
-      onPressed: onPressed,
-      semanticLabel: label,
-      excludeChildSemantics: true,
-      child: Container(
-        height: AppSize.h48,
-        padding: EdgeInsets.symmetric(horizontal: AppSize.p12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? colors.surfaceBrand
-              : colors.secondaryScaffoldBackgroundColor,
-          borderRadius: BorderRadius.circular(AppSize.r16),
-          border: Border.all(
-            width: AppSize.borderWidth,
-            color: isSelected ? colors.borderBrand : colors.dividerColor,
+    return Semantics(
+      selected: isSelected,
+      inMutuallyExclusiveGroup: true,
+      child: AppPressable(
+        onPressed: onPressed,
+        semanticLabel: label,
+        excludeChildSemantics: true,
+        child: Container(
+          height: AppSize.h48,
+          padding: EdgeInsets.symmetric(horizontal: AppSize.p12),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? colors.surfaceBrand
+                : colors.secondaryScaffoldBackgroundColor,
+            borderRadius: BorderRadius.circular(AppSize.r16),
+            border: Border.all(
+              width: AppSize.borderWidth,
+              color: isSelected ? colors.borderBrand : colors.dividerColor,
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            if (isSelected)
-              Icon(
-                AppIcons.checkCircle,
-                size: AppSize.icon20,
-                color: colors.textOnPrimary,
-              )
-            else
-              Container(
-                width: AppSize.icon20,
-                height: AppSize.icon20,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    width: AppSize.borderWidth,
-                    color: colors.iconSecondary,
+          child: Row(
+            children: [
+              if (isSelected)
+                Icon(
+                  AppIcons.checkCircle,
+                  size: AppSize.icon20,
+                  color: colors.textOnPrimary,
+                )
+              else
+                Container(
+                  width: AppSize.icon20,
+                  height: AppSize.icon20,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      width: AppSize.borderWidth,
+                      color: colors.iconSecondary,
+                    ),
                   ),
                 ),
+              AppGap.w(AppSize.p8),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: AppConstants.maxOneLine,
+                  overflow: TextOverflow.ellipsis,
+                  style: isSelected
+                      ? AppTextStyles.font12W700OnPrimary(context)
+                      : AppTextStyles.font13W700Primary(context),
+                ),
               ),
-            AppGap.w(AppSize.p8),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: AppConstants.maxOneLine,
-                overflow: TextOverflow.ellipsis,
-                style: isSelected
-                    ? AppTextStyles.font12W700OnPrimary(context)
-                    : AppTextStyles.font13W700Primary(context),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -260,10 +262,13 @@ class _TimeRow extends StatelessWidget {
             ),
           ),
           AppGap.w(AppSize.p8),
-          Text(
-            value,
-            maxLines: AppConstants.maxOneLine,
-            style: AppTextStyles.font13W700Primary(context),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: AppConstants.maxOneLine,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.font13W700Primary(context),
+            ),
           ),
         ],
       ),

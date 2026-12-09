@@ -9,28 +9,24 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/router/app_routes.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
-import 'package:sana/features/dhikr_repeat/data/constants/dhikr_repeat_constants.dart';
 import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
+import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
 import 'package:sana/features/dhikr_repeat/domain/utils/dhikr_repeat_schedule.dart';
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_cubit.dart';
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_state.dart';
 import 'package:sana/features/dhikr_repeat/presentation/theme/dhikr_repeat_theme.dart';
 import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_interval_card.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_limit_card.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_permission_card.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_section_header.dart';
+import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_permission_section.dart';
+import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_settings_section.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_slots_card.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_sound_section.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_status_card.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_window_section.dart';
 
 class DhikrRepeatView extends StatelessWidget {
   const DhikrRepeatView({super.key});
@@ -44,13 +40,14 @@ class DhikrRepeatView extends StatelessWidget {
         unawaited(cubit.load());
         return cubit;
       },
-      child: const _DhikrRepeatContent(),
+      child: const _DhikrRepeatPage(),
     ),
   );
 }
 
-class _DhikrRepeatContent extends StatelessWidget {
-  const _DhikrRepeatContent();
+// The page shell: toasts, app bar and the current state
+class _DhikrRepeatPage extends StatelessWidget {
+  const _DhikrRepeatPage();
 
   @override
   Widget build(BuildContext context) =>
@@ -77,7 +74,7 @@ class _DhikrRepeatContent extends StatelessWidget {
           }
           AppToast.show(
             context,
-            AppStrings.dhikrRepeatSavedInterval,
+            AppStrings.dhikrRepeatSaved,
             type: AppToastType.success,
           );
           cubit.clearSavedNotice();
@@ -87,33 +84,38 @@ class _DhikrRepeatContent extends StatelessWidget {
             slivers: [
               const CommonSliverAppBar(title: AppStrings.dhikrRepeatTitle),
               BlocBuilder<DhikrRepeatCubit, DhikrRepeatState>(
-                builder: _buildBody,
+                builder: (context, state) => _DhikrRepeatSliver(state: state),
               ),
             ],
           ),
           bottomNavigationBar: const AppScreenBottomInset(),
         ),
       );
+}
 
-  // Body for the current state
-  Widget _buildBody(BuildContext context, DhikrRepeatState state) =>
-      switch (state) {
-        DhikrRepeatInitial() ||
-        DhikrRepeatLoading() => const SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(child: CircularProgressIndicator()),
-        ),
-        DhikrRepeatFailure(:final message) => SliverFillRemaining(
-          hasScrollBody: false,
-          child: AppStateView.error(
-            message: message,
-            onRetry: () => unawaited(context.read<DhikrRepeatCubit>().load()),
-          ),
-        ),
-        DhikrRepeatReady() => SliverToBoxAdapter(
-          child: _DhikrRepeatBody(state: state),
-        ),
-      };
+// Loading, failure and the ready page as one sliver each
+class _DhikrRepeatSliver extends StatelessWidget {
+  const _DhikrRepeatSliver({required this.state});
+
+  final DhikrRepeatState state;
+
+  @override
+  Widget build(BuildContext context) => switch (state) {
+    DhikrRepeatInitial() || DhikrRepeatLoading() => const SliverFillRemaining(
+      hasScrollBody: false,
+      child: Center(child: CircularProgressIndicator()),
+    ),
+    DhikrRepeatFailure(:final message) => SliverFillRemaining(
+      hasScrollBody: false,
+      child: AppStateView.error(
+        message: message,
+        onRetry: () => unawaited(context.read<DhikrRepeatCubit>().load()),
+      ),
+    ),
+    DhikrRepeatReady state => SliverToBoxAdapter(
+      child: _DhikrRepeatBody(state: state),
+    ),
+  };
 }
 
 class _DhikrRepeatBody extends StatelessWidget {
@@ -125,7 +127,6 @@ class _DhikrRepeatBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<DhikrRepeatCubit>();
     final settings = state.settings;
-    final permissionCard = _permissionCard(context, cubit);
     final isLocked = !state.canEnable;
 
     return Padding(
@@ -154,82 +155,30 @@ class _DhikrRepeatBody extends StatelessWidget {
             DhikrRepeatStatusCard(
               isEnabled: settings.isEnabled,
               canToggle: state.canEnable,
-              statusText: _statusText(context, settings, state),
+              statusText: _statusLabel(settings, state.nextFireAt, context),
               onToggle: (value) => unawaited(cubit.setEnabled(value)),
             ),
 
-            if (permissionCard != null) ...[
+            // One missing permission at a time, in the order that matters
+            if (state.hasPermissionGap) ...[
               AppGap.h(AppSize.p8),
-              permissionCard,
+              DhikrRepeatPermissionSection(
+                state: state,
+                onNotificationAllow: () =>
+                    unawaited(cubit.requestNotificationPermission()),
+                onOpenNotificationSettings: () =>
+                    unawaited(cubit.openNotificationSettings()),
+                onExactAlarm: () => unawaited(cubit.requestExactAlarms()),
+                onBatteryOptimization: () =>
+                    unawaited(cubit.requestBatteryOptimizationExemption()),
+              ),
             ],
 
             AppGap.h(AppSize.p8),
-
-            // Everything below needs the reminder to be switchable
-            IgnorePointer(
-              ignoring: isLocked,
-              child: AnimatedOpacity(
-                opacity: isLocked
-                    ? AppConstants.opacityDisabled
-                    : AppConstants.opacityFull,
-                duration: context.shouldReduceMotion
-                    ? Duration.zero
-                    : AppDurations.ms200,
-                child: Column(
-                  children: [
-                    DhikrRepeatSoundSection(
-                      selected: settings.sound,
-                      playing: state.previewSound,
-                      onSelected: (sound) => unawaited(cubit.setSound(sound)),
-                      onPreviewToggle: (sound) =>
-                          unawaited(cubit.togglePreview(sound)),
-                      onPreviewEnded: () => unawaited(cubit.stopPreview()),
-                    ),
-                    AppGap.h(AppSize.p6),
-                    const DhikrRepeatSectionHeader(
-                      title: AppStrings.dhikrRepeatIntervalSection,
-                    ),
-                    AppGap.h(AppSize.p6),
-                    DhikrRepeatIntervalCard(
-                      minutes: settings.intervalMinutes,
-                      canDecrease:
-                          settings.intervalMinutes >
-                          DhikrRepeatConstants.intervalMinMinutes,
-                      canIncrease:
-                          settings.intervalMinutes <
-                          DhikrRepeatConstants.intervalMaxMinutes,
-                      onDecrease: () => unawaited(
-                        cubit.setInterval(
-                          settings.intervalMinutes -
-                              DhikrRepeatConstants.intervalStepMinutes,
-                        ),
-                      ),
-                      onIncrease: () => unawaited(
-                        cubit.setInterval(
-                          settings.intervalMinutes +
-                              DhikrRepeatConstants.intervalStepMinutes,
-                        ),
-                      ),
-                    ),
-                    AppGap.h(AppSize.p8),
-                    DhikrRepeatWindowSection(
-                      settings: settings,
-                      onWindowChanged: (window) =>
-                          unawaited(cubit.setWindow(window)),
-                      onCustomStartChanged: (minute) => unawaited(
-                        cubit.setCustomStart(
-                          DhikrRepeatTime.toTimeOfDay(minute),
-                        ),
-                      ),
-                      onCustomEndChanged: (minute) => unawaited(
-                        cubit.setCustomEnd(
-                          DhikrRepeatTime.toTimeOfDay(minute),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            _DhikrRepeatLockedSettings(
+              isLocked: isLocked,
+              settings: settings,
+              playing: state.previewSound,
             ),
           ],
         ),
@@ -237,59 +186,65 @@ class _DhikrRepeatBody extends StatelessWidget {
     );
   }
 
-  // One missing permission at a time, in the order that matters
-  Widget? _permissionCard(BuildContext context, DhikrRepeatCubit cubit) {
-    if (state.needsNotificationPermission) {
-      return DhikrRepeatPermissionCard(
-        icon: AppIcons.reminder,
-        title: state.notificationDenied
-            ? AppStrings.notificationDeniedTitle
-            : AppStrings.dhikrRepeatNotificationPermissionTitle,
-        body: AppStrings.dhikrRepeatNotificationPermissionBody,
-        onOpen: () => unawaited(
-          state.notificationDenied
-              ? cubit.openNotificationSettings()
-              : cubit.requestNotificationPermission(),
-        ),
-      );
-    }
-    if (state.needsExactAlarm) {
-      return DhikrRepeatPermissionCard(
-        icon: AppIcons.clock,
-        title: AppStrings.exactAlarmTitle,
-        body: AppStrings.dhikrRepeatExactAlarmBody,
-        onOpen: () => unawaited(cubit.requestExactAlarms()),
-      );
-    }
-    if (state.needsBatteryOptimization) {
-      return DhikrRepeatPermissionCard(
-        icon: AppIcons.battery,
-        title: AppStrings.batteryOptimizationTitle,
-        body: AppStrings.dhikrRepeatBatteryBody,
-        onOpen: () => unawaited(cubit.requestBatteryOptimizationExemption()),
-      );
-    }
-    return null;
-  }
-
   // Status line: off, next fire, or paused until the window opens
-  String _statusText(
-    BuildContext context,
+  String _statusLabel(
     DhikrRepeatSettingsEntity settings,
-    DhikrRepeatReady state,
+    DateTime? nextFireAt,
+    BuildContext context,
   ) {
     if (!settings.isEnabled) return AppStrings.dhikrRepeatDisabledHint;
 
     final now = DateTime.now();
-    final nextFire =
-        state.nextFireAt ?? DhikrRepeatSchedule.nextFire(settings, now);
+    final nextFire = nextFireAt ?? DhikrRepeatSchedule.nextFire(settings, now);
     if (nextFire == null) return AppStrings.dhikrRepeatDisabledHint;
 
     final label = DhikrRepeatTime.labelForMoment(context, nextFire);
     if (DhikrRepeatSchedule.isInsideWindow(now, settings)) {
-      return '${AppStrings.dhikrRepeatNextLabel} $label';
+      return AppStrings.dhikrRepeatNextAt(label);
     }
     return AppStrings.dhikrRepeatPausedUntil(label);
+  }
+}
+
+// The settings dim and stop responding when the budget blocks the reminder
+class _DhikrRepeatLockedSettings extends StatelessWidget {
+  const _DhikrRepeatLockedSettings({
+    required this.isLocked,
+    required this.settings,
+    required this.playing,
+  });
+
+  final bool isLocked;
+  final DhikrRepeatSettingsEntity settings;
+  final DhikrRepeatSound? playing;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<DhikrRepeatCubit>();
+
+    return IgnorePointer(
+      ignoring: isLocked,
+      child: AnimatedOpacity(
+        opacity: isLocked
+            ? AppConstants.opacityDisabled
+            : AppConstants.opacityFull,
+        duration: context.shouldReduceMotion
+            ? Duration.zero
+            : AppDurations.ms200,
+        child: DhikrRepeatSettingsSection(
+          settings: settings,
+          playing: playing,
+          onSoundSelected: (sound) => unawaited(cubit.setSound(sound)),
+          onPreviewToggle: (sound) => unawaited(cubit.togglePreview(sound)),
+          onPreviewEnded: () => unawaited(cubit.stopPreview()),
+          onIntervalChanged: (minutes) => unawaited(cubit.setInterval(minutes)),
+          onWindowChanged: (window) => unawaited(cubit.setWindow(window)),
+          onCustomStartChanged: (minute) =>
+              unawaited(cubit.setCustomStart(minute)),
+          onCustomEndChanged: (minute) => unawaited(cubit.setCustomEnd(minute)),
+        ),
+      ),
+    );
   }
 }
 
@@ -301,8 +256,7 @@ class _FadeIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = context.shouldReduceMotion;
-    if (reduceMotion) return child;
+    if (context.shouldReduceMotion) return child;
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),

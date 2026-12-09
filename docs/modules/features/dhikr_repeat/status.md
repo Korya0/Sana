@@ -3,7 +3,8 @@
 ## Done
 - Settings entity, window and interval rules, local storage with schema version.
 - Native chain: `DhikrRepeatScheduler`, `DhikrRepeatReceiver`, `DhikrRepeatBootReceiver`, one notification channel per sound.
-- Screen: slots, switch with status line, three sounds with preview, interval stepper, activation window, compact permission cards, budget limit notice.
+- Screen: slots, switch with status line, three sounds with preview, interval stepper, activation window, the app's own permission state view, budget limit notice.
+- Save confirmation notification with the chosen sound, and the first reminder one interval after the save (or at the window start).
 - Home entry card under the reading section.
 - Three bundled sounds under `android/app/src/main/res/raw/`.
 
@@ -11,12 +12,13 @@
 - Nothing open on the code side.
 
 ## Next
-- Developer check on a device: preview playback, permission flow, a window that crosses midnight, and a reboot while the reminder is on.
+- Developer check on a device: the save confirmation and its sound, preview playback, permission flow, a window that crosses midnight, and a reboot while the reminder is on.
 - Merge by the developer.
 
 ## Decisions
-- D-001 and D-002 in `README.md`; D-008 in `services/notifications/README.md`.
+- D-001 to D-007 in `README.md`; D-008 in `services/notifications/README.md`.
 
 ## Commands to resume
 - `flutter analyze`
 - `flutter test test/features/dhikr_repeat`
+- `flutter test test/core/services/notifications test/core/router`

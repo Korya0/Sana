@@ -10,8 +10,10 @@ abstract final class DhikrRepeatPalette {
   // Selected surfaces and the primary accent
   static const Color gold = Color(0xFFD4AF37);
 
-  // Hairline around a selected surface
-  static const Color goldBorder = Color(0xFFE6C85A);
+  // Rings, accent bars, hairlines and icons on a light card: the board's
+  // gold at 2.10:1 is too faint for a UI component, so it is deepened until
+  // it reads at 3:1 against the light card and the light scaffold
+  static const Color goldUi = Color(0xFF9C7C1E);
 
   // Text and icons drawn on gold
   static const Color onGold = Color(0xFF000000);

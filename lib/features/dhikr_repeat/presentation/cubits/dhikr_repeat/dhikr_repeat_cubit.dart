@@ -1,5 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/result.dart';
@@ -11,16 +13,21 @@ import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart'
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_window.dart';
 import 'package:sana/features/dhikr_repeat/domain/repositories/dhikr_repeat_repository.dart';
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_state.dart';
+import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
 
-class DhikrRepeatCubit extends Cubit<DhikrRepeatState> {
+class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
+    with WidgetsBindingObserver {
   DhikrRepeatCubit({
     required this.repository,
     required this.notificationService,
-  }) : super(const DhikrRepeatInitial());
+  }) : super(const DhikrRepeatInitial()) {
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   final DhikrRepeatRepository repository;
   final NotificationService notificationService;
   bool _isBusy = false;
+  bool _isRequestingPermission = false;
 
   // Exact alarms only exist on Android; elsewhere the guidance is noise
   bool get _isAndroid =>
@@ -34,9 +41,18 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState> {
 
   @override
   Future<void> close() async {
+    WidgetsBinding.instance.removeObserver(this);
     // A preview must not outlive the screen
     await repository.stopPreview();
     return super.close();
+  }
+
+  // A permission was granted or revoked in the system settings
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState lifecycle) {
+    if (lifecycle != AppLifecycleState.resumed) return;
+    if (_isRequestingPermission) return;
+    unawaited(_refreshOnResume());
   }
 
   // Load
@@ -98,22 +114,20 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState> {
     await _persist(ready.settings.copyWith(window: window));
   }
 
-  // Custom window start
-  Future<void> setCustomStart(TimeOfDay time) async {
+  // Custom window start, as a minute of the day
+  Future<void> setCustomStart(int minuteOfDay) async {
     final ready = _ready;
     if (ready == null || _isBusy) return;
-    final minute = time.hour * Duration.minutesPerHour + time.minute;
-    if (minute == ready.settings.customStartMinute) return;
-    await _persist(ready.settings.copyWith(customStartMinute: minute));
+    if (minuteOfDay == ready.settings.customStartMinute) return;
+    await _persist(ready.settings.copyWith(customStartMinute: minuteOfDay));
   }
 
-  // Custom window end
-  Future<void> setCustomEnd(TimeOfDay time) async {
+  // Custom window end, as a minute of the day
+  Future<void> setCustomEnd(int minuteOfDay) async {
     final ready = _ready;
     if (ready == null || _isBusy) return;
-    final minute = time.hour * Duration.minutesPerHour + time.minute;
-    if (minute == ready.settings.customEndMinute) return;
-    await _persist(ready.settings.copyWith(customEndMinute: minute));
+    if (minuteOfDay == ready.settings.customEndMinute) return;
+    await _persist(ready.settings.copyWith(customEndMinute: minuteOfDay));
   }
 
   // Preview
@@ -147,55 +161,75 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState> {
   Future<void> requestNotificationPermission() async {
     final ready = _ready;
     if (ready == null) return;
-    final result = await notificationService.requestNotificationPermission();
-    if (isClosed) return;
-    switch (result) {
-      case Success(:final data):
-        if (data) {
-          await _emitReady(ready.settings, nextFireAt: ready.nextFireAt);
-        } else {
-          emit(
-            ready.copyWith(
-              needsNotificationPermission: true,
-              notificationDenied: true,
-            ),
-          );
-        }
-      case FailureResult(:final failure):
-        emit(ready.copyWith(errorMessage: () => failure.message));
+    _isRequestingPermission = true;
+    try {
+      final result = await notificationService.requestNotificationPermission();
+      if (isClosed) return;
+      switch (result) {
+        case Success(:final data):
+          if (data) {
+            await _emitReady(ready.settings, nextFireAt: ready.nextFireAt);
+          } else {
+            emit(
+              ready.copyWith(
+                needsNotificationPermission: true,
+                notificationDenied: true,
+              ),
+            );
+          }
+        case FailureResult(:final failure):
+          emit(ready.copyWith(errorMessage: () => failure.message));
+      }
+    } finally {
+      _isRequestingPermission = false;
     }
   }
 
   // System settings
   Future<void> openNotificationSettings() async {
-    await notificationService.openNotificationSettings();
-    if (isClosed) return;
-    final ready = _ready;
-    if (ready == null) return;
-    await _emitReady(ready.settings, nextFireAt: ready.nextFireAt);
+    _isRequestingPermission = true;
+    try {
+      await notificationService.openNotificationSettings();
+      if (isClosed) return;
+      final ready = _ready;
+      if (ready == null) return;
+      await _emitReady(ready.settings, nextFireAt: ready.nextFireAt);
+    } finally {
+      _isRequestingPermission = false;
+    }
   }
 
-  // Exact alarms
+  // Exact alarms; a granted permission re-arms the chain as exact
   Future<void> requestExactAlarms() async {
     final ready = _ready;
     if (ready == null) return;
-    await notificationService.requestExactAlarms();
-    if (isClosed) return;
-    await _emitReady(ready.settings, nextFireAt: ready.nextFireAt);
+    _isRequestingPermission = true;
+    try {
+      await notificationService.requestExactAlarms();
+      if (isClosed) return;
+      await _rearm(ready.settings);
+    } finally {
+      _isRequestingPermission = false;
+    }
   }
 
   // Battery optimization exemption
   Future<void> requestBatteryOptimizationExemption() async {
     final ready = _ready;
     if (ready == null) return;
-    final result = await notificationService
-        .requestIgnoreBatteryOptimizations();
-    if (isClosed) return;
-    switch (result) {
-      case Success():
-        await _emitReady(ready.settings, nextFireAt: ready.nextFireAt);
-      case FailureResult(:final failure):
-        emit(ready.copyWith(errorMessage: () => failure.message));
+    _isRequestingPermission = true;
+    try {
+      final result = await notificationService
+          .requestIgnoreBatteryOptimizations();
+      if (isClosed) return;
+      switch (result) {
+        case Success():
+          await _emitReady(ready.settings, nextFireAt: ready.nextFireAt);
+        case FailureResult(:final failure):
+          emit(ready.copyWith(errorMessage: () => failure.message));
+      }
+    } finally {
+      _isRequestingPermission = false;
     }
   }
 
@@ -213,7 +247,25 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState> {
     emit(ready.copyWith(showSavedNotice: false));
   }
 
-  // Persists and re-reads the system state
+  // Re-checks the permissions and the chain when the app comes back
+  Future<void> _refreshOnResume() async {
+    final ready = _ready;
+    if (ready == null) return;
+    await _rearm(ready.settings);
+  }
+
+  // Re-arms the chain from the saved settings and re-reads the system state
+  Future<void> _rearm(DhikrRepeatSettingsEntity settings) async {
+    DateTime? nextFire;
+    if (settings.isEnabled) {
+      final sync = await repository.resync();
+      if (isClosed) return;
+      if (sync case Success(:final data)) nextFire = data;
+    }
+    await _emitReady(settings, nextFireAt: nextFire);
+  }
+
+  // Persists, confirms the save and re-reads the system state
   Future<void> _persist(DhikrRepeatSettingsEntity next) async {
     final ready = _ready;
     if (ready == null || _isBusy) return;
@@ -223,10 +275,36 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState> {
     if (isClosed) return;
     switch (result) {
       case Success(:final data):
+        // The confirmation proves the reminder works, so it only fires while
+        // the reminder is on; a failed confirmation never fails the save
+        if (next.isEnabled) {
+          await repository.confirm(next, _confirmationBody(next));
+          if (isClosed) return;
+        }
         await _emitReady(next, nextFireAt: data, showSavedNotice: true);
       case FailureResult(:final failure):
         emit(ready.copyWith(errorMessage: () => failure.message));
     }
+  }
+
+  // What the confirmation says the reminder will do
+  String _confirmationBody(DhikrRepeatSettingsEntity settings) =>
+      AppStrings.dhikrRepeatConfirmBody(
+        AppStrings.dhikrRepeatSoundLabel(settings.sound.number),
+        AppStrings.dhikrRepeatIntervalEvery(settings.intervalMinutes),
+        _windowLabel(settings),
+      );
+
+  // Window as a short phrase for the notification
+  String _windowLabel(DhikrRepeatSettingsEntity settings) {
+    if (settings.isAllDay) return AppStrings.dhikrRepeatWindowAllDay;
+    if (settings.window == DhikrRepeatWindow.tenToTen) {
+      return AppStrings.dhikrRepeatWindowTenToTen;
+    }
+    return AppStrings.dhikrRepeatCustomSummary(
+      DhikrRepeatTime.plain(settings.customStartMinute),
+      DhikrRepeatTime.plain(settings.customEndMinute),
+    );
   }
 
   // Builds the ready state from the settings and the system state

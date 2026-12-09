@@ -87,7 +87,7 @@ class DhikrRepeatSlotsRing extends StatelessWidget {
               ),
             ),
             Text(
-              '$used',
+              AppStrings.dhikrRepeatSlotsRing(used),
               maxLines: AppConstants.maxOneLine,
               style: AppTextStyles.font12W700Primary(context),
             ),

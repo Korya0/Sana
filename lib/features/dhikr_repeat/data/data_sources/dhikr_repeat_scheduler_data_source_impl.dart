@@ -31,12 +31,25 @@ class DhikrRepeatSchedulerDataSourceImpl
   Future<void> cancel() =>
       _channel.invokeMethod<void>(DhikrRepeatConstants.methodCancel);
 
+  // Confirmation
+  @override
+  Future<bool> confirm(DhikrRepeatScheduleRequest request) async {
+    final shown = await _channel.invokeMethod<bool>(
+      DhikrRepeatConstants.methodConfirm,
+      request.toMap(),
+    );
+    return shown ?? false;
+  }
+
   // Preview
   @override
-  Future<void> preview(String soundKey) => _channel.invokeMethod<void>(
-    DhikrRepeatConstants.methodPreview,
-    soundKey,
-  );
+  Future<bool> preview(String soundKey) async {
+    final played = await _channel.invokeMethod<bool>(
+      DhikrRepeatConstants.methodPreview,
+      soundKey,
+    );
+    return played ?? false;
+  }
 
   // Stop preview
   @override

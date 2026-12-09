@@ -35,9 +35,14 @@ class _FakeScheduler implements DhikrRepeatSchedulerDataSource {
   DateTime? next;
   bool failSync = false;
   bool failPreview = false;
+  bool previewPlays = true;
+  bool failConfirm = false;
+  bool confirmShown = true;
   int cancelCount = 0;
   int previewCount = 0;
   int stopPreviewCount = 0;
+  int confirmCount = 0;
+  DhikrRepeatScheduleRequest? lastConfirmRequest;
   String? lastPreviewKey;
 
   @override
@@ -51,10 +56,19 @@ class _FakeScheduler implements DhikrRepeatSchedulerDataSource {
   Future<void> cancel() async => cancelCount++;
 
   @override
-  Future<void> preview(String soundKey) async {
+  Future<bool> confirm(DhikrRepeatScheduleRequest request) async {
+    if (failConfirm) throw StateError('confirm failed');
+    confirmCount++;
+    lastConfirmRequest = request;
+    return confirmShown;
+  }
+
+  @override
+  Future<bool> preview(String soundKey) async {
     if (failPreview) throw StateError('preview failed');
     previewCount++;
     lastPreviewKey = soundKey;
+    return previewPlays;
   }
 
   @override
@@ -167,6 +181,63 @@ void main() {
     expect(
       (result as FailureResult<void>).failure.message,
       AppStrings.dhikrRepeatPreviewError,
+    );
+  });
+
+  test('a missing sound file reports the preview error', () async {
+    scheduler.previewPlays = false;
+
+    final result = await repository.preview('salawat_nabi_1');
+
+    expect(result, isA<FailureResult<void>>());
+    expect(
+      (result as FailureResult<void>).failure.message,
+      AppStrings.dhikrRepeatPreviewError,
+    );
+  });
+
+  test('the confirmation goes out on the chosen sound channel', () async {
+    const settings = DhikrRepeatSettingsEntity(
+      isEnabled: true,
+      sound: DhikrRepeatSound.salawatNabi3,
+    );
+
+    final result = await repository.confirm(settings, 'summary');
+
+    expect((result as Success<bool>).data, isTrue);
+    final request = scheduler.lastConfirmRequest!;
+    expect(request.title, AppStrings.dhikrRepeatConfirmTitle);
+    expect(request.body, 'summary');
+    expect(
+      request.channelId,
+      DhikrRepeatConstants.channelIdFor('salawat_nabi_3'),
+    );
+    expect(request.settings, settings);
+  });
+
+  test('a hidden confirmation is reported without an error', () async {
+    scheduler.confirmShown = false;
+
+    final result = await repository.confirm(
+      const DhikrRepeatSettingsEntity(isEnabled: true),
+      'summary',
+    );
+
+    expect((result as Success<bool>).data, isFalse);
+  });
+
+  test('a failed confirmation reports the save error', () async {
+    scheduler.failConfirm = true;
+
+    final result = await repository.confirm(
+      const DhikrRepeatSettingsEntity(isEnabled: true),
+      'summary',
+    );
+
+    expect(result, isA<FailureResult<bool>>());
+    expect(
+      (result as FailureResult<bool>).failure.message,
+      AppStrings.dhikrRepeatSaveError,
     );
   });
 

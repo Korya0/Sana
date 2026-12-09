@@ -22,6 +22,11 @@ GoRouter _router() => GoRouter(
       name: AppRoutes.quranReaderView,
       builder: (context, state) => const Text('reader'),
     ),
+    GoRoute(
+      path: AppRoutes.dhikrRepeatView,
+      name: AppRoutes.dhikrRepeatView,
+      builder: (context, state) => const Text('dhikr'),
+    ),
   ],
 );
 
@@ -127,6 +132,18 @@ void main() {
         .controller
         ?.position;
     expect(position!.extentAfter, greaterThan(0));
+  });
+
+  testWidgets('the dhikr repeat card opens its screen', (tester) async {
+    await _pumpHome(tester, size: const Size(400, 900), topInset: 0);
+
+    final card = find.bySemanticsLabel(AppStrings.dhikrRepeatTitle);
+    expect(card, findsOneWidget);
+
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.text('dhikr'), findsOneWidget);
   });
 
   testWidgets('tapping start reading pushes the reader route', (tester) async {

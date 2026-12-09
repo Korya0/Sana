@@ -27,9 +27,18 @@ class DhikrRepeatChannel(private val context: Context) : MethodChannel.MethodCal
                 result.success(null)
             }
 
+            "confirm" -> {
+                val args = call.arguments as? Map<*, *>
+                if (args == null) {
+                    result.error("invalid_arguments", "Missing settings", null)
+                    return
+                }
+                result.success(DhikrRepeatScheduler.confirm(context, args))
+            }
+
             "preview" -> {
-                DhikrRepeatScheduler.preview(context, call.arguments as? String ?: "")
-                result.success(null)
+                val played = DhikrRepeatScheduler.preview(context, call.arguments as? String ?: "")
+                result.success(played)
             }
 
             "stopPreview" -> {

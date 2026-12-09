@@ -107,6 +107,44 @@ void main() {
       );
     });
 
+    test('the first reminder comes one interval after saving', () {
+      const settings = DhikrRepeatSettingsEntity(
+        isEnabled: true,
+        window: DhikrRepeatWindow.tenToTen,
+        intervalMinutes: 30,
+      );
+      expect(
+        DhikrRepeatSchedule.nextFire(settings, DateTime(2026, 3, 10, 11)),
+        DateTime(2026, 3, 10, 11, 30),
+      );
+    });
+
+    test('a save before the window waits for the window start', () {
+      const settings = DhikrRepeatSettingsEntity(
+        isEnabled: true,
+        window: DhikrRepeatWindow.tenToTen,
+        intervalMinutes: 30,
+      );
+      // Saved at 07:00 and the window opens at 10:00: the first reminder is
+      // 10:00, not 10:30
+      expect(
+        DhikrRepeatSchedule.nextFire(settings, DateTime(2026, 3, 10, 7)),
+        DateTime(2026, 3, 10, 10),
+      );
+    });
+
+    test('a save whose interval ends past the window waits for the start', () {
+      const settings = DhikrRepeatSettingsEntity(
+        isEnabled: true,
+        window: DhikrRepeatWindow.tenToTen,
+        intervalMinutes: 60,
+      );
+      expect(
+        DhikrRepeatSchedule.nextFire(settings, DateTime(2026, 3, 10, 21, 30)),
+        DateTime(2026, 3, 11, 10),
+      );
+    });
+
     test('keeps the interval inside the window', () {
       const settings = DhikrRepeatSettingsEntity(
         isEnabled: true,

@@ -268,7 +268,9 @@ class _AnimatedStateState extends State<_AnimatedState>
     final count = widget.steps.length;
     final stepsEnd = count == 0
         ? AppDurations.ms300.inMilliseconds
-        : AppDurations.ms100.inMilliseconds + (count - 1) * AppDurations.ms50.inMilliseconds + AppDurations.ms200.inMilliseconds;
+        : AppDurations.ms100.inMilliseconds +
+              (count - 1) * AppDurations.ms50.inMilliseconds +
+              AppDurations.ms200.inMilliseconds;
     _totalMs = _isInline
         ? AppDurations.ms200.inMilliseconds
         : widget.buttonLabel == null
@@ -314,7 +316,11 @@ class _AnimatedStateState extends State<_AnimatedState>
     final animated = _isScreen;
 
     final header = animated
-        ? _window(0, AppDurations.ms300.inMilliseconds, AppOverlayMotion.enterCurve)
+        ? _window(
+            0,
+            AppDurations.ms300.inMilliseconds,
+            AppOverlayMotion.enterCurve,
+          )
         : kAlwaysCompleteAnimation;
     final icon = animated
         ? _window(0, AppDurations.ms300.inMilliseconds, Curves.easeOutBack)
@@ -323,17 +329,26 @@ class _AnimatedStateState extends State<_AnimatedState>
       for (var i = 0; i < steps.length; i++)
         animated
             ? _window(
-                AppDurations.ms100.inMilliseconds + i * AppDurations.ms50.inMilliseconds,
-                AppDurations.ms100.inMilliseconds + i * AppDurations.ms50.inMilliseconds + AppDurations.ms200.inMilliseconds,
+                AppDurations.ms100.inMilliseconds +
+                    i * AppDurations.ms50.inMilliseconds,
+                AppDurations.ms100.inMilliseconds +
+                    i * AppDurations.ms50.inMilliseconds +
+                    AppDurations.ms200.inMilliseconds,
                 AppOverlayMotion.enterCurve,
               )
             : kAlwaysCompleteAnimation,
     ];
     final buttonStart = steps.isEmpty
         ? AppDurations.ms300.inMilliseconds
-        : AppDurations.ms100.inMilliseconds + (steps.length - 1) * AppDurations.ms50.inMilliseconds + AppDurations.ms200.inMilliseconds;
+        : AppDurations.ms100.inMilliseconds +
+              (steps.length - 1) * AppDurations.ms50.inMilliseconds +
+              AppDurations.ms200.inMilliseconds;
     final button = animated
-        ? _window(buttonStart, buttonStart + AppDurations.ms200.inMilliseconds, Curves.easeOut)
+        ? _window(
+            buttonStart,
+            buttonStart + AppDurations.ms200.inMilliseconds,
+            Curves.easeOut,
+          )
         : kAlwaysCompleteAnimation;
 
     final body = switch (widget.variant) {
@@ -375,7 +390,11 @@ class _AnimatedStateState extends State<_AnimatedState>
     // Inline fades as one block
     if (_isInline) {
       return _Reveal(
-        animation: _window(0, AppDurations.ms200.inMilliseconds, Curves.easeOut),
+        animation: _window(
+          0,
+          AppDurations.ms200.inMilliseconds,
+          Curves.easeOut,
+        ),
         child: body,
       );
     }
@@ -481,7 +500,8 @@ class _AnimatedStateState extends State<_AnimatedState>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  IntrinsicWidth(
+                  // Flexible keeps a long label inside a narrow card
+                  Flexible(
                     child: AppButton(
                       label: widget.buttonLabel!,
                       onPressed: widget.onPressed,
@@ -489,7 +509,7 @@ class _AnimatedStateState extends State<_AnimatedState>
                   ),
                   if (widget.secondaryButtonLabel != null) ...[
                     AppGap.w(AppSize.p12),
-                    IntrinsicWidth(
+                    Flexible(
                       child: AppTextButton(
                         label: widget.secondaryButtonLabel!,
                         onPressed: widget.onSecondaryPressed,

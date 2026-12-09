@@ -26,4 +26,13 @@ abstract final class DhikrRepeatTime {
         TimeOfDay.fromDateTime(moment),
         alwaysUse24HourFormat: false,
       );
+
+  // Plain 24 hour label for a minute of the day, used in notification text
+  static String plain(int minuteOfDay) {
+    final hour =
+        (minuteOfDay ~/ Duration.minutesPerHour) % Duration.hoursPerDay;
+    final minute = minuteOfDay % Duration.minutesPerHour;
+    return '${hour.toString().padLeft(2, '0')}:'
+        '${minute.toString().padLeft(2, '0')}';
+  }
 }

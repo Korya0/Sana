@@ -49,7 +49,12 @@ class DhikrRepeatRepositoryImpl implements DhikrRepeatRepository {
   @override
   Future<Result<void>> preview(String soundKey) async {
     try {
-      await _scheduler.preview(soundKey);
+      final played = await _scheduler.preview(soundKey);
+      if (!played) {
+        return const FailureResult(
+          UnknownFailure(message: AppStrings.dhikrRepeatPreviewError),
+        );
+      }
       return const Success(null);
     } on Object catch (error, stackTrace) {
       _logger.error(
@@ -73,6 +78,36 @@ class DhikrRepeatRepositoryImpl implements DhikrRepeatRepository {
         'DhikrRepeatRepository: stopPreview failed',
         error: error,
         stackTrace: stackTrace,
+      );
+    }
+  }
+
+  // Confirmation shown on every save
+  @override
+  Future<Result<bool>> confirm(
+    DhikrRepeatSettingsEntity settings,
+    String body,
+  ) async {
+    try {
+      final shown = await _scheduler.confirm(
+        DhikrRepeatScheduleRequest(
+          settings: settings,
+          title: AppStrings.dhikrRepeatConfirmTitle,
+          body: body,
+          channelId: DhikrRepeatConstants.channelIdFor(settings.sound.key),
+          channelName: AppStrings.dhikrRepeatChannelName,
+          notificationId: DhikrRepeatConstants.notificationId,
+        ),
+      );
+      return Success(shown);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'DhikrRepeatRepository: confirm failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const FailureResult(
+        UnknownFailure(message: AppStrings.dhikrRepeatSaveError),
       );
     }
   }

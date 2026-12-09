@@ -9,8 +9,8 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
+import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_section_header.dart';
 
 class DhikrRepeatSoundSection extends StatelessWidget {
   const DhikrRepeatSoundSection({
@@ -31,10 +31,14 @@ class DhikrRepeatSoundSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      DhikrRepeatSectionHeader(
+      AppSectionHeader(
         title: AppStrings.dhikrRepeatSoundSection,
-        trailingLabel: AppStrings.dhikrRepeatSoundCount(
-          DhikrRepeatSound.values.length,
+        trailing: ExcludeSemantics(
+          child: Text(
+            AppStrings.dhikrRepeatSoundCount(DhikrRepeatSound.values.length),
+            maxLines: AppConstants.maxOneLine,
+            style: AppTextStyles.font12W500Secondary(context),
+          ),
         ),
       ),
       AppGap.h(AppSize.p4),
@@ -131,132 +135,147 @@ class _DhikrRepeatSoundRowState extends State<DhikrRepeatSoundRow>
       widget.sound.durationSeconds,
     );
 
-    return AppPressable(
-      onPressed: widget.onSelected,
-      semanticLabel: label,
-      excludeChildSemantics: true,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppSize.r16),
-        child: Stack(
-          children: [
-            Container(
-              height: AppSize.h48,
-              padding: EdgeInsets.symmetric(horizontal: AppSize.p12),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? colors.surfaceBrand
-                    : colors.secondaryScaffoldBackgroundColor,
-                borderRadius: BorderRadius.circular(AppSize.r16),
-                border: Border.all(
-                  width: AppSize.borderWidth,
-                  color: isSelected ? colors.borderBrand : colors.dividerColor,
+    return Semantics(
+      selected: isSelected,
+      inMutuallyExclusiveGroup: true,
+      child: AppPressable(
+        onPressed: widget.onSelected,
+        semanticLabel: label,
+        semanticValue: duration,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppSize.r16),
+          child: Stack(
+            children: [
+              Container(
+                height: AppSize.h48,
+                padding: EdgeInsets.symmetric(horizontal: AppSize.p12),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? colors.surfaceBrand
+                      : colors.secondaryScaffoldBackgroundColor,
+                  borderRadius: BorderRadius.circular(AppSize.r16),
+                  border: Border.all(
+                    width: AppSize.borderWidth,
+                    color: isSelected
+                        ? colors.borderBrand
+                        : colors.dividerColor,
+                  ),
                 ),
-              ),
-              child: Row(
-                children: [
-                  // Selection mark
-                  if (isSelected)
-                    Icon(
-                      AppIcons.checkCircle,
-                      size: AppSize.icon20,
-                      color: colors.textOnPrimary,
-                    )
-                  else
-                    Container(
-                      width: AppSize.icon20,
-                      height: AppSize.icon20,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          width: AppSize.borderWidth,
-                          color: colors.iconSecondary,
+                child: Row(
+                  children: [
+                    // Selection mark
+                    if (isSelected)
+                      Icon(
+                        AppIcons.checkCircle,
+                        size: AppSize.icon20,
+                        color: colors.textOnPrimary,
+                      )
+                    else
+                      Container(
+                        width: AppSize.icon20,
+                        height: AppSize.icon20,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            width: AppSize.borderWidth,
+                            color: colors.iconSecondary,
+                          ),
+                        ),
+                      ),
+                    AppGap.w(AppSize.p8),
+
+                    // Label, spoken by the row itself
+                    Expanded(
+                      child: ExcludeSemantics(
+                        child: Text(
+                          label,
+                          maxLines: AppConstants.maxOneLine,
+                          overflow: TextOverflow.ellipsis,
+                          style: isSelected
+                              ? AppTextStyles.font12W700OnPrimary(context)
+                              : AppTextStyles.font13W700Primary(context),
                         ),
                       ),
                     ),
-                  AppGap.w(AppSize.p8),
+                    AppGap.w(AppSize.p8),
 
-                  // Label
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: AppConstants.maxOneLine,
-                      overflow: TextOverflow.ellipsis,
-                      style: isSelected
-                          ? AppTextStyles.font12W700OnPrimary(context)
-                          : AppTextStyles.font13W700Primary(context),
+                    // Length, part of the row's spoken value
+                    Flexible(
+                      child: ExcludeSemantics(
+                        child: Text(
+                          duration,
+                          maxLines: AppConstants.maxOneLine,
+                          overflow: TextOverflow.ellipsis,
+                          style: isSelected
+                              ? AppTextStyles.font11W700OnPrimary(context)
+                              : AppTextStyles.font12W500Secondary(context),
+                        ),
+                      ),
                     ),
-                  ),
-                  AppGap.w(AppSize.p8),
+                    AppGap.w(AppSize.p8),
 
-                  // Length
-                  Text(
-                    duration,
-                    maxLines: AppConstants.maxOneLine,
-                    style: isSelected
-                        ? AppTextStyles.font11W700OnPrimary(context)
-                        : AppTextStyles.font12W500Secondary(context),
-                  ),
-                  AppGap.w(AppSize.p8),
-
-                  // Preview
-                  AppPressable(
-                    onPressed: widget.onPreviewToggle,
-                    semanticLabel: AppStrings.dhikrRepeatPreview,
-                    child: SizedBox(
-                      width: AppSize.h48,
-                      height: AppSize.h48,
-                      child: Center(
-                        child: Container(
-                          width: AppSize.h40,
-                          height: AppSize.h40,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: widget.isPlaying
-                                ? colors.surfaceBrand
-                                : colors.surfaceDisabled,
-                            border: Border.all(
-                              width: AppSize.borderWidth,
+                    // Preview
+                    AppPressable(
+                      onPressed: widget.onPreviewToggle,
+                      semanticLabel: widget.isPlaying
+                          ? AppStrings.dhikrRepeatPreviewStop
+                          : AppStrings.dhikrRepeatPreview,
+                      child: SizedBox(
+                        width: AppSize.h48,
+                        height: AppSize.h48,
+                        child: Center(
+                          child: Container(
+                            width: AppSize.h40,
+                            height: AppSize.h40,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
                               color: widget.isPlaying
-                                  ? colors.borderBrand
+                                  ? colors.surfaceBrand
+                                  : colors.surfaceDisabled,
+                              border: Border.all(
+                                width: AppSize.borderWidth,
+                                color: widget.isPlaying
+                                    ? colors.borderBrand
+                                    : colors.iconPrimary,
+                              ),
+                            ),
+                            child: Icon(
+                              widget.isPlaying ? AppIcons.pause : AppIcons.play,
+                              size: AppSize.icon16,
+                              color: widget.isPlaying
+                                  ? colors.textOnPrimary
                                   : colors.iconPrimary,
                             ),
                           ),
-                          child: Icon(
-                            widget.isPlaying ? AppIcons.pause : AppIcons.play,
-                            size: AppSize.icon16,
-                            color: widget.isPlaying
-                                ? colors.textOnPrimary
-                                : colors.iconPrimary,
-                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Thin progress line under the row, no extra row
+              if (widget.isPlaying)
+                PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  bottom: 0,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AnimatedBuilder(
+                      animation: _progress,
+                      builder: (context, _) => FractionallySizedBox(
+                        widthFactor: _progress.value,
+                        child: Container(
+                          height: AppSize.p2,
+                          color: colors.primary,
                         ),
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-
-            // Thin progress line under the row, no extra row
-            if (widget.isPlaying)
-              PositionedDirectional(
-                start: 0,
-                end: 0,
-                bottom: 0,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AnimatedBuilder(
-                    animation: _progress,
-                    builder: (context, _) => FractionallySizedBox(
-                      widthFactor: _progress.value,
-                      child: Container(
-                        height: AppSize.p2,
-                        color: colors.primary,
-                      ),
-                    ),
-                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

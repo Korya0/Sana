@@ -348,47 +348,56 @@ class AppStrings {
   static const String dhikrRepeatSlotsTitle = 'الأماكن المستخدمة';
   static String dhikrRepeatSlotsUsed(int used, int total) =>
       '$used من $total للتطبيق كله';
+  static String dhikrRepeatSlotsRing(int used) => '$used';
   static const String dhikrRepeatSoundSection = 'الصوت';
   static String dhikrRepeatSoundCount(int count) => '$count أصوات';
   static String dhikrRepeatSoundLabel(int number) => 'الصوت $number';
   static String dhikrRepeatSoundDuration(double seconds) =>
       '${seconds.toStringAsFixed(1)} ث';
-  static const String dhikrRepeatPreview = 'تجربة';
+  static const String dhikrRepeatPreview = 'تجربة الصوت';
+  static const String dhikrRepeatPreviewStop = 'إيقاف التجربة';
   static const String dhikrRepeatIntervalSection = 'الفاصل';
-  static const String dhikrRepeatIntervalQuestion =
-      'كل كام دقيقة يوصلك التذكير';
+  static const String dhikrRepeatIntervalQuestion = 'كل كم دقيقة يصلك التذكير';
   static String dhikrRepeatIntervalValue(int minutes) => '$minutes دقيقة';
+  static String dhikrRepeatIntervalEvery(int minutes) => 'كل $minutes دقيقة';
   static const String dhikrRepeatIntervalDecrease = 'تقليل الفاصل';
   static const String dhikrRepeatIntervalIncrease = 'زيادة الفاصل';
   static const String dhikrRepeatIntervalHint =
-      'من 15 إلى 120 دقيقة، بخطوة 5 دقائق. الحفظ تلقائي.';
+      'من 15 إلى 120 دقيقة بخطوة 5 دقائق. الحفظ تلقائي.';
   static const String dhikrRepeatWindowSection = 'فترة التفعيل';
   static const String dhikrRepeatWindowHint =
-      'السلسلة توقف عند نهاية الفترة وترجع مع بدايتها.';
+      'تتوقف السلسلة عند نهاية الفترة وتعود مع بدايتها.';
   static const String dhikrRepeatWindowAllDay = 'طوال اليوم';
   static const String dhikrRepeatWindowTenToTen = 'من 10 صباحًا إلى 10 مساءً';
   static const String dhikrRepeatWindowCustom = 'تحديد وقت مخصص';
   static const String dhikrRepeatNextLabel = 'مفعّل · التالي';
-  static const String dhikrRepeatDisabledHint = 'موقوف · فعّل التذكير ليوصلك';
-  static const String dhikrRepeatSavedInterval = 'تم حفظ الفاصل';
+  static String dhikrRepeatNextAt(String time) => 'مفعّل · التالي $time';
+  static const String dhikrRepeatDisabledHint = 'موقوف · فعّل التذكير ليصلك';
+  static const String dhikrRepeatSaved = 'تم حفظ التغييرات';
   static String dhikrRepeatPausedUntil(String time) =>
-      'مفعّل · متوقف، يرجع $time';
+      'مفعّل · متوقف ويعود $time';
   static String dhikrRepeatCustomSummary(String start, String end) =>
       '$start إلى $end';
   static const String dhikrRepeatNotificationPermissionTitle =
       'إذن الإشعارات غير ممنوح';
   static const String dhikrRepeatNotificationPermissionBody =
-      'بدون الإشعارات ما يوصلك التذكير';
+      'بدون إذن الإشعارات لا يصلك التذكير.';
   static const String dhikrRepeatExactAlarmBody =
-      'بدونه ممكن يتأخر التذكير دقائق';
+      'بدونه قد يتأخر التذكير دقائق.';
   static const String dhikrRepeatBatteryBody =
-      'بعض الهواتف توقف التذكيرات المتكررة';
+      'بعض الهواتف توقف التذكيرات المتكررة.';
   static const String dhikrRepeatManageReminders = 'إدارة التذكيرات';
   static const String dhikrRepeatLimitBody =
-      'لا أماكن متاحة · أوقف تذكيرًا آخر لتوفير مكان';
+      'لا توجد أماكن متاحة. أوقف تذكيرًا آخر لتوفير مكان.';
   static const String dhikrRepeatOpen = 'فتح';
   static const String dhikrRepeatNotificationTitle = 'الصلاة على النبي';
   static const String dhikrRepeatNotificationBody = 'تذكير الصلاة على النبي';
+  static const String dhikrRepeatConfirmTitle = 'تم حفظ التذكير';
+  static String dhikrRepeatConfirmBody(
+    String sound,
+    String interval,
+    String window,
+  ) => '$sound · $interval · $window';
   static const String dhikrRepeatChannelName = 'تكرار الذكر';
   static const String dhikrRepeatLoadError = 'تعذّر تحميل التذكير';
   static const String dhikrRepeatSaveError = 'تعذّر حفظ التذكير';

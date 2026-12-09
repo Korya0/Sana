@@ -11,6 +11,12 @@ abstract interface class DhikrRepeatRepository {
   /// Re-arms the chain from the saved settings, used when the app opens.
   Future<Result<DateTime?>> resync();
 
+  /// Shows the save confirmation right away, with the chosen sound.
+  Future<Result<bool>> confirm(
+    DhikrRepeatSettingsEntity settings,
+    String body,
+  );
+
   /// Plays one bundled sound inside the screen.
   Future<Result<void>> preview(String soundKey);
 
