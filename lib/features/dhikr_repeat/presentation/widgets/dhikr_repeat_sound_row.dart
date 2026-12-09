@@ -145,10 +145,7 @@ class _SoundRowBody extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AppSelectionMark(
-            isSelected: isSelected,
-            selectedColor: AppColorsCommon.white,
-          ),
+          AppSelectionMark(isSelected: isSelected),
           AppGap.w(AppSize.p8),
 
           // Label, spoken by the row itself
@@ -207,7 +204,9 @@ class _PreviewButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.color;
-    final foreground = isOnBrand ? colors.surfaceBrand : colors.iconBrand;
+    // On the selected row the disc is white, so the glyph is the fixed ink
+    // colour: it keeps 21:1 on the disc in both themes
+    final foreground = isOnBrand ? AppColorsCommon.black : colors.iconBrand;
 
     return AppPressable(
       onPressed: onPressed,

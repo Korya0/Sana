@@ -153,6 +153,7 @@ The developer captures them under `screenshots/dhikr_repeat/` once the screen is
 - **Reason:** Developer decision on 2026-12-09 (voice notes 85281925 and 85282304): the built screen did not match the approved board. Colours stay as D-009 decided.
 - **Rejected alternatives:** Keeping the app's accent bar and filled preview buttons (they read as a different design); a dead info icon (the button opens a three line explanation of what the reminder does).
 - **Where:** `DhikrRepeatHomeCard`, `_DhikrRepeatInfoAction`, `AppSectionHeader.showAccent`, `DhikrRepeatSoundRow`, `DhikrRepeatWindowSection`, `DhikrRepeatIntervalCard`, `_Reveal`.
+- **Limit copy:** the notice keeps the board's short stack and still says why the ceiling exists («خمسة أماكن محفوظة للأذان»), because dropping the reason left the number unexplained.
 - **Not changed, and why:** the slot meter keeps `NotificationBudget.schedulableLimit` (25) instead of the board's 30, because the meter and the scheduling gate must agree (review finding N2); the limit card keeps the card surface with a red border instead of the board's red tint, because the theme has no error surface token and this branch does not invent one.
 - **Date:** 2026-12-09
 - **Status:** Active

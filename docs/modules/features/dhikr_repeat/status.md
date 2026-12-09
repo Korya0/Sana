@@ -15,6 +15,9 @@
 - Nothing open on the code side.
 - Open for the developer: the custom window and the budget notice each add height, so the page scrolls at 400x900 when one of them is open (spec Part 2 asks for one screen with no scrolling). Nothing is clipped and every row is reachable. The compact permission row removed the permission state's share of that.
 
+## Open question for the developer
+- `spec.md:38` says the preview button switches to a pause icon. The approved board (frame 4) shows a stop square, and the row now shows `AppIcons.stop` to match the board. `spec.md` was not edited; the developer decides whether the spec line or the board wins.
+
 ## Next
 - Developer check on a device: the save confirmation and its sound, preview playback, permission flow, a window that crosses midnight, and a reboot while the reminder is on.
 - Merge by the developer.

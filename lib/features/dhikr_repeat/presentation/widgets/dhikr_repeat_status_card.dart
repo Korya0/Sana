@@ -56,7 +56,6 @@ class DhikrRepeatStatusCard extends StatelessWidget {
                       ? AppColorsCommon.white
                       : null,
                 ),
-                activeThumbColor: context.color.primary,
                 onChanged: canToggle || isEnabled ? onToggle : null,
               ),
             ),

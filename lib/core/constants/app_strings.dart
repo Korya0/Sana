@@ -379,7 +379,8 @@ class AppStrings {
   static String dhikrRepeatCustomSummary(String start, String end) =>
       '$start إلى $end';
   static const String dhikrRepeatManageReminders = 'إدارة التذكيرات';
-  static const String dhikrRepeatLimitBody = 'أوقف تذكيرًا آخر لتوفير مكان.';
+  static const String dhikrRepeatLimitBody =
+      'أوقف تذكيرًا آخر لتوفير مكان. خمسة أماكن محفوظة للأذان.';
   static const String dhikrRepeatNotificationTitle = 'الصلاة على النبي';
   static const String dhikrRepeatNotificationBody = 'تذكير الصلاة على النبي';
   static const String dhikrRepeatConfirmTitle = 'تم حفظ التذكير';
@@ -399,7 +400,7 @@ class AppStrings {
   static const String dhikrRepeatPermissionNotificationDenied =
       'إذن الإشعارات غير ممنوح';
   static const String dhikrRepeatPermissionNotificationBody =
-      'بدون الإذن ما يصلك تذكير';
+      'بدون الإذن لن يصلك تذكير';
   static const String dhikrRepeatPermissionExactBody =
       'بدونه قد يتأخر التذكير دقائق';
   static const String dhikrRepeatPermissionBatteryBody =
