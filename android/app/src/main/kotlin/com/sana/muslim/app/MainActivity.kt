@@ -9,6 +9,7 @@ class MainActivity : AudioServiceActivity() {
     private var volumeButtonsEnabled = false
     private var volumeButtonsChannel: MethodChannel? = null
     private var appIconChannel: MethodChannel? = null
+    private var dhikrRepeatChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -35,6 +36,14 @@ class MainActivity : AudioServiceActivity() {
                 AppIconChannel.CHANNEL_NAME,
             ).also { channel ->
                 channel.setMethodCallHandler(AppIconChannel(this))
+            }
+
+        dhikrRepeatChannel =
+            MethodChannel(
+                flutterEngine.dartExecutor.binaryMessenger,
+                DhikrRepeatScheduler.CHANNEL_NAME,
+            ).also { channel ->
+                channel.setMethodCallHandler(DhikrRepeatChannel(this))
             }
     }
 
@@ -68,6 +77,8 @@ class MainActivity : AudioServiceActivity() {
         volumeButtonsChannel = null
         appIconChannel?.setMethodCallHandler(null)
         appIconChannel = null
+        dhikrRepeatChannel?.setMethodCallHandler(null)
+        dhikrRepeatChannel = null
         super.onDestroy()
     }
 }

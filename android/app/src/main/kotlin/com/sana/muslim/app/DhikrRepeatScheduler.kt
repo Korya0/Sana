@@ -1,0 +1,338 @@
+package com.sana.muslim.app
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.net.Uri
+import android.os.Build
+import java.util.Calendar
+
+/**
+ * The repeating dhikr reminder.
+ *
+ * The chain lives here rather than in Dart: every firing schedules the next
+ * one, so it keeps running with the app closed and across reboots. The window
+ * rules mirror DhikrRepeatSchedule on the Dart side.
+ */
+object DhikrRepeatScheduler {
+    const val CHANNEL_NAME = "sana/dhikr_repeat"
+
+    private const val PREFS = "dhikr_repeat"
+    private const val REQUEST_CODE = 4101
+    private const val NOTIFICATION_ID = 4101
+    private const val MINUTES_PER_DAY = 24 * 60
+
+    private const val KEY_ENABLED = "enabled"
+    private const val KEY_SOUND = "sound"
+    private const val KEY_INTERVAL = "interval_minutes"
+    private const val KEY_WINDOW_START = "window_start_minute"
+    private const val KEY_WINDOW_END = "window_end_minute"
+    private const val KEY_CHANNEL_ID = "channel_id"
+    private const val KEY_CHANNEL_NAME = "channel_name"
+    private const val KEY_TITLE = "title"
+    private const val KEY_BODY = "body"
+
+    private var previewPlayer: MediaPlayer? = null
+
+    // Saves the settings, arms the next alarm and returns when it will fire
+    fun sync(
+        context: Context,
+        args: Map<*, *>,
+    ): Long? {
+        val enabled = args["enabled"] as? Boolean ?: false
+        val interval = (args["interval_minutes"] as? Number)?.toInt() ?: 30
+        val windowStart = (args["window_start_minute"] as? Number)?.toInt() ?: 0
+        val windowEnd = (args["window_end_minute"] as? Number)?.toInt() ?: 0
+
+        prefs(context)
+            .edit()
+            .putBoolean(KEY_ENABLED, enabled)
+            .putString(KEY_SOUND, args["sound"] as? String ?: DEFAULT_SOUND)
+            .putInt(KEY_INTERVAL, interval)
+            .putInt(KEY_WINDOW_START, windowStart)
+            .putInt(KEY_WINDOW_END, windowEnd)
+            .putString(KEY_CHANNEL_ID, args["channel_id"] as? String ?: "")
+            .putString(KEY_CHANNEL_NAME, args["channel_name"] as? String ?: "")
+            .putString(KEY_TITLE, args["title"] as? String ?: "")
+            .putString(KEY_BODY, args["body"] as? String ?: "")
+            .apply()
+
+        cancel(context)
+        if (!enabled) return null
+
+        val next = nextFireAt(System.currentTimeMillis(), interval, windowStart, windowEnd)
+        arm(context, next)
+        return next
+    }
+
+    // Drops the pending alarm
+    fun cancel(context: Context) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        alarmManager.cancel(pendingIntent(context))
+    }
+
+    // Re-arms after a reboot or an app update
+    fun restore(context: Context) {
+        val state = read(context)
+        if (!state.enabled) return
+        val next =
+            nextFireAt(
+                System.currentTimeMillis(),
+                state.intervalMinutes,
+                state.windowStartMinute,
+                state.windowEndMinute,
+            )
+        arm(context, next)
+    }
+
+    // One firing: notify, then chain the next one
+    fun onAlarm(context: Context) {
+        val state = read(context)
+        if (!state.enabled) return
+
+        showNotification(context, state)
+
+        val next =
+            nextFireAt(
+                System.currentTimeMillis(),
+                state.intervalMinutes,
+                state.windowStartMinute,
+                state.windowEndMinute,
+            )
+        arm(context, next)
+    }
+
+    // Plays one bundled sound inside the screen
+    fun preview(
+        context: Context,
+        soundKey: String,
+    ) {
+        stopPreview()
+        val resId = context.resources.getIdentifier(soundKey, "raw", context.packageName)
+        if (resId == 0) return
+        previewPlayer =
+            MediaPlayer.create(context, resId)?.apply {
+                setOnCompletionListener { stopPreview() }
+                start()
+            }
+    }
+
+    // Stops the preview
+    fun stopPreview() {
+        previewPlayer?.let { player ->
+            if (player.isPlaying) player.stop()
+            player.release()
+        }
+        previewPlayer = null
+    }
+
+    // Next firing for the given rule
+    fun nextFireAt(
+        now: Long,
+        intervalMinutes: Int,
+        windowStartMinute: Int,
+        windowEndMinute: Int,
+    ): Long {
+        val candidate = now + intervalMinutes * 60_000L
+        if (isAllDay(windowStartMinute, windowEndMinute)) return candidate
+        if (isInsideWindow(candidate, windowStartMinute, windowEndMinute)) return candidate
+        return nextWindowStart(candidate, windowStartMinute)
+    }
+
+    // Whether a moment sits inside the window, midnight crossing included
+    private fun isInsideWindow(
+        moment: Long,
+        windowStartMinute: Int,
+        windowEndMinute: Int,
+    ): Boolean {
+        val minute = minuteOfDay(moment)
+        return if (windowStartMinute < windowEndMinute) {
+            minute >= windowStartMinute && minute < windowEndMinute
+        } else {
+            minute >= windowStartMinute || minute < windowEndMinute
+        }
+    }
+
+    // A window that opens and closes at the same minute runs all day
+    private fun isAllDay(
+        windowStartMinute: Int,
+        windowEndMinute: Int,
+    ): Boolean = windowStartMinute == windowEndMinute
+
+    // Minute of the day for a moment
+    private fun minuteOfDay(moment: Long): Int {
+        val calendar = Calendar.getInstance().apply { timeInMillis = moment }
+        return calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
+    }
+
+    // First window opening at or after a moment
+    private fun nextWindowStart(
+        from: Long,
+        windowStartMinute: Int,
+    ): Long {
+        val calendar =
+            Calendar.getInstance().apply {
+                timeInMillis = from
+                set(Calendar.HOUR_OF_DAY, windowStartMinute / 60)
+                set(Calendar.MINUTE, windowStartMinute % 60)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+        if (calendar.timeInMillis > from) return calendar.timeInMillis
+        calendar.add(Calendar.DAY_OF_YEAR, 1)
+        return calendar.timeInMillis
+    }
+
+    // Arms the alarm, exact when the system allows it
+    private fun arm(
+        context: Context,
+        at: Long,
+    ) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val pending = pendingIntent(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            return
+        }
+        alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+    }
+
+    // Pending intent for the chain alarm
+    private fun pendingIntent(context: Context): PendingIntent {
+        val intent = Intent(context, DhikrRepeatReceiver::class.java)
+        return PendingIntent.getBroadcast(
+            context,
+            REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    // Shows the reminder with the chosen sound
+    private fun showNotification(
+        context: Context,
+        state: State,
+    ) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!manager.areNotificationsEnabled()) return
+
+        ensureChannel(context, state, manager)
+
+        val builder =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, state.channelId)
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(context)
+                    .setPriority(Notification.PRIORITY_HIGH)
+                    .setSound(soundUri(context, state.sound))
+            }
+
+        val notification =
+            builder
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(state.title)
+                .setContentText(state.body)
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setContentIntent(launchIntent(context))
+                .build()
+
+        manager.notify(NOTIFICATION_ID, notification)
+    }
+
+    // One channel per sound, created once per channel version
+    private fun ensureChannel(
+        context: Context,
+        state: State,
+        manager: NotificationManager,
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        if (state.channelId.isEmpty()) return
+        if (manager.getNotificationChannel(state.channelId) != null) return
+
+        val attributes =
+            AudioAttributes
+                .Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+
+        val channel =
+            NotificationChannel(
+                state.channelId,
+                state.channelName.ifEmpty { CHANNEL_NAME },
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                description = state.title
+                setSound(soundUri(context, state.sound), attributes)
+                enableVibration(true)
+            }
+        manager.createNotificationChannel(channel)
+    }
+
+    // Uri of a bundled sound, or the system notification sound
+    private fun soundUri(
+        context: Context,
+        soundKey: String,
+    ): Uri {
+        val resId = context.resources.getIdentifier(soundKey, "raw", context.packageName)
+        if (resId == 0) return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        return Uri.parse("android.resource://${context.packageName}/$resId")
+    }
+
+    // Opens the app when the reminder is tapped
+    private fun launchIntent(context: Context): PendingIntent {
+        val intent =
+            context.packageManager.getLaunchIntentForPackage(context.packageName)
+                ?: Intent(context, MainActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        return PendingIntent.getActivity(
+            context,
+            REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    // Stored settings
+    private fun read(context: Context): State {
+        val prefs = prefs(context)
+        return State(
+            enabled = prefs.getBoolean(KEY_ENABLED, false),
+            sound = prefs.getString(KEY_SOUND, DEFAULT_SOUND) ?: DEFAULT_SOUND,
+            intervalMinutes = prefs.getInt(KEY_INTERVAL, 30).coerceIn(15, 120),
+            windowStartMinute = prefs.getInt(KEY_WINDOW_START, 0).coerceIn(0, MINUTES_PER_DAY - 1),
+            windowEndMinute = prefs.getInt(KEY_WINDOW_END, 0).coerceIn(0, MINUTES_PER_DAY - 1),
+            channelId = prefs.getString(KEY_CHANNEL_ID, CHANNEL_NAME) ?: CHANNEL_NAME,
+            channelName = prefs.getString(KEY_CHANNEL_NAME, "") ?: "",
+            title = prefs.getString(KEY_TITLE, "") ?: "",
+            body = prefs.getString(KEY_BODY, "") ?: "",
+        )
+    }
+
+    // Shared preferences holding the chain state
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private const val DEFAULT_SOUND = "salawat_nabi_1"
+
+    // Everything the chain needs after the app is gone
+    private data class State(
+        val enabled: Boolean,
+        val sound: String,
+        val intervalMinutes: Int,
+        val windowStartMinute: Int,
+        val windowEndMinute: Int,
+        val channelId: String,
+        val channelName: String,
+        val title: String,
+        val body: String,
+    )
+}

@@ -1,0 +1,111 @@
+import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/error/failure.dart';
+import 'package:sana/core/error/result.dart';
+import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/features/dhikr_repeat/data/constants/dhikr_repeat_constants.dart';
+import 'package:sana/features/dhikr_repeat/data/data_sources/dhikr_repeat_local_data_source.dart';
+import 'package:sana/features/dhikr_repeat/data/data_sources/dhikr_repeat_schedule_request.dart';
+import 'package:sana/features/dhikr_repeat/data/data_sources/dhikr_repeat_scheduler_data_source.dart';
+import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
+import 'package:sana/features/dhikr_repeat/domain/repositories/dhikr_repeat_repository.dart';
+
+class DhikrRepeatRepositoryImpl implements DhikrRepeatRepository {
+  const DhikrRepeatRepositoryImpl(this._local, this._scheduler, this._logger);
+
+  final DhikrRepeatLocalDataSource _local;
+  final DhikrRepeatSchedulerDataSource _scheduler;
+  final AppLogger _logger;
+
+  // Load
+  @override
+  Future<Result<DhikrRepeatSettingsEntity>> load() async {
+    try {
+      return Success(_local.load());
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'DhikrRepeatRepository: load failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const FailureResult(
+        UnknownFailure(message: AppStrings.dhikrRepeatLoadError),
+      );
+    }
+  }
+
+  // Resync
+  @override
+  Future<Result<DateTime?>> resync() async {
+    final loaded = await load();
+    switch (loaded) {
+      case Success(:final data):
+        return save(data);
+      case FailureResult(:final failure):
+        return FailureResult(failure);
+    }
+  }
+
+  // Preview
+  @override
+  Future<Result<void>> preview(String soundKey) async {
+    try {
+      await _scheduler.preview(soundKey);
+      return const Success(null);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'DhikrRepeatRepository: preview failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const FailureResult(
+        UnknownFailure(message: AppStrings.dhikrRepeatPreviewError),
+      );
+    }
+  }
+
+  // Stop preview
+  @override
+  Future<void> stopPreview() async {
+    try {
+      await _scheduler.stopPreview();
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'DhikrRepeatRepository: stopPreview failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  // Save and sync
+  @override
+  Future<Result<DateTime?>> save(DhikrRepeatSettingsEntity settings) async {
+    try {
+      await _local.save(settings);
+      if (!settings.isEnabled) {
+        await _scheduler.cancel();
+        return const Success(null);
+      }
+      final next = await _scheduler.sync(
+        DhikrRepeatScheduleRequest(
+          settings: settings,
+          title: AppStrings.dhikrRepeatNotificationTitle,
+          body: AppStrings.dhikrRepeatNotificationBody,
+          channelId: DhikrRepeatConstants.channelIdFor(settings.sound.key),
+          channelName: AppStrings.dhikrRepeatChannelName,
+          notificationId: DhikrRepeatConstants.notificationId,
+        ),
+      );
+      return Success(next);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'DhikrRepeatRepository: save failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const FailureResult(
+        UnknownFailure(message: AppStrings.dhikrRepeatSaveError),
+      );
+    }
+  }
+}

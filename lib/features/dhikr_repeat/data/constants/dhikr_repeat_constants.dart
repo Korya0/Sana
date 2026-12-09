@@ -1,0 +1,66 @@
+abstract final class DhikrRepeatConstants {
+  static const String owner = 'dhikr_repeat';
+  static const String notificationId = 'dhikr_repeat_salawat';
+
+  // Interval bounds, in minutes
+  static const int intervalMinMinutes = 15;
+  static const int intervalMaxMinutes = 120;
+  static const int intervalStepMinutes = 5;
+  static const int defaultIntervalMinutes = 30;
+
+  // Slots this feature may take out of the shared budget
+  static const int ownerSlotLimit = 20;
+
+  // The 10:00 to 22:00 window
+  static const int tenToTenStartMinute = 600;
+  static const int tenToTenEndMinute = 1320;
+
+  // Native channel
+  static const String methodChannel = 'sana/dhikr_repeat';
+  static const String methodSync = 'sync';
+  static const String methodCancel = 'cancel';
+  static const String methodPreview = 'preview';
+  static const String methodStopPreview = 'stopPreview';
+
+  // One channel per sound; the version makes a replaced file a new channel
+  static const String channelIdPrefix = 'dhikr_repeat_';
+  static const int channelVersion = 1;
+
+  // Persisted JSON keys (snake_case)
+  static const int schemaVersion = 1;
+  static const String keyVersion = 'version';
+  static const String keyEnabled = 'enabled';
+  static const String keySound = 'sound';
+  static const String keyIntervalMinutes = 'interval_minutes';
+  static const String keyWindow = 'window';
+  static const String keyCustomStartMinute = 'custom_start_minute';
+  static const String keyCustomEndMinute = 'custom_end_minute';
+
+  // Native payload keys
+  static const String payloadEnabled = 'enabled';
+  static const String payloadSound = 'sound';
+  static const String payloadIntervalMinutes = 'interval_minutes';
+  static const String payloadWindowStartMinute = 'window_start_minute';
+  static const String payloadWindowEndMinute = 'window_end_minute';
+  static const String payloadChannelId = 'channel_id';
+  static const String payloadChannelName = 'channel_name';
+  static const String payloadTitle = 'title';
+  static const String payloadBody = 'body';
+  static const String payloadNotificationId = 'notification_id';
+
+  // Native sync result key, milliseconds since the epoch
+  static const String resultNextFireEpochMs = 'next_fire_epoch_ms';
+
+  // Channel id for a sound key
+  static String channelIdFor(String soundKey) =>
+      '$channelIdPrefix${soundKey}_v$channelVersion';
+
+  // Keeps an interval inside the allowed range and on the step grid
+  static int clampInterval(int minutes) {
+    if (minutes <= intervalMinMinutes) return intervalMinMinutes;
+    if (minutes >= intervalMaxMinutes) return intervalMaxMinutes;
+    final stepped =
+        (minutes / intervalStepMinutes).round() * intervalStepMinutes;
+    return stepped.clamp(intervalMinMinutes, intervalMaxMinutes);
+  }
+}

@@ -1,0 +1,19 @@
+import 'package:sana/core/error/result.dart';
+import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
+
+abstract interface class DhikrRepeatRepository {
+  /// Reads the saved settings.
+  Future<Result<DhikrRepeatSettingsEntity>> load();
+
+  /// Saves the settings, syncs the native chain and returns the next firing.
+  Future<Result<DateTime?>> save(DhikrRepeatSettingsEntity settings);
+
+  /// Re-arms the chain from the saved settings, used when the app opens.
+  Future<Result<DateTime?>> resync();
+
+  /// Plays one bundled sound inside the screen.
+  Future<Result<void>> preview(String soundKey);
+
+  /// Stops the preview.
+  Future<void> stopPreview();
+}

@@ -17,4 +17,7 @@ abstract final class AppRoutes {
 
   // Qibla
   static const String qiblaView = '/qibla';
+
+  // Dhikr repeat
+  static const String dhikrRepeatView = '/dhikr-repeat';
 }

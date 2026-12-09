@@ -99,8 +99,8 @@ class NotificationService {
   // Requests the battery optimization exemption
   Future<Result<void>> requestIgnoreBatteryOptimizations() async {
     try {
-      final granted =
-          await batteryOptimization.requestIgnoreBatteryOptimizations();
+      final granted = await batteryOptimization
+          .requestIgnoreBatteryOptimizations();
       if (!granted) {
         return const Result.failure(
           UnknownFailure(
@@ -122,6 +122,10 @@ class NotificationService {
       );
     }
   }
+
+  // Reminders already stored, for a feature that keeps its own schedule but
+  // shares the app-wide budget
+  List<AppNotification> storedReminders() => store.load();
 
   // Schedule
   Future<Result<void>> schedule(

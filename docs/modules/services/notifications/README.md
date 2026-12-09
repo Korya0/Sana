@@ -7,7 +7,7 @@
 ## Purpose & Scope
 
 - **Goal:** Pending confirmation in `spec.md` (two proposed phrasings wait in its Open Questions).
-- **Out of scope:** Custom notification sounds, remote push notifications and streak notifications. The phone's default sound is used for every notification.
+- **Out of scope:** Custom notification sounds, remote push notifications and streak notifications. The phone's default sound is used for every notification, except the one reminder covered by D-008 (Dhikr repeat ships three bundled sounds).
 
 ## Sources of Truth
 
@@ -43,7 +43,7 @@ flowchart LR
 - Keep ids unique and stable so edits and deletes cancel the old schedule.
 - Check the battery-optimization exemption with `isIgnoringBatteryOptimizations` and guide the user with `requestIgnoreBatteryOptimizations` (Android-only; other platforms report `true`), with clear steps in the UI.
 - Restore schedules on app start and after `BOOT_COMPLETED`.
-- Use the phone's default notification sound and a dedicated channel; never ship a sound file for notifications.
+- Use the phone's default notification sound and a dedicated channel; never ship a sound file for notifications, except the Dhikr repeat reminder covered by D-008, which owns one versioned channel per sound.
 - Register a tap handler per feature with `NotificationNavigation.register(owner, handler)` using the `owner:target` payload format.
 
 ## Scheduling
@@ -119,6 +119,13 @@ flowchart LR
 - **Reason:** Developer-approved on 2026-11-29; leaves room for prayer times, Quran memorization and Azkar while staying far below the 500-alarm limit reported on Samsung devices. [Confirmed]
 - **Rejected alternatives:** No cap, or a much smaller single-digit cap.
 - **Date:** 2026-11-28
+- **Status:** Active
+
+### D-008: A feature may ship its own notification sounds
+- **Decision:** The Dhikr repeat reminder ships three bundled sounds and uses one notification channel per sound, with the channel id carrying a version so a replaced file gets a new channel. Every other reminder keeps the device sound.
+- **Reason:** Developer decision on 2026-12-09 for this one reminder; D-002 stays in force for everything else. [Confirmed]
+- **Rejected alternatives:** One shared custom-sound channel (a replaced file would keep the old sound on an existing channel), or changing D-002 for the whole app.
+- **Date:** 2026-12-09
 - **Status:** Active
 
 ### D-007: Battery optimization guidance in settings

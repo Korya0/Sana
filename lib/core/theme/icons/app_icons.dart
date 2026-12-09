@@ -25,6 +25,7 @@ class AppIcons {
   static const IconData bookmark = SolarIconsBold.bookmark;
   static const IconData tafsir = SolarIconsBold.notes;
   static const IconData play = SolarIconsBold.play;
+  static const IconData pause = SolarIconsBold.pause;
   static const IconData microphone = SolarIconsBold.microphone;
   static const IconData reminder = SolarIconsBold.bell;
   static const IconData clock = SolarIconsBold.clockCircle;
@@ -37,6 +38,7 @@ class AppIcons {
   static const IconData vibration = SolarIconsBold.smartphoneVibration;
   static const IconData volume = SolarIconsBold.volume;
   static const IconData lock = SolarIconsBold.lockKeyhole;
+  static const IconData battery = Icons.battery_std_rounded;
   static const IconData error = SolarIconsBold.dangerCircle;
   static const IconData empty = SolarIconsBold.inbox;
 
