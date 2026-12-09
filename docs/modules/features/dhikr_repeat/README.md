@@ -53,7 +53,7 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - Window end equal to window start is treated as all day.
 - The app-wide budget keeps 5 of its 30 slots free for the adhan (`NotificationBudget.adhanReserve`), so this reminder cannot be enabled once 25 slots are in use; the notice names the reason and how to free a slot.
 - The save confirmation is an immediate notification on the sound's own channel (`DhikrRepeatScheduler.confirm`, id 4102). It takes no scheduled slot: it is not an alarm and never enters the app-wide budget.
-- One page fits one screen from 360x800 up. The custom window, a permission card and the budget notice each add height and make the page scroll at 400x900 (96 px, 194 px and 271 px measured in the widget tests); nothing is clipped, the scroll reaches every row.
+- One page fits one screen from 360x800 up, and from a 600x1024 tablet window (at 600 wide every size token scales by 1.3, so a 900 tall window of that width scrolls too). The custom window, a permission card and the budget notice each add height and make the page scroll at 400x900 (96 px, 194 px and 271 px measured in the widget tests); nothing is clipped, the scroll reaches every row.
 - A custom window crossing midnight is computed from the window start, not from the calendar day.
 - Without the exact-alarm permission the alarm is inexact and the screen shows the delay warning.
 - The preview plays inside the screen and stops when the page closes; its progress line follows the sound's known duration rather than the playback position. A missing sound file fails the preview with a notice instead of pretending to play.
@@ -78,11 +78,12 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - **Decision:** This screen keeps the board's gold in light mode too. The light theme's green brand is replaced for this feature's surfaces only, by wrapping the screen and its Home entry in a `Theme` whose `AppColors` extension carries the board's gold.
 - **Reason:** The approved board is gold in dark and light; the green light palette would change the selected rows, the stepper and the accent bars.
 - **Rejected alternatives:** Following the app's light tokens (the developer asked for the board instead); raw colors inside widgets (the project keeps tokens only).
+- **Where:** the selected fill keeps the board gold itself, which is 2.10:1 against a white card: below the 3:1 floor for a boundary, so the state is carried by the check mark (black on gold, 9.99:1), the brand border (3.95:1) and the row's `selected` semantics flag, and not by the fill alone.
 - **Where:** `presentation/theme/dhikr_repeat_palette.dart` holds the values, `presentation/theme/dhikr_repeat_theme.dart` builds the override, and the widgets keep reading `context.color` tokens. Fills keep the board gold (`gold`); rings, hairlines and icons on a light card use `goldUi` (3.95:1 on a white card, 3.65:1 on the light scaffold) and gold text uses `goldText` (6.05:1 on white), because the board gold is 2.10:1 and fails the 3:1 floor for a UI component.
 - **Date:** 2026-12-09
 - **Status:** Active
 
-### D-004: The first reminder comes one interval after the save
+### D-004: The first reminder comes one interval after the save, or at the window start
 - **Decision:** A save arms the chain one interval later when that moment is inside the window; when it is not, the chain arms at the next window start. A resume after the window end arms at the window start, and each firing arms the next one an interval later.
 - **Reason:** Developer decision on 2026-12-09: the interval is the time between reminders, so the first one should be a full interval after the user sets it, and a save outside the window should not wait a whole interval after the window opens.
 - **Rejected alternatives:** Always arming at the window start (a save at 11:00 with a 30-minute interval would fire at 11:00), or always adding the interval even outside the window (a save at 07:00 would fire at 07:30 with the window closed).
@@ -107,6 +108,13 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - **Decision:** A missing permission shows `AppStateView`'s permission constructors in its `inline` variant, inside the screen card, one permission at a time.
 - **Reason:** Developer decision on 2026-12-09 (message 84855955): follow the app's own widget, as `ui.md` requires; the azkar reminders already use the same four constructors.
 - **Rejected alternatives:** The hand-built compact card the first draft used (it duplicated a core widget); the `sheet` variant (this screen has no bottom sheets).
+- **Date:** 2026-12-09
+- **Status:** Active
+
+### D-008: Opening the screen never moves a reminder that is still coming
+- **Decision:** The native side remembers when the pending alarm will fire. A resync (screen opened, app resumed, permission re-check) keeps that alarm while it is still in the future and the system still holds it; only a real settings save, a lapsed alarm, a dropped alarm or a reboot computes a new time.
+- **Reason:** The screen re-syncs on every open and every resume. Re-arming at `now + interval` there meant a user who opens the app more often than the interval never received a reminder at all.
+- **Rejected alternatives:** Keeping the time only in Dart (the alarm lives in Kotlin, and a resume after a force stop must still recover), or trusting the pending intent alone (it outlives a fired one-shot alarm).
 - **Date:** 2026-12-09
 - **Status:** Active
 

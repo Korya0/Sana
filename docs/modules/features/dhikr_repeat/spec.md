@@ -28,7 +28,7 @@ A repeating reminder for «الصلاة على النبي» inside the app that 
 
 - The user opens «الصلاة على النبي» from an icon with a short line of text on the home screen.
 - The screen is a single page: the title, the slot card, the switch, the sound rows, the interval card and the window rows are all visible at once, with no scrolling on a phone.
-- The slot card shows a small ring, the used count and «من 30 للتطبيق كله».
+- The slot card shows a small ring, the used count and «من 25 للتطبيق كله»: the 5 slots kept for the adhan are not offered, so the meter and the gate stop at the same number.
 - The switch row shows «الصلاة على النبي» and, under it, a short status line: either «مفعّل · التالي <time>» or «موقوف · فعّل التذكير ليصلك».
 - The sound section lists the three sounds, each row showing its name, its duration in seconds, a preview button and the selected mark. Only one is selected.
 - The interval card asks «كل كم دقيقة يصلك التذكير», holds the stepper (minus, value, plus) and, under it, the range line «من 15 إلى 120 دقيقة بخطوة 5 دقائق. الحفظ تلقائي.».
@@ -47,8 +47,9 @@ A repeating reminder for «الصلاة على النبي» inside the app that 
 - The chain fires only inside the activation window: it stops at the window end and comes back at the next window start.
 - A custom window may cross midnight; a window whose end equals its start is treated as all day.
 - If a sound file is missing, the reminder falls back to the device sound without turning the activation off.
-- The app keeps 5 of its 30 notification slots for the adhan, so the reminder cannot be turned on once 25 slots are in use; a notice explains why and how to free a slot.
+- The app keeps 5 of its 30 notification slots for the adhan, so the reminder cannot be turned on once 25 slots are in use; the slot card counts those 25 and a notice explains why and how to free a slot.
 - The chain is restored after a device reboot and re-synced every time the app opens.
+- A re-sync on open or resume never moves a reminder that is still coming: the pending alarm keeps its time while it is in the future, and only a save, a lapsed alarm, a dropped alarm or a reboot computes a new one.
 
 ## Part 4: Android scheduling
 

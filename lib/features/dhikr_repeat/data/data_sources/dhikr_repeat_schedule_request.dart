@@ -9,6 +9,7 @@ class DhikrRepeatScheduleRequest {
     required this.channelId,
     required this.channelName,
     required this.notificationId,
+    this.resync = false,
   });
 
   final DhikrRepeatSettingsEntity settings;
@@ -17,6 +18,10 @@ class DhikrRepeatScheduleRequest {
   final String channelId;
   final String channelName;
   final String notificationId;
+
+  /// True when the settings did not change and the chain should keep a pending
+  /// alarm that is still in the future.
+  final bool resync;
 
   // Payload handed to the native chain
   Map<String, Object?> toMap() => <String, Object?>{
@@ -30,5 +35,6 @@ class DhikrRepeatScheduleRequest {
     DhikrRepeatConstants.payloadTitle: title,
     DhikrRepeatConstants.payloadBody: body,
     DhikrRepeatConstants.payloadNotificationId: notificationId,
+    DhikrRepeatConstants.payloadResync: resync,
   };
 }

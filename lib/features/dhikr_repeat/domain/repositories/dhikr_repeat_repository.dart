@@ -6,7 +6,14 @@ abstract interface class DhikrRepeatRepository {
   Future<Result<DhikrRepeatSettingsEntity>> load();
 
   /// Saves the settings, syncs the native chain and returns the next firing.
-  Future<Result<DateTime?>> save(DhikrRepeatSettingsEntity settings);
+  /// Saves the settings and syncs the chain.
+  ///
+  /// With [resync] the native side keeps a pending alarm that is still in the
+  /// future instead of arming a new one.
+  Future<Result<DateTime?>> save(
+    DhikrRepeatSettingsEntity settings, {
+    bool resync = false,
+  });
 
   /// Re-arms the chain from the saved settings, used when the app opens.
   Future<Result<DateTime?>> resync();

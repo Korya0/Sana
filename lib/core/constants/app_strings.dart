@@ -380,7 +380,7 @@ class AppStrings {
       '$start إلى $end';
   static const String dhikrRepeatManageReminders = 'إدارة التذكيرات';
   static const String dhikrRepeatLimitBody =
-      'لا توجد أماكن متاحة. أوقف تذكيرًا آخر لتوفير مكان.';
+      'لا توجد أماكن متاحة. خمسة أماكن محفوظة للأذان. أوقف تذكيرًا آخر لتوفير مكان.';
   static const String dhikrRepeatNotificationTitle = 'الصلاة على النبي';
   static const String dhikrRepeatNotificationBody = 'تذكير الصلاة على النبي';
   static const String dhikrRepeatConfirmTitle = 'تم حفظ التذكير';

@@ -138,6 +138,7 @@ void main() {
     expect(request.title, AppStrings.dhikrRepeatNotificationTitle);
     expect(request.notificationId, DhikrRepeatConstants.notificationId);
     expect(request.settings, settings);
+    expect(request.resync, isFalse);
   });
 
   test('a failed sync surfaces the save error', () async {
@@ -154,7 +155,7 @@ void main() {
     );
   });
 
-  test('resync re-arms from the stored settings', () async {
+  test('resync asks the chain to keep a pending alarm', () async {
     local.settings = const DhikrRepeatSettingsEntity(isEnabled: true);
     scheduler.next = DateTime(2026, 3, 10, 13);
 
@@ -162,6 +163,12 @@ void main() {
 
     expect((result as Success<DateTime?>).data, DateTime(2026, 3, 10, 13));
     expect(scheduler.lastRequest, isNotNull);
+    // A resync must not move a reminder that is still coming
+    expect(scheduler.lastRequest!.resync, isTrue);
+    expect(
+      scheduler.lastRequest!.toMap()[DhikrRepeatConstants.payloadResync],
+      isTrue,
+    );
   });
 
   test('preview and stop reach the native chain', () async {

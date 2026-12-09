@@ -38,7 +38,10 @@ class _FakeRepository implements DhikrRepeatRepository {
   }
 
   @override
-  Future<Result<DateTime?>> save(DhikrRepeatSettingsEntity value) async {
+  Future<Result<DateTime?>> save(
+    DhikrRepeatSettingsEntity value, {
+    bool resync = false,
+  }) async {
     if (failSave) {
       return const FailureResult(UnknownFailure(message: 'save failed'));
     }
@@ -190,7 +193,7 @@ void main() {
     final state = cubit.state as DhikrRepeatReady;
     expect(state.settings, const DhikrRepeatSettingsEntity());
     expect(state.usedSlots, 0);
-    expect(state.totalSlots, 30);
+    expect(state.totalSlots, 25);
     expect(state.canEnable, isTrue);
     expect(state.needsNotificationPermission, isFalse);
     expect(state.nextFireAt, isNull);

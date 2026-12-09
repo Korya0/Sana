@@ -281,7 +281,9 @@ void main() {
     expect(hasScroll, isTrue);
   });
 
-  testWidgets('shouldReduceMotion completes animations immediately', (tester) async {
+  testWidgets('shouldReduceMotion completes animations immediately', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(
         Scaffold(
@@ -364,4 +366,31 @@ void main() {
       expect(secondaryTapped, isTrue);
     },
   );
+
+  testWidgets('a long inline label stays inside a narrow card', (tester) async {
+    _setViewport(tester, const Size(360, 800));
+    const longLabel = 'افتح إعدادات الإشعارات من هنا';
+
+    await tester.pumpWidget(
+      _wrap(
+        Center(
+          child: SizedBox(
+            width: 200,
+            child: AppStateView(
+              icon: AppIcons.reminder,
+              title: AppStrings.notificationPermissionTitle,
+              buttonLabel: longLabel,
+              onPressed: () {},
+              variant: AppStateVariant.inline,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(longLabel), findsOneWidget);
+    // A label wider than the card wraps inside it instead of overflowing
+    expect(tester.takeException(), isNull);
+  });
 }

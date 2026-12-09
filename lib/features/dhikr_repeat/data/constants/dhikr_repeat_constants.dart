@@ -50,6 +50,7 @@ class DhikrRepeatConstants {
   static const String payloadTitle = 'title';
   static const String payloadBody = 'body';
   static const String payloadNotificationId = 'notification_id';
+  static const String payloadResync = 'resync';
 
   // Channel id for a sound key
   static String channelIdFor(String soundKey) =>

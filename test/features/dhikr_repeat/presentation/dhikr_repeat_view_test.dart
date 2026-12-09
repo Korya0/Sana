@@ -35,7 +35,10 @@ class _StubRepository implements DhikrRepeatRepository {
       const Success(DhikrRepeatSettingsEntity());
 
   @override
-  Future<Result<DateTime?>> save(DhikrRepeatSettingsEntity settings) async =>
+  Future<Result<DateTime?>> save(
+    DhikrRepeatSettingsEntity settings, {
+    bool resync = false,
+  }) async =>
       Success(settings.isEnabled ? DateTime(2026, 3, 10, 15, 45) : null);
 
   @override
@@ -181,7 +184,7 @@ DhikrRepeatReady _ready({
     window: window,
   ),
   usedSlots: usedSlots,
-  totalSlots: 30,
+  totalSlots: 25,
   canEnable: canEnable,
   nextFireAt: nextFireAt,
   needsNotificationPermission: needsNotificationPermission,
@@ -203,6 +206,7 @@ Future<_TestCubit> _pump(
   addTearDown(tester.view.reset);
 
   final cubit = _TestCubit(state);
+  if (sl.isRegistered<DhikrRepeatCubit>()) sl.unregister<DhikrRepeatCubit>();
   sl.registerFactory<DhikrRepeatCubit>(() => cubit);
   addTearDown(() async {
     if (sl.isRegistered<DhikrRepeatCubit>()) sl.unregister<DhikrRepeatCubit>();
@@ -251,7 +255,7 @@ void main() {
     expect(find.text(AppStrings.dhikrRepeatTitle), findsWidgets);
     expect(find.text(AppStrings.dhikrRepeatSlotsTitle), findsOneWidget);
     expect(
-      find.text(AppStrings.dhikrRepeatSlotsUsed(6, 30)),
+      find.text(AppStrings.dhikrRepeatSlotsUsed(6, 25)),
       findsOneWidget,
     );
   });
@@ -288,7 +292,7 @@ void main() {
   testWidgets('a full budget shows the limit card and locks the switch', (
     tester,
   ) async {
-    await _pump(tester, _ready(canEnable: false, usedSlots: 30));
+    await _pump(tester, _ready(canEnable: false, usedSlots: 25));
 
     expect(find.text(AppStrings.notificationLimitReached), findsOneWidget);
     expect(find.text(AppStrings.dhikrRepeatLimitBody), findsOneWidget);
@@ -340,9 +344,29 @@ void main() {
     expect(find.text(AppStrings.exactAlarmTitle), findsNothing);
   });
 
-  testWidgets('the exact alarm card follows the notification card', (
-    tester,
-  ) async {
+  testWidgets(
+    'the exact alarm card only comes once notifications are granted',
+    (
+      tester,
+    ) async {
+      // Both missing: the notification card holds the screen alone
+      await _pump(
+        tester,
+        _ready(needsNotificationPermission: true, needsExactAlarm: true),
+      );
+
+      expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
+      expect(find.text(AppStrings.exactAlarmTitle), findsNothing);
+
+      // Notification granted: the exact alarm card takes its place
+      await _pump(tester, _ready(needsExactAlarm: true));
+
+      expect(find.text(AppStrings.notificationPermissionTitle), findsNothing);
+      expect(find.text(AppStrings.exactAlarmTitle), findsOneWidget);
+    },
+  );
+
+  testWidgets('the exact alarm card asks for the permission', (tester) async {
     final cubit = await _pump(tester, _ready(needsExactAlarm: true));
 
     expect(find.text(AppStrings.exactAlarmTitle), findsOneWidget);
@@ -453,13 +477,15 @@ void main() {
   });
 
   // The page fits from the four phone sizes the design was checked on, and
-  // from the 400x900 and 800x1200 configurations the standards name
+  // from the 400x900 and 800x1200 configurations the standards name. The 600
+  // wide window is 1024 tall because every size token scales by 1.3 there
   for (final size in <Size>[
     const Size(360, 800),
     const Size(390, 844),
     const Size(400, 900),
     const Size(412, 915),
     const Size(430, 932),
+    const Size(600, 1024),
     const Size(800, 1200),
   ]) {
     testWidgets('the page fits one screen at ${size.width.toInt()}', (
@@ -520,7 +546,7 @@ void main() {
   });
 
   testWidgets('the limit state scrolls to the window section', (tester) async {
-    await _pump(tester, _ready(canEnable: false, usedSlots: 30));
+    await _pump(tester, _ready(canEnable: false, usedSlots: 25));
 
     await tester.scrollUntilVisible(
       find.text(AppStrings.dhikrRepeatWindowSection),

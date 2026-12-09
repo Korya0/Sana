@@ -131,7 +131,7 @@ class NotificationService {
   Future<Result<void>> schedule(
     AppNotification notification, {
     required DateTime now,
-    int ownerLimit = NotificationBudget.totalLimit,
+    int ownerLimit = NotificationBudget.schedulableLimit,
   }) async {
     try {
       final items = store.load();

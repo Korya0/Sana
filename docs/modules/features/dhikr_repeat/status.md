@@ -5,6 +5,7 @@
 - Native chain: `DhikrRepeatScheduler`, `DhikrRepeatReceiver`, `DhikrRepeatBootReceiver`, one notification channel per sound.
 - Screen: slots, switch with status line, three sounds with preview, interval stepper, activation window, the app's own permission state view, budget limit notice.
 - Save confirmation notification with the chosen sound, and the first reminder one interval after the save (or at the window start).
+- A resync on open or resume keeps a pending alarm that is still in the future, so opening the app cannot push the reminder back forever.
 - Home entry card under the reading section.
 - Three bundled sounds under `android/app/src/main/res/raw/`.
 
@@ -17,7 +18,7 @@
 - Merge by the developer.
 
 ## Decisions
-- D-001 to D-007 in `README.md`; D-008 in `services/notifications/README.md`.
+- D-001 to D-008 in `README.md`; D-008 of the notifications service in `services/notifications/README.md`.
 
 ## Commands to resume
 - `flutter analyze`

@@ -338,7 +338,7 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
       DhikrRepeatReady(
         settings: settings,
         usedSlots: stored.length + (settings.isEnabled ? 1 : 0),
-        totalSlots: NotificationBudget.totalLimit,
+        totalSlots: NotificationBudget.schedulableLimit,
         canEnable:
             settings.isEnabled ||
             NotificationBudget.canAdd(

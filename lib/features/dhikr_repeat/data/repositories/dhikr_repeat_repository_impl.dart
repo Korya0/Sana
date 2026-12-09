@@ -39,7 +39,7 @@ class DhikrRepeatRepositoryImpl implements DhikrRepeatRepository {
     final loaded = await load();
     switch (loaded) {
       case Success(:final data):
-        return save(data);
+        return save(data, resync: true);
       case FailureResult(:final failure):
         return FailureResult(failure);
     }
@@ -114,7 +114,10 @@ class DhikrRepeatRepositoryImpl implements DhikrRepeatRepository {
 
   // Save and sync
   @override
-  Future<Result<DateTime?>> save(DhikrRepeatSettingsEntity settings) async {
+  Future<Result<DateTime?>> save(
+    DhikrRepeatSettingsEntity settings, {
+    bool resync = false,
+  }) async {
     try {
       await _local.save(settings);
       if (!settings.isEnabled) {
@@ -129,6 +132,7 @@ class DhikrRepeatRepositoryImpl implements DhikrRepeatRepository {
           channelId: DhikrRepeatConstants.channelIdFor(settings.sound.key),
           channelName: AppStrings.dhikrRepeatChannelName,
           notificationId: DhikrRepeatConstants.notificationId,
+          resync: resync,
         ),
       );
       return Success(next);

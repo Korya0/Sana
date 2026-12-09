@@ -39,18 +39,26 @@ object DhikrRepeatScheduler {
     private const val KEY_CHANNEL_NAME = "channel_name"
     private const val KEY_TITLE = "title"
     private const val KEY_BODY = "body"
+    private const val KEY_NEXT_FIRE = "next_fire_epoch_ms"
 
     private var previewPlayer: MediaPlayer? = null
 
-    // Saves the settings, arms the next alarm and returns when it will fire
+    // Saves the settings, arms the next alarm and returns when it will fire.
+    //
+    // A resync (the screen opened, or the app came back) never moves a pending
+    // alarm that is still in the future: otherwise opening the app more often
+    // than the interval would push the reminder back forever. Only a real save,
+    // a lapsed alarm or a reboot computes a new time.
     fun sync(
         context: Context,
         args: Map<*, *>,
     ): Long? {
         val enabled = args["enabled"] as? Boolean ?: false
+        val resync = args["resync"] as? Boolean ?: false
         val interval = (args["interval_minutes"] as? Number)?.toInt() ?: 30
         val windowStart = (args["window_start_minute"] as? Number)?.toInt() ?: 0
         val windowEnd = (args["window_end_minute"] as? Number)?.toInt() ?: 0
+        val now = System.currentTimeMillis()
 
         prefs(context)
             .edit()
@@ -65,11 +73,17 @@ object DhikrRepeatScheduler {
             .putString(KEY_BODY, args["body"] as? String ?: "")
             .apply()
 
+        val stored = read(context)
+        if (resync && enabled && stored.nextFireEpochMs > now && hasPendingAlarm(context)) {
+            return stored.nextFireEpochMs
+        }
+
         cancel(context)
         if (!enabled) return null
 
-        val next = nextFireAt(System.currentTimeMillis(), interval, windowStart, windowEnd)
+        val next = nextFireAt(now, interval, windowStart, windowEnd)
         arm(context, next)
+        storeNextFire(context, next)
         return next
     }
 
@@ -77,9 +91,11 @@ object DhikrRepeatScheduler {
     fun cancel(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarmManager.cancel(pendingIntent(context))
+        storeNextFire(context, 0)
     }
 
-    // Re-arms after a reboot or an app update
+    // Re-arms after a reboot or an app update; the system drops every alarm
+    // there, so the chain starts a fresh interval
     fun restore(context: Context) {
         val state = read(context)
         if (!state.enabled) return
@@ -91,6 +107,7 @@ object DhikrRepeatScheduler {
                 state.windowEndMinute,
             )
         arm(context, next)
+        storeNextFire(context, next)
     }
 
     // One firing: chain the next one, then notify
@@ -108,6 +125,7 @@ object DhikrRepeatScheduler {
                 state.windowEndMinute,
             )
         arm(context, next)
+        storeNextFire(context, next)
 
         showNotification(context, state)
     }
@@ -128,6 +146,7 @@ object DhikrRepeatScheduler {
                 channelName = args["channel_name"] as? String ?: "",
                 title = args["title"] as? String ?: "",
                 body = args["body"] as? String ?: "",
+                nextFireEpochMs = read(context).nextFireEpochMs,
             )
         return showNotification(context, state, CONFIRM_NOTIFICATION_ID)
     }
@@ -227,6 +246,19 @@ object DhikrRepeatScheduler {
             return
         }
         alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+    }
+
+    // Whether the system still holds the chain alarm; a force stop drops it
+    private fun hasPendingAlarm(context: Context): Boolean {
+        val intent = Intent(context, DhikrRepeatReceiver::class.java)
+        val pending =
+            PendingIntent.getBroadcast(
+                context,
+                REQUEST_CODE,
+                intent,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            )
+        return pending != null
     }
 
     // Pending intent for the chain alarm
@@ -342,7 +374,16 @@ object DhikrRepeatScheduler {
             channelName = prefs.getString(KEY_CHANNEL_NAME, "") ?: "",
             title = prefs.getString(KEY_TITLE, "") ?: "",
             body = prefs.getString(KEY_BODY, "") ?: "",
+            nextFireEpochMs = prefs.getLong(KEY_NEXT_FIRE, 0L),
         )
+    }
+
+    // Remembers when the pending alarm will fire
+    private fun storeNextFire(
+        context: Context,
+        at: Long,
+    ) {
+        prefs(context).edit().putLong(KEY_NEXT_FIRE, at).apply()
     }
 
     // Shared preferences holding the chain state
@@ -361,5 +402,6 @@ object DhikrRepeatScheduler {
         val channelName: String,
         val title: String,
         val body: String,
+        val nextFireEpochMs: Long,
     )
 }
