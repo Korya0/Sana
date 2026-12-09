@@ -24,6 +24,7 @@ import 'package:sana/features/dhikr_repeat/domain/repositories/dhikr_repeat_repo
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_cubit.dart';
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_state.dart';
 import 'package:sana/features/dhikr_repeat/presentation/views/dhikr_repeat_view.dart';
+import 'package:sana/features/dhikr_repeat/presentation/widgets/home/dhikr_repeat_home_card.dart';
 
 import '../../../helpers/scroll_assertions.dart';
 
@@ -196,6 +197,7 @@ Future<_TestCubit> _pump(
   Size size = const Size(400, 900),
   ThemeData? theme,
   TextScaler textScaler = TextScaler.noScaling,
+  bool settle = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -240,7 +242,13 @@ Future<_TestCubit> _pump(
       },
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    // The loading spinner animates forever, so the tree cannot settle
+    await tester.pump();
+    await tester.pump();
+  }
   return cubit;
 }
 
@@ -613,6 +621,185 @@ void main() {
     expect(allDay.flagsCollection.isSelected, Tristate.isTrue);
     expect(tenToTen.flagsCollection.isSelected, Tristate.isFalse);
     handle.dispose();
+  });
+
+  // Every state must scroll only when its content is taller than the screen.
+  // Both directions are checked: a screen that fits keeps a zero extent and
+  // does not move under a drag, and a screen that does not fit reveals its
+  // last element once it is scrolled to the end.
+  final scrollStates = <String, (DhikrRepeatState, Finder)>{
+    'the default state': (
+      _ready(),
+      find.text(AppStrings.dhikrRepeatWindowCustom),
+    ),
+    'the enabled state': (
+      _ready(isEnabled: true, nextFireAt: DateTime(2026, 3, 10, 15, 45)),
+      find.text(AppStrings.dhikrRepeatWindowCustom),
+    ),
+    'the custom window': (
+      _ready(window: DhikrRepeatWindow.custom),
+      find.text(AppStrings.dhikrRepeatEndTime),
+    ),
+    'the notification card': (
+      _ready(needsNotificationPermission: true),
+      find.text(AppStrings.dhikrRepeatWindowCustom),
+    ),
+    'the denied notification card': (
+      _ready(needsNotificationPermission: true, notificationDenied: true),
+      find.text(AppStrings.dhikrRepeatWindowCustom),
+    ),
+    'the exact alarm card': (
+      _ready(needsExactAlarm: true),
+      find.text(AppStrings.dhikrRepeatWindowCustom),
+    ),
+    'the battery card': (
+      _ready(needsBatteryOptimization: true),
+      find.text(AppStrings.dhikrRepeatWindowCustom),
+    ),
+    'the preview': (
+      _ready(previewSound: DhikrRepeatSound.salawatNabi2),
+      find.text(AppStrings.dhikrRepeatWindowCustom),
+    ),
+    'the loading state': (
+      const DhikrRepeatLoading(),
+      find.byType(CircularProgressIndicator),
+    ),
+    'the failure state': (
+      const DhikrRepeatFailure('boom'),
+      find.text(AppStrings.tryAgain),
+    ),
+  };
+
+  for (final entry in scrollStates.entries) {
+    testWidgets('${entry.key} scrolls only when it must', (tester) async {
+      var fits = 0;
+      var scrolls = 0;
+      for (final size in <Size>[
+        const Size(400, 900),
+        const Size(360, 640),
+        const Size(412, 915),
+      ]) {
+        for (final scale in <double>[1, 1.3, 2]) {
+          final where =
+              'at ${size.width.toInt()}x${size.height.toInt()} x$scale';
+          final state = entry.value.$1;
+          await _pump(
+            tester,
+            state,
+            size: size,
+            textScaler: TextScaler.linear(scale),
+            settle: state is! DhikrRepeatLoading,
+          );
+
+          final position = tester
+              .state<ScrollableState>(find.byType(Scrollable).first)
+              .position;
+
+          if (position.maxScrollExtent == 0) {
+            fits++;
+            // Everything fits: no extent to scroll and a drag moves nothing
+            expectNoExtraScroll(tester, reason: 'must not scroll $where');
+            await tester.drag(
+              find.byType(Scrollable).first,
+              const Offset(0, -200),
+              warnIfMissed: false,
+            );
+            // Pump rather than settle: the loading spinner never settles
+            await tester.pump(const Duration(milliseconds: 300));
+            expect(
+              position.pixels,
+              0,
+              reason: 'a screen that fits must not move under a drag $where',
+            );
+          } else {
+            scrolls++;
+            // Content taller than the screen: the last element stays below the
+            // fold until the page is scrolled to its end
+            position.jumpTo(position.maxScrollExtent);
+            await tester.pump();
+            expect(
+              tester.getRect(entry.value.$2).bottom,
+              lessThanOrEqualTo(size.height + 0.5),
+              reason:
+                  'scrolling to the end must reveal the last element $where',
+            );
+            continue;
+          }
+
+          // Nothing may be clipped on a screen that cannot scroll
+          expect(
+            tester.getRect(entry.value.$2).bottom,
+            lessThanOrEqualTo(size.height + 0.5),
+            reason: 'nothing may be hidden on a screen that fits $where',
+          );
+        }
+      }
+
+      // The matrix has to cover both sides of the rule, or it proves nothing
+      if (entry.value.$1 is DhikrRepeatReady) {
+        expect(fits, greaterThan(0), reason: 'a phone size must fit the page');
+        expect(scrolls, greaterThan(0), reason: 'a small phone must scroll it');
+      }
+      if (entry.value.$1 is DhikrRepeatLoading) {
+        expect(scrolls, 0, reason: 'a spinner cannot overflow the screen');
+      }
+    });
+  }
+
+  testWidgets('the Home card stays a fixed card at every size', (tester) async {
+    for (final size in <Size>[
+      const Size(400, 900),
+      const Size(360, 640),
+      const Size(412, 915),
+    ]) {
+      for (final scale in <double>[1, 1.3, 2]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            builder: (context, child) {
+              AppSize.init(context);
+              return MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(scale)),
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              );
+            },
+            home: Scaffold(
+              body: Padding(
+                padding: AppSize.shp,
+                child: const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [DhikrRepeatHomeCard()],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // The card is one short block: it never scrolls, never overflows, and
+        // its two lines stay on one line each
+        expect(
+          find.byType(Scrollable),
+          findsNothing,
+          reason: 'the Home card must not scroll at x$scale',
+        );
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getSize(find.byType(DhikrRepeatHomeCard)).height,
+          lessThanOrEqualTo(size.height),
+        );
+      }
+    }
   });
 
   testWidgets('meets the accessibility guidelines', (tester) async {

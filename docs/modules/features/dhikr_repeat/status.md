@@ -5,6 +5,7 @@
 - Native chain: `DhikrRepeatScheduler`, `DhikrRepeatReceiver`, `DhikrRepeatBootReceiver`, one notification channel per sound.
 - Screen: switch with status line, three sounds with preview, interval stepper, activation window, the compact permission row.
 - Layout matches the approved board frame by frame (D-011), including the centred Home card, the app bar info button and the approved motion.
+- Every state is asserted to scroll only when its content is taller than the screen, at 400x900, 360x640 and 412x915 with text scale 1, 1.3 and 2: a page that fits keeps a zero extent and does not move under a drag, and a page that does not fit reveals its last row at the end of the scroll. The Home card is asserted not to scroll at the same sizes.
 - Second board pass: the play disc sits on the row's outer edge with the label and length grouped at the row's start (the board's order), the disc is 24 px, the stepper discs are 32 px, and the off switch keeps a visible knob.
 - Save confirmation notification with the chosen sound, and the first reminder one interval after the save (or at the window start).
 - A resync on open or resume keeps a pending alarm that is still in the future, so opening the app cannot push the reminder back forever.
