@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 ///
 /// The app's light theme is green, and the board for this screen is gold in
 /// both themes. The values live here so no widget carries a raw color.
-abstract final class DhikrRepeatPalette {
-  DhikrRepeatPalette._();
+class DhikrRepeatPalette {
+  const DhikrRepeatPalette._();
 
   // Selected surfaces and the primary accent
   static const Color gold = Color(0xFFD4AF37);

@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 /// Times are shown the same way the rest of the app shows a time, through the
 /// app's Arabic material localizations.
 abstract final class DhikrRepeatTime {
-  DhikrRepeatTime._();
-
   // Time of day for a minute of the day
   static TimeOfDay toTimeOfDay(int minuteOfDay) => TimeOfDay(
     hour: (minuteOfDay ~/ Duration.minutesPerHour) % Duration.hoursPerDay,

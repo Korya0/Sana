@@ -56,7 +56,7 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - One page fits one screen from 360x800 up. The custom window, a permission card and the budget notice each add height and make the page scroll at 400x900 (96 px, 194 px and 271 px measured in the widget tests); nothing is clipped, the scroll reaches every row.
 - A custom window crossing midnight is computed from the window start, not from the calendar day.
 - Without the exact-alarm permission the alarm is inexact and the screen shows the delay warning.
-- The preview plays inside the screen and stops when the page closes.
+- The preview plays inside the screen and stops when the page closes; its progress line follows the sound's known duration rather than the playback position. A missing sound file fails the preview with a notice instead of pretending to play.
 
 ## Decisions
 

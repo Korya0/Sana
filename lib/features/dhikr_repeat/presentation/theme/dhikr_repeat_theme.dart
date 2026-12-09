@@ -8,8 +8,6 @@ import 'package:sana/features/dhikr_repeat/presentation/theme/dhikr_repeat_palet
 /// brand tokens of the app colors are swapped for the board's gold, and every
 /// widget keeps reading the same tokens through `context.color`.
 abstract final class DhikrRepeatTheme {
-  DhikrRepeatTheme._();
-
   // Theme for the feature surfaces under the current one
   static ThemeData of(BuildContext context) {
     final theme = Theme.of(context);

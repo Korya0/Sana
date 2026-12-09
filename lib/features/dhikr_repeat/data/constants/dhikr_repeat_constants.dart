@@ -1,4 +1,6 @@
-abstract final class DhikrRepeatConstants {
+class DhikrRepeatConstants {
+  const DhikrRepeatConstants._();
+
   static const String owner = 'dhikr_repeat';
   static const String notificationId = 'dhikr_repeat_salawat';
 

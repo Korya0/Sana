@@ -5,8 +5,6 @@ import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings
 /// The native chain owns firing; this mirrors the same rule so the screen can
 /// show the next time and so the rule stays covered by tests.
 abstract final class DhikrRepeatSchedule {
-  DhikrRepeatSchedule._();
-
   // Next firing after [now], or null when the reminder is off
   static DateTime? nextFire(DhikrRepeatSettingsEntity settings, DateTime now) {
     if (!settings.isEnabled) return null;
