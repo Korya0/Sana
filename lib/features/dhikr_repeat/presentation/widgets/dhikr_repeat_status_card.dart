@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_divider.dart';
@@ -48,6 +49,13 @@ class DhikrRepeatStatusCard extends StatelessWidget {
               label: AppStrings.dhikrRepeatToggleLabel,
               child: Switch(
                 value: isEnabled,
+                // A white knob on the on state keeps the control readable on
+                // the brand track; the off state keeps the theme's own thumb
+                thumbColor: WidgetStateProperty.resolveWith(
+                  (states) => states.contains(WidgetState.selected)
+                      ? AppColorsCommon.white
+                      : null,
+                ),
                 activeThumbColor: context.color.primary,
                 onChanged: canToggle || isEnabled ? onToggle : null,
               ),

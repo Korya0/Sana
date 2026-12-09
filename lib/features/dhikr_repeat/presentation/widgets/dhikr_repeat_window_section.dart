@@ -48,10 +48,15 @@ class DhikrRepeatWindowSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCustom = settings.window == DhikrRepeatWindow.custom;
+    final start = DhikrRepeatTime.label(context, settings.customStartMinute);
+    final end = DhikrRepeatTime.label(context, settings.customEndMinute);
 
     return Column(
       children: [
-        const AppSectionHeader(title: AppStrings.dhikrRepeatWindowSection),
+        const AppSectionHeader(
+          title: AppStrings.dhikrRepeatWindowSection,
+          showAccent: false,
+        ),
         AppGap.h(AppSize.p2),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -73,8 +78,13 @@ class DhikrRepeatWindowSection extends StatelessWidget {
           onPressed: () => onWindowChanged(DhikrRepeatWindow.tenToTen),
         ),
         AppGap.h(AppSize.p2),
+
+        // The chosen range sits inside the row itself
         _WindowOption(
           label: AppStrings.dhikrRepeatWindowCustom,
+          subtitle: isCustom
+              ? AppStrings.dhikrRepeatCustomSummary(start, end)
+              : null,
           isSelected: isCustom,
           onPressed: () => onWindowChanged(DhikrRepeatWindow.custom),
         ),
@@ -88,30 +98,12 @@ class DhikrRepeatWindowSection extends StatelessWidget {
           alignment: AlignmentDirectional.topCenter,
           child: isCustom
               ? Padding(
-                  padding: EdgeInsets.only(top: AppSize.p8),
+                  padding: EdgeInsets.only(top: AppSize.p6),
                   child: Column(
                     children: [
-                      Text(
-                        AppStrings.dhikrRepeatCustomSummary(
-                          DhikrRepeatTime.label(
-                            context,
-                            settings.customStartMinute,
-                          ),
-                          DhikrRepeatTime.label(
-                            context,
-                            settings.customEndMinute,
-                          ),
-                        ),
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.font12W700Brand(context),
-                      ),
-                      AppGap.h(AppSize.p6),
                       _TimeRow(
                         label: AppStrings.dhikrRepeatStartTime,
-                        value: DhikrRepeatTime.label(
-                          context,
-                          settings.customStartMinute,
-                        ),
+                        value: start,
                         onPressed: () => unawaited(
                           _pick(
                             context,
@@ -123,10 +115,7 @@ class DhikrRepeatWindowSection extends StatelessWidget {
                       AppGap.h(AppSize.p6),
                       _TimeRow(
                         label: AppStrings.dhikrRepeatEndTime,
-                        value: DhikrRepeatTime.label(
-                          context,
-                          settings.customEndMinute,
-                        ),
+                        value: end,
                         onPressed: () => unawaited(
                           _pick(
                             context,
@@ -150,25 +139,33 @@ class _WindowOption extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onPressed,
+    this.subtitle,
   });
 
   final String label;
+  final String? subtitle;
   final bool isSelected;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.color;
+    final hasSubtitle = subtitle != null;
+
     return Semantics(
       selected: isSelected,
       inMutuallyExclusiveGroup: true,
       child: AppPressable(
         onPressed: onPressed,
         semanticLabel: label,
+        semanticValue: subtitle,
         excludeChildSemantics: true,
         child: Container(
-          height: AppSize.h48,
-          padding: EdgeInsets.symmetric(horizontal: AppSize.p12),
+          constraints: BoxConstraints(minHeight: AppSize.h48),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSize.p12,
+            vertical: hasSubtitle ? AppSize.p8 : AppSize.p2,
+          ),
           decoration: BoxDecoration(
             color: isSelected
                 ? colors.surfaceBrand
@@ -184,13 +181,30 @@ class _WindowOption extends StatelessWidget {
               AppSelectionMark(isSelected: isSelected),
               AppGap.w(AppSize.p8),
               Expanded(
-                child: Text(
-                  label,
-                  maxLines: AppConstants.maxOneLine,
-                  overflow: TextOverflow.ellipsis,
-                  style: isSelected
-                      ? AppTextStyles.font12W700OnPrimary(context)
-                      : AppTextStyles.font13W700Primary(context),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: AppConstants.maxOneLine,
+                      overflow: TextOverflow.ellipsis,
+                      style: isSelected
+                          ? AppTextStyles.font12W700OnPrimary(context)
+                          : AppTextStyles.font13W700Primary(context),
+                    ),
+                    if (subtitle != null) ...[
+                      AppGap.h(AppSize.p2),
+                      Text(
+                        subtitle!,
+                        maxLines: AppConstants.maxOneLine,
+                        overflow: TextOverflow.ellipsis,
+                        style: isSelected
+                            ? AppTextStyles.font11W700OnPrimary(context)
+                            : AppTextStyles.font12W500Secondary(context),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],

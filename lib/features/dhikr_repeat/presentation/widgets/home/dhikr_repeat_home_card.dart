@@ -11,7 +11,8 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 
-/// The small entry under the reading section on Home.
+/// The entry under the reading section on Home: one centred card with the
+/// repeat mark, the title and the one line that says what it does.
 class DhikrRepeatHomeCard extends StatelessWidget {
   const DhikrRepeatHomeCard({super.key});
 
@@ -24,51 +25,47 @@ class DhikrRepeatHomeCard extends StatelessWidget {
     child: AppInsetCard(
       padding: EdgeInsets.symmetric(
         horizontal: AppSize.p12,
-        vertical: AppSize.p8,
+        vertical: AppSize.p16,
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Icon
+          // Mark
           Container(
             width: AppSize.h40,
             height: AppSize.h40,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: context.color.surfaceDisabled,
+              border: Border.all(
+                width: AppSize.borderWidth,
+                color: context.color.borderBrand,
+              ),
             ),
             child: Icon(
-              AppIcons.mosque,
+              AppIcons.refresh,
               size: AppSize.icon20,
-              color: context.color.iconPrimary,
+              color: context.color.iconBrand,
             ),
           ),
-          AppGap.w(AppSize.p12),
+          AppGap.h(AppSize.p8),
 
-          // Title and hint
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppStrings.dhikrRepeatTitle,
-                  maxLines: AppConstants.maxOneLine,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.font14W700Primary(context),
-                ),
-                Text(
-                  AppStrings.dhikrRepeatHomeHint,
-                  maxLines: AppConstants.maxOneLine,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.font12W500Secondary(context),
-                ),
-              ],
-            ),
+          // Title
+          Text(
+            AppStrings.dhikrRepeatTitle,
+            maxLines: AppConstants.maxOneLine,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.font14W700Primary(context),
           ),
-          AppGap.w(AppSize.p8),
-          Icon(
-            AppIcons.arrowForward,
-            size: AppSize.icon20,
-            color: context.color.iconSecondary,
+          AppGap.h(AppSize.p2),
+
+          // What it does
+          Text(
+            AppStrings.dhikrRepeatHomeHint,
+            maxLines: AppConstants.maxOneLine,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.font12W500Secondary(context),
           ),
         ],
       ),

@@ -8,6 +8,7 @@ class AppDurations {
   static const Duration ms100 = Duration(milliseconds: 100);
   static const Duration ms120 = Duration(milliseconds: 120);
   static const Duration ms150 = Duration(milliseconds: 150);
+  static const Duration ms160 = Duration(milliseconds: 160);
   static const Duration ms180 = Duration(milliseconds: 180);
   static const Duration ms200 = Duration(milliseconds: 200);
   static const Duration ms220 = Duration(milliseconds: 220);

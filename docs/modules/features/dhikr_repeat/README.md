@@ -111,7 +111,7 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - **Rejected alternatives:** The hand-built compact card the first draft used (it duplicated a core widget); the `sheet` variant (this screen has no bottom sheets).
 - **Where:** the state sliver passes its remaining extent as `fillHeight`, the way `qibla_view` does, so the error state's retry button stays on the first screen instead of falling below the fold (without it `AppStateView` asks for a full screen height inside the sliver and scrolls).
 - **Date:** 2026-12-09
-- **Status:** Active
+- **Status:** Superseded by D-010
 
 ### D-008: Opening the screen never moves a reminder that is still coming
 - **Decision:** The native side remembers when the pending alarm will fire. A resync (screen opened, app resumed, permission re-check) re-arms that same moment with the same pending intent instead of computing a new one: the call is idempotent, it makes the alarm exact once the exact-alarm permission is granted, and it repairs an alarm the system dropped. A reboot or an app update also re-arms the stored moment while it is still in the future; only a real settings save or a lapsed time computes a new time.
@@ -139,3 +139,20 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 ## Screenshots
 
 The developer captures them under `screenshots/dhikr_repeat/` once the screen is verified in the app.
+
+### D-010: A missing permission is one compact line
+- **Decision:** A missing permission shows `AppPermissionCard` (core, `core/widgets/states/app_permission_card.dart`): the icon, a title, one line of reason and a small «فتح» button, one permission at a time. The card is built once in core so no screen writes its own version.
+- **Reason:** The approved board (`salawat-reminder-ui-final`, frame 9) shows exactly this row, and the `inline` state view it replaces is a tall block that pushed the settings below the fold. Building it in core keeps the single-widget rule that D-007 was protecting.
+- **Rejected alternatives:** Keeping the `inline` state view (does not match the board and costs height); a feature-local row (the duplication D-007 rejected).
+- **Where:** `DhikrRepeatPermissionSection` maps the four missing-permission states onto it; the button label is `dhikrRepeatOpen` («فتح») and the reason lines are `dhikrRepeatPermission*`.
+- **Date:** 2026-12-09
+- **Status:** Active
+
+### D-011: The screen follows the approved board layout
+- **Decision:** The screen and its Home entry follow the approved board frame by frame: a centred Home card with the repeat mark, the app bar info button, plain section titles without the accent bar, outlined preview buttons that invert on the selected row, the chosen custom range inside its own row, the interval stepper with a plain plus and minus, and the approved motion (200 ms page lift, 400 ms ring, 220 ms custom rows, 160 ms number and press, 200 ms limit notice).
+- **Reason:** Developer decision on 2026-12-09 (voice notes 85281925 and 85282304): the built screen did not match the approved board. Colours stay as D-009 decided.
+- **Rejected alternatives:** Keeping the app's accent bar and filled preview buttons (they read as a different design); a dead info icon (the button opens a three line explanation of what the reminder does).
+- **Where:** `DhikrRepeatHomeCard`, `_DhikrRepeatInfoAction`, `AppSectionHeader.showAccent`, `DhikrRepeatSoundRow`, `DhikrRepeatWindowSection`, `DhikrRepeatIntervalCard`, `_Reveal`.
+- **Not changed, and why:** the slot meter keeps `NotificationBudget.schedulableLimit` (25) instead of the board's 30, because the meter and the scheduling gate must agree (review finding N2); the limit card keeps the card surface with a red border instead of the board's red tint, because the theme has no error surface token and this branch does not invent one.
+- **Date:** 2026-12-09
+- **Status:** Active

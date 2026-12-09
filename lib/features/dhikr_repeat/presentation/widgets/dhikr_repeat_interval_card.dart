@@ -44,14 +44,14 @@ class DhikrRepeatIntervalCard extends StatelessWidget {
             children: [
               // Down
               _StepButton(
-                icon: AppIcons.minus,
+                icon: AppIcons.minusSign,
                 semanticLabel: AppStrings.dhikrRepeatIntervalDecrease,
                 onPressed: canDecrease ? onDecrease : null,
               ),
               Expanded(
                 child: Center(
                   child: AnimatedSwitcher(
-                    duration: reduceMotion ? Duration.zero : AppDurations.ms150,
+                    duration: reduceMotion ? Duration.zero : AppDurations.ms160,
                     transitionBuilder: (child, animation) => FadeTransition(
                       opacity: animation,
                       child: ScaleTransition(
@@ -87,7 +87,7 @@ class DhikrRepeatIntervalCard extends StatelessWidget {
 
               // Up
               _StepButton(
-                icon: AppIcons.add,
+                icon: AppIcons.plusSign,
                 semanticLabel: AppStrings.dhikrRepeatIntervalIncrease,
                 onPressed: canIncrease ? onIncrease : null,
               ),
@@ -119,27 +119,61 @@ class _StepButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    return AppPressable(
-      onPressed: onPressed,
-      enabled: enabled,
-      semanticLabel: semanticLabel,
-      child: Container(
-        width: AppSize.h48,
-        height: AppSize.h48,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: enabled
-              ? context.color.surfaceBrand
-              : context.color.surfaceDisabled,
-        ),
-        child: Icon(
-          icon,
-          size: AppSize.icon20,
-          color: enabled
-              ? context.color.textOnPrimary
-              : context.color.iconDisabled,
+    return _PressScale(
+      child: AppPressable(
+        onPressed: onPressed,
+        enabled: enabled,
+        semanticLabel: semanticLabel,
+        child: Container(
+          width: AppSize.h48,
+          height: AppSize.h48,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: enabled
+                ? context.color.surfaceBrand
+                : context.color.surfaceDisabled,
+          ),
+          child: Icon(
+            icon,
+            size: AppSize.icon20,
+            color: enabled
+                ? context.color.textOnPrimary
+                : context.color.iconDisabled,
+          ),
         ),
       ),
     );
   }
+}
+
+// The approved press: the button gives a little while it is held
+class _PressScale extends StatefulWidget {
+  const _PressScale({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _pressed = false;
+
+  void _set(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _set(true),
+    onPointerUp: (_) => _set(false),
+    onPointerCancel: (_) => _set(false),
+    child: AnimatedScale(
+      scale: _pressed ? AppConstants.pressScale : AppConstants.scaleNormal,
+      duration: context.shouldReduceMotion ? Duration.zero : AppDurations.ms160,
+      curve: Curves.easeOut,
+      child: widget.child,
+    ),
+  );
 }

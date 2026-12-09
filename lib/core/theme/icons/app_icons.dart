@@ -26,6 +26,10 @@ class AppIcons {
   static const IconData tafsir = SolarIconsBold.notes;
   static const IconData play = SolarIconsBold.play;
   static const IconData pause = SolarIconsBold.pause;
+  static const IconData stop = SolarIconsBold.stop;
+  static const IconData plusSign = SolarIconsBold.add;
+  static const IconData minusSign = SolarIconsBold.minus;
+  static const IconData warning = SolarIconsBold.dangerTriangle;
   static const IconData microphone = SolarIconsBold.microphone;
   static const IconData reminder = SolarIconsBold.bell;
   static const IconData clock = SolarIconsBold.clockCircle;

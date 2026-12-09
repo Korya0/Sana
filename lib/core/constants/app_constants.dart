@@ -92,6 +92,7 @@ class AppConstants {
   // Motion ratios
   static const double stateIconStartScale = 0.85;
   static const double popupStartScale = 0.96;
+  static const double pressScale = 0.96;
   static const double toastSlideDistance = 0.08;
 
   // Ratios

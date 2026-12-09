@@ -7,9 +7,10 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
-import 'package:sana/core/widgets/buttons/app_button.dart';
+import 'package:sana/core/widgets/buttons/app_text_button.dart';
 
-/// Shown when the app wide notification budget is full.
+/// Shown when the app wide notification budget is full: the reason, and the
+/// way to free a slot.
 class DhikrRepeatLimitCard extends StatelessWidget {
   const DhikrRepeatLimitCard({required this.onManage, super.key});
 
@@ -23,42 +24,42 @@ class DhikrRepeatLimitCard extends StatelessWidget {
       vertical: AppSize.p8,
     ),
     child: Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(
-              AppIcons.error,
-              size: AppSize.icon20,
-              color: context.color.errorText,
-            ),
-            AppGap.w(AppSize.p8),
             Expanded(
               child: Text(
                 AppStrings.notificationLimitReached,
                 maxLines: AppConstants.maxOneLine,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.font12W700Error(context),
-              ),
-            ),
-          ],
-        ),
-        AppGap.h(AppSize.p6),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                AppStrings.dhikrRepeatLimitBody,
-                style: AppTextStyles.font12W500Secondary(context),
+                style: AppTextStyles.font14W700Primary(context),
               ),
             ),
             AppGap.w(AppSize.p8),
-            AppButton(
-              label: AppStrings.dhikrRepeatManageReminders,
-              variant: AppButtonVariant.secondary,
-              onPressed: onManage,
+            Icon(
+              AppIcons.warning,
+              size: AppSize.icon20,
+              color: context.color.errorText,
             ),
           ],
+        ),
+        AppGap.h(AppSize.p2),
+        Text(
+          AppStrings.dhikrRepeatLimitBody,
+          style: AppTextStyles.font12W500Secondary(context),
+        ),
+
+        // The way out of the limit
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppTextButton(
+            label: AppStrings.dhikrRepeatManageReminders,
+            onPressed: onManage,
+            textStyle: AppTextStyles.font14W700Brand(context),
+            padding: EdgeInsets.zero,
+          ),
         ),
       ],
     ),

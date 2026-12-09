@@ -9,9 +9,15 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/router/app_routes.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/buttons/app_button.dart';
+import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
+import 'package:sana/core/widgets/overlays/app_dialog.dart';
+import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
@@ -78,7 +84,10 @@ class _DhikrRepeatPage extends StatelessWidget {
         child: Scaffold(
           body: CustomScrollView(
             slivers: [
-              const CommonSliverAppBar(title: AppStrings.dhikrRepeatTitle),
+              const CommonSliverAppBar(
+                title: AppStrings.dhikrRepeatTitle,
+                actions: [_DhikrRepeatInfoAction()],
+              ),
               SliverLayoutBuilder(
                 builder: (context, sliverConstraints) =>
                     BlocBuilder<DhikrRepeatCubit, DhikrRepeatState>(
@@ -149,8 +158,10 @@ class _DhikrRepeatBody extends StatelessWidget {
 
             // The budget is full: nothing can be turned on until a slot frees
             if (!state.canEnable) ...[
-              DhikrRepeatLimitCard(
-                onManage: () => context.goNamed(AppRoutes.adhkarView),
+              _Reveal(
+                child: DhikrRepeatLimitCard(
+                  onManage: () => context.goNamed(AppRoutes.adhkarView),
+                ),
               ),
               AppGap.h(AppSize.p8),
             ],
@@ -269,6 +280,85 @@ class _FadeIn extends StatelessWidget {
         opacity: value,
         child: Transform.translate(
           offset: Offset(0, AppSize.p8 * (1 - value)),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+// The info button in the app bar: what the reminder does, in three lines
+class _DhikrRepeatInfoAction extends StatelessWidget {
+  const _DhikrRepeatInfoAction();
+
+  @override
+  Widget build(BuildContext context) => AppIconButton(
+    icon: AppIcons.info,
+    tooltip: AppStrings.dhikrRepeatInfoTitle,
+    onPressed: () => unawaited(
+      AppDialog.show<void>(
+        context: context,
+        builder: (_) => const _DhikrRepeatInfoDialog(),
+      ),
+    ),
+  );
+}
+
+class _DhikrRepeatInfoDialog extends StatelessWidget {
+  const _DhikrRepeatInfoDialog();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.all(AppSize.p16),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppSheetHeader(
+          title: AppStrings.dhikrRepeatInfoTitle,
+          onDismiss: () => context.popOnce(),
+        ),
+        AppGap.h(AppSize.p12),
+        for (final line in const [
+          AppStrings.dhikrRepeatInfoBody1,
+          AppStrings.dhikrRepeatInfoBody2,
+          AppStrings.dhikrRepeatInfoBody3,
+        ]) ...[
+          Text(
+            line,
+            style: AppTextStyles.font12W500Secondary(context),
+          ),
+          AppGap.h(AppSize.p8),
+        ],
+        AppGap.h(AppSize.p8),
+        AppButton(
+          label: AppStrings.close,
+          isExpanded: true,
+          onPressed: () => context.popOnce(),
+        ),
+      ],
+    ),
+  );
+}
+
+// A card that arrives with the approved short lift instead of appearing
+class _Reveal extends StatelessWidget {
+  const _Reveal({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.shouldReduceMotion) return child;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: AppDurations.ms200,
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, AppSize.p6 * (1 - value)),
           child: child,
         ),
       ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -144,7 +145,10 @@ class _SoundRowBody extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AppSelectionMark(isSelected: isSelected),
+          AppSelectionMark(
+            isSelected: isSelected,
+            selectedColor: AppColorsCommon.white,
+          ),
           AppGap.w(AppSize.p8),
 
           // Label, spoken by the row itself
@@ -176,23 +180,34 @@ class _SoundRowBody extends StatelessWidget {
             ),
           ),
           AppGap.w(AppSize.p8),
-          _PreviewButton(isPlaying: isPlaying, onPressed: onPreviewToggle),
+          _PreviewButton(
+            isPlaying: isPlaying,
+            isOnBrand: isSelected,
+            onPressed: onPreviewToggle,
+          ),
         ],
       ),
     );
   }
 }
 
-// Play or pause inside the row
+// Play or stop inside the row: an outlined circle on a plain row, a white
+// disc on the selected one so it stays readable on the brand fill.
 class _PreviewButton extends StatelessWidget {
-  const _PreviewButton({required this.isPlaying, required this.onPressed});
+  const _PreviewButton({
+    required this.isPlaying,
+    required this.isOnBrand,
+    required this.onPressed,
+  });
 
   final bool isPlaying;
+  final bool isOnBrand;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.color;
+    final foreground = isOnBrand ? colors.surfaceBrand : colors.iconBrand;
 
     return AppPressable(
       onPressed: onPressed,
@@ -200,24 +215,24 @@ class _PreviewButton extends StatelessWidget {
           ? AppStrings.dhikrRepeatPreviewStop
           : AppStrings.dhikrRepeatPreview,
       child: SizedBox(
-        width: AppSize.h48,
-        height: AppSize.h48,
+        width: AppSize.h40,
+        height: AppSize.h40,
         child: Center(
           child: Container(
             width: AppSize.h40,
             height: AppSize.h40,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isPlaying ? colors.surfaceBrand : colors.surfaceDisabled,
+              color: isOnBrand ? AppColorsCommon.white : null,
               border: Border.all(
                 width: AppSize.borderWidth,
-                color: isPlaying ? colors.borderBrand : colors.iconPrimary,
+                color: isOnBrand ? AppColorsCommon.white : foreground,
               ),
             ),
             child: Icon(
-              isPlaying ? AppIcons.pause : AppIcons.play,
+              isPlaying ? AppIcons.stop : AppIcons.play,
               size: AppSize.icon16,
-              color: isPlaying ? colors.textOnPrimary : colors.iconPrimary,
+              color: foreground,
             ),
           ),
         ),

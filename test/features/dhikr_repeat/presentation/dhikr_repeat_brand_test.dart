@@ -41,9 +41,9 @@ void main() {
     // The board gold the screen used to carry in light mode
     expect(colors.primary, isNot(AppColorsDark.primary));
 
-    // The entry icon reads the same token, so it turns green with the rest
-    final icon = tester.widget<Icon>(find.byIcon(AppIcons.mosque));
-    expect(icon.color, AppColorsLight.iconPrimary);
+    // The entry icon reads the brand token, so it turns green with the rest
+    final icon = tester.widget<Icon>(find.byIcon(AppIcons.refresh));
+    expect(icon.color, AppColorsLight.iconBrand);
   });
 
   testWidgets('dark mode keeps the app gold', (tester) async {
@@ -53,7 +53,7 @@ void main() {
     expect(colors.textBrand, AppColorsDark.textBrand);
     expect(colors.iconPrimary, AppColorsDark.iconPrimary);
 
-    final icon = tester.widget<Icon>(find.byIcon(AppIcons.mosque));
-    expect(icon.color, AppColorsDark.iconPrimary);
+    final icon = tester.widget<Icon>(find.byIcon(AppIcons.refresh));
+    expect(icon.color, AppColorsDark.iconBrand);
   });
 }

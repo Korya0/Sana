@@ -15,6 +15,7 @@ import 'package:sana/core/services/notifications/notification_store.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/core/widgets/states/app_permission_card.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
@@ -308,10 +309,13 @@ void main() {
       _ready(needsNotificationPermission: true),
     );
 
-    expect(find.byType(AppStateView), findsOneWidget);
-    expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
+    expect(find.byType(AppPermissionCard), findsOneWidget);
+    expect(
+      find.text(AppStrings.dhikrRepeatPermissionNotificationAsk),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.text(AppStrings.notificationAllow));
+    await tester.tap(find.text(AppStrings.dhikrRepeatOpen));
     await tester.pumpAndSettle();
 
     expect(cubit.permissionCalls, 1);
@@ -325,9 +329,12 @@ void main() {
       ),
     );
 
-    expect(find.text(AppStrings.notificationDeniedTitle), findsOneWidget);
+    expect(
+      find.text(AppStrings.dhikrRepeatPermissionNotificationDenied),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.text(AppStrings.openSettings));
+    await tester.tap(find.text(AppStrings.dhikrRepeatOpen));
     await tester.pumpAndSettle();
 
     expect(cubit.settingsCalls, 1);
@@ -339,8 +346,11 @@ void main() {
       _ready(needsNotificationPermission: true, needsExactAlarm: true),
     );
 
-    expect(find.byType(AppStateView), findsOneWidget);
-    expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
+    expect(find.byType(AppPermissionCard), findsOneWidget);
+    expect(
+      find.text(AppStrings.dhikrRepeatPermissionNotificationAsk),
+      findsOneWidget,
+    );
     expect(find.text(AppStrings.exactAlarmTitle), findsNothing);
   });
 
@@ -355,7 +365,10 @@ void main() {
         _ready(needsNotificationPermission: true, needsExactAlarm: true),
       );
 
-      expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
+      expect(
+        find.text(AppStrings.dhikrRepeatPermissionNotificationAsk),
+        findsOneWidget,
+      );
       expect(find.text(AppStrings.exactAlarmTitle), findsNothing);
 
       // Notification granted: the exact alarm card takes its place
@@ -370,9 +383,12 @@ void main() {
     final cubit = await _pump(tester, _ready(needsExactAlarm: true));
 
     expect(find.text(AppStrings.exactAlarmTitle), findsOneWidget);
-    expect(find.text(AppStrings.exactAlarmMessage), findsOneWidget);
+    expect(
+      find.text(AppStrings.dhikrRepeatPermissionExactBody),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.text(AppStrings.exactAlarmAction));
+    await tester.tap(find.text(AppStrings.dhikrRepeatOpen));
     await tester.pumpAndSettle();
 
     expect(cubit.exactAlarmCalls, 1);
@@ -386,7 +402,7 @@ void main() {
 
     expect(find.text(AppStrings.batteryOptimizationTitle), findsOneWidget);
 
-    await tester.tap(find.text(AppStrings.batteryOptimizationAction));
+    await tester.tap(find.text(AppStrings.dhikrRepeatOpen));
     await tester.pumpAndSettle();
 
     expect(cubit.batteryCalls, 1);
@@ -459,7 +475,7 @@ void main() {
       _ready(previewSound: DhikrRepeatSound.salawatNabi2),
     );
 
-    expect(find.byIcon(AppIcons.pause), findsOneWidget);
+    expect(find.byIcon(AppIcons.stop), findsOneWidget);
     expect(find.byIcon(AppIcons.play), findsNWidgets(2));
   });
 
