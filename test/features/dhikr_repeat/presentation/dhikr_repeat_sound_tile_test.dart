@@ -6,7 +6,6 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/colors/colors_light.dart';
-import 'package:sana/core/theme/extensions/app_colors.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_sound_tile.dart';

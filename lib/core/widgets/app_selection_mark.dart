@@ -41,7 +41,7 @@ class AppSelectionMark extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isSelected) {
       // A small circle with the fixed dark check inside it, 18 dp across with
-      // a 16 px tick, the size the approved render draws
+      // an AppSize.icon12 tick, the size the approved render draws
       if (style == AppSelectionMarkStyle.tinted) {
         return Container(
           width: AppSize.icon20 - AppSize.p2,

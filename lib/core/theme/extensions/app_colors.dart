@@ -23,6 +23,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.surfaceBrand,
     required this.surfaceBrandSecondary,
     required this.surfaceSelected,
+    required this.surfaceBrandMuted,
     required this.surfaceDisabled,
     required this.borderBrand,
     required this.dividerColor,
@@ -62,6 +63,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color surfaceBrand;
   final Color surfaceBrandSecondary;
   final Color surfaceSelected;
+  final Color surfaceBrandMuted;
   final Color surfaceDisabled;
 
   // Borders
@@ -97,6 +99,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? surfaceBrand,
     Color? surfaceBrandSecondary,
     Color? surfaceSelected,
+    Color? surfaceBrandMuted,
     Color? surfaceDisabled,
     Color? borderBrand,
     Color? dividerColor,
@@ -129,6 +132,7 @@ class AppColors extends ThemeExtension<AppColors> {
     surfaceBrand: surfaceBrand ?? this.surfaceBrand,
     surfaceBrandSecondary: surfaceBrandSecondary ?? this.surfaceBrandSecondary,
     surfaceSelected: surfaceSelected ?? this.surfaceSelected,
+    surfaceBrandMuted: surfaceBrandMuted ?? this.surfaceBrandMuted,
     surfaceDisabled: surfaceDisabled ?? this.surfaceDisabled,
     borderBrand: borderBrand ?? this.borderBrand,
     dividerColor: dividerColor ?? this.dividerColor,
@@ -186,6 +190,11 @@ class AppColors extends ThemeExtension<AppColors> {
         t,
       )!,
       surfaceSelected: Color.lerp(surfaceSelected, other.surfaceSelected, t)!,
+      surfaceBrandMuted: Color.lerp(
+        surfaceBrandMuted,
+        other.surfaceBrandMuted,
+        t,
+      )!,
       surfaceDisabled: Color.lerp(surfaceDisabled, other.surfaceDisabled, t)!,
       borderBrand: Color.lerp(borderBrand, other.borderBrand, t)!,
       dividerColor: Color.lerp(dividerColor, other.dividerColor, t)!,
@@ -219,6 +228,7 @@ class AppColors extends ThemeExtension<AppColors> {
     surfaceBrand: AppColorsLight.surfaceBrand,
     surfaceBrandSecondary: AppColorsLight.surfaceBrandSecondary,
     surfaceSelected: AppColorsLight.surfaceSelected,
+    surfaceBrandMuted: AppColorsLight.surfaceBrandMuted,
     surfaceDisabled: AppColorsLight.surfaceDisabled,
     borderBrand: AppColorsLight.borderBrand,
     dividerColor: AppColorsLight.dividerColor,
@@ -251,6 +261,7 @@ class AppColors extends ThemeExtension<AppColors> {
     surfaceBrand: AppColorsDark.surfaceBrand,
     surfaceBrandSecondary: AppColorsDark.surfaceBrandSecondary,
     surfaceSelected: AppColorsDark.surfaceSelected,
+    surfaceBrandMuted: AppColorsDark.surfaceBrandMuted,
     surfaceDisabled: AppColorsDark.surfaceDisabled,
     borderBrand: AppColorsDark.borderBrand,
     dividerColor: AppColorsDark.dividerColor,

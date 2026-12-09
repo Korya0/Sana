@@ -148,16 +148,6 @@ class _FakeBattery implements BatteryOptimizationPlatform {
   }
 }
 
-AppNotification _reminder(String id) => AppNotification(
-  id: id,
-  owner: 'azkar',
-  title: 't',
-  body: 'b',
-  hour: 8,
-  minute: 0,
-  weekdays: const <int>{1},
-);
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

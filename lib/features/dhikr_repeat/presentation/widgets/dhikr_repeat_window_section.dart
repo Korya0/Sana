@@ -5,7 +5,6 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
-import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -18,29 +17,15 @@ import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_window.dart';
 import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
 
-// The approved render draws the period rows 60 dp tall with 10 dp between
-// them; both are built from tokens so they still scale with the screen.
-final double _rowHeight = AppSize.h56 + AppSize.p4;
-final double _rowGap = AppSize.p8 + AppSize.p2;
+// The approved render draws the period rows 56 dp tall with 9 dp between them;
+// both are built from tokens so they still scale with the screen (the 9 dp gap
+// is an off-scale render value, logged in docs/decisions.md).
+final double _rowHeight = AppSize.h56;
+final double _rowGap = AppSize.p8 + AppSize.borderWidth;
 
-/// The chosen row's fill: the render mutes the brand gold in dark and keeps
-/// the brand green in light. No shared token carries the muted gold and the
-/// design system is not the place to add one, so it lives in this feature.
-Color _selectedFill(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFF7B6620)
-    : context.color.surfaceBrand;
-
-/// The render fills the mark with the brand gold on the muted fill. In light
-/// mode our fill is the brand green itself, so the circle takes a light lift
-/// of the same green to stay visible; the shape and size are the render's.
-Color _markFill(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? context.color.primary
-    : Color.alphaBlend(
-        AppColorsCommon.white.withValues(alpha: 0.14),
-        _selectedFill(context),
-      );
+/// The chosen row's fill: the render mutes the brand in both themes, so it is
+/// a palette token rather than a branch in the widget.
+Color _selectedFill(BuildContext context) => context.color.surfaceBrandMuted;
 
 class DhikrRepeatWindowSection extends StatelessWidget {
   const DhikrRepeatWindowSection({
@@ -227,10 +212,9 @@ class _WindowOption extends StatelessWidget {
               // the render draws it
               if (isSelected) ...[
                 AppGap.w(AppSize.p8),
-                AppSelectionMark(
+                const AppSelectionMark(
                   isSelected: true,
                   style: AppSelectionMarkStyle.tinted,
-                  selectedColor: _markFill(context),
                 ),
               ],
             ],

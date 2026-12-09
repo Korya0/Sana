@@ -825,7 +825,6 @@ void main() {
 
   for (final entry in scrollStates.entries) {
     testWidgets('${entry.key} scrolls only when it must', (tester) async {
-      var fits = 0;
       var scrolls = 0;
       for (final size in <Size>[
         const Size(400, 900),
@@ -849,7 +848,6 @@ void main() {
               .position;
 
           if (position.maxScrollExtent == 0) {
-            fits++;
             // Everything fits: no extent to scroll and a drag moves nothing
             expectNoExtraScroll(tester, reason: 'must not scroll $where');
             await tester.drag(

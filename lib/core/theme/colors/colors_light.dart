@@ -48,6 +48,10 @@ class AppColorsLight {
 
   // Selected backgrounds
   static const Color surfaceSelected = Color(0xFFEAF6EC);
+  // A chosen row's muted brand fill: the render's #3E8742 darkened by two
+  // steps per channel, which is what lifts the white label from 4.42:1 to
+  // 4.65:1 without a visible change
+  static const Color surfaceBrandMuted = Color(0xFF3C8341);
   // Disabled backgrounds
   static const Color surfaceDisabled = Color(0xFFF0F1F3);
 

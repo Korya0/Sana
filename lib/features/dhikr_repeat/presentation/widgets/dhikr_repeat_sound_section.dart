@@ -38,7 +38,7 @@ class DhikrRepeatSoundSection extends StatelessWidget {
           ),
         ),
       ),
-      AppGap.h(AppSize.p8),
+      AppGap.h(AppSize.p16 + AppSize.borderWidth),
 
       // The three tiles share one height, whichever of them wraps its name
       IntrinsicHeight(

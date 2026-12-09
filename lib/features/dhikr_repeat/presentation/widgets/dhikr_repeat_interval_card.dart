@@ -22,13 +22,16 @@ class DhikrRepeatIntervalCard extends StatelessWidget {
     super.key,
   });
 
-  // Measured from the approved render at 360 dp wide: the pill is 170 x 38,
-  // its hairlines sit 33 dp in from each edge, and the step glyphs land 16 dp
-  // in from them. The tap boxes keep the 48 floor and reach 8 dp past the
-  // pill's edge, which is what puts the glyphs there.
-  static const double _pillWidth = 170;
-  static const double _hitInset = 8;
-  static const double _hairlineInset = 33;
+  // The approved render's pill: two 48 dp step zones, a 72 dp value zone and
+  // the two hairlines make its 170 dp width, and its 38 dp height is the
+  // 40 dp token less the border it carries. The tap boxes keep the 48 floor
+  // and reach one p8 past the pill's edge, which is what puts the glyphs 16 dp
+  // in from it; the hairlines sit 33 dp in from the edge, an off-scale render
+  // value logged in docs/decisions.md.
+  static double get _pillWidth =>
+      AppSize.w48 * 2 + AppSize.w72 + AppSize.borderWidth * 2;
+  static double get _hitInset => AppSize.p8;
+  static double get _hairlineInset => AppSize.p32 + AppSize.borderWidth;
   static double get _pillHeight => AppSize.h40 - AppSize.p2;
   static double get _pillInset => (AppSize.h48 - _pillHeight) / 2;
 

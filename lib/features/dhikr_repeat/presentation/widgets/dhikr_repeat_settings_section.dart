@@ -48,14 +48,16 @@ class DhikrRepeatSettingsSection extends StatelessWidget {
           settings.intervalMinutes + DhikrRepeatConstants.intervalStepMinutes,
         ),
       ),
-      AppGap.h(AppSize.p16),
+      // The render leaves 37.5 dp between a card and the next section header;
+      // 36 dp of layout plus the header's own leading lands there
+      AppGap.h(AppSize.p32 + AppSize.p4),
       DhikrRepeatSoundSection(
         selected: settings.sound,
         playing: playing,
         onSelected: onSoundSelected,
         onPreviewEnded: onPreviewEnded,
       ),
-      AppGap.h(AppSize.p16),
+      AppGap.h(AppSize.p32 + AppSize.p4),
       DhikrRepeatWindowSection(
         settings: settings,
         onWindowChanged: onWindowChanged,

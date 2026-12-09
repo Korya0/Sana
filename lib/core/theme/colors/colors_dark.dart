@@ -48,6 +48,8 @@ class AppColorsDark {
 
   // Selected backgrounds
   static const Color surfaceSelected = Color(0xFF24251F);
+  // A chosen row's muted brand fill, from the approved render
+  static const Color surfaceBrandMuted = Color(0xFF7B6620);
   // Disabled backgrounds
   static const Color surfaceDisabled = Color(0xFF161719);
 
