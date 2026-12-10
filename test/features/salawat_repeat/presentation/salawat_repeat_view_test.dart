@@ -25,6 +25,7 @@ import 'package:sana/features/salawat_repeat/presentation/cubits/salawat_repeat/
 import 'package:sana/features/salawat_repeat/presentation/cubits/salawat_repeat/salawat_repeat_state.dart';
 import 'package:sana/features/salawat_repeat/presentation/views/salawat_repeat_view.dart';
 import 'package:sana/features/salawat_repeat/presentation/widgets/home/salawat_repeat_home_card.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../helpers/scroll_assertions.dart';
 
@@ -229,6 +230,7 @@ Future<_FakeSalawatRepeatCubit> _pump(
   ThemeData? theme,
   TextScaler textScaler = TextScaler.noScaling,
   bool settle = true,
+  bool disableAnimations = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -268,7 +270,10 @@ Future<_FakeSalawatRepeatCubit> _pump(
       builder: (context, child) {
         AppSize.init(context);
         return MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: textScaler,
+            disableAnimations: disableAnimations,
+          ),
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: child ?? const SizedBox.shrink(),
@@ -288,6 +293,39 @@ Future<_FakeSalawatRepeatCubit> _pump(
 
 void main() {
   tearDown(() async => sl.reset());
+
+  testWidgets('loading skeleton is static when animations are disabled', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const SalawatRepeatLoading(),
+      settle: false,
+      disableAnimations: true,
+    );
+
+    final skeleton = tester.widget<Skeletonizer>(
+      find.byWidgetPredicate(
+        (widget) => widget is Skeletonizer,
+        skipOffstage: false,
+      ),
+    );
+    expect(skeleton.effect, isA<SolidColorEffect>());
+  });
+
+  testWidgets('loading skeleton is not static while animations are enabled', (
+    tester,
+  ) async {
+    await _pump(tester, const SalawatRepeatLoading(), settle: false);
+
+    final skeleton = tester.widget<Skeletonizer>(
+      find.byWidgetPredicate(
+        (widget) => widget is Skeletonizer,
+        skipOffstage: false,
+      ),
+    );
+    expect(skeleton.effect, isNot(isA<SolidColorEffect>()));
+  });
 
   testWidgets('shows the title and the enable card', (tester) async {
     await _pump(tester, _ready());

@@ -109,16 +109,8 @@ class _SalawatRepeatSliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (state) {
-    SalawatRepeatInitial() ||
-    SalawatRepeatLoading() => const SliverToBoxAdapter(
-      child: Skeletonizer(
-        child: _SalawatRepeatBody(
-          settings: SalawatRepeatSettingsEntity(),
-          playing: null,
-          hasPermissionGap: false,
-        ),
-      ),
-    ),
+    SalawatRepeatInitial() || SalawatRepeatLoading() =>
+      const SliverToBoxAdapter(child: _SalawatRepeatSkeleton()),
     SalawatRepeatFailure(:final message) => SliverFillRemaining(
       hasScrollBody: false,
       child: AppStateView.error(
@@ -140,6 +132,23 @@ class _SalawatRepeatSliver extends StatelessWidget {
         ),
       ),
   };
+}
+
+class _SalawatRepeatSkeleton extends StatelessWidget {
+  const _SalawatRepeatSkeleton();
+
+  @override
+  Widget build(BuildContext context) => Skeletonizer(
+    // Static skeleton under reduce motion
+    effect: context.shouldReduceMotion
+        ? SolidColorEffect(color: context.color.dividerColor)
+        : null,
+    child: const _SalawatRepeatBody(
+      settings: SalawatRepeatSettingsEntity(),
+      playing: null,
+      hasPermissionGap: false,
+    ),
+  );
 }
 
 class _SalawatRepeatBody extends StatelessWidget {
