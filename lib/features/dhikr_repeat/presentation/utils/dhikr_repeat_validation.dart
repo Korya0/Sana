@@ -5,7 +5,7 @@ import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_window.dart
 /// What the screen must satisfy before it may be saved.
 ///
 /// The sound and the reminder switch cannot be wrong: the sound is one of the
-/// three bundled files and the switch is a bool, so both always pass. What can
+/// bundled files and the switch is a bool, so both always pass. What can
 /// be wrong is the interval (the spec allows 15 to 120 minutes in steps of 5)
 /// and a custom window whose two ends are the same minute, which would leave
 /// the window with no length at all.

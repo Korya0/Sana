@@ -4,7 +4,7 @@ import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_window.dart
 class DhikrRepeatSettingsEntity {
   const DhikrRepeatSettingsEntity({
     this.isEnabled = false,
-    this.sound = DhikrRepeatSound.salawatNabi1,
+    this.sound = DhikrRepeatSound.defaultSound,
     this.intervalMinutes = 30,
     this.window = DhikrRepeatWindow.allDay,
     this.customStartMinute = 600,

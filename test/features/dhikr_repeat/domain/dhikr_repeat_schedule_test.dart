@@ -20,7 +20,7 @@ void main() {
 
   group('DhikrRepeatSound', () {
     test('resolves keys and numbers', () {
-      expect(DhikrRepeatSound.values.length, 3);
+      expect(DhikrRepeatSound.values.length, 4);
       expect(
         DhikrRepeatSound.fromKey('salawat_nabi_2'),
         DhikrRepeatSound.salawatNabi2,

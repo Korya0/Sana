@@ -99,7 +99,10 @@ void main() {
   ) async {
     await _pump(tester);
 
-    final header = find.byType(AppSectionHeader);
+    final header = find.ancestor(
+      of: find.text(AppStrings.azkarTitle),
+      matching: find.byType(AppSectionHeader),
+    );
     final tasbeeh = find.byType(TasbeehHomeCard);
 
     expect(

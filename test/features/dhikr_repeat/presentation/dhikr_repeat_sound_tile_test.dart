@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/colors/colors_light.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_sound_tile.dart';
@@ -54,16 +53,6 @@ Future<void> _pumpTile(
   await tester.pump();
 }
 
-// The tile's painted surface
-Container _surface(WidgetTester tester) => tester.widget<Container>(
-  find
-      .descendant(
-        of: find.byType(DhikrRepeatSoundTile),
-        matching: find.byType(Container),
-      )
-      .first,
-);
-
 void main() {
   testWidgets('names the sound and shows no length', (tester) async {
     await _pumpTile(tester, sound: DhikrRepeatSound.salawatNabi2);
@@ -89,13 +78,19 @@ void main() {
     expect(presses, 1);
   });
 
-  testWidgets('the chosen tile carries the brand border and a tint', (
+  testWidgets('the chosen tile carries the brand label and icon', (
     tester,
   ) async {
-    await _pumpTile(tester, sound: DhikrRepeatSound.salawatNabi1);
+    Color labelColor(WidgetTester tester) => tester
+        .widget<Text>(find.text(AppStrings.dhikrRepeatSoundLabel(1)))
+        .style!
+        .color!;
+    Color? iconColor(WidgetTester tester) =>
+        tester.widget<Icon>(find.byIcon(AppIcons.volume)).color;
 
-    final resting = _surface(tester).decoration! as BoxDecoration;
-    expect(resting.border!.top.color, AppColorsLight.dividerColor);
+    await _pumpTile(tester, sound: DhikrRepeatSound.salawatNabi1);
+    final restingLabel = labelColor(tester);
+    final restingIcon = iconColor(tester);
 
     await _pumpTile(
       tester,
@@ -103,11 +98,8 @@ void main() {
       isSelected: true,
     );
 
-    final chosen = _surface(tester).decoration! as BoxDecoration;
-    expect(chosen.border!.top.color, AppColorsLight.borderBrand);
-    expect(chosen.border!.top.width, AppSize.borderWidth * 2);
-    expect(chosen.color, isNotNull);
-    expect(chosen.color, isNot(AppColorsLight.dividerColor));
+    expect(labelColor(tester), isNot(restingLabel));
+    expect(iconColor(tester), isNot(restingIcon));
   });
 
   testWidgets('a resting tile shows a speaker, a playing one a ring', (

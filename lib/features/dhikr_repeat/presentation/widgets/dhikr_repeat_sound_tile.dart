@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
@@ -11,9 +12,9 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
 
-/// One sound as a tile: a disc, the sound's name, and nothing else.
+/// One sound in the strip: a disc, the sound's name, and nothing else.
 ///
-/// One tap picks the sound and plays it; a second tap on the tile that is
+/// One tap picks the sound and plays it; a second tap on the sound that is
 /// playing stops it. While it plays the disc fills and a ring around it shows
 /// how much of the sound is left.
 class DhikrRepeatSoundTile extends StatefulWidget {
@@ -83,65 +84,60 @@ class _DhikrRepeatSoundTileState extends State<DhikrRepeatSoundTile>
   }
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    selected: widget.isSelected,
-    inMutuallyExclusiveGroup: true,
-    child: AppPressable(
-      onPressed: widget.onPressed,
-      semanticLabel: AppStrings.dhikrRepeatSoundLabel(widget.sound.number),
-      semanticValue: widget.isPlaying
-          ? AppStrings.dhikrRepeatPreviewStop
-          : AppStrings.dhikrRepeatPreview,
-      child: Container(
-        constraints: BoxConstraints(minHeight: AppSize.h64),
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSize.p4,
-          vertical: AppSize.p8,
-        ),
-        decoration: BoxDecoration(
-          // A tint light enough to keep the brand label readable on it
-          // at 4.5:1 in the light theme
-          color: widget.isSelected
-              ? context.color.primary.withValues(
-                  alpha: AppConstants.opacityGhost / 3,
-                )
-              : context.color.secondaryScaffoldBackgroundColor,
-          borderRadius: BorderRadius.circular(AppSize.r12),
-          border: Border.all(
-            width: widget.isSelected
-                ? AppSize.borderWidth * 2
-                : AppSize.borderWidth,
-            color: widget.isSelected
-                ? context.color.borderBrand
-                : context.color.dividerColor,
+  Widget build(BuildContext context) {
+    final resolvedWidth = math.max(
+      AppSize.w52,
+      math.max(AppSize.h48, AppConstants.minTapTarget),
+    );
+
+    return Semantics(
+      selected: widget.isSelected,
+      inMutuallyExclusiveGroup: true,
+      child: ConstrainedBox(
+        constraints: BoxConstraints.tightFor(width: resolvedWidth),
+        child: AppPressable(
+          onPressed: widget.onPressed,
+          semanticLabel: AppStrings.dhikrRepeatSoundLabel(widget.sound.number),
+          semanticValue: widget.isPlaying
+              ? AppStrings.dhikrRepeatPreviewStop
+              : AppStrings.dhikrRepeatPreview,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSize.p4,
+              vertical: AppSize.p8,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _SoundDisc(
+                  isSelected: widget.isSelected,
+                  isPlaying: widget.isPlaying,
+                  progress: _progress,
+                ),
+                AppGap.h(AppSize.p4),
+                // Spoken by the tile itself, so the name is not read twice
+                ExcludeSemantics(
+                  child: Text(
+                    AppStrings.dhikrRepeatSoundLabel(widget.sound.number),
+                    maxLines: AppConstants.maxTwoLines,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: widget.isSelected
+                        ? AppTextStyles.withOverrides(
+                            AppTextStyles.font11W700Primary(context),
+                            color: context.color.textBrand,
+                          )
+                        : AppTextStyles.font11W700Primary(context),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _SoundDisc(
-              isSelected: widget.isSelected,
-              isPlaying: widget.isPlaying,
-              progress: _progress,
-            ),
-            AppGap.h(AppSize.p6),
-            // Spoken by the tile itself, so the name is not read twice
-            ExcludeSemantics(
-              child: Text(
-                AppStrings.dhikrRepeatSoundLabel(widget.sound.number),
-                maxLines: AppConstants.maxTwoLines,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: widget.isSelected
-                    ? AppTextStyles.font12W700Brand(context)
-                    : AppTextStyles.font12W700Primary(context),
-              ),
-            ),
-          ],
-        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 // The disc: outlined while the sound rests, filled and ringed while it plays

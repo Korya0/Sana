@@ -16,6 +16,10 @@ class DhikrRepeatConstants {
   static const int tenToTenStartMinute = 600;
   static const int tenToTenEndMinute = 1320;
 
+  // Default custom window, 08:00 to 23:00
+  static const int customDefaultStartMinute = 8 * Duration.minutesPerHour;
+  static const int customDefaultEndMinute = 23 * Duration.minutesPerHour;
+
   // Native channel
   static const String methodChannel = 'sana/dhikr_repeat';
   static const String methodSync = 'sync';

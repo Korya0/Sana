@@ -59,8 +59,8 @@ class DhikrRepeatLocalDataSourceImpl implements DhikrRepeatLocalDataSource {
     return DhikrRepeatSettingsEntity(
       isEnabled: json[DhikrRepeatConstants.keyEnabled] == true,
       sound: soundKey is String
-          ? DhikrRepeatSound.fromKey(soundKey) ?? DhikrRepeatSound.salawatNabi1
-          : DhikrRepeatSound.salawatNabi1,
+          ? DhikrRepeatSound.fromKey(soundKey) ?? DhikrRepeatSound.defaultSound
+          : DhikrRepeatSound.defaultSound,
       intervalMinutes: interval is int
           ? DhikrRepeatConstants.clampInterval(interval)
           : DhikrRepeatConstants.defaultIntervalMinutes,

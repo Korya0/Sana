@@ -220,6 +220,17 @@ void main() {
     expect(state.needsExactAlarm, isFalse);
   });
 
+  test('the battery need is reported alongside the notification', () async {
+    platform.granted = false;
+    battery.ignoring = false;
+
+    await cubit.load();
+
+    final state = cubit.state as DhikrRepeatReady;
+    expect(state.needsNotificationPermission, isTrue);
+    expect(state.needsBatteryOptimization, isTrue);
+  });
+
   test('a change stays off the repository until it is saved', () async {
     await cubit.load();
 
@@ -248,7 +259,7 @@ void main() {
     expect(
       repository.lastConfirmBody,
       AppStrings.dhikrRepeatConfirmBody(
-        AppStrings.dhikrRepeatSoundLabel(1),
+        AppStrings.dhikrRepeatSoundLabel(4),
         AppStrings.dhikrRepeatIntervalEvery(30),
         AppStrings.dhikrRepeatWindowAllDay,
       ),
@@ -262,7 +273,7 @@ void main() {
     expect(
       repository.lastConfirmBody,
       AppStrings.dhikrRepeatConfirmBody(
-        AppStrings.dhikrRepeatSoundLabel(1),
+        AppStrings.dhikrRepeatSoundLabel(4),
         AppStrings.dhikrRepeatIntervalEvery(45),
         AppStrings.dhikrRepeatWindowTenToTen,
       ),
@@ -280,14 +291,14 @@ void main() {
     expect(
       repository.lastConfirmBody,
       AppStrings.dhikrRepeatConfirmBody(
-        AppStrings.dhikrRepeatSoundLabel(1),
+        AppStrings.dhikrRepeatSoundLabel(4),
         AppStrings.dhikrRepeatIntervalEvery(30),
         AppStrings.dhikrRepeatCustomSummary('22:00', '06:00'),
       ),
     );
   });
 
-  test('turning the reminder off sends no confirmation', () async {
+  test('saving keeps the reminder state as set', () async {
     repository.settings = const DhikrRepeatSettingsEntity(isEnabled: true);
     await cubit.load();
     final before = repository.confirmCount;
@@ -363,7 +374,7 @@ void main() {
     expect(draft.window, DhikrRepeatWindow.custom);
     expect(draft.customStartMinute, 1320);
     expect(draft.customEndMinute, 360);
-    expect(repository.settings.sound, DhikrRepeatSound.salawatNabi1);
+    expect(repository.settings.sound, DhikrRepeatSound.defaultSound);
   });
 
   test('one tap picks a sound and plays it, a second stops it', () async {

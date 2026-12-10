@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
+import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_window.dart';
 
 /// Clock labels for the repeat settings.
 ///
 /// Times are shown the same way the rest of the app shows a time, through the
 /// app's Arabic material localizations.
 abstract final class DhikrRepeatTime {
+  // Window phrase for a minute formatter
+  static String windowLabel(
+    DhikrRepeatSettingsEntity settings,
+    String Function(int minuteOfDay) formatMinute,
+  ) => switch (settings.window) {
+    DhikrRepeatWindow.allDay => AppStrings.dhikrRepeatWindowAllDay,
+    DhikrRepeatWindow.tenToTen => AppStrings.dhikrRepeatWindowTenToTen,
+    DhikrRepeatWindow.custom => AppStrings.dhikrRepeatCustomSummary(
+      formatMinute(settings.customStartMinute),
+      formatMinute(settings.customEndMinute),
+    ),
+  };
+
   // Time of day for a minute of the day
   static TimeOfDay toTimeOfDay(int minuteOfDay) => TimeOfDay(
     hour: (minuteOfDay ~/ Duration.minutesPerHour) % Duration.hoursPerDay,

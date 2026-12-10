@@ -345,17 +345,19 @@ class AppStrings {
   // Dhikr repeat
   static const String dhikrRepeatTitle = 'الصلاة على النبي';
   static const String dhikrRepeatEnableTitle = 'تفعيل التذكير';
+  static const String dhikrRepeatReminderSection = 'التذكير';
   static const String dhikrRepeatHomeHint = 'تذكير متكرر بصوت تختاره';
   static const String dhikrRepeatSoundSection = 'الصوت';
   static String dhikrRepeatSoundCount(int count) => '$count أصوات';
   static String dhikrRepeatSoundLabel(int number) => 'الصوت $number';
   static const String dhikrRepeatPreview = 'تجربة الصوت';
   static const String dhikrRepeatPreviewStop = 'إيقاف التجربة';
+  static const String dhikrRepeatMinuteUnit = 'دقيقة';
   static String dhikrRepeatIntervalValue(int minutes) => '$minutes دقيقة';
   static String dhikrRepeatIntervalEvery(int minutes) => 'كل $minutes دقيقة';
   static const String dhikrRepeatIntervalDecrease = 'تقليل الفاصل';
   static const String dhikrRepeatIntervalIncrease = 'زيادة الفاصل';
-  static const String dhikrRepeatIntervalTitle = 'تكرار التنبيه (بالدقائق)';
+  static const String dhikrRepeatIntervalTitle = 'تكرار التنبيه';
   static const String dhikrRepeatIntervalHint =
       'من 15 إلى 120 دقيقة، وقد تختلف الأوقات قليلاً حسب نظام الهاتف.';
   static const String dhikrRepeatWindowSection = 'فترة التفعيل';

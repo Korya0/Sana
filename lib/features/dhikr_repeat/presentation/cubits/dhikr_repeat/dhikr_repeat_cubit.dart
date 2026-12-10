@@ -340,20 +340,8 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
       AppStrings.dhikrRepeatConfirmBody(
         AppStrings.dhikrRepeatSoundLabel(settings.sound.number),
         AppStrings.dhikrRepeatIntervalEvery(settings.intervalMinutes),
-        _windowLabel(settings),
+        DhikrRepeatTime.windowLabel(settings, DhikrRepeatTime.plain),
       );
-
-  // Window as a short phrase for the notification
-  String _windowLabel(DhikrRepeatSettingsEntity settings) {
-    if (settings.isAllDay) return AppStrings.dhikrRepeatWindowAllDay;
-    if (settings.window == DhikrRepeatWindow.tenToTen) {
-      return AppStrings.dhikrRepeatWindowTenToTen;
-    }
-    return AppStrings.dhikrRepeatCustomSummary(
-      DhikrRepeatTime.plain(settings.customStartMinute),
-      DhikrRepeatTime.plain(settings.customEndMinute),
-    );
-  }
 
   // Builds the ready state from the saved settings, the draft and the system
   Future<void> _emitReady({
@@ -368,16 +356,14 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
 
     var needsExactAlarm = false;
     var needsBatteryOptimization = false;
-    if (granted) {
-      if (_isAndroid) {
-        needsExactAlarm = !await notificationService.canScheduleExact();
-        if (isClosed) return;
-      }
-      final battery = await notificationService
-          .isIgnoringBatteryOptimizations();
+    if (granted && _isAndroid) {
+      needsExactAlarm = !await notificationService.canScheduleExact();
       if (isClosed) return;
-      if (battery case Success(:final data)) needsBatteryOptimization = !data;
     }
+    // Battery reported alongside the notification permission
+    final battery = await notificationService.isIgnoringBatteryOptimizations();
+    if (isClosed) return;
+    if (battery case Success(:final data)) needsBatteryOptimization = !data;
 
     emit(
       DhikrRepeatReady(

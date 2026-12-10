@@ -72,7 +72,7 @@ void main() {
     final settings = dataSource.load();
 
     expect(settings.isEnabled, isTrue);
-    expect(settings.sound, DhikrRepeatSound.salawatNabi1);
+    expect(settings.sound, DhikrRepeatSound.defaultSound);
     expect(settings.intervalMinutes, 120);
     expect(settings.window, DhikrRepeatWindow.allDay);
     expect(

@@ -13,6 +13,7 @@ import 'package:sana/core/widgets/buttons/app_primary_button.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
+import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/core/widgets/app_action_toolbar.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_dot_ring.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -100,7 +101,6 @@ class _TasbeehCardState extends State<TasbeehCard>
       key: const ValueKey('tasbeeh_initial'),
       presets: widget.presets,
       entry: shouldReduceMotion ? null : _entry,
-      onCreate: widget.onCreateTasbeeh,
       onPresetSelected: widget.onPresetSelected,
     );
     final counting = _CountingBody(
@@ -109,16 +109,28 @@ class _TasbeehCardState extends State<TasbeehCard>
       count: widget.count,
       target: widget.target,
       shouldStartCountUp: _entryDone,
-      onChange: widget.onChangeTasbeeh,
       onCount: widget.onCount,
     );
+    final header = _TasbeehHeader(
+      label: _isInitial ? AppStrings.addTasbeeh : AppStrings.tasbeehChange,
+      icon: _isInitial ? AppIcons.add : AppIcons.edit,
+      onTap: _isInitial ? widget.onCreateTasbeeh : widget.onChangeTasbeeh,
+    );
 
-    return _CardSurface(
-      child: _StateSwitcher(
-        showSecond: !_isInitial,
-        first: initial,
-        second: counting,
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        AppGap.h(AppSize.p12),
+        _CardSurface(
+          child: _StateSwitcher(
+            showSecond: !_isInitial,
+            first: initial,
+            second: counting,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -131,30 +143,36 @@ class TasbeehInitialSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: Skeletonizer(
-      child: _CardSurface(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Skeleton.keep(
-              child: _CardHeader(
-                label: AppStrings.addTasbeeh,
-                icon: AppIcons.add,
-                onTap: _noop,
-              ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Skeleton.keep(
+            child: _TasbeehHeader(
+              label: AppStrings.addTasbeeh,
+              icon: AppIcons.add,
+              onTap: _noop,
             ),
-            AppGap.h(AppSize.p16),
-            Text(
-              AppStrings.tasbeehHint,
-              style: AppTextStyles.font12W500Secondary(context),
+          ),
+          AppGap.h(AppSize.p12),
+          _CardSurface(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  AppStrings.tasbeehHint,
+                  style: AppTextStyles.font12W500Secondary(context),
+                ),
+                AppGap.h(AppSize.p12),
+                _PresetToolbarRow(
+                  presets: presets,
+                  onPresetSelected: _noopSelected,
+                ),
+              ],
             ),
-            AppGap.h(AppSize.p12),
-            _PresetToolbarRow(
-              presets: presets,
-              onPresetSelected: _noopSelected,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
@@ -170,20 +188,20 @@ class TasbeehCountingSkeleton extends StatelessWidget {
     final size = AppSize.h88;
     return IgnorePointer(
       child: Skeletonizer(
-        child: _CardSurface(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Skeleton.keep(
-                child: _CardHeader(
-                  label: AppStrings.tasbeehChange,
-                  icon: AppIcons.edit,
-                  onTap: _noop,
-                ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Skeleton.keep(
+              child: _TasbeehHeader(
+                label: AppStrings.tasbeehChange,
+                icon: AppIcons.edit,
+                onTap: _noop,
               ),
-              AppGap.h(AppSize.p16),
-              Row(
+            ),
+            AppGap.h(AppSize.p12),
+            _CardSurface(
+              child: Row(
                 children: [
                   Skeleton.keep(
                     child: SizedBox(
@@ -221,8 +239,8 @@ class TasbeehCountingSkeleton extends StatelessWidget {
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -245,8 +263,8 @@ class _CardSurface extends StatelessWidget {
   );
 }
 
-class _CardHeader extends StatelessWidget {
-  const _CardHeader({
+class _TasbeehHeader extends StatelessWidget {
+  const _TasbeehHeader({
     required this.label,
     required this.icon,
     required this.onTap,
@@ -259,13 +277,8 @@ class _CardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Expanded(
-        child: Text(
-          AppStrings.tasbeehTitle,
-          maxLines: AppConstants.maxOneLine,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.font14W700Primary(context),
-        ),
+      const Expanded(
+        child: AppSectionHeader(title: AppStrings.tasbeehTitle),
       ),
       AppTextButton(label: label, icon: icon, onPressed: onTap),
     ],
@@ -275,24 +288,17 @@ class _CardHeader extends StatelessWidget {
 class _InitialBody extends StatelessWidget {
   const _InitialBody({
     required this.presets,
-    required this.onCreate,
     required this.onPresetSelected,
     super.key,
     this.entry,
   });
 
   final List<String> presets;
-  final VoidCallback onCreate;
   final ValueChanged<String> onPresetSelected;
   final Animation<double>? entry;
 
   @override
   Widget build(BuildContext context) {
-    final header = _CardHeader(
-      label: AppStrings.addTasbeeh,
-      icon: AppIcons.add,
-      onTap: onCreate,
-    );
     final hint = Text(
       AppStrings.tasbeehHint,
       style: AppTextStyles.font12W500Secondary(context),
@@ -307,8 +313,6 @@ class _InitialBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        header,
-        AppGap.h(AppSize.p16),
         hint,
         AppGap.h(AppSize.p12),
         chips,
@@ -449,7 +453,6 @@ class _CountingBody extends StatelessWidget {
   const _CountingBody({
     required this.zikr,
     required this.count,
-    required this.onChange,
     required this.onCount,
     super.key,
     this.target,
@@ -459,7 +462,6 @@ class _CountingBody extends StatelessWidget {
   final String zikr;
   final int count;
   final int? target;
-  final VoidCallback onChange;
   final VoidCallback onCount;
   final bool shouldStartCountUp;
 
@@ -468,12 +470,6 @@ class _CountingBody extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _CardHeader(
-        label: AppStrings.tasbeehChange,
-        icon: AppIcons.edit,
-        onTap: onChange,
-      ),
-      AppGap.h(AppSize.p16),
       Row(
         children: [
           TasbeehDotRing(

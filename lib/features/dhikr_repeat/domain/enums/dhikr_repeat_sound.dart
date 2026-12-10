@@ -1,7 +1,8 @@
 enum DhikrRepeatSound {
   salawatNabi1('salawat_nabi_1', 4.6),
   salawatNabi2('salawat_nabi_2', 4.1),
-  salawatNabi3('salawat_nabi_3', 2.8);
+  salawatNabi3('salawat_nabi_3', 2.8),
+  salawatNabi4('salawat_nabi_4', 3.9);
 
   // Creates sound
   const DhikrRepeatSound(this.key, this.durationSeconds);
@@ -18,4 +19,7 @@ enum DhikrRepeatSound {
 
   // One-based position used in the row label
   int get number => index + 1;
+
+  // The default sound: the fourth recitation
+  static const DhikrRepeatSound defaultSound = salawatNabi4;
 }
