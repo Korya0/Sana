@@ -124,13 +124,13 @@ void main() {
         ],
       });
 
-      final passages = parseMaktabaHadithSection(json, 'Revelation');
+      final passages = parseMaktabaHadithSection(json, 'بدء الوحي');
 
       final passage = passages.single;
-      expect(passage.section, 'Revelation');
+      expect(passage.section, 'بدء الوحي');
       expect(passage.reference, '12');
       expect(passage.text, 'إنما الأعمال بالنيات');
-      expect(passage.note, 'Albani: Sahih · Hasan');
+      expect(passage.note, 'صحيح · حسن');
       expect(passage.normalized, contains('الاعمال'));
     });
 
@@ -169,10 +169,10 @@ void main() {
 #META#Header#End#
 #META#Title: Test
 ### | 1. باب العلم
-First line of the chapter.
-Second line follows.
+السطر الأول من الباب.
+السطر الثاني يتبعه.
 PageV01P002
-More text after the page break.
+نص آخر بعد كسر الصفحة.
 ''';
 
       final parsed = parseMaktabaOpeniti(text);
@@ -180,7 +180,7 @@ More text after the page break.
       expect(parsed.passages, hasLength(2));
       expect(parsed.passages.first.section, '1. باب العلم');
       expect(parsed.passages.first.reference, '1:1');
-      expect(parsed.passages.first.text, contains('First line'));
+      expect(parsed.passages.first.text, contains('السطر الأول'));
       expect(parsed.passages.last.reference, '1:2');
       expect(parsed.sections.single.name, '1. باب العلم');
       expect(parsed.sections.single.count, 2);
@@ -240,7 +240,19 @@ More text after the page break.
 
       expect(parsed.passages, hasLength(1));
       final body = parsed.passages.single.text;
-      for (final char in <String>['^', '{', '}', '[', ']', r'$', '%', '~', r'\', '<', '>']) {
+      for (final char in <String>[
+        '^',
+        '{',
+        '}',
+        '[',
+        ']',
+        r'$',
+        '%',
+        '~',
+        r'\',
+        '<',
+        '>',
+      ]) {
         expect(body, isNot(contains(char)), reason: 'leftover markup: $char');
       }
       expect(body, contains('إن الذين قالوا ربنا الله'));
@@ -252,14 +264,14 @@ More text after the page break.
     test('ignores metadata and strips markdown markers', () {
       const text = '''
 #META#Header#End#
-# a heading line
-~~ a paragraph
+# سطر عنوان
+~~ فقرة نصية
 ''';
 
       final parsed = parseMaktabaOpeniti(text);
 
       expect(parsed.passages, hasLength(1));
-      expect(parsed.passages.single.text, 'a heading line a paragraph');
+      expect(parsed.passages.single.text, 'سطر عنوان فقرة نصية');
     });
   });
 }

@@ -10,6 +10,7 @@ final maktabaMarkdownImage = RegExp(r'!\[[^\]]*\]\([^)]*\)');
 final maktabaMarkdownLink = RegExp(r'\[([^\]]*)\]\([^)]*\)');
 final maktabaUrl = RegExp(r'https?://\S+|www\.\S+', caseSensitive: false);
 final maktabaMarkupChars = RegExp(r'[~|*#<>{}\[\]\\^$%&`_]');
+final maktabaLatinWord = RegExp(r'[A-Za-z]+');
 final maktabaSpace = RegExp(r'\s+');
 final maktabaNumberingOnly = RegExp(r'[\d\s\-\.:،]');
 
@@ -25,6 +26,7 @@ String stripMaktabaMarkers(String value) => value
     .replaceAll(maktabaOpenitiTag, ' ')
     .replaceAll(maktabaMsNumber, ' ')
     .replaceAll(maktabaOpenitiMarker, ' ')
+    .replaceAll(maktabaLatinWord, ' ')
     .replaceAll(maktabaMarkupChars, ' ')
     .replaceAll(maktabaSpace, ' ')
     .trim();

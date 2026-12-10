@@ -11,8 +11,8 @@ BookEntity hadithSourceBook(MaktabaHadithSource source) => BookEntity(
   categoryKey: 'hadith',
   kind: BookKind.hadith,
   reference: source.edition,
-  source: 'fawazahmed0/hadith-api',
-  license: 'مفتوح المصدر (Unlicense)',
+  source: 'مصدر حديث مفتوح المصدر',
+  license: 'رخصة مفتوحة المصدر',
   normalized: normalizeMaktabaText('${source.title} ${source.author}'),
 );
 
@@ -24,7 +24,7 @@ BookEntity tafsirSourceBook(MaktabaTafsirSource source) => BookEntity(
   categoryKey: 'tafsir',
   kind: BookKind.tafsir,
   reference: source.slug,
-  source: 'spa5k/tafsir_api',
-  license: 'مفتوح المصدر (MIT)',
+  source: 'مصدر تفسير مفتوح المصدر',
+  license: 'رخصة مفتوحة المصدر',
   normalized: normalizeMaktabaText(source.title),
 );

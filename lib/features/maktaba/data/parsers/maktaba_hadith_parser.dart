@@ -22,11 +22,9 @@ List<PassageEntity> parseMaktabaHadithSection(
     final rawGrades = map['grades'];
     if (rawGrades is List) {
       for (final grade in rawGrades) {
-        if (grade is Map &&
-            grade['grade'] != null &&
-            '${grade['grade']}'.isNotEmpty) {
-          final who = grade['name'] != null ? '${grade['name']}: ' : '';
-          grades.add('$who${grade['grade']}');
+        if (grade is Map && grade['grade'] != null) {
+          final arabized = _arabizeGrade('${grade['grade']}');
+          if (arabized != null) grades.add(arabized);
         }
       }
     }
@@ -42,4 +40,33 @@ List<PassageEntity> parseMaktabaHadithSection(
     );
   }
   return passages;
+}
+
+final _latinLetters = RegExp(r'[A-Za-z]');
+
+// Arabic grade wording; a grade that stays partly Latin is dropped entirely
+// so no English ever reaches the reader.
+String? _arabizeGrade(String grade) {
+  var result = grade.trim();
+  const replacements = <String, String>{
+    'Sahih li-ghayrihi': 'صحيح لغيره',
+    'Hasan li-ghayrihi': 'حسن لغيره',
+    'Sahih': 'صحيح',
+    'Hasan': 'حسن',
+    "Da'if": 'ضعيف',
+    'Daif': 'ضعيف',
+    'Mawdu': 'موضوع',
+    'Munkar': 'منكر',
+    'Matruk': 'متروك',
+    'Gharib': 'غريب',
+  };
+  for (final entry in replacements.entries) {
+    result = result.replaceAll(
+      RegExp(entry.key, caseSensitive: false),
+      entry.value,
+    );
+  }
+  result = result.replaceAll(maktabaSpace, ' ').trim();
+  if (result.isEmpty || _latinLetters.hasMatch(result)) return null;
+  return result;
 }
