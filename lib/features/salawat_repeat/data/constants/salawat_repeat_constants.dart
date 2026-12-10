@@ -3,7 +3,6 @@ import 'package:sana/features/salawat_repeat/domain/entities/salawat_repeat_sett
 /// Feature constants for storage, channels and interval bounds.
 abstract final class SalawatRepeatConstants {
   static const String owner = 'salawat_repeat';
-  static const String notificationId = 'salawat_repeat';
   static const String notificationPayload = '$owner:open';
 
   // Interval bounds, in minutes
@@ -55,7 +54,6 @@ abstract final class SalawatRepeatConstants {
   static const String payloadChannelName = 'channel_name';
   static const String payloadTitle = 'title';
   static const String payloadBody = 'body';
-  static const String payloadNotificationId = 'notification_id';
   static const String payloadResync = 'resync';
 
   // Channel id for a sound key

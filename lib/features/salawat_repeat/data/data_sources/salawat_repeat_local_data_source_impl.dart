@@ -82,11 +82,11 @@ class SalawatRepeatLocalDataSourceImpl implements SalawatRepeatLocalDataSource {
           : SalawatRepeatWindow.allDay,
       customStartMinute: _minuteOfDay(
         json[SalawatRepeatConstants.salawatRepeatCustomStartMinuteKey],
-        SalawatRepeatConstants.tenToTenStartMinute,
+        SalawatRepeatConstants.customDefaultStartMinute,
       ),
       customEndMinute: _minuteOfDay(
         json[SalawatRepeatConstants.salawatRepeatCustomEndMinuteKey],
-        SalawatRepeatConstants.tenToTenEndMinute,
+        SalawatRepeatConstants.customDefaultEndMinute,
       ),
     );
   }

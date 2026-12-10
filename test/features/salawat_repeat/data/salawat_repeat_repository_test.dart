@@ -141,7 +141,6 @@ void main() {
       SalawatRepeatConstants.channelIdFor('salawat_nabi_2'),
     );
     expect(request.title, AppStrings.salawatRepeatTitle);
-    expect(request.notificationId, SalawatRepeatConstants.notificationId);
     expect(request.settings, settings);
     expect(request.resync, isFalse);
   });
@@ -158,6 +157,8 @@ void main() {
       (result as FailureResult<DateTime?>).failure.message,
       AppStrings.azkarReminderSaveError,
     );
+    // The previous settings are restored so local and native stay paired.
+    expect(local.settings, const SalawatRepeatSettingsEntity());
   });
 
   test('resync asks the chain to keep a pending alarm', () async {
@@ -241,7 +242,7 @@ void main() {
     expect((result as Success<bool>).data, isFalse);
   });
 
-  test('a failed confirmation reports the save error', () async {
+  test('a failed confirmation reports the confirm error', () async {
     scheduler.failConfirm = true;
 
     final result = await repository.confirm(
@@ -252,7 +253,7 @@ void main() {
     expect(result, isA<FailureResult<bool>>());
     expect(
       (result as FailureResult<bool>).failure.message,
-      AppStrings.azkarReminderSaveError,
+      AppStrings.salawatRepeatConfirmError,
     );
   });
 

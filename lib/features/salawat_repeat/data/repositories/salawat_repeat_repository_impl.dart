@@ -23,14 +23,14 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
   @override
   Future<Result<SalawatRepeatSettingsEntity>> load() async {
     try {
-      return Success(_local.load());
+      return Result.success(_local.load());
     } on Object catch (error, stackTrace) {
       _logger.error(
         'SalawatRepeatRepository: load failed',
         error: error,
         stackTrace: stackTrace,
       );
-      return const FailureResult(
+      return const Result.failure(
         UnknownFailure(message: AppStrings.salawatRepeatLoadError),
       );
     }
@@ -44,7 +44,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
       case Success(:final data):
         return save(data, resync: true);
       case FailureResult(:final failure):
-        return FailureResult(failure);
+        return Result.failure(failure);
     }
   }
 
@@ -54,18 +54,18 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
     try {
       final played = await _scheduler.preview(sound.key);
       if (!played) {
-        return const FailureResult(
+        return const Result.failure(
           UnknownFailure(message: AppStrings.salawatRepeatPreviewError),
         );
       }
-      return const Success(null);
+      return const Result.success(null);
     } on Object catch (error, stackTrace) {
       _logger.error(
         'SalawatRepeatRepository: preview failed',
         error: error,
         stackTrace: stackTrace,
       );
-      return const FailureResult(
+      return const Result.failure(
         UnknownFailure(message: AppStrings.salawatRepeatPreviewError),
       );
     }
@@ -93,24 +93,21 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
   ) async {
     try {
       final shown = await _scheduler.confirm(
-        SalawatRepeatScheduleRequest(
-          settings: settings,
+        _requestFor(
+          settings,
           title: AppStrings.salawatRepeatConfirmTitle,
           body: body,
-          channelId: SalawatRepeatConstants.channelIdFor(settings.sound.key),
-          channelName: AppStrings.salawatRepeatTitle,
-          notificationId: SalawatRepeatConstants.notificationId,
         ),
       );
-      return Success(shown);
+      return Result.success(shown);
     } on Object catch (error, stackTrace) {
       _logger.error(
         'SalawatRepeatRepository: confirm failed',
         error: error,
         stackTrace: stackTrace,
       );
-      return const FailureResult(
-        UnknownFailure(message: AppStrings.azkarReminderSaveError),
+      return const Result.failure(
+        UnknownFailure(message: AppStrings.salawatRepeatConfirmError),
       );
     }
   }
@@ -122,32 +119,59 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
     bool resync = false,
   }) async {
     try {
+      final previous = _local.load();
       await _local.save(settings);
-      if (!settings.isEnabled) {
-        await _scheduler.cancel();
-        return const Success(null);
+      try {
+        if (!settings.isEnabled) {
+          await _scheduler.cancel();
+          return const Result.success(null);
+        }
+        final next = await _scheduler.sync(
+          _requestFor(
+            settings,
+            title: AppStrings.salawatRepeatTitle,
+            body: AppStrings.salawatRepeatNotificationBody,
+            resync: resync,
+          ),
+        );
+        return Result.success(next);
+      } catch (_) {
+        // Restore the previous settings so local and native stay paired.
+        try {
+          await _local.save(previous);
+        } on Object catch (error, stackTrace) {
+          _logger.error(
+            'SalawatRepeatRepository: save rollback failed',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+        rethrow;
       }
-      final next = await _scheduler.sync(
-        SalawatRepeatScheduleRequest(
-          settings: settings,
-          title: AppStrings.salawatRepeatTitle,
-          body: AppStrings.salawatRepeatNotificationBody,
-          channelId: SalawatRepeatConstants.channelIdFor(settings.sound.key),
-          channelName: AppStrings.salawatRepeatTitle,
-          notificationId: SalawatRepeatConstants.notificationId,
-          resync: resync,
-        ),
-      );
-      return Success(next);
     } on Object catch (error, stackTrace) {
       _logger.error(
         'SalawatRepeatRepository: save failed',
         error: error,
         stackTrace: stackTrace,
       );
-      return const FailureResult(
+      return const Result.failure(
         UnknownFailure(message: AppStrings.azkarReminderSaveError),
       );
     }
   }
+
+  // Builds the native chain request for a settings snapshot
+  SalawatRepeatScheduleRequest _requestFor(
+    SalawatRepeatSettingsEntity settings, {
+    required String title,
+    required String body,
+    bool resync = false,
+  }) => SalawatRepeatScheduleRequest(
+    settings: settings,
+    title: title,
+    body: body,
+    channelId: SalawatRepeatConstants.channelIdFor(settings.sound.key),
+    channelName: AppStrings.salawatRepeatTitle,
+    resync: resync,
+  );
 }

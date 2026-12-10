@@ -348,6 +348,7 @@ class AppStrings {
   ) => '$sound · $interval · $window';
   static const String salawatRepeatLoadError = 'تعذّر تحميل التذكير';
   static const String salawatRepeatPreviewError = 'تعذّر تشغيل الصوت';
+  static const String salawatRepeatConfirmError = 'تعذّر إظهار تأكيد الحفظ';
   static const String salawatRepeatToggleLabel = 'تشغيل تذكير الصلاة على النبي';
   static const String salawatRepeatPermissionSheetTitle = 'أذونات التذكير';
   static const String salawatRepeatPermissionSheetBody =

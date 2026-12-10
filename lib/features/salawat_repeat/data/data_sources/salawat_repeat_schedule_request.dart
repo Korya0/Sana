@@ -10,7 +10,6 @@ class SalawatRepeatScheduleRequest {
     required this.body,
     required this.channelId,
     required this.channelName,
-    required this.notificationId,
     this.resync = false,
   });
 
@@ -19,7 +18,6 @@ class SalawatRepeatScheduleRequest {
   final String body;
   final String channelId;
   final String channelName;
-  final String notificationId;
 
   /// True when the settings did not change and the chain should keep a pending
   /// alarm that is still in the future.
@@ -36,7 +34,6 @@ class SalawatRepeatScheduleRequest {
     SalawatRepeatConstants.payloadChannelName: channelName,
     SalawatRepeatConstants.payloadTitle: title,
     SalawatRepeatConstants.payloadBody: body,
-    SalawatRepeatConstants.payloadNotificationId: notificationId,
     SalawatRepeatConstants.payloadResync: resync,
   };
 }

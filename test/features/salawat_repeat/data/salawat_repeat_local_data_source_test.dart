@@ -77,9 +77,12 @@ void main() {
     expect(settings.window, SalawatRepeatWindow.allDay);
     expect(
       settings.customStartMinute,
-      SalawatRepeatConstants.tenToTenStartMinute,
+      SalawatRepeatConstants.customDefaultStartMinute,
     );
-    expect(settings.customEndMinute, SalawatRepeatConstants.tenToTenEndMinute);
+    expect(
+      settings.customEndMinute,
+      SalawatRepeatConstants.customDefaultEndMinute,
+    );
   });
 
   test('snaps a stored interval onto the step grid', () async {
