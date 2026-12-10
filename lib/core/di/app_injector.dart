@@ -20,6 +20,7 @@ import 'package:sana/core/services/notifications/local_notification_platform.dar
 import 'package:sana/core/services/notifications/notification_platform.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
+import 'package:sana/core/services/notifications/permission_handler_battery_optimization_platform.dart';
 import 'package:sana/core/services/volume_buttons/volume_buttons_service.dart';
 import 'package:sana/core/services/volume_buttons/volume_buttons_service_impl.dart';
 import 'package:sana/core/utils/app_logger.dart';
@@ -52,6 +53,8 @@ Future<void> setupCoreDependencies(GetIt sl) async {
         platform: sl<NotificationPlatform>(),
         store: sl<NotificationStore>(),
         logger: sl<AppLogger>(),
+        batteryOptimization:
+            const PermissionHandlerBatteryOptimizationPlatform(),
       ),
     );
 

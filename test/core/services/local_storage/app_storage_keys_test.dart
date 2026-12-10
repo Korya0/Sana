@@ -1,0 +1,30 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/services/local_storage/app_storage_keys.dart';
+
+void main() {
+  group('AppStorageKeys', () {
+    test('pins every persisted key value', () {
+      expect(AppStorageKeys.boxName, 'app_storage');
+      expect(AppStorageKeys.themeMode, 'theme_mode');
+      expect(AppStorageKeys.readingFontSize, 'reading_font_size');
+      expect(
+        AppStorageKeys.readingHapticFeedback,
+        'reading_haptic_feedback',
+      );
+      expect(
+        AppStorageKeys.readingVolumeButtonCount,
+        'reading_volume_button_count',
+      );
+      expect(AppStorageKeys.customAzkar, 'custom_azkar');
+      expect(AppStorageKeys.customAzkarUnreadable, 'custom_azkar_unreadable');
+      expect(AppStorageKeys.tasbeehItems, 'tasbeeh_items');
+      expect(AppStorageKeys.tasbeehItemsUnreadable, 'tasbeeh_items_unreadable');
+      expect(AppStorageKeys.azkarReminders, 'azkar_reminders');
+      expect(
+        AppStorageKeys.salawatRepeatSettings,
+        'salawat_repeat_settings',
+      );
+      expect(AppStorageKeys.qiblaHelpSeen, 'qibla_help_seen');
+    });
+  });
+}

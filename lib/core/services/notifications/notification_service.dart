@@ -11,25 +11,28 @@ import 'package:sana/core/utils/app_logger.dart';
 
 class NotificationService {
   NotificationService({
-    required this.platform,
-    required this.store,
-    required this.logger,
+    required NotificationPlatform platform,
+    required NotificationStore store,
+    required AppLogger logger,
     BatteryOptimizationPlatform? batteryOptimization,
-  }) : batteryOptimization =
+  }) : _platform = platform,
+       _store = store,
+       _logger = logger,
+       _batteryOptimization =
            batteryOptimization ??
            const PermissionHandlerBatteryOptimizationPlatform();
 
-  final NotificationPlatform platform;
-  final NotificationStore store;
-  final AppLogger logger;
-  final BatteryOptimizationPlatform batteryOptimization;
+  final NotificationPlatform _platform;
+  final NotificationStore _store;
+  final AppLogger _logger;
+  final BatteryOptimizationPlatform _batteryOptimization;
 
   // Initialize
   Future<void> initialize() async {
     try {
-      await platform.initialize();
+      await _platform.initialize();
     } on Object catch (error, stackTrace) {
-      logger.error(
+      _logger.error(
         'NotificationService: initialize failed',
         error: error,
         stackTrace: stackTrace,
@@ -38,37 +41,68 @@ class NotificationService {
   }
 
   // Notification permission status
-  Future<bool> hasNotificationPermission() =>
-      platform.hasNotificationPermission();
+  Future<bool> hasNotificationPermission() async {
+    try {
+      return await _platform.hasNotificationPermission();
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'NotificationService: hasNotificationPermission failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
 
   // Notification permission
   Future<Result<bool>> requestNotificationPermission() async {
     try {
-      return Result.success(await platform.requestNotificationPermission());
+      return Result.success(await _platform.requestNotificationPermission());
     } on Object catch (error, stackTrace) {
-      logger.error(
+      _logger.error(
         'NotificationService: requestNotificationPermission failed',
         error: error,
         stackTrace: stackTrace,
       );
       return const Result.failure(
-        UnknownFailure(message: AppStrings.notificationPermissionError),
+        PermissionFailure(message: AppStrings.notificationPermissionError),
       );
     }
   }
 
   // Exact alarm permission
-  Future<bool> canScheduleExact() => platform.canScheduleExactNotifications();
+  Future<bool> canScheduleExact() async {
+    try {
+      return await _platform.canScheduleExactNotifications();
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'NotificationService: canScheduleExact failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
 
   // Requests exact alarm permission
-  Future<void> requestExactAlarms() => platform.requestExactAlarmsPermission();
+  Future<void> requestExactAlarms() async {
+    try {
+      await _platform.requestExactAlarmsPermission();
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        'NotificationService: requestExactAlarms failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
 
   // Notification settings
   Future<void> openNotificationSettings() async {
     try {
-      await platform.openNotificationSettings();
+      await _platform.openNotificationSettings();
     } on Object catch (error, stackTrace) {
-      logger.error(
+      _logger.error(
         'NotificationService: openNotificationSettings failed',
         error: error,
         stackTrace: stackTrace,
@@ -80,16 +114,16 @@ class NotificationService {
   Future<Result<bool>> isIgnoringBatteryOptimizations() async {
     try {
       return Result.success(
-        await batteryOptimization.isIgnoringBatteryOptimizations(),
+        await _batteryOptimization.isIgnoringBatteryOptimizations(),
       );
     } on Object catch (error, stackTrace) {
-      logger.error(
+      _logger.error(
         'NotificationService: isIgnoringBatteryOptimizations failed',
         error: error,
         stackTrace: stackTrace,
       );
       return const Result.failure(
-        UnknownFailure(
+        PermissionFailure(
           message: AppStrings.notificationBatteryOptimizationError,
         ),
       );
@@ -99,62 +133,53 @@ class NotificationService {
   // Requests the battery optimization exemption
   Future<Result<void>> requestIgnoreBatteryOptimizations() async {
     try {
-      final granted = await batteryOptimization
+      final granted = await _batteryOptimization
           .requestIgnoreBatteryOptimizations();
       if (!granted) {
         return const Result.failure(
-          UnknownFailure(
+          PermissionFailure(
             message: AppStrings.notificationBatteryOptimizationDenied,
           ),
         );
       }
-      return const Success(null);
+      return const Result.success(null);
     } on Object catch (error, stackTrace) {
-      logger.error(
+      _logger.error(
         'NotificationService: requestIgnoreBatteryOptimizations failed',
         error: error,
         stackTrace: stackTrace,
       );
       return const Result.failure(
-        UnknownFailure(
+        PermissionFailure(
           message: AppStrings.notificationBatteryOptimizationError,
         ),
       );
     }
   }
 
-  // Reminders already stored, for a feature that keeps its own schedule but
-  // shares the app-wide budget
-
   // Schedule
   Future<Result<void>> schedule(
     AppNotification notification, {
     required DateTime now,
-    int ownerLimit = NotificationBudget.schedulableLimit,
   }) async {
     try {
-      final items = store.load();
+      final items = _store.load();
       final replacesExisting = items.any((item) => item.id == notification.id);
-      if (!replacesExisting &&
-          !NotificationBudget.canAdd(
-            existing: items,
-            owner: notification.owner,
-            ownerLimit: ownerLimit,
-          )) {
-        return const FailureResult(
-          UnknownFailure(message: AppStrings.notificationLimitReached),
+      if (!replacesExisting && !NotificationBudget.canAdd(existing: items)) {
+        return const Result.failure(
+          GeneralFailure(message: AppStrings.notificationLimitReached),
         );
       }
       await _register(notification, now: now);
-      return const Success(null);
+      return const Result.success(null);
     } on Object catch (error, stackTrace) {
-      logger.error(
+      _logger.error(
         'NotificationService: schedule failed',
         error: error,
         stackTrace: stackTrace,
       );
-      return const FailureResult(
-        UnknownFailure(message: AppStrings.notificationScheduleError),
+      return const Result.failure(
+        GeneralFailure(message: AppStrings.notificationScheduleError),
       );
     }
   }
@@ -162,62 +187,25 @@ class NotificationService {
   // Cancel
   Future<void> cancel(String id) async {
     try {
-      await platform.cancel(id);
+      await _platform.cancel(id);
     } on Object catch (error, stackTrace) {
-      logger.error(
+      _logger.error(
         'NotificationService: cancel failed',
         error: error,
         stackTrace: stackTrace,
       );
     }
+    // Reconcile the store even when the platform cancel failed.
     await _removeFromStore((item) => item.id == id);
-  }
-
-  // Cancel by owner
-  Future<void> cancelByOwner(String owner) async {
-    final List<AppNotification> items;
-    try {
-      items = store.load();
-    } on Object catch (error, stackTrace) {
-      logger.error(
-        'NotificationService: cancelByOwner failed',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return;
-    }
-
-    for (final item in items.where((item) => item.owner == owner)) {
-      try {
-        await platform.cancel(item.id);
-      } on Object catch (error, stackTrace) {
-        logger.error(
-          'NotificationService: cancelByOwner failed',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }
-    }
-
-    // Reconcile even when a platform cancel failed midway.
-    try {
-      await store.save(items.where((item) => item.owner != owner).toList());
-    } on Object catch (error, stackTrace) {
-      logger.error(
-        'NotificationService: cancelByOwner failed',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
   }
 
   // Reschedule all
   Future<void> rescheduleAll({required DateTime now}) async {
     final List<AppNotification> items;
     try {
-      items = store.load();
+      items = _store.load();
     } on Object catch (error, stackTrace) {
-      logger.error(
+      _logger.error(
         'NotificationService: reschedule failed',
         error: error,
         stackTrace: stackTrace,
@@ -229,7 +217,7 @@ class NotificationService {
       try {
         await _register(item, now: now);
       } on Object catch (error, stackTrace) {
-        logger.error(
+        _logger.error(
           'NotificationService: reschedule failed',
           error: error,
           stackTrace: stackTrace,
@@ -244,7 +232,7 @@ class NotificationService {
       await rescheduleAll(now: now);
       return await canScheduleExact();
     } on Object catch (error, stackTrace) {
-      logger.error(
+      _logger.error(
         'NotificationService: refreshAfterPermissionChange failed',
         error: error,
         stackTrace: stackTrace,
@@ -255,21 +243,38 @@ class NotificationService {
 
   // Register
   Future<void> _register(AppNotification item, {required DateTime now}) async {
-    final exact = await platform.canScheduleExactNotifications();
+    final exact = await _platform.canScheduleExactNotifications();
     final scheduled = _nextOccurrence(item, now);
-    await platform.zonedSchedule(item, scheduled, exact);
+    await _platform.zonedSchedule(item, scheduled, exact);
 
-    final items = store.load().where((other) => other.id != item.id).toList();
-    await store.save([...items, item]);
+    try {
+      final items = _store
+          .load()
+          .where((other) => other.id != item.id)
+          .toList();
+      await _store.save([...items, item]);
+    } on Object catch (error, stackTrace) {
+      // Roll back the platform schedule so both sides stay in sync.
+      try {
+        await _platform.cancel(item.id);
+      } on Object catch (cancelError, cancelStackTrace) {
+        _logger.error(
+          'NotificationService: schedule failed',
+          error: cancelError,
+          stackTrace: cancelStackTrace,
+        );
+      }
+      Error.throwWithStackTrace(error, stackTrace);
+    }
   }
 
   // Removes matching reminders from the store, logging instead of throwing
   Future<void> _removeFromStore(bool Function(AppNotification) matches) async {
     try {
-      final remaining = store.load().where((item) => !matches(item)).toList();
-      await store.save(remaining);
+      final remaining = _store.load().where((item) => !matches(item)).toList();
+      await _store.save(remaining);
     } on Object catch (error, stackTrace) {
-      logger.error(
+      _logger.error(
         'NotificationService: cancel failed',
         error: error,
         stackTrace: stackTrace,

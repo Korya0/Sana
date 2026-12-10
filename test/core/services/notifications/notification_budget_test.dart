@@ -19,59 +19,21 @@ void main() {
     expect(NotificationBudget.schedulableLimit, 25);
 
     final almostFull = List.generate(24, (i) => reminder('r$i', 'azkar'));
-    expect(
-      NotificationBudget.canAdd(
-        existing: almostFull,
-        owner: 'quran',
-        ownerLimit: 10,
-      ),
-      isTrue,
-    );
+    expect(NotificationBudget.canAdd(existing: almostFull), isTrue);
 
     final full = List.generate(25, (i) => reminder('r$i', 'azkar'));
-    expect(
-      NotificationBudget.canAdd(
-        existing: full,
-        owner: 'quran',
-        ownerLimit: 10,
-      ),
-      isFalse,
-    );
+    expect(NotificationBudget.canAdd(existing: full), isFalse);
   });
 
-  test('rejects a new reminder when the total cap is reached', () {
-    final existing = List.generate(30, (i) => reminder('r$i', 'azkar'));
+  test('rejects a new reminder when the schedulable cap is reached', () {
+    final existing = List.generate(25, (i) => reminder('r$i', 'azkar'));
 
-    final result = NotificationBudget.canAdd(
-      existing: existing,
-      owner: 'quran',
-      ownerLimit: 10,
-    );
-
-    expect(result, isFalse);
+    expect(NotificationBudget.canAdd(existing: existing), isFalse);
   });
 
-  test('rejects a new reminder when the owner cap is reached', () {
-    final existing = List.generate(5, (i) => reminder('a$i', 'azkar'));
-
-    final result = NotificationBudget.canAdd(
-      existing: existing,
-      owner: 'azkar',
-      ownerLimit: 5,
-    );
-
-    expect(result, isFalse);
-  });
-
-  test('allows a new reminder when both caps have room', () {
+  test('allows a new reminder when the cap has room', () {
     final existing = List.generate(4, (i) => reminder('a$i', 'azkar'));
 
-    final result = NotificationBudget.canAdd(
-      existing: existing,
-      owner: 'azkar',
-      ownerLimit: 5,
-    );
-
-    expect(result, isTrue);
+    expect(NotificationBudget.canAdd(existing: existing), isTrue);
   });
 }
