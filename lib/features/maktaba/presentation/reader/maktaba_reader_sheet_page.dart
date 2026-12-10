@@ -25,17 +25,19 @@ class MaktabaReaderSheetPage extends StatelessWidget {
   final bool foldedCorner;
 
   @override
-  Widget build(BuildContext context) => MaktabaPaperPage(
-    palette: palette,
-    bookTitle: bookTitle,
-    sectionTitle: sectionTitle,
-    pageNumber: index + 1,
-    totalPages: document.length,
-    foldedCorner: foldedCorner,
-    body: MaktabaReaderPageBody(
-      page: document.pages[index],
-      typography: typography,
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: MaktabaPaperPage(
       palette: palette,
+      bookTitle: bookTitle,
+      sectionTitle: sectionTitle,
+      pageNumber: index + 1,
+      totalPages: document.length,
+      foldedCorner: foldedCorner,
+      body: MaktabaReaderPageBody(
+        page: document.pages[index],
+        typography: typography,
+        palette: palette,
+      ),
     ),
   );
 }

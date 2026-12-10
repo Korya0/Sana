@@ -42,10 +42,7 @@ class MaktabaPaperColumn extends StatelessWidget {
         const SizedBox(height: MaktabaPaperMetrics.dividerGap),
         Expanded(
           child: ClipRect(
-            child: SingleChildScrollView(
-              physics: const NeverScrollableScrollPhysics(),
-              child: body,
-            ),
+            child: Align(alignment: AlignmentDirectional.topStart, child: body),
           ),
         ),
         const SizedBox(height: MaktabaPaperMetrics.footerGap),

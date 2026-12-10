@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:sana/features/maktaba/presentation/reader/maktaba_paper_metrics.dart';
 import 'package:sana/features/maktaba/presentation/reader/maktaba_reader_paginator.dart';
 
@@ -21,6 +22,7 @@ class MaktabaReaderContinuousBody extends StatelessWidget {
   Widget build(BuildContext context) => ListView.builder(
     controller: scrollController,
     padding: EdgeInsets.zero,
+    scrollCacheExtent: ScrollCacheExtent.pixels(pageSize.height * 2),
     itemExtent: pageSize.height + MaktabaPaperMetrics.pageGap,
     itemCount: document.length,
     itemBuilder: (context, index) => Padding(
