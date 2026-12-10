@@ -55,7 +55,7 @@ class _CustomAzkarReorderIllustrationState
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: SizedBox(
-          width: AppSize.compassDiameter + AppSize.w24,
+          width: AppSize.w260 + AppSize.w24,
           height: rowHeight * 2,
           child: AnimatedBuilder(
             animation: _controller,
@@ -74,8 +74,7 @@ class _CustomAzkarReorderIllustrationState
                   ? Curves.easeInOutCubic.transform((t - 0.38) / 0.34)
                   : 1.0;
 
-              final isHolding =
-                  !reduceMotion && t >= 0.20 && t < 0.76;
+              final isHolding = !reduceMotion && t >= 0.20 && t < 0.76;
               final holdPress = !isHolding
                   ? 0.0
                   : t < 0.30

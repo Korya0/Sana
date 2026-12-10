@@ -33,9 +33,12 @@ void _setViewport(WidgetTester tester, Size size) {
 
 Future<void> _expectNoScroll(WidgetTester tester) async {
   await tester.pumpAndSettle();
-  final positions = find.byType(Scrollable).evaluate().map(
-    (element) => (element.widget as Scrollable).controller?.position,
-  );
+  final positions = find
+      .byType(Scrollable)
+      .evaluate()
+      .map(
+        (element) => (element.widget as Scrollable).controller?.position,
+      );
   for (final position in positions) {
     if (position != null) {
       expect(
@@ -80,8 +83,8 @@ void main() {
     );
 
     expect(find.text(AppStrings.notificationDeniedTitle), findsOneWidget);
-    expect(find.text(AppStrings.permissionDeniedStep1), findsOneWidget);
-    expect(find.text(AppStrings.permissionDeniedStep4), findsOneWidget);
+    expect(find.text(AppStrings.permissionDeniedOpenSettings), findsOneWidget);
+    expect(find.text(AppStrings.permissionDeniedAllow), findsOneWidget);
 
     await tester.tap(find.byType(AppButton));
     await tester.pump(const Duration(milliseconds: 200));
@@ -164,7 +167,9 @@ void main() {
       const Size(320, 640),
       const Size(400, 900),
     ]) {
-      testWidgets('${entry.key} state does not scroll at $size', (tester) async {
+      testWidgets('${entry.key} state does not scroll at $size', (
+        tester,
+      ) async {
         _setViewport(tester, size);
         await tester.pumpWidget(_pump(entry.value(() {})));
         await _expectNoScroll(tester);

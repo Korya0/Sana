@@ -58,7 +58,7 @@ class _TasbeehCreateIllustrationState extends State<TasbeehCreateIllustration>
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: SizedBox(
-          width: AppSize.compassDiameter + AppSize.w40,
+          width: AppSize.w260 + AppSize.w40,
           child: AnimatedBuilder(
             animation: _controller,
             builder: (context, _) {
@@ -133,7 +133,8 @@ class _TasbeehCreateIllustrationState extends State<TasbeehCreateIllustration>
                         child: _TasbeehFormSheetPreview(
                           tasbeehText: typedText,
                           targetText: typedCount,
-                          canSave: typedText.length >= AppConstants.minTextLength,
+                          canSave:
+                              typedText.length >= AppConstants.minTextLength,
                         ),
                       ),
                     ),

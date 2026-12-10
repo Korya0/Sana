@@ -13,9 +13,14 @@ void main() {
   });
 
   testWidgets('handle dispatches to the registered owner', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: SizedBox())),
+    );
     final targets = <String>[];
-    NotificationNavigation.register('azkar', (target, _) => targets.add(target));
+    NotificationNavigation.register(
+      'azkar',
+      (target, _) => targets.add(target),
+    );
 
     NotificationNavigation.handle('azkar:morning');
     await tester.pump();
@@ -27,9 +32,14 @@ void main() {
   testWidgets('a warm dispatch is not re-dispatched by consumePending', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: SizedBox())),
+    );
     final targets = <String>[];
-    NotificationNavigation.register('azkar', (target, _) => targets.add(target));
+    NotificationNavigation.register(
+      'azkar',
+      (target, _) => targets.add(target),
+    );
 
     NotificationNavigation.handle('azkar:morning');
     await tester.pump();
@@ -40,9 +50,14 @@ void main() {
   });
 
   testWidgets('any feature can register a handler', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: SizedBox())),
+    );
     final targets = <String>[];
-    NotificationNavigation.register('quran', (target, _) => targets.add(target));
+    NotificationNavigation.register(
+      'quran',
+      (target, _) => targets.add(target),
+    );
 
     NotificationNavigation.handle('quran:review');
     await tester.pump();
@@ -52,7 +67,10 @@ void main() {
 
   test('handle can only store the payload for a cold start', () {
     final targets = <String>[];
-    NotificationNavigation.register('azkar', (target, _) => targets.add(target));
+    NotificationNavigation.register(
+      'azkar',
+      (target, _) => targets.add(target),
+    );
 
     NotificationNavigation.handle('azkar:sleep', navigate: false);
 
@@ -69,9 +87,14 @@ void main() {
   testWidgets('consumePending dispatches the stored payload once', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: SizedBox())),
+    );
     final targets = <String>[];
-    NotificationNavigation.register('azkar', (target, _) => targets.add(target));
+    NotificationNavigation.register(
+      'azkar',
+      (target, _) => targets.add(target),
+    );
 
     NotificationNavigation.handle('azkar:sleep', navigate: false);
     NotificationNavigation.consumePending();
@@ -83,7 +106,9 @@ void main() {
     expect(NotificationNavigation.pendingPayload, isNull);
   });
 
-  testWidgets('a registered handler keeps a route to go back to', (tester) async {
+  testWidgets('a registered handler keeps a route to go back to', (
+    tester,
+  ) async {
     final router = GoRouter(
       initialLocation: '/home',
       routes: [
@@ -92,7 +117,7 @@ void main() {
           builder: (context, state) => const Scaffold(body: Text('home')),
         ),
         GoRoute(
-          path: AppRoutes.adhkarView,
+          path: AppRoutes.azkarView,
           builder: (context, state) => const Scaffold(body: Text('azkar')),
         ),
         GoRoute(
@@ -106,7 +131,7 @@ void main() {
 
     NotificationNavigation.register('azkar', (target, activeRouter) {
       final navigation = activeRouter ?? router;
-      navigation.go(AppRoutes.adhkarView);
+      navigation.go(AppRoutes.azkarView);
       navigation.pushNamed(
         AppRoutes.zikrListView,
         pathParameters: {AppRoutes.categoryParam: target},

@@ -206,16 +206,14 @@ class _ZikrReorderListState extends State<ZikrReorderList>
         ? AppDurations.ms16
         : elapsed - _lastTick;
     _lastTick = elapsed;
-    final tick = dt > AppDurations.ms50
-        ? AppDurations.ms50
-        : dt;
+    final tick = dt > AppDurations.ms50 ? AppDurations.ms50 : dt;
     final step =
         AppConstants.reorderSpeedPxPerSecond *
         tick.inMicroseconds /
         Duration.microsecondsPerSecond;
 
     final position = scrollable.position;
-    final threshold = AppSize.reorderScrollThreshold;
+    final threshold = AppSize.h80;
     final double? target;
     if (fingerY < visibleTop + threshold) {
       final intensity = ((visibleTop + threshold - fingerY) / threshold).clamp(

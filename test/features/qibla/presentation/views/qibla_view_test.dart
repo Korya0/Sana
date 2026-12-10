@@ -74,7 +74,11 @@ void main() {
       matching: find.byType(AppPressable),
     );
     expect(button, findsOneWidget);
-    expect(find.bySemanticsLabel(AppStrings.qiblaAllow), findsOneWidget);
+    // The label may wrap onto two lines at small widths.
+    final handle = tester.ensureSemantics();
+    final semantics = tester.getSemantics(button);
+    expect(semantics.label, contains(RegExp(r'السماح\s+بالموقع')));
+    handle.dispose();
 
     await tester.tap(button);
     await tester.pump(const Duration(milliseconds: 200));
@@ -88,14 +92,17 @@ void main() {
     expect(find.byType(QiblaCompassContent), findsOneWidget);
     expect(find.byType(QiblaCompassDial), findsOneWidget);
     expect(find.text(AppStrings.qiblaFacing), findsOneWidget);
-    final painter = tester
-        .widget<CustomPaint>(
-          find.byWidgetPredicate(
-            (widget) =>
-                widget is CustomPaint && widget.painter is CompassDialPainter,
-          ),
-        )
-        .painter! as CompassDialPainter;
+    final painter =
+        tester
+                .widget<CustomPaint>(
+                  find.byWidgetPredicate(
+                    (widget) =>
+                        widget is CustomPaint &&
+                        widget.painter is CompassDialPainter,
+                  ),
+                )
+                .painter!
+            as CompassDialPainter;
     expect(painter.qiblaDirection, 0.0);
     expect(painter.isFacing, isTrue);
   });
@@ -199,7 +206,9 @@ void main() {
       const Size(320, 640),
       const Size(400, 900),
     ]) {
-      testWidgets('${entry.key} state does not scroll at $size', (tester) async {
+      testWidgets('${entry.key} state does not scroll at $size', (
+        tester,
+      ) async {
         await _pumpState(tester, entry.value, size: size);
 
         expectNoExtraScroll(
@@ -337,8 +346,9 @@ void main() {
     expect(tester.getTopLeft(title).dy, moreOrLessEquals(titleBefore.dy));
   });
 
-  testWidgets('state content still scrolls for genuinely tall content',
-      (tester) async {
+  testWidgets('state content still scrolls for genuinely tall content', (
+    tester,
+  ) async {
     await pumpQiblaWidget(
       tester,
       CustomScrollView(
@@ -567,14 +577,13 @@ class _IdleRepository implements QiblaRepository {
       const Success(false);
 
   @override
-  Future<Result<QiblaEntity>> calculateQiblaDirection() async =>
-      const Success(
-        QiblaEntity(
-          direction: 0.0,
-          distanceKm: 0.0,
-          location: QiblaLocation(latitude: 0.0, longitude: 0.0),
-        ),
-      );
+  Future<Result<QiblaEntity>> calculateQiblaDirection() async => const Success(
+    QiblaEntity(
+      direction: 0.0,
+      distanceKm: 0.0,
+      location: QiblaLocation(latitude: 0.0, longitude: 0.0),
+    ),
+  );
 
   @override
   Stream<Result<CompassSensorData>> getCompassStream() => const Stream.empty();

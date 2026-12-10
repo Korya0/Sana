@@ -26,16 +26,13 @@ class AppConstants {
   static const double azkarCategoryLabelLineHeight = 1.3;
   static const double azkarSkeletonBarWidthPrimary = 0.72;
   static const double azkarSkeletonBarWidthSecondary = 0.5;
-  static const double fadeThroughHalfInterval = 0.5;
   static const int azkarListSkeletonCount = 2;
   static const int skeletonZikrRepetitions = 3;
-  static const double compactNumberScaleThreshold = 1.3;
   static const int fontSizeSliderDivisions = 6;
 
   // Tasbeeh
   static const int tasbeehMaxCount = 9999;
   static const int tasbeehTextMaxLength = 500;
-  static const int tasbeehBeadCount = 27;
   static const int tasbeehDotCount = 33;
   static const double tasbeehDotGapFactor = 1.55;
   static const int tasbeehFreeModeCeiling = 999;
@@ -51,13 +48,6 @@ class AppConstants {
   static const double tasbeehNumberPulse = 1.08;
   static const double tasbeehPulseGlow = 0.10;
   static const double tasbeehChipIntervalSpan = 0.62;
-
-  // Bead arc
-  static const double beadArcWidthInset = 5;
-  static const double beadArcCenterYRatio = 0.95;
-  static const double beadArcRadiusXRatio = 0.42;
-  static const double beadArcRadiusYRatio = 0.78;
-  static const double beadArcBeadRadiusRatio = 0.9;
 
   // Text line heights
   static const double lineHeightCompact = 1;
@@ -90,9 +80,9 @@ class AppConstants {
   static const double scaleSwitch = 0.85;
 
   // Motion ratios
+  static const double fadeThroughHalfInterval = 0.5;
   static const double stateIconStartScale = 0.85;
   static const double popupStartScale = 0.96;
-  static const double pressScale = 0.96;
   static const double toastSlideDistance = 0.08;
 
   // Ratios
@@ -101,7 +91,6 @@ class AppConstants {
 
   // Azkar behaviour
   static const int counterCompactLimit = 99;
-  static const int azkarHelpPageCount = 4;
 
   // Elevation
   static const double elevationNone = 0;
@@ -120,16 +109,10 @@ class AppConstants {
   static const double qiblaKaabaLatitude = 21.4225;
   static const double qiblaKaabaLongitude = 39.8262;
   static const double earthRadiusKm = 6371.0;
-  // Alias kept for out-of-scope references; prefer locationDistanceFilter10m.
-  static const int qiblaLocationDistanceFilter10m = locationDistanceFilter10m;
   static const double qiblaMagStrengthMin15uT = 15.0;
   static const double qiblaMagStrengthMax95uT = 95.0;
   static const double qiblaHeadingSmoothing025 = 0.25;
   static const double qiblaCheckmarkStartScale = 0.8;
   static const double qiblaHelpPhoneStartScale = 1.08;
-  static const int qiblaHelpPageCount = 3;
   static const int qiblaHelpRotateCycles = 2;
-
-  // Quran
-  static const int quranHelpPageCount = 3;
 }

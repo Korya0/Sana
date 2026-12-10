@@ -164,11 +164,9 @@ void main() {
 
       expect(
         clipboardText,
-        AppStrings.zikrCopyText(
-          categoryTitle: 'أذكار الزواج',
-          zikrText: 'اللهم بارك لهما',
-          description: 'فضل الذكر',
-        ),
+        '«أذكار الزواج»\n\n'
+        '«اللهم بارك لهما»\n\n'
+        '«فضل الذكر: فضل الذكر»',
       );
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();

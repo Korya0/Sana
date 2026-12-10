@@ -61,15 +61,16 @@ class AppSize {
   }
 
   // Icons
+  static double get icon7 => _scaled(7);
   static double get icon10 => _scaled(10);
   static double get icon12 => _scaled(12);
   static double get icon16 => _scaled(16);
   static double get icon20 => _scaled(20);
   static double get icon24 => _scaled(24);
   static double get icon32 => _scaled(32);
+  static double get icon34 => _scaled(34);
   static double get icon40 => _scaled(40);
   static double get icon48 => _scaled(48);
-  static double get icon88 => _scaled(88);
 
   // Padding
   static double get p2 => _scaled(2);
@@ -113,14 +114,16 @@ class AppSize {
   static double get h56 => _scaled(56);
   static double get h64 => _scaled(64);
   static double get h75 => _scaled(75);
+  static double get h80 => _scaled(80);
   static double get h88 => _scaled(88);
   static double get h135 => _scaled(135);
   static double get h150 => _scaled(150);
-  static double get h200 => _scaled(200);
+  static double get h210 => _scaled(210);
 
   // Widths
   static double get w4 => _scaled(4);
   static double get w8 => _scaled(8);
+  static double get w22 => _scaled(22);
   static double get w24 => _scaled(24);
   static double get w40 => _scaled(40);
   static double get w48 => _scaled(48);
@@ -129,6 +132,9 @@ class AppSize {
   static double get w72 => _scaled(72);
   static double get w88 => _scaled(88);
   static double get w140 => _scaled(140);
+  static double get w170 => _scaled(170);
+  static double get w260 => _scaled(260);
+  static double get w640 => _scaled(640);
 
   // Radii
   static double get r4 => _scaled(4);
@@ -147,26 +153,8 @@ class AppSize {
   static double get borderWidth => _scaled(1);
   static double get dividerThickness => _scaled(1);
   static double get progressStrokeWidth => _scaled(4);
-  static double get progressStrokeWidthLarge => _scaled(8);
-
-  // Reorder
-  static double get reorderScrollThreshold => _scaled(80);
-
-  // Layout
-  static const double contentMaxWidth = 640;
 
   // Overlay
   // Used before AppSize.init.
   static const double tooltipRadius = 8;
-
-  // Qibla
-  static double get compassDiameter => _scaled(260);
-  static double get compassRadius => compassDiameter / 2;
-  static double get qiblaKaabaIconSize => _scaled(34);
-  static double get qiblaCenterDotSize => _scaled(7);
-  static double get qiblaHelpIllustrationHeight => _scaled(210);
-  static double get qiblaHelpIllustrationSize => _scaled(170);
-  static double get qiblaHelpTextHeight => _scaled(64);
-  static double get qiblaHelpDotSize => _scaled(8);
-  static double get qiblaHelpDotActiveWidth => _scaled(22);
 }

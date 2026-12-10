@@ -25,8 +25,8 @@ class QiblaCompassContent extends StatelessWidget {
           child: Align(
             alignment: AlignmentDirectional.topCenter,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSize.contentMaxWidth,
+              constraints: BoxConstraints(
+                maxWidth: AppSize.w640,
               ),
               child: SizedBox(
                 width: double.infinity,

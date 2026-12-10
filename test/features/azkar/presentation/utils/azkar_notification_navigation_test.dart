@@ -27,7 +27,7 @@ void main() {
           builder: (context, state) => const Scaffold(body: Text('home')),
         ),
         GoRoute(
-          path: AppRoutes.adhkarView,
+          path: AppRoutes.azkarView,
           builder: (context, state) => const Scaffold(body: Text('azkar')),
         ),
         GoRoute(

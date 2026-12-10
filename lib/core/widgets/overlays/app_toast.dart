@@ -84,7 +84,7 @@ class _ToastCard extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+          constraints: BoxConstraints(maxWidth: AppSize.w640),
           child: AppInsetCard(
             width: double.infinity,
             padding: EdgeInsets.zero,

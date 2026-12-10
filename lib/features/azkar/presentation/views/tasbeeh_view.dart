@@ -157,8 +157,8 @@ class TasbeehView extends StatelessWidget {
                               ),
                               child: Center(
                                 child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: AppSize.contentMaxWidth,
+                                  constraints: BoxConstraints(
+                                    maxWidth: AppSize.w640,
                                   ),
                                   child: TasbeehCard(
                                     presets: TasbeehCard.initialPresets,

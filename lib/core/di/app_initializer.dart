@@ -3,10 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:sana/core/di/app_injector.dart';
-import 'package:sana/features/azkar/di/azkar_di.dart';
-import 'package:sana/features/salawat_repeat/di/salawat_repeat_di.dart';
-import 'package:sana/features/qibla/di/qibla_di.dart';
-import 'package:sana/features/quran/di/quran_di.dart';
 import 'package:sana/core/services/notifications/notification_navigation.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/utils/app_bloc_observer.dart';
@@ -43,10 +39,6 @@ final class AppInitializer {
     await setupCoreDependencies(sl);
     await sl<NotificationService>().initialize();
     await sl<NotificationService>().rescheduleAll(now: DateTime.now());
-    setupAzkarDependencies(sl);
-    setupQiblaDependencies(sl);
-    setupQuranDependencies(sl);
-    setupSalawatRepeatDependencies(sl);
     await sl<InitializeQuranUseCase>()();
 
     // Notification opened while the app was not running

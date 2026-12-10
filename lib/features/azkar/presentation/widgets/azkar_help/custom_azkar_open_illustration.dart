@@ -67,7 +67,7 @@ class _CustomAzkarOpenIllustrationState
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: SizedBox(
-          width: AppSize.compassDiameter + AppSize.w24,
+          width: AppSize.w260 + AppSize.w24,
           child: AnimatedBuilder(
             animation: _controller,
             builder: (context, _) {
@@ -179,7 +179,8 @@ class _CustomAzkarOpenIllustrationState
                                       decoration: BoxDecoration(
                                         color: tapManagePress > 0.1
                                             ? color.primary.withValues(
-                                                alpha: AppConstants.opacityGhost,
+                                                alpha:
+                                                    AppConstants.opacityGhost,
                                               )
                                             : color.scaffoldBackgroundColor,
                                         borderRadius: BorderRadius.circular(

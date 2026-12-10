@@ -23,7 +23,7 @@ import 'package:sana/features/azkar/domain/use_cases/get_custom_categories_use_c
 import 'package:sana/features/azkar/domain/use_cases/get_azkar_tasbeeh_settings_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/save_custom_category_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settings_use_case.dart';
-import 'package:sana/features/azkar/router/azkar_tasbeeh_router.dart';
+import 'package:sana/core/router/features/azkar_tasbeeh_router.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/views/custom_azkar_form_view.dart';

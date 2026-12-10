@@ -21,8 +21,8 @@ void main() {
 
     expect(icon.color, brand);
     expect(icon.size, AppSize.icon24);
-    expect(container.constraints!.maxWidth, AppSize.qiblaKaabaIconSize);
-    expect(container.constraints!.maxHeight, AppSize.qiblaKaabaIconSize);
+    expect(container.constraints!.maxWidth, AppSize.icon34);
+    expect(container.constraints!.maxHeight, AppSize.icon34);
     expect(decoration.shape, BoxShape.circle);
     expect(border.top.color, brand);
     expect(border.top.width, AppSize.borderWidth * 2);

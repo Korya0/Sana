@@ -91,12 +91,10 @@ class CustomAzkarListView extends StatelessWidget {
                   ),
                   CustomAzkarLoaded(:final categories) => SliverLayoutBuilder(
                     builder: (context, constraints) {
-                      // Center and cap the list at contentMaxWidth on tablets,
+                      // Center and cap the list at w640 on tablets,
                       // keeping the sliver structure intact.
                       final extra =
-                          (constraints.crossAxisExtent -
-                              AppSize.contentMaxWidth) /
-                          2;
+                          (constraints.crossAxisExtent - AppSize.w640) / 2;
                       final horizontal = extra > 0 ? extra : 0.0;
                       return SliverPadding(
                         padding: EdgeInsets.symmetric(horizontal: horizontal),

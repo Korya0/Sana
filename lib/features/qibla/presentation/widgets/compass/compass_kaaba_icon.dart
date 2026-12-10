@@ -13,8 +13,8 @@ class CompassKaabaIcon extends StatelessWidget {
     final color = context.color.iconBrand;
 
     return Container(
-      width: AppSize.qiblaKaabaIconSize,
-      height: AppSize.qiblaKaabaIconSize,
+      width: AppSize.icon34,
+      height: AppSize.icon34,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: context.color.secondaryScaffoldBackgroundColor,

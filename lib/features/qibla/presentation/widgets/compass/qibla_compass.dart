@@ -70,16 +70,15 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
 
   @override
   Widget build(BuildContext context) {
-    final diameter = AppSize.compassDiameter;
-    final radius = AppSize.compassRadius;
+    final diameter = AppSize.w260;
+    final radius = AppSize.w260 / 2;
 
     final targetHeading = _animatedHeading;
     final qiblaDirection = widget.direction;
     final isFacing = widget.isFacing;
-    final targetApproach =
-        (isFacing || _isApproaching)
-            ? AppConstants.progressComplete
-            : AppConstants.progressStart;
+    final targetApproach = (isFacing || _isApproaching)
+        ? AppConstants.progressComplete
+        : AppConstants.progressStart;
 
     final activeColor = context.color.iconBrand;
     final neutralColor = context.color.iconNeutral;
@@ -96,56 +95,57 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
           tween: Tween<double>(end: targetApproach),
           duration: duration,
           curve: Curves.easeOutCubic,
-          builder: (context, approachFactor, _) => TweenAnimationBuilder<double>(
-            tween: Tween<double>(end: targetHeading),
-            duration: duration,
-            curve: Curves.easeOutCubic,
-            builder: (context, animatedVal, _) {
-              // Normalized heading
-              final normalizedHeading = AngleUtils.normalize(animatedVal);
+          builder: (context, approachFactor, _) =>
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: targetHeading),
+                duration: duration,
+                curve: Curves.easeOutCubic,
+                builder: (context, animatedVal, _) {
+                  // Normalized heading
+                  final normalizedHeading = AngleUtils.normalize(animatedVal);
 
-              return Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  // Dial: one meaningful label for screen readers; the
-                  // painted ticks and needle are decorative.
-                  Semantics(
-                    label: AppStrings.qiblaCompassSemantics,
-                    container: true,
-                    child: ExcludeSemantics(
-                      child: RepaintBoundary(
-                        child: CustomPaint(
-                          size: Size(diameter, diameter),
-                          painter: CompassDialPainter(
-                            heading: normalizedHeading,
-                            qiblaDirection: qiblaDirection,
-                            isFacing: isFacing,
-                            approachFactor: approachFactor,
-                            activeColor: activeColor,
-                            neutralColor: neutralColor,
-                            backgroundColor: backgroundColor,
+                  return Stack(
+                    alignment: Alignment.center,
+                    clipBehavior: Clip.none,
+                    children: [
+                      // Dial: one meaningful label for screen readers; the
+                      // painted ticks and needle are decorative.
+                      Semantics(
+                        label: AppStrings.qiblaCompassSemantics,
+                        container: true,
+                        child: ExcludeSemantics(
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              size: Size(diameter, diameter),
+                              painter: CompassDialPainter(
+                                heading: normalizedHeading,
+                                qiblaDirection: qiblaDirection,
+                                isFacing: isFacing,
+                                approachFactor: approachFactor,
+                                activeColor: activeColor,
+                                neutralColor: neutralColor,
+                                backgroundColor: backgroundColor,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
 
-                  // Fixed Kaaba badge on top of the ring (decorative: the
-                  // dial label and the message card carry the meaning).
-                  PositionedDirectional(
-                    start: radius - AppSize.qiblaKaabaIconSize * _half,
-                    top:
-                        radius * (1 - _ringRadiusRatio) -
-                        AppSize.qiblaKaabaIconSize * _half,
-                    child: const ExcludeSemantics(
-                      child: CompassKaabaIcon(),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
+                      // Fixed Kaaba badge on top of the ring (decorative: the
+                      // dial label and the message card carry the meaning).
+                      PositionedDirectional(
+                        start: radius - AppSize.icon34 * _half,
+                        top:
+                            radius * (1 - _ringRadiusRatio) -
+                            AppSize.icon34 * _half,
+                        child: const ExcludeSemantics(
+                          child: CompassKaabaIcon(),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
         ),
       ),
     );

@@ -26,7 +26,7 @@ class TasbeehReaderSkeleton extends StatelessWidget {
       padding: AppSize.shp.copyWith(top: AppSize.p8),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+          constraints: BoxConstraints(maxWidth: AppSize.w640),
           child: IgnorePointer(
             child: Skeletonizer(
               child: Column(

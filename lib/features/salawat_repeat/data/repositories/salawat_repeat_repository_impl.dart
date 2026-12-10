@@ -98,7 +98,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
           title: AppStrings.salawatRepeatConfirmTitle,
           body: body,
           channelId: SalawatRepeatConstants.channelIdFor(settings.sound.key),
-          channelName: AppStrings.salawatRepeatChannelName,
+          channelName: AppStrings.salawatRepeatTitle,
           notificationId: SalawatRepeatConstants.notificationId,
         ),
       );
@@ -110,7 +110,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
         stackTrace: stackTrace,
       );
       return const FailureResult(
-        UnknownFailure(message: AppStrings.salawatRepeatSaveError),
+        UnknownFailure(message: AppStrings.azkarReminderSaveError),
       );
     }
   }
@@ -130,10 +130,10 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
       final next = await _scheduler.sync(
         SalawatRepeatScheduleRequest(
           settings: settings,
-          title: AppStrings.salawatRepeatNotificationTitle,
+          title: AppStrings.salawatRepeatTitle,
           body: AppStrings.salawatRepeatNotificationBody,
           channelId: SalawatRepeatConstants.channelIdFor(settings.sound.key),
-          channelName: AppStrings.salawatRepeatChannelName,
+          channelName: AppStrings.salawatRepeatTitle,
           notificationId: SalawatRepeatConstants.notificationId,
           resync: resync,
         ),
@@ -146,7 +146,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
         stackTrace: stackTrace,
       );
       return const FailureResult(
-        UnknownFailure(message: AppStrings.salawatRepeatSaveError),
+        UnknownFailure(message: AppStrings.azkarReminderSaveError),
       );
     }
   }

@@ -16,7 +16,7 @@ abstract final class AzkarNotificationNavigation {
   // Opens the azkar reader with the shell underneath
   static void _openCategory(String categoryId, GoRouter? router) {
     final navigation = router ?? AppRouter.router;
-    navigation.go(AppRoutes.adhkarView);
+    navigation.go(AppRoutes.azkarView);
     navigation.pushNamed(
       AppRoutes.zikrListView,
       pathParameters: {AppRoutes.categoryParam: categoryId},

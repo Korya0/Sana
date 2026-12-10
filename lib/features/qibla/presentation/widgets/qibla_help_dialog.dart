@@ -30,19 +30,19 @@ class QiblaHelpDialog extends StatelessWidget {
       AppHelpPage(
         stepText: AppStrings.qiblaHelpStepFlat,
         illustration: _FlatPhoneIllustration(
-          size: AppSize.qiblaHelpIllustrationSize,
+          size: AppSize.w170,
         ),
       ),
       AppHelpPage(
         stepText: AppStrings.qiblaHelpStepRotate,
         illustration: _RotatingPhoneIllustration(
-          size: AppSize.qiblaHelpIllustrationSize,
+          size: AppSize.w170,
         ),
       ),
       AppHelpPage(
         stepText: AppStrings.qiblaHelpStepFacing,
         illustration: _FacingPhoneIllustration(
-          size: AppSize.qiblaHelpIllustrationSize,
+          size: AppSize.w170,
         ),
       ),
     ],
@@ -301,7 +301,8 @@ class _RotatingPhoneIllustrationState extends State<_RotatingPhoneIllustration>
           final angle = context.shouldReduceMotion
               ? AppConstants.progressStart
               : math.sin(t * 2 * math.pi) * _maxSweepRadians;
-          final arrowAlpha = (_completedCycles > 0 || context.shouldReduceMotion)
+          final arrowAlpha =
+              (_completedCycles > 0 || context.shouldReduceMotion)
               ? AppConstants.opacityFull
               : (t / _arrowFadeEnd).clamp(
                   AppConstants.progressStart,
@@ -499,8 +500,8 @@ class _FacingPhoneIllustrationState extends State<_FacingPhoneIllustration>
                       height: width * _dialRatio,
                       child: FittedBox(
                         child: SizedBox(
-                          width: AppSize.compassDiameter + AppSize.p8,
-                          height: AppSize.compassDiameter + AppSize.p8,
+                          width: AppSize.w260 + AppSize.p8,
+                          height: AppSize.w260 + AppSize.p8,
                           child: QiblaCompassDial(
                             direction: _qiblaBearing,
                             phoneHeading: heading,

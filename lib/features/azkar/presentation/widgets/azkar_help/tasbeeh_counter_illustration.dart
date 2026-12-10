@@ -62,7 +62,7 @@ class _TasbeehCounterIllustrationState extends State<TasbeehCounterIllustration>
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: SizedBox(
-          width: AppSize.compassDiameter + AppSize.w40,
+          width: AppSize.w260 + AppSize.w40,
           child: AnimatedBuilder(
             animation: _controller,
             builder: (context, _) {

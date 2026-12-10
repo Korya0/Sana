@@ -16,6 +16,7 @@
 - Three bundled sounds under `android/app/src/main/res/raw/`.
 - Notification tap opens the screen over Home (back returns Home), like the azkar handler; the native launch intent carries the plugin's `SELECT_NOTIFICATION` action so the payload is forwarded on cold and warm launches.
 - Feature renamed from DhikrRepeat to SalawatRepeat everywhere (folders, classes, strings, route, native channel/prefs/classes, docs and tests); persisted values use the new names, so a reminder enabled by a dev build before the rename must be turned on again once.
+- Constants audit fixes: dead tokens and duplicate strings removed across the core constants files, feature DI and routers moved to the `core/di/features/` and `core/router/features/` wiring folders called from the injector, and role-named size tokens replaced by value tokens (`w640`, `w260`, `icon34`, ...).
 
 ## In progress
 - Nothing open on the code side.

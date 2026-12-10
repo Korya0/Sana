@@ -67,7 +67,7 @@ class AppStrings {
       'اسمح باستخدام الميكروفون لتشغيل وضع التسميع وتقييم التلاوة.';
   static const String microphoneAllow = 'السماح بالميكروفون';
   static const String microphoneDeniedTitle = 'تم رفض إذن الميكروفون';
-  static const String microphoneDeniedStep3 =
+  static const String microphoneDeniedSearch =
       'ابحث عن «الميكروفون» واضغط عليه.';
   static const String microphonePermissionError =
       'تعذّر التحقق من إذن الميكروفون أو طلبه';
@@ -100,20 +100,6 @@ class AppStrings {
   static const String zikrVirtueHint = 'اكتب فضل الذكر $optionalFieldMark';
   static String readAzkarCount(int completed, int total) =>
       'قرأت $completed من $total';
-  static String zikrCopyText({
-    required String categoryTitle,
-    required String zikrText,
-    String? description,
-  }) {
-    final trimmedDescription = description?.trim();
-    final sections = [
-      '«$categoryTitle»',
-      '«$zikrText»',
-      if (trimmedDescription != null && trimmedDescription.isNotEmpty)
-        '«$zikrVirtue: $trimmedDescription»',
-    ];
-    return sections.join('\n\n');
-  }
 
   // Custom Azkar
   static const String customZikr = 'ذكر مخصص';
@@ -225,17 +211,6 @@ class AppStrings {
   static const String dayThursday = 'الخميس';
   static const String dayFriday = 'الجمعة';
 
-  static String weekdayLabel(int weekday) => switch (weekday) {
-    1 => dayMonday,
-    2 => dayTuesday,
-    3 => dayWednesday,
-    4 => dayThursday,
-    5 => dayFriday,
-    6 => daySaturday,
-    7 => daySunday,
-    _ => dayMonday,
-  };
-
   // Fields
   static const String requiredField = 'حقل مطلوب';
   static String tooShortText(int min) =>
@@ -258,10 +233,11 @@ class AppStrings {
 
   // Permissions
   static const String openSettings = 'فتح الإعدادات';
-  static const String permissionDeniedStep1 = 'اضغط «فتح الإعدادات» أولًا.';
-  static const String permissionDeniedStep2 =
+  static const String permissionDeniedOpenSettings =
+      'اضغط «فتح الإعدادات» أولًا.';
+  static const String permissionDeniedPermissions =
       'اختر «الأذونات» من صفحة التطبيق.';
-  static const String permissionDeniedStep4 =
+  static const String permissionDeniedAllow =
       'اختر «السماح» ثم ارجع إلى التطبيق.';
 
   // Notifications
@@ -287,7 +263,7 @@ class AppStrings {
   static const String notificationBatteryOptimizationDenied =
       'لم يُمنح استثناء تحسين البطارية';
   static const String notificationDeniedTitle = 'تم رفض إذن الإشعارات';
-  static const String notificationDeniedStep3 =
+  static const String notificationDeniedSearch =
       'ابحث عن «الإشعارات» واضغط عليه.';
   static const String exactAlarmAction = 'فتح إعدادات التنبيهات الدقيقة';
 
@@ -345,7 +321,6 @@ class AppStrings {
   // Salawat repeat
   static const String salawatRepeatTitle = 'الصلاة على النبي';
   static const String salawatRepeatEnableTitle = 'تفعيل التذكير';
-  static const String salawatRepeatReminderSection = 'التذكير';
   static const String salawatRepeatHomeHint = 'تذكير متكرر بصوت تختاره';
   static const String salawatRepeatSoundSection = 'الصوت';
   static String salawatRepeatSoundLabel(int number) => 'الصوت $number';
@@ -364,7 +339,6 @@ class AppStrings {
   static const String salawatRepeatSaved = 'تم حفظ التغييرات';
   static String salawatRepeatCustomSummary(String start, String end) =>
       '$start إلى $end';
-  static const String salawatRepeatNotificationTitle = 'الصلاة على النبي';
   static const String salawatRepeatNotificationBody = 'تذكير الصلاة على النبي';
   static const String salawatRepeatConfirmTitle = 'تم حفظ التذكير';
   static String salawatRepeatConfirmBody(
@@ -372,15 +346,12 @@ class AppStrings {
     String interval,
     String window,
   ) => '$sound · $interval · $window';
-  static const String salawatRepeatChannelName = 'تكرار الذكر';
   static const String salawatRepeatLoadError = 'تعذّر تحميل التذكير';
-  static const String salawatRepeatSaveError = 'تعذّر حفظ التذكير';
   static const String salawatRepeatPreviewError = 'تعذّر تشغيل الصوت';
   static const String salawatRepeatToggleLabel = 'تشغيل تذكير الصلاة على النبي';
-  static const String salawatRepeatSave = 'حفظ';
   static const String salawatRepeatPermissionSheetTitle = 'أذونات التذكير';
   static const String salawatRepeatPermissionSheetBody =
-      'ليصلك التذكير والتطبيق مغلق نحتاج الإشعارات وإيقاف تحسين البطارية. ويمكنك المتابعة بدونها، لكن التذكير قد يتأخر أو يتوقف.';
+      'ليصلك التذكير والتطبيق مغلق نحتاج الإشعارات والتنبيهات الدقيقة وإيقاف تحسين البطارية. ويمكنك المتابعة بدونها، لكن التذكير قد يتأخر أو يتوقف.';
   static const String salawatRepeatStartTime = 'من';
   static const String salawatRepeatEndTime = 'إلى';
 

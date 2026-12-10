@@ -214,7 +214,7 @@ class _SalawatRepeatBody extends StatelessWidget {
           children: [
             // Reminder section
             const AppSectionHeader(
-              title: AppStrings.salawatRepeatReminderSection,
+              title: AppStrings.azkarReminder,
             ),
             AppGap.h(AppSize.p8),
             _ReminderCard(
@@ -429,7 +429,7 @@ class _SalawatRepeatSaveAction extends StatelessWidget {
         builder: (context, state) {
           final canSave = state is SalawatRepeatReady && state.canSave;
           return AppTextButton(
-            label: AppStrings.salawatRepeatSave,
+            label: AppStrings.save,
             textStyle: canSave
                 ? AppTextStyles.font14W700Brand(context)
                 : AppTextStyles.font14W700Secondary(context),

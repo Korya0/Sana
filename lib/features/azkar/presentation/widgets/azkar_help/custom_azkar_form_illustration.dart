@@ -68,7 +68,7 @@ class _CustomAzkarFormIllustrationState
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: SizedBox(
-          width: AppSize.compassDiameter + AppSize.w24,
+          width: AppSize.w260 + AppSize.w24,
           child: AnimatedBuilder(
             animation: _controller,
             builder: (context, _) {

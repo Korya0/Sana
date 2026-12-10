@@ -71,8 +71,8 @@ class _QiblaLoadingSkeletonState extends State<QiblaLoadingSkeleton>
             child: Align(
               alignment: AlignmentDirectional.topCenter,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSize.contentMaxWidth,
+                constraints: BoxConstraints(
+                  maxWidth: AppSize.w640,
                 ),
                 child: const SizedBox(
                   width: double.infinity,
@@ -245,14 +245,14 @@ class _CompassSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: AppSize.compassDiameter,
-    height: AppSize.compassDiameter,
+    width: AppSize.w260,
+    height: AppSize.w260,
     child: CustomPaint(
       painter: _CompassSkeletonPainter(
         color: context.color.dividerColor,
         background: context.color.scaffoldBackgroundColor,
-        badgeSize: AppSize.qiblaKaabaIconSize,
-        dotSize: AppSize.qiblaCenterDotSize,
+        badgeSize: AppSize.icon34,
+        dotSize: AppSize.icon7,
       ),
     ),
   );

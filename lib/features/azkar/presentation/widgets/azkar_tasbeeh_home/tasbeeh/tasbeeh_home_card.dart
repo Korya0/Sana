@@ -19,7 +19,7 @@ class TasbeehHomeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+      constraints: BoxConstraints(maxWidth: AppSize.w640),
       child: BlocProvider<TasbeehCubit>(
         create: (context) {
           final cubit = sl<TasbeehCubit>();

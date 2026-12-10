@@ -6,7 +6,7 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_routes.dart';
-import 'package:sana/features/azkar/router/azkar_tasbeeh_router.dart';
+import 'package:sana/core/router/features/azkar_tasbeeh_router.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';

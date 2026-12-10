@@ -140,7 +140,7 @@ void main() {
       request.channelId,
       SalawatRepeatConstants.channelIdFor('salawat_nabi_2'),
     );
-    expect(request.title, AppStrings.salawatRepeatNotificationTitle);
+    expect(request.title, AppStrings.salawatRepeatTitle);
     expect(request.notificationId, SalawatRepeatConstants.notificationId);
     expect(request.settings, settings);
     expect(request.resync, isFalse);
@@ -156,7 +156,7 @@ void main() {
     expect(result, isA<FailureResult<DateTime?>>());
     expect(
       (result as FailureResult<DateTime?>).failure.message,
-      AppStrings.salawatRepeatSaveError,
+      AppStrings.azkarReminderSaveError,
     );
   });
 
@@ -252,7 +252,7 @@ void main() {
     expect(result, isA<FailureResult<bool>>());
     expect(
       (result as FailureResult<bool>).failure.message,
-      AppStrings.salawatRepeatSaveError,
+      AppStrings.azkarReminderSaveError,
     );
   });
 

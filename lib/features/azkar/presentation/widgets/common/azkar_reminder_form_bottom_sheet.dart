@@ -10,6 +10,7 @@ import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/utils/weekday_utils.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
@@ -313,7 +314,7 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
                               SizedBox(
                                 width: chipWidth,
                                 child: _WeekdayChip(
-                                  label: AppStrings.weekdayLabel(day),
+                                  label: WeekdayUtils.label(day),
                                   isSelected: _weekdays.contains(day),
                                   onTap: () => _toggleDay(day),
                                 ),

@@ -62,7 +62,7 @@ final List<RouteBase> azkarTasbeehRoutes = [
 
 // Azkar tasbeeh tab
 final RouteBase azkarTasbeehTabRoute = GoRoute(
-  path: AppRoutes.adhkarView,
-  name: AppRoutes.adhkarView,
+  path: AppRoutes.azkarView,
+  name: AppRoutes.azkarView,
   builder: (context, state) => const AzkarTasbeehHomeView(),
 );

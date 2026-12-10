@@ -15,6 +15,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_state.dart';
 import 'package:sana/features/azkar/presentation/cubits/common/counter_increment_result.dart';
 import 'package:sana/features/azkar/presentation/utils/haptic_feedback.dart';
+import 'package:sana/features/azkar/presentation/utils/zikr_copy_text.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/reading_item_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_actions_row.dart';
 
@@ -48,7 +49,7 @@ class ZikrItemCard extends StatelessWidget {
     BuildContext context,
     ZikrEntity currentZikr,
   ) async {
-    final text = AppStrings.zikrCopyText(
+    final text = buildZikrCopyText(
       categoryTitle: categoryTitle,
       zikrText: currentZikr.text,
       description: currentZikr.description,

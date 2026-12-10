@@ -38,7 +38,8 @@ class AzkarHelpTouchIndicator extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: primary.withValues(
-                  alpha: AppConstants.opacitySubtle +
+                  alpha:
+                      AppConstants.opacitySubtle +
                       (AppConstants.opacitySubtle * pressProgress),
                 ),
                 border: Border.all(
@@ -89,7 +90,7 @@ class AzkarHelpOptionsSheetPreview extends StatelessWidget {
     final color = context.color;
 
     return Container(
-      width: AppSize.compassDiameter - AppSize.w40,
+      width: AppSize.w260 - AppSize.w40,
       decoration: BoxDecoration(
         color: color.secondaryScaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(AppSize.r16),
@@ -267,7 +268,8 @@ class AzkarHelpPhoneEmulator extends StatelessWidget {
             size: Size(AppSize.w72 + AppSize.w24, AppSize.h135),
             painter: _VibrationWavesPainter(
               color: color.primary.withValues(
-                alpha: AppConstants.opacityMuted +
+                alpha:
+                    AppConstants.opacityMuted +
                     (AppConstants.opacityMuted *
                         math.sin(vibrationPhase * math.pi * 4).abs()),
               ),

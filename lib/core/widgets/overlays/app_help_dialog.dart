@@ -98,7 +98,7 @@ class _AppHelpDialogState extends State<AppHelpDialog> {
 
           // Swipeable illustration container
           Container(
-            height: AppSize.qiblaHelpIllustrationHeight,
+            height: AppSize.h210,
             width: double.infinity,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
@@ -135,7 +135,7 @@ class _AppHelpDialogState extends State<AppHelpDialog> {
 
           // Step text
           ConstrainedBox(
-            constraints: BoxConstraints(minHeight: AppSize.qiblaHelpTextHeight),
+            constraints: BoxConstraints(minHeight: AppSize.h64),
             child: AnimatedSwitcher(
               duration: fadeDuration,
               child: Text(
@@ -155,10 +155,8 @@ class _AppHelpDialogState extends State<AppHelpDialog> {
               for (var i = 0; i < widget.pages.length; i++)
                 AnimatedContainer(
                   duration: dotDuration,
-                  width: i == _page
-                      ? AppSize.qiblaHelpDotActiveWidth
-                      : AppSize.qiblaHelpDotSize,
-                  height: AppSize.qiblaHelpDotSize,
+                  width: i == _page ? AppSize.w22 : AppSize.w8,
+                  height: AppSize.w8,
                   margin: EdgeInsets.symmetric(horizontal: AppSize.p4),
                   decoration: BoxDecoration(
                     color: i == _page ? color.iconBrand : color.dividerColor,

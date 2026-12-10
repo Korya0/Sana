@@ -90,8 +90,8 @@ class AzkarSection extends StatelessWidget {
                 key: const ValueKey('empty'),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: AppSize.contentMaxWidth,
+                    constraints: BoxConstraints(
+                      maxWidth: AppSize.w640,
                     ),
                     child: AppSectionCard(
                       // The inline variant carries its own 16 padding.
@@ -112,8 +112,8 @@ class AzkarSection extends StatelessWidget {
                 key: const ValueKey('error'),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: AppSize.contentMaxWidth,
+                    constraints: BoxConstraints(
+                      maxWidth: AppSize.w640,
                     ),
                     child: AppSectionCard(
                       padding: EdgeInsets.zero,

@@ -121,7 +121,7 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              SliverToBoxAdapter(child: SizedBox(height: AppSize.h200 * 20)),
+              SliverToBoxAdapter(child: SizedBox(height: AppSize.h150 * 27)),
             ],
           ),
         ),

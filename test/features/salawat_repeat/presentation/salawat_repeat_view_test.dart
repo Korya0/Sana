@@ -220,7 +220,7 @@ SalawatRepeatReady _ready({
 
 // The save action in the app bar
 AppTextButton _saveAction(WidgetTester tester) => tester.widget<AppTextButton>(
-  find.widgetWithText(AppTextButton, AppStrings.salawatRepeatSave),
+  find.widgetWithText(AppTextButton, AppStrings.save),
 );
 
 Future<_FakeSalawatRepeatCubit> _pump(
@@ -256,8 +256,8 @@ Future<_FakeSalawatRepeatCubit> _pump(
         builder: (context, state) => const SalawatRepeatView(),
       ),
       GoRoute(
-        path: AppRoutes.adhkarView,
-        name: AppRoutes.adhkarView,
+        path: AppRoutes.azkarView,
+        name: AppRoutes.azkarView,
         builder: (context, state) => const SizedBox.shrink(),
       ),
     ],
@@ -537,7 +537,7 @@ void main() {
     );
 
     await tester.tap(
-      find.widgetWithText(AppTextButton, AppStrings.salawatRepeatSave),
+      find.widgetWithText(AppTextButton, AppStrings.save),
     );
     await tester.pumpAndSettle();
 

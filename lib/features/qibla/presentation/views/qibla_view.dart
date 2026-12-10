@@ -131,10 +131,10 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
                           icon: AppIcons.locationOff,
                           title: AppStrings.locationPermissionDeniedTitle,
                           steps: const [
-                            AppStrings.permissionDeniedStep1,
-                            AppStrings.permissionDeniedStep2,
+                            AppStrings.permissionDeniedOpenSettings,
+                            AppStrings.permissionDeniedPermissions,
                             AppStrings.qiblaDeniedStep3,
-                            AppStrings.permissionDeniedStep4,
+                            AppStrings.permissionDeniedAllow,
                           ],
                           buttonLabel: AppStrings.openSettings,
                           onPressed: context.read<QiblaCubit>().openAppSettings,

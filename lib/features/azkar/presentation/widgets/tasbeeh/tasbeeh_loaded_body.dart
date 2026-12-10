@@ -28,7 +28,7 @@ class TasbeehLoadedBody extends StatelessWidget {
       height: fillHeight,
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+          constraints: BoxConstraints(maxWidth: AppSize.w640),
           child: Padding(
             padding: AppSize.shp.copyWith(top: AppSize.p8),
             child: Column(

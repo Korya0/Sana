@@ -1,6 +1,10 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sana/core/app_cubit/theme/theme_cubit.dart';
+import 'package:sana/core/di/features/azkar_di.dart';
+import 'package:sana/core/di/features/qibla_di.dart';
+import 'package:sana/core/di/features/quran_di.dart';
+import 'package:sana/core/di/features/salawat_repeat_di.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
 import 'package:sana/core/services/app_icon/app_icon_service_impl.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
@@ -85,4 +89,10 @@ Future<void> setupCoreDependencies(GetIt sl) async {
   sl.registerLazySingleton<ThemeCubit>(
     () => ThemeCubit(sl<HiveKeyValueStore>())..loadSavedTheme(),
   );
+
+  // Features
+  setupAzkarDependencies(sl);
+  setupQiblaDependencies(sl);
+  setupQuranDependencies(sl);
+  setupSalawatRepeatDependencies(sl);
 }

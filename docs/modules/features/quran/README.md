@@ -8,7 +8,7 @@
 - **Out of scope:** The app does not display or manage last-read information; the Quran library retains its existing behavior. There is no Quran bottom-nav tab.
 
 ## Sources of Truth
-- `lib/features/quran/router/quran_router.dart`
+- `lib/core/router/features/quran_router.dart`
 - `lib/core/router/views/home_view.dart`
 - `lib/features/quran/presentation/widgets/quran_reading_section.dart`
 - `lib/features/quran/presentation/views/quran_view.dart`
