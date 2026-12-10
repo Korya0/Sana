@@ -221,7 +221,7 @@ class _CardActionMenuState extends State<CardActionMenu> {
       if (widget.showCountActions)
         AppIconButton(
           key: _minusKey,
-          icon: AppIcons.minus,
+          icon: AppIcons.minusCircle,
           size: AppSize.icon24,
           tooltip: AppStrings.decrementOne,
           onPressed: widget.canAdjust ? () => _openMenu(fromInfo: false) : null,
@@ -272,7 +272,7 @@ class _CardActionMenuOverlay extends StatelessWidget {
           if (showCountActions) ...[
             _MenuActionButton(
               key: const ValueKey('count_decrement_action'),
-              icon: AppIcons.minus,
+              icon: AppIcons.minusCircle,
               label: AppStrings.decrementOne,
               onPressed: onDecrement,
             ),

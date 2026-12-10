@@ -83,7 +83,7 @@ void main() {
 
     final counter = find.byType(CounterRing);
     expect(counter, findsOneWidget);
-    expect(find.byIcon(AppIcons.minus), findsOneWidget);
+    expect(find.byIcon(AppIcons.minusCircle), findsOneWidget);
     expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
 
     // Tapping the circular counter counts one repetition.
@@ -102,7 +102,7 @@ void main() {
     expect(_selectedCount(tester), 1);
 
     // Decrement directly from the counter controls.
-    await tester.tap(find.byIcon(AppIcons.minus));
+    await tester.tap(find.byIcon(AppIcons.minusCircle));
     await tester.pumpAndSettle();
     expect(_selectedCount(tester), 0);
 

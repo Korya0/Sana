@@ -134,7 +134,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip(AppStrings.addCustomAzkar), findsOneWidget);
-    expect(find.byIcon(AppIcons.add), findsOneWidget);
+    expect(find.byIcon(AppIcons.addCircle), findsOneWidget);
     // No duplicate create button in the body.
     expect(
       find.widgetWithText(AppPrimaryButton, AppStrings.addCustomAzkar),

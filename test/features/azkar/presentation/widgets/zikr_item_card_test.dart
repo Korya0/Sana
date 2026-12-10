@@ -23,7 +23,7 @@ void main() {
       );
 
       final decrement = tester.widget<AppIconButton>(
-        find.widgetWithIcon(AppIconButton, AppIcons.minus),
+        find.widgetWithIcon(AppIconButton, AppIcons.minusCircle),
       );
       final reset = tester.widget<AppPressable>(
         find.byKey(const ValueKey('count_reset_button')),
@@ -40,7 +40,7 @@ void main() {
       );
 
       final decrement = tester.widget<AppIconButton>(
-        find.widgetWithIcon(AppIconButton, AppIcons.minus),
+        find.widgetWithIcon(AppIconButton, AppIcons.minusCircle),
       );
       final reset = tester.widget<AppPressable>(
         find.byKey(const ValueKey('count_reset_button')),
@@ -59,7 +59,7 @@ void main() {
       );
 
       final decrement = tester.getSize(
-        find.widgetWithIcon(AppIconButton, AppIcons.minus),
+        find.widgetWithIcon(AppIconButton, AppIcons.minusCircle),
       );
       final reset = tester.getSize(
         find.byKey(const ValueKey('count_reset_button')),

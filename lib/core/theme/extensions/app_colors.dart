@@ -17,19 +17,15 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.iconSecondary,
     required this.iconDisabled,
     required this.textBrand,
-    required this.textBrandSecondary,
     required this.iconBrand,
-    required this.iconBrandSecondary,
     required this.surfaceBrand,
     required this.surfaceBrandSecondary,
     required this.surfaceSelected,
-    required this.surfaceBrandMuted,
     required this.surfaceDisabled,
     required this.borderBrand,
     required this.dividerColor,
     required this.trackColor,
     required this.actionPrimary,
-    required this.actionSecondary,
     required this.textOnPrimary,
     required this.iconOnPrimary,
     required this.textOnSecondary,
@@ -49,7 +45,6 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color textDisabled;
   final Color errorText;
   final Color textBrand;
-  final Color textBrandSecondary;
 
   // Icons
   final Color iconNeutral;
@@ -57,13 +52,11 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color iconSecondary;
   final Color iconDisabled;
   final Color iconBrand;
-  final Color iconBrandSecondary;
 
   // Surfaces
   final Color surfaceBrand;
   final Color surfaceBrandSecondary;
   final Color surfaceSelected;
-  final Color surfaceBrandMuted;
   final Color surfaceDisabled;
 
   // Borders
@@ -73,7 +66,6 @@ class AppColors extends ThemeExtension<AppColors> {
 
   // Actions
   final Color actionPrimary;
-  final Color actionSecondary;
   final Color textOnPrimary;
   final Color iconOnPrimary;
   final Color textOnSecondary;
@@ -93,19 +85,15 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? iconSecondary,
     Color? iconDisabled,
     Color? textBrand,
-    Color? textBrandSecondary,
     Color? iconBrand,
-    Color? iconBrandSecondary,
     Color? surfaceBrand,
     Color? surfaceBrandSecondary,
     Color? surfaceSelected,
-    Color? surfaceBrandMuted,
     Color? surfaceDisabled,
     Color? borderBrand,
     Color? dividerColor,
     Color? trackColor,
     Color? actionPrimary,
-    Color? actionSecondary,
     Color? textOnPrimary,
     Color? iconOnPrimary,
     Color? textOnSecondary,
@@ -126,19 +114,15 @@ class AppColors extends ThemeExtension<AppColors> {
     iconSecondary: iconSecondary ?? this.iconSecondary,
     iconDisabled: iconDisabled ?? this.iconDisabled,
     textBrand: textBrand ?? this.textBrand,
-    textBrandSecondary: textBrandSecondary ?? this.textBrandSecondary,
     iconBrand: iconBrand ?? this.iconBrand,
-    iconBrandSecondary: iconBrandSecondary ?? this.iconBrandSecondary,
     surfaceBrand: surfaceBrand ?? this.surfaceBrand,
     surfaceBrandSecondary: surfaceBrandSecondary ?? this.surfaceBrandSecondary,
     surfaceSelected: surfaceSelected ?? this.surfaceSelected,
-    surfaceBrandMuted: surfaceBrandMuted ?? this.surfaceBrandMuted,
     surfaceDisabled: surfaceDisabled ?? this.surfaceDisabled,
     borderBrand: borderBrand ?? this.borderBrand,
     dividerColor: dividerColor ?? this.dividerColor,
     trackColor: trackColor ?? this.trackColor,
     actionPrimary: actionPrimary ?? this.actionPrimary,
-    actionSecondary: actionSecondary ?? this.actionSecondary,
     textOnPrimary: textOnPrimary ?? this.textOnPrimary,
     iconOnPrimary: iconOnPrimary ?? this.iconOnPrimary,
     textOnSecondary: textOnSecondary ?? this.textOnSecondary,
@@ -172,17 +156,7 @@ class AppColors extends ThemeExtension<AppColors> {
       iconSecondary: Color.lerp(iconSecondary, other.iconSecondary, t)!,
       iconDisabled: Color.lerp(iconDisabled, other.iconDisabled, t)!,
       textBrand: Color.lerp(textBrand, other.textBrand, t)!,
-      textBrandSecondary: Color.lerp(
-        textBrandSecondary,
-        other.textBrandSecondary,
-        t,
-      )!,
       iconBrand: Color.lerp(iconBrand, other.iconBrand, t)!,
-      iconBrandSecondary: Color.lerp(
-        iconBrandSecondary,
-        other.iconBrandSecondary,
-        t,
-      )!,
       surfaceBrand: Color.lerp(surfaceBrand, other.surfaceBrand, t)!,
       surfaceBrandSecondary: Color.lerp(
         surfaceBrandSecondary,
@@ -190,17 +164,11 @@ class AppColors extends ThemeExtension<AppColors> {
         t,
       )!,
       surfaceSelected: Color.lerp(surfaceSelected, other.surfaceSelected, t)!,
-      surfaceBrandMuted: Color.lerp(
-        surfaceBrandMuted,
-        other.surfaceBrandMuted,
-        t,
-      )!,
       surfaceDisabled: Color.lerp(surfaceDisabled, other.surfaceDisabled, t)!,
       borderBrand: Color.lerp(borderBrand, other.borderBrand, t)!,
       dividerColor: Color.lerp(dividerColor, other.dividerColor, t)!,
       trackColor: Color.lerp(trackColor, other.trackColor, t)!,
       actionPrimary: Color.lerp(actionPrimary, other.actionPrimary, t)!,
-      actionSecondary: Color.lerp(actionSecondary, other.actionSecondary, t)!,
       textOnPrimary: Color.lerp(textOnPrimary, other.textOnPrimary, t)!,
       iconOnPrimary: Color.lerp(iconOnPrimary, other.iconOnPrimary, t)!,
       textOnSecondary: Color.lerp(textOnSecondary, other.textOnSecondary, t)!,
@@ -222,19 +190,15 @@ class AppColors extends ThemeExtension<AppColors> {
     iconSecondary: AppColorsLight.iconSecondary,
     iconDisabled: AppColorsLight.iconDisabled,
     textBrand: AppColorsLight.textBrand,
-    textBrandSecondary: AppColorsLight.textBrandSecondary,
     iconBrand: AppColorsLight.iconBrand,
-    iconBrandSecondary: AppColorsLight.iconBrandSecondary,
     surfaceBrand: AppColorsLight.surfaceBrand,
     surfaceBrandSecondary: AppColorsLight.surfaceBrandSecondary,
     surfaceSelected: AppColorsLight.surfaceSelected,
-    surfaceBrandMuted: AppColorsLight.surfaceBrandMuted,
     surfaceDisabled: AppColorsLight.surfaceDisabled,
     borderBrand: AppColorsLight.borderBrand,
     dividerColor: AppColorsLight.dividerColor,
     trackColor: AppColorsLight.trackColor,
     actionPrimary: AppColorsLight.actionPrimary,
-    actionSecondary: AppColorsLight.actionSecondary,
     textOnPrimary: AppColorsLight.textOnPrimary,
     iconOnPrimary: AppColorsLight.iconOnPrimary,
     textOnSecondary: AppColorsLight.textOnSecondary,
@@ -255,19 +219,15 @@ class AppColors extends ThemeExtension<AppColors> {
     iconSecondary: AppColorsDark.iconSecondary,
     iconDisabled: AppColorsDark.iconDisabled,
     textBrand: AppColorsDark.textBrand,
-    textBrandSecondary: AppColorsDark.textBrandSecondary,
     iconBrand: AppColorsDark.iconBrand,
-    iconBrandSecondary: AppColorsDark.iconBrandSecondary,
     surfaceBrand: AppColorsDark.surfaceBrand,
     surfaceBrandSecondary: AppColorsDark.surfaceBrandSecondary,
     surfaceSelected: AppColorsDark.surfaceSelected,
-    surfaceBrandMuted: AppColorsDark.surfaceBrandMuted,
     surfaceDisabled: AppColorsDark.surfaceDisabled,
     borderBrand: AppColorsDark.borderBrand,
     dividerColor: AppColorsDark.dividerColor,
     trackColor: AppColorsDark.trackColor,
     actionPrimary: AppColorsDark.actionPrimary,
-    actionSecondary: AppColorsDark.actionSecondary,
     textOnPrimary: AppColorsDark.textOnPrimary,
     iconOnPrimary: AppColorsDark.iconOnPrimary,
     textOnSecondary: AppColorsDark.textOnSecondary,

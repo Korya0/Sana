@@ -8,7 +8,7 @@ void main() {
   group('AzkarCategoryTypeIcon', () {
     test('maps representative types to their icons', () {
       expect(AzkarCategoryType.morning.icon, AppIcons.morning);
-      expect(AzkarCategoryType.home.icon, AppIcons.house);
+      expect(AzkarCategoryType.home.icon, AppIcons.home);
       expect(AzkarCategoryType.travel.icon, AppIcons.travel);
       expect(
         AzkarCategoryType.openingSupplication.icon,

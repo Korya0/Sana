@@ -75,7 +75,7 @@ void main() {
       expect(_saveButton(tester).onPressed, isNull);
 
       // Add a zikr through the floating button.
-      await tester.tap(find.byIcon(AppIcons.add));
+      await tester.tap(find.byIcon(AppIcons.addCircle));
       await tester.pumpAndSettle();
 
       final formFields = find.descendant(
@@ -678,7 +678,7 @@ Future<void> _addZikr(
   String text = 'سبحان الله',
   String count = '33',
 }) async {
-  await tester.tap(find.byIcon(AppIcons.add));
+  await tester.tap(find.byIcon(AppIcons.addCircle));
   await tester.pumpAndSettle();
 
   final formFields = find.descendant(

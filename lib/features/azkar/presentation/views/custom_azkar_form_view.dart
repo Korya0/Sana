@@ -324,7 +324,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                                 Flexible(
                                   fit: FlexFit.loose,
                                   child: AppTextButton(
-                                    icon: AppIcons.add,
+                                    icon: AppIcons.addCircle,
                                     label: AppStrings.addZikr,
                                     onPressed: () => unawaited(_openZikrForm()),
                                   ),

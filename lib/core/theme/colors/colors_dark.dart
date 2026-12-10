@@ -33,13 +33,9 @@ class AppColorsDark {
 
   // Brand-colored text
   static const Color textBrand = Color(0xFFD4AF37);
-  // Secondary brand text
-  static const Color textBrandSecondary = Color(0xFF18624B);
 
   // Brand-colored icons
   static const Color iconBrand = Color(0xFFD4AF37);
-  // Secondary brand icons
-  static const Color iconBrandSecondary = Color(0xFF18624B);
 
   // Brand backgrounds
   static const Color surfaceBrand = Color(0xFFD4AF37);
@@ -48,8 +44,6 @@ class AppColorsDark {
 
   // Selected backgrounds
   static const Color surfaceSelected = Color(0xFF24251F);
-  // A chosen row's muted brand fill, from the approved render
-  static const Color surfaceBrandMuted = Color(0xFF7B6620);
   // Disabled backgrounds
   static const Color surfaceDisabled = Color(0xFF161719);
 
@@ -62,8 +56,6 @@ class AppColorsDark {
 
   // Primary action background
   static const Color actionPrimary = Color(0xFFD4AF37);
-  // Secondary action background
-  static const Color actionSecondary = Color(0xFF18624B);
 
   // Text on primary actions
   static const Color textOnPrimary = Color(0xFF000000);

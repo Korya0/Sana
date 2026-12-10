@@ -38,13 +38,13 @@ void main() {
     expect(find.text(AppStrings.tapToCount), findsOneWidget);
     expect(find.byType(ZikrCounter), findsOneWidget);
     expect(find.byType(CountAdjustControl), findsOneWidget);
-    expect(find.byIcon(AppIcons.minus), findsOneWidget);
+    expect(find.byIcon(AppIcons.minusCircle), findsOneWidget);
 
     await tester.tap(find.byType(ZikrCounter));
     await tester.pumpAndSettle();
     expect(counts, 1);
 
-    await tester.tap(find.byIcon(AppIcons.minus));
+    await tester.tap(find.byIcon(AppIcons.minusCircle));
     await tester.pumpAndSettle();
     expect(decrements, 1);
 
@@ -75,7 +75,7 @@ void main() {
     );
 
     final decrement = tester.widget<AppIconButton>(
-      find.widgetWithIcon(AppIconButton, AppIcons.minus),
+      find.widgetWithIcon(AppIconButton, AppIcons.minusCircle),
     );
     final reset = tester.widget<AppPressable>(
       find.byKey(const ValueKey('count_reset_button')),
@@ -83,7 +83,7 @@ void main() {
     expect(decrement.onPressed, isNull);
     expect(reset.onPressed, isNull);
 
-    await tester.tap(find.byIcon(AppIcons.minus));
+    await tester.tap(find.byIcon(AppIcons.minusCircle));
     await tester.tap(find.byKey(const ValueKey('count_reset_button')));
     await tester.pumpAndSettle();
 

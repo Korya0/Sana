@@ -12,7 +12,7 @@ extension AzkarCategoryTypeIcon on AzkarCategoryType {
     AzkarCategoryType.afterPrayer => AppIcons.afterPrayer,
     AzkarCategoryType.ablution => AppIcons.ablution,
     AzkarCategoryType.adhan => AppIcons.adhan,
-    AzkarCategoryType.home => AppIcons.house,
+    AzkarCategoryType.home => AppIcons.home,
     AzkarCategoryType.mosque => AppIcons.mosque,
     AzkarCategoryType.restroom => AppIcons.restroom,
     AzkarCategoryType.foodDrink => AppIcons.foodDrink,

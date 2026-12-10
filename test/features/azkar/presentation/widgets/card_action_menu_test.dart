@@ -22,7 +22,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(AppIcons.minus));
+      await tester.tap(find.byIcon(AppIcons.minusCircle));
       await tester.pumpAndSettle();
 
       expect(
@@ -53,7 +53,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(AppIcons.minus));
+      await tester.tap(find.byIcon(AppIcons.minusCircle));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('count_reset_action')));
       await tester.pumpAndSettle();
@@ -74,7 +74,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(AppIcons.minus));
+      await tester.tap(find.byIcon(AppIcons.minusCircle));
       await tester.pumpAndSettle();
 
       expect(decrements, 0);
@@ -97,7 +97,7 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(AppIcons.minus), findsNothing);
+      expect(find.byIcon(AppIcons.minusCircle), findsNothing);
       expect(find.byIcon(AppIcons.info), findsNothing);
     });
 
@@ -175,7 +175,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(AppIcons.minus));
+      await tester.tap(find.byIcon(AppIcons.minusCircle));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('count_decrement_action')),
@@ -209,11 +209,11 @@ void main() {
       );
 
       final iconBox = tester.renderObject<RenderBox>(
-        find.byIcon(AppIcons.minus),
+        find.byIcon(AppIcons.minusCircle),
       );
       final iconTop = iconBox.localToGlobal(Offset.zero).dy;
 
-      await tester.tap(find.byIcon(AppIcons.minus));
+      await tester.tap(find.byIcon(AppIcons.minusCircle));
       await tester.pumpAndSettle();
 
       final decrementBox = tester.renderObject<RenderBox>(

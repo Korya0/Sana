@@ -72,7 +72,7 @@ void main() {
     ) async {
       final cubit = await _pump(tester, _item(count: 3, target: 10));
 
-      await tester.tap(find.byIcon(AppIcons.minus));
+      await tester.tap(find.byIcon(AppIcons.minusCircle));
       await tester.pumpAndSettle();
       expect(_count(cubit), 2);
 

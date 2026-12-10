@@ -10,6 +10,7 @@ import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/app_section_card.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/core/widgets/animations/app_fade_through_switcher.dart';
+import 'package:sana/core/widgets/states/app_state_strip.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_state.dart';

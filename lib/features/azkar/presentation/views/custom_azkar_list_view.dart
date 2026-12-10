@@ -51,7 +51,7 @@ class CustomAzkarListView extends StatelessWidget {
               actions: hasItems
                   ? [
                       AppIconButton(
-                        icon: AppIcons.add,
+                        icon: AppIcons.addCircle,
                         tooltip: AppStrings.addCustomAzkar,
                         onPressed: () => unawaited(_openCreate(context)),
                       ),

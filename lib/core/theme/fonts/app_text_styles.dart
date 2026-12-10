@@ -52,14 +52,6 @@ class AppTextStyles {
     color: context.color.textOnPrimary,
   );
 
-  // Fixed white foreground on a brand surface whose fill is not the primary
-  static TextStyle font11W700White(BuildContext context) => _app.copyWith(
-    fontSize: AppSize.f11,
-    height: AppConstants.lineHeightCompact,
-    fontWeight: CairoFontWeight.w700.weight,
-    color: AppColorsCommon.white,
-  );
-
   static TextStyle font11W500Disabled(BuildContext context) => _app.copyWith(
     fontSize: AppSize.f11,
     height: AppConstants.lineHeightCompact,
@@ -131,19 +123,6 @@ class AppTextStyles {
     color: context.color.textBrand,
   );
 
-  // Guidance colors
-  static TextStyle font14W500Brand(BuildContext context) => _app.copyWith(
-    fontSize: AppSize.f14,
-    fontWeight: CairoFontWeight.w500.weight,
-    color: context.color.textBrand,
-  );
-
-  static TextStyle font14W500Error(BuildContext context) => _app.copyWith(
-    fontSize: AppSize.f14,
-    fontWeight: CairoFontWeight.w500.weight,
-    color: context.color.errorText,
-  );
-
   static TextStyle font16W700Error(BuildContext context) => _app.copyWith(
     fontSize: AppSize.f16,
     fontWeight: CairoFontWeight.w700.weight,
@@ -194,20 +173,6 @@ class AppTextStyles {
     color: context.color.textBrand,
   );
 
-  static TextStyle font16W700BrandSecondary(BuildContext context) =>
-      _app.copyWith(
-        fontSize: AppSize.f16,
-        fontWeight: CairoFontWeight.w700.weight,
-        color: context.color.textBrandSecondary,
-      );
-
-  static TextStyle font20W700BrandSecondary(BuildContext context) =>
-      _app.copyWith(
-        fontSize: AppSize.f20,
-        fontWeight: CairoFontWeight.w700.weight,
-        color: context.color.textBrandSecondary,
-      );
-
   static TextStyle font20W700Primary(BuildContext context) => _app.copyWith(
     fontSize: AppSize.f20,
     fontWeight: CairoFontWeight.w700.weight,
@@ -230,18 +195,6 @@ class AppTextStyles {
     fontSize: AppSize.f24,
     fontWeight: CairoFontWeight.w700.weight,
     color: context.color.textPrimary,
-  );
-
-  static TextStyle font32W700Brand(BuildContext context) => _app.copyWith(
-    fontSize: AppSize.f32,
-    fontWeight: CairoFontWeight.w700.weight,
-    color: context.color.textBrand,
-  );
-
-  static TextStyle font48W700Brand(BuildContext context) => _app.copyWith(
-    fontSize: AppSize.f48,
-    fontWeight: CairoFontWeight.w700.weight,
-    color: context.color.textBrand,
   );
 
   static TextStyle font48W800Primary(BuildContext context) => _app.copyWith(

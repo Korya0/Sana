@@ -105,7 +105,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'قسمي');
 
     // Add one zikr so the form can be saved.
-    await tester.tap(find.byIcon(AppIcons.add));
+    await tester.tap(find.byIcon(AppIcons.addCircle));
     await tester.pump(const Duration(milliseconds: 150));
     await tester.pumpAndSettle();
 

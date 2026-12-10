@@ -113,7 +113,7 @@ class _TasbeehCardState extends State<TasbeehCard>
     );
     final header = _TasbeehHeader(
       label: _isInitial ? AppStrings.addTasbeeh : AppStrings.tasbeehChange,
-      icon: _isInitial ? AppIcons.add : AppIcons.edit,
+      icon: _isInitial ? AppIcons.addCircle : AppIcons.edit,
       onTap: _isInitial ? widget.onCreateTasbeeh : widget.onChangeTasbeeh,
     );
 
@@ -150,7 +150,7 @@ class TasbeehInitialSkeleton extends StatelessWidget {
           const Skeleton.keep(
             child: _TasbeehHeader(
               label: AppStrings.addTasbeeh,
-              icon: AppIcons.add,
+              icon: AppIcons.addCircle,
               onTap: _noop,
             ),
           ),

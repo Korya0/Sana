@@ -26,7 +26,7 @@ class CountAdjustControl extends StatelessWidget {
     children: [
       // Minus one
       AppIconButton(
-        icon: AppIcons.minus,
+        icon: AppIcons.minusCircle,
         size: AppSize.icon24,
         tooltip: AppStrings.decrementOne,
         color: canAdjust

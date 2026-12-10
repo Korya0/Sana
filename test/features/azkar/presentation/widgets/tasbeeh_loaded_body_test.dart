@@ -53,10 +53,10 @@ void main() {
     expect(find.text('سبحان الله'), findsOneWidget);
     expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
     expect(find.text(AppStrings.tasbeehListTitle), findsOneWidget);
-    expect(find.byIcon(AppIcons.minus), findsOneWidget);
+    expect(find.byIcon(AppIcons.minusCircle), findsOneWidget);
     expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
 
-    await tester.tap(find.byIcon(AppIcons.minus));
+    await tester.tap(find.byIcon(AppIcons.minusCircle));
     await tester.pumpAndSettle();
     expect(_count(cubit), 1);
 
@@ -98,7 +98,7 @@ void main() {
       size: const Size(800, 1200),
     );
 
-    expect(find.byIcon(AppIcons.minus), findsOneWidget);
+    expect(find.byIcon(AppIcons.minusCircle), findsOneWidget);
     expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
     expect(_count(cubit), 0);
 

@@ -96,15 +96,12 @@ class _CustomWindowCard extends StatelessWidget {
                       maxLines: AppConstants.maxOneLine,
                       overflow: TextOverflow.ellipsis,
                       style: isCustom
-                          ? AppTextStyles.font12W700White(context)
+                          ? AppTextStyles.font12W700OnPrimary(context)
                           : AppTextStyles.font13W700Primary(context),
                     ),
                   ),
                   AppGap.w(AppSize.p8),
-                  AppSelectionMark(
-                    isSelected: isCustom,
-                    style: AppSelectionMarkStyle.tinted,
-                  ),
+                  AppSelectionMark(isSelected: isCustom),
                 ],
               ),
             ),
@@ -188,7 +185,7 @@ class _ChoiceCardSurface extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: isSelected
-            ? colors.surfaceBrandMuted
+            ? colors.primary
             : colors.secondaryScaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(AppSize.r16),
         border: Border.all(
@@ -234,15 +231,12 @@ class _WindowChoice extends StatelessWidget {
                 maxLines: AppConstants.maxOneLine,
                 overflow: TextOverflow.ellipsis,
                 style: isSelected
-                    ? AppTextStyles.font12W700White(context)
+                    ? AppTextStyles.font12W700OnPrimary(context)
                     : AppTextStyles.font13W700Primary(context),
               ),
             ),
             AppGap.w(AppSize.p8),
-            AppSelectionMark(
-              isSelected: isSelected,
-              style: AppSelectionMarkStyle.tinted,
-            ),
+            AppSelectionMark(isSelected: isSelected),
           ],
         ),
       ),

@@ -8,6 +8,7 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
+import 'package:sana/core/widgets/states/app_state_strip.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 
 Widget _wrap(

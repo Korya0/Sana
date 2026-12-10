@@ -12,7 +12,10 @@ class AppIcons {
 
   // Actions
   static const IconData close = SolarIconsBold.close;
-  static const IconData minus = SolarIconsBold.minusCircle;
+  static const IconData add = SolarIconsBold.add;
+  static const IconData addCircle = SolarIconsBold.addCircle;
+  static const IconData minus = SolarIconsBold.minus;
+  static const IconData minusCircle = SolarIconsBold.minusCircle;
   static const IconData info = SolarIconsBold.infoCircle;
   static const IconData more = SolarIconsBold.menuDots;
   static const IconData back = SolarIconsBold.altArrowRight;
@@ -21,15 +24,10 @@ class AppIcons {
   static const IconData check = Icons.check_rounded;
   static const IconData sparkle = SolarIconsBold.star2;
   static const IconData tuning = SolarIconsBold.tuning2;
-  static const IconData add = SolarIconsBold.addCircle;
   static const IconData list = SolarIconsBold.list;
   static const IconData bookmark = SolarIconsBold.bookmark;
   static const IconData tafsir = SolarIconsBold.notes;
   static const IconData play = SolarIconsBold.play;
-  static const IconData pause = SolarIconsBold.pause;
-  static const IconData stop = SolarIconsBold.stop;
-  static const IconData plusSign = SolarIconsBold.add;
-  static const IconData minusSign = SolarIconsBold.minus;
   static const IconData microphone = SolarIconsBold.microphone;
   static const IconData reminder = SolarIconsBold.bell;
   static const IconData clock = SolarIconsBold.clockCircle;
@@ -60,7 +58,6 @@ class AppIcons {
   static const IconData wakingUp = SolarIconsBold.alarm;
   static const IconData ablution = FlutterIslamicIcons.solidWudhu;
   static const IconData adhan = FlutterIslamicIcons.solidMinaret;
-  static const IconData house = SolarIconsBold.home;
   static const IconData mosque = FlutterIslamicIcons.solidMosque;
   static const IconData restroom = Icons.wc;
   static const IconData foodDrink = SolarIconsBold.cupHot;

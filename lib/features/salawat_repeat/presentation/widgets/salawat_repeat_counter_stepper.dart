@@ -43,7 +43,7 @@ class SalawatRepeatCounterStepper extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _StepButton(
-            icon: AppIcons.plusSign,
+            icon: AppIcons.add,
             semanticLabel: AppStrings.salawatRepeatIntervalIncrease,
             color: colors.iconBrand,
             onPressed: onIncrement,
@@ -70,7 +70,7 @@ class SalawatRepeatCounterStepper extends StatelessWidget {
           ),
           _StepDivider(color: colors.dividerColor),
           _StepButton(
-            icon: AppIcons.minusSign,
+            icon: AppIcons.minus,
             semanticLabel: AppStrings.salawatRepeatIntervalDecrease,
             color: colors.iconSecondary,
             onPressed: onDecrement,

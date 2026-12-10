@@ -33,13 +33,9 @@ class AppColorsLight {
 
   // Brand-colored text
   static const Color textBrand = Color(0xFF2E7D32);
-  // Secondary brand text
-  static const Color textBrandSecondary = Color(0xFF246B3B);
 
   // Brand-colored icons
   static const Color iconBrand = Color(0xFF2E7D32);
-  // Secondary brand icons
-  static const Color iconBrandSecondary = Color(0xFF246B3B);
 
   // Brand backgrounds
   static const Color surfaceBrand = Color(0xFF2E7D32);
@@ -48,10 +44,6 @@ class AppColorsLight {
 
   // Selected backgrounds
   static const Color surfaceSelected = Color(0xFFEAF6EC);
-  // A chosen row's muted brand fill: the render's #3E8742 darkened by two
-  // steps per channel, which is what lifts the white label from 4.42:1 to
-  // 4.65:1 without a visible change
-  static const Color surfaceBrandMuted = Color(0xFF3C8341);
   // Disabled backgrounds
   static const Color surfaceDisabled = Color(0xFFF0F1F3);
 
@@ -64,8 +56,6 @@ class AppColorsLight {
 
   // Primary action background
   static const Color actionPrimary = Color(0xFF2E7D32);
-  // Secondary action background
-  static const Color actionSecondary = Color(0xFF246B3B);
 
   // Text on primary actions
   static const Color textOnPrimary = Color(0xFFFFFFFF);

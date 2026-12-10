@@ -168,7 +168,7 @@ class _CustomAzkarFormIllustrationState
                                 children: [
                                   const IgnorePointer(
                                     child: AppTextButton(
-                                      icon: AppIcons.add,
+                                      icon: AppIcons.addCircle,
                                       label: AppStrings.addZikr,
                                       onPressed: _noop,
                                     ),

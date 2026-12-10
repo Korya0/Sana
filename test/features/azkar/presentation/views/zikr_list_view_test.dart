@@ -76,7 +76,7 @@ void main() {
     );
     expect(before.progress.remaining, 31);
 
-    await tester.tap(find.byIcon(AppIcons.minus));
+    await tester.tap(find.byIcon(AppIcons.minusCircle));
     await tester.pumpAndSettle();
 
     final afterTap = tester.widget<ZikrItemCardContent>(

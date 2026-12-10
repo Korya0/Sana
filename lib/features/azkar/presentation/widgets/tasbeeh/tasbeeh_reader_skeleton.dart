@@ -37,7 +37,7 @@ class TasbeehReaderSkeleton extends StatelessWidget {
                     children: [
                       Flexible(
                         child: AppTextButton(
-                          icon: AppIcons.add,
+                          icon: AppIcons.addCircle,
                           label: AppStrings.addTasbeeh,
                           onPressed: _noop,
                         ),
