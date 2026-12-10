@@ -116,7 +116,12 @@ void main() {
         testMaktabaBook(id: 'b$index', title: 'كتاب $index'),
     ];
 
-    await pumpMaktabaView(tester, const MaktabaHomeView());
+    // Wide surface so the whole lazy row fits and builds its ten covers.
+    await pumpMaktabaView(
+      tester,
+      const MaktabaHomeView(),
+      size: const Size(1400, 900),
+    );
 
     expect(find.byType(MaktabaCoverCard), findsNWidgets(10));
     expect(find.text('كتاب 11'), findsNothing);

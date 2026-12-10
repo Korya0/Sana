@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/router/app_routes.dart';
@@ -9,6 +10,7 @@ import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
 import 'package:sana/features/maktaba/domain/enums/book_kind.dart';
 import 'package:sana/features/maktaba/domain/use_cases/get_maktaba_reading_position_use_case.dart';
 import 'package:sana/features/maktaba/domain/use_cases/mark_maktaba_book_opened_use_case.dart';
+import 'package:sana/features/maktaba/presentation/cubits/maktaba_my_books/maktaba_my_books_cubit.dart';
 
 abstract final class MaktabaNavigation {
   // Every cover opens the book details page first, whatever its kind. Merely
@@ -16,6 +18,14 @@ abstract final class MaktabaNavigation {
   // the user actually opens the text.
   static Future<void> openBook(BuildContext context, BookEntity book) async {
     await context.push(AppRoutes.maktabaBookDetailsPath(book.id));
+  }
+
+  // Opens a book and refreshes the downloaded list on return (opening a book
+  // may add or remove a download).
+  static Future<void> openMyBook(BuildContext context, BookEntity book) async {
+    await openBook(context, book);
+    if (!context.mounted) return;
+    unawaited(context.read<MaktabaMyBooksCubit>().load());
   }
 
   // Starts reading from the details page. The reader cubits restore the saved

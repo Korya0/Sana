@@ -1,15 +1,16 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/views/app_error_view.dart';
 import 'package:sana/core/widgets/views/app_state_view.dart';
-import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_my_books/maktaba_my_books_cubit.dart';
 import 'package:sana/features/maktaba/presentation/cubits/maktaba_my_books/maktaba_my_books_state.dart';
 import 'package:sana/features/maktaba/presentation/utils/maktaba_navigation.dart';
@@ -33,16 +34,12 @@ class MaktabaMyBooksView extends StatelessWidget {
 class _MaktabaMyBooksContent extends StatelessWidget {
   const _MaktabaMyBooksContent();
 
-  // Opening a book may add or remove a download, so the list refreshes on return
-  Future<void> _openBook(BuildContext context, BookEntity book) async {
-    await MaktabaNavigation.openBook(context, book);
-    if (!context.mounted) return;
-    unawaited(context.read<MaktabaMyBooksCubit>().load());
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
     body: CustomScrollView(
+      scrollCacheExtent: const ScrollCacheExtent.pixels(
+        AppConstants.maktabaScrollCacheExtent,
+      ),
       slivers: [
         // Header
         CommonSliverAppBar(
@@ -71,8 +68,9 @@ class _MaktabaMyBooksContent extends StatelessWidget {
                         )
                       : MaktabaMyBooksGrid(
                           books: books,
-                          onBookPressed: (book) =>
-                              unawaited(_openBook(context, book)),
+                          onBookPressed: (book) => unawaited(
+                            MaktabaNavigation.openMyBook(context, book),
+                          ),
                         ),
                 MaktabaMyBooksError(:final message) => SliverFillRemaining(
                   hasScrollBody: false,

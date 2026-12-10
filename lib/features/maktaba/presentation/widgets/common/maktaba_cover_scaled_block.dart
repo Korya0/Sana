@@ -15,12 +15,19 @@ class MaktabaCoverScaledBlock extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    alignment: alignment,
-    child: ConstrainedBox(
+  Widget build(BuildContext context) {
+    final constrained = ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
       child: child,
-    ),
-  );
+    );
+    // The app pins the text scaler to 1, where the fitted scale is always
+    // exactly 1: skip the double layout and keep the fitted path only for
+    // embeddings (tests) that scale text.
+    if (MediaQuery.textScalerOf(context).scale(1) == 1) return constrained;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: alignment,
+      child: constrained,
+    );
+  }
 }

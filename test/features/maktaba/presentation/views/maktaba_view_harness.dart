@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_cover_image_cache.dart';
 import 'package:toastification/toastification.dart';
 
 /// Pumps a maktaba screen inside the app theme, RTL, and a fixed phone size.
@@ -15,6 +16,7 @@ Future<void> pumpMaktabaView(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  MaktabaCoverImageCache.clear();
 
   await tester.pumpWidget(
     ToastificationWrapper(
@@ -38,6 +40,7 @@ Future<void> pumpMaktabaRouter(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  MaktabaCoverImageCache.clear();
 
   await tester.pumpWidget(
     ToastificationWrapper(

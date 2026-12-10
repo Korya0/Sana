@@ -44,6 +44,9 @@ class AppConstants {
   static const int maktabaSkeletonCategoryCount = 6;
   static const int maktabaSkeletonPassageCount = 4;
   static const int maktabaSkeletonLines = 4;
+  // Scroll cache ahead of the viewport so heavy pages and covers build
+  // before they become visible.
+  static const double maktabaScrollCacheExtent = 1200;
 
   // Tasbeeh
   static const int tasbeehMaxCount = 9999;
