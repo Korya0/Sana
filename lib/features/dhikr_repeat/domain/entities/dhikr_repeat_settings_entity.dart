@@ -1,15 +1,24 @@
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_window.dart';
 
+/// The reminder settings as saved and edited.
 class DhikrRepeatSettingsEntity {
+  // Creates entity
   const DhikrRepeatSettingsEntity({
     this.isEnabled = false,
     this.sound = DhikrRepeatSound.defaultSound,
-    this.intervalMinutes = 30,
+    this.intervalMinutes = defaultIntervalMinutes,
     this.window = DhikrRepeatWindow.allDay,
-    this.customStartMinute = 600,
-    this.customEndMinute = 1320,
+    this.customStartMinute = tenToTenStartMinute,
+    this.customEndMinute = tenToTenEndMinute,
   });
+
+  // Default interval, in minutes
+  static const int defaultIntervalMinutes = 30;
+
+  // The 10:00 to 22:00 window bounds
+  static const int tenToTenStartMinute = 600;
+  static const int tenToTenEndMinute = 1320;
 
   final bool isEnabled;
   final DhikrRepeatSound sound;
@@ -21,14 +30,14 @@ class DhikrRepeatSettingsEntity {
   // First minute of the active window, 0 for a window around the clock
   int get windowStartMinute => switch (window) {
     DhikrRepeatWindow.allDay => 0,
-    DhikrRepeatWindow.tenToTen => 600,
+    DhikrRepeatWindow.tenToTen => tenToTenStartMinute,
     DhikrRepeatWindow.custom => customStartMinute,
   };
 
   // Last minute of the active window, 0 for a window around the clock
   int get windowEndMinute => switch (window) {
     DhikrRepeatWindow.allDay => 0,
-    DhikrRepeatWindow.tenToTen => 1320,
+    DhikrRepeatWindow.tenToTen => tenToTenEndMinute,
     DhikrRepeatWindow.custom => customEndMinute,
   };
 
@@ -54,6 +63,7 @@ class DhikrRepeatSettingsEntity {
     customEndMinute: customEndMinute ?? this.customEndMinute,
   );
 
+  // Compares entity
   @override
   bool operator ==(Object other) =>
       other is DhikrRepeatSettingsEntity &&
@@ -64,6 +74,7 @@ class DhikrRepeatSettingsEntity {
       other.customStartMinute == customStartMinute &&
       other.customEndMinute == customEndMinute;
 
+  // Hashes entity
   @override
   int get hashCode => Object.hash(
     isEnabled,

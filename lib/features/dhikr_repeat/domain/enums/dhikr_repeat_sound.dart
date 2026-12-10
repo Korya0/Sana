@@ -1,3 +1,4 @@
+/// One bundled recitation played by the reminder.
 enum DhikrRepeatSound {
   salawatNabi1('salawat_nabi_1', 4.6),
   salawatNabi2('salawat_nabi_2', 4.1),

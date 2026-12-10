@@ -13,7 +13,6 @@ import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_window.dart';
 import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
 
-/// The activation period: all day or a custom time, right on the screen.
 class DhikrRepeatWindowSection extends StatelessWidget {
   const DhikrRepeatWindowSection({
     required this.settings,
@@ -72,23 +71,12 @@ class _CustomWindowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCustom = settings.window == DhikrRepeatWindow.custom;
-    final colors = context.color;
 
-    return Container(
-      constraints: BoxConstraints(minHeight: AppSize.h56),
+    return _ChoiceCardSurface(
+      isSelected: isCustom,
       padding: EdgeInsets.symmetric(
         horizontal: AppSize.p12,
         vertical: isCustom ? AppSize.p12 : AppSize.p2,
-      ),
-      decoration: BoxDecoration(
-        color: isCustom
-            ? colors.surfaceBrandMuted
-            : colors.secondaryScaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(AppSize.r16),
-        border: Border.all(
-          width: AppSize.borderWidth,
-          color: isCustom ? colors.borderBrand : colors.dividerColor,
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,7 +110,7 @@ class _CustomWindowCard extends StatelessWidget {
             ),
           ),
 
-          // From / to times, inside the card
+          // From / to times
           if (isCustom) ...[
             AppGap.h(AppSize.p12),
             _TimePair(
@@ -180,6 +168,39 @@ class _TimePair extends StatelessWidget {
   );
 }
 
+class _ChoiceCardSurface extends StatelessWidget {
+  const _ChoiceCardSurface({
+    required this.isSelected,
+    required this.padding,
+    required this.child,
+  });
+
+  final bool isSelected;
+  final EdgeInsetsGeometry padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.color;
+
+    return Container(
+      constraints: BoxConstraints(minHeight: AppSize.h56),
+      padding: padding,
+      decoration: BoxDecoration(
+        color: isSelected
+            ? colors.surfaceBrandMuted
+            : colors.secondaryScaffoldBackgroundColor,
+        borderRadius: BorderRadius.circular(AppSize.r16),
+        border: Border.all(
+          width: AppSize.borderWidth,
+          color: isSelected ? colors.borderBrand : colors.dividerColor,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
 class _WindowChoice extends StatelessWidget {
   const _WindowChoice({
     required this.label,
@@ -192,55 +213,41 @@ class _WindowChoice extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.color;
-
-    return Semantics(
-      selected: isSelected,
-      inMutuallyExclusiveGroup: true,
-      child: AppPressable(
-        onPressed: onPressed,
-        semanticLabel: label,
-        excludeChildSemantics: true,
-        child: Container(
-          constraints: BoxConstraints(minHeight: AppSize.h56),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSize.p12,
-            vertical: AppSize.p2,
-          ),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? context.color.surfaceBrandMuted
-                : colors.secondaryScaffoldBackgroundColor,
-            borderRadius: BorderRadius.circular(AppSize.r16),
-            border: Border.all(
-              width: AppSize.borderWidth,
-              color: isSelected ? colors.borderBrand : colors.dividerColor,
+  Widget build(BuildContext context) => Semantics(
+    selected: isSelected,
+    inMutuallyExclusiveGroup: true,
+    child: AppPressable(
+      onPressed: onPressed,
+      semanticLabel: label,
+      excludeChildSemantics: true,
+      child: _ChoiceCardSurface(
+        isSelected: isSelected,
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSize.p12,
+          vertical: AppSize.p2,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                maxLines: AppConstants.maxOneLine,
+                overflow: TextOverflow.ellipsis,
+                style: isSelected
+                    ? AppTextStyles.font12W700White(context)
+                    : AppTextStyles.font13W700Primary(context),
+              ),
             ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: AppConstants.maxOneLine,
-                  overflow: TextOverflow.ellipsis,
-                  style: isSelected
-                      ? AppTextStyles.font12W700White(context)
-                      : AppTextStyles.font13W700Primary(context),
-                ),
-              ),
-              AppGap.w(AppSize.p8),
-              AppSelectionMark(
-                isSelected: isSelected,
-                style: AppSelectionMarkStyle.tinted,
-              ),
-            ],
-          ),
+            AppGap.w(AppSize.p8),
+            AppSelectionMark(
+              isSelected: isSelected,
+              style: AppSelectionMarkStyle.tinted,
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _TimeRow extends StatelessWidget {
@@ -279,6 +286,7 @@ class _TimeRow extends StatelessWidget {
             child: Text(
               label,
               maxLines: AppConstants.maxOneLine,
+              overflow: TextOverflow.ellipsis,
               style: AppTextStyles.font12W500Secondary(context),
             ),
           ),

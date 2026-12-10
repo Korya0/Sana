@@ -7,13 +7,13 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
 import 'package:sana/core/services/notifications/battery_optimization_platform.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
@@ -28,7 +28,7 @@ import 'package:sana/features/dhikr_repeat/presentation/widgets/home/dhikr_repea
 
 import '../../../helpers/scroll_assertions.dart';
 
-class _StubRepository implements DhikrRepeatRepository {
+class _FakeRepository implements DhikrRepeatRepository {
   final List<int> intervals = <int>[];
   String? lastConfirmBody;
   int confirmCount = 0;
@@ -64,7 +64,7 @@ class _StubRepository implements DhikrRepeatRepository {
   }
 
   @override
-  Future<Result<void>> preview(String soundKey) async {
+  Future<Result<void>> preview(DhikrRepeatSound sound) async {
     previewCount++;
     return const Success(null);
   }
@@ -75,7 +75,7 @@ class _StubRepository implements DhikrRepeatRepository {
   Future<void> stopPreview() async {}
 }
 
-class _StubPlatform implements NotificationPlatform {
+class _FakePlatform implements NotificationPlatform {
   @override
   Future<void> initialize() async {}
 
@@ -105,7 +105,7 @@ class _StubPlatform implements NotificationPlatform {
   Future<void> cancel(String id) async {}
 }
 
-class _StubStore implements NotificationStore {
+class _FakeStore implements NotificationStore {
   @override
   List<AppNotification> load() => const <AppNotification>[];
 
@@ -113,7 +113,7 @@ class _StubStore implements NotificationStore {
   Future<void> save(List<AppNotification> notifications) async {}
 }
 
-class _StubBattery implements BatteryOptimizationPlatform {
+class _FakeBattery implements BatteryOptimizationPlatform {
   @override
   Future<bool> isIgnoringBatteryOptimizations() async => true;
 
@@ -121,15 +121,15 @@ class _StubBattery implements BatteryOptimizationPlatform {
   Future<bool> requestIgnoreBatteryOptimizations() async => true;
 }
 
-class _TestCubit extends DhikrRepeatCubit {
-  _TestCubit(this.testState)
+class _FakeDhikrRepeatCubit extends DhikrRepeatCubit {
+  _FakeDhikrRepeatCubit(this.testState)
     : super(
-        repository: _StubRepository(),
+        repository: _FakeRepository(),
         notificationService: NotificationService(
-          platform: _StubPlatform(),
-          store: _StubStore(),
+          platform: _FakePlatform(),
+          store: _FakeStore(),
           logger: const AppLogger(),
-          batteryOptimization: _StubBattery(),
+          batteryOptimization: _FakeBattery(),
         ),
       );
 
@@ -162,7 +162,7 @@ class _TestCubit extends DhikrRepeatCubit {
   @override
   Future<void> save() async {
     saveCalls++;
-    final stub = repository as _StubRepository;
+    final stub = repository as _FakeRepository;
     stub.saveCount++;
   }
 
@@ -222,7 +222,7 @@ AppTextButton _saveAction(WidgetTester tester) => tester.widget<AppTextButton>(
   find.widgetWithText(AppTextButton, AppStrings.dhikrRepeatSave),
 );
 
-Future<_TestCubit> _pump(
+Future<_FakeDhikrRepeatCubit> _pump(
   WidgetTester tester,
   DhikrRepeatState state, {
   Size size = const Size(400, 900),
@@ -234,7 +234,7 @@ Future<_TestCubit> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  final cubit = _TestCubit(state);
+  final cubit = _FakeDhikrRepeatCubit(state);
   if (sl.isRegistered<DhikrRepeatCubit>()) sl.unregister<DhikrRepeatCubit>();
   sl.registerFactory<DhikrRepeatCubit>(() => cubit);
   addTearDown(() async {
@@ -243,15 +243,15 @@ Future<_TestCubit> _pump(
   });
 
   final router = GoRouter(
-    initialLocation: '/dhikr',
+    initialLocation: AppRoutes.dhikrRepeatView,
     routes: <RouteBase>[
       GoRoute(
-        path: '/dhikr',
+        path: AppRoutes.dhikrRepeatView,
         builder: (context, state) => const DhikrRepeatView(),
       ),
       GoRoute(
-        path: '/azkar',
-        name: '/azkar',
+        path: AppRoutes.adhkarView,
+        name: AppRoutes.adhkarView,
         builder: (context, state) => const SizedBox.shrink(),
       ),
     ],
@@ -283,6 +283,8 @@ Future<_TestCubit> _pump(
 }
 
 void main() {
+  tearDown(() async => sl.reset());
+
   testWidgets('shows the title and the enable card', (tester) async {
     await _pump(tester, _ready());
 
@@ -457,7 +459,6 @@ void main() {
     await _pump(tester, _ready(previewSound: DhikrRepeatSound.salawatNabi2));
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.byIcon(AppIcons.volume), findsNWidgets(3));
   });
 
   testWidgets('the save action waits for a valid change', (tester) async {
@@ -533,48 +534,6 @@ void main() {
       lessThanOrEqualTo(900),
     );
   });
-
-  // The page content fits on phone sizes; the loop below accepts either a
-  // scrolling or a fitting page at each size.
-  for (final size in <Size>[
-    const Size(360, 800),
-    const Size(390, 844),
-    const Size(400, 900),
-    const Size(412, 915),
-    const Size(430, 932),
-    const Size(600, 1024),
-    const Size(800, 1200),
-  ]) {
-    testWidgets(
-      'the page scrolls or fits at ${size.width.toInt()}x${size.height.toInt()}',
-      (
-        tester,
-      ) async {
-        await _pump(tester, _ready(), size: size);
-        final scrollable = tester.state<ScrollableState>(
-          find.byType(Scrollable).first,
-        );
-        // Phones scroll; 800 wide fits. Either is acceptable.
-        expect(
-          scrollable.position.extentAfter >= 0,
-          isTrue,
-        );
-      },
-    );
-
-    testWidgets('the page scrolls or fits in dark at ${size.width.toInt()}', (
-      tester,
-    ) async {
-      await _pump(tester, _ready(), size: size, theme: AppTheme.dark);
-      final scrollable = tester.state<ScrollableState>(
-        find.byType(Scrollable).first,
-      );
-      expect(
-        scrollable.position.extentAfter >= 0,
-        isTrue,
-      );
-    });
-  }
 
   testWidgets('the page fits at the 320x640 floor', (tester) async {
     await _pump(tester, _ready(), size: const Size(320, 640));
@@ -653,7 +612,7 @@ void main() {
     ),
     'the loading state': (
       const DhikrRepeatLoading(),
-      find.byType(CircularProgressIndicator),
+      find.text(AppStrings.dhikrRepeatSoundSection),
     ),
     'the failure state': (
       const DhikrRepeatFailure('boom'),
@@ -669,6 +628,7 @@ void main() {
         const Size(360, 640),
         const Size(412, 915),
         const Size(640, 360),
+        const Size(800, 1200),
       ]) {
         for (final scale in <double>[1, 1.3, 2]) {
           final where =
@@ -720,11 +680,9 @@ void main() {
         }
       }
 
-      if (entry.value.$1 is DhikrRepeatReady) {
+      if (entry.value.$1 is DhikrRepeatReady ||
+          entry.value.$1 is DhikrRepeatLoading) {
         expect(scrolls, greaterThan(0), reason: 'a small phone must scroll it');
-      }
-      if (entry.value.$1 is DhikrRepeatLoading) {
-        expect(scrolls, 0, reason: 'a spinner cannot overflow the screen');
       }
     });
   }
@@ -758,10 +716,10 @@ void main() {
             home: Scaffold(
               body: Padding(
                 padding: AppSize.shp,
-                child: const Column(
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [DhikrRepeatHomeCard()],
+                  children: [DhikrRepeatHomeCard(onPressed: () {})],
                 ),
               ),
             ),

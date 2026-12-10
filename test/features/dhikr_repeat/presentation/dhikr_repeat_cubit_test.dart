@@ -70,7 +70,7 @@ class _FakeRepository implements DhikrRepeatRepository {
   }
 
   @override
-  Future<Result<void>> preview(String soundKey) async {
+  Future<Result<void>> preview(DhikrRepeatSound sound) async {
     if (failPreview) {
       return const FailureResult(
         UnknownFailure(message: AppStrings.dhikrRepeatPreviewError),

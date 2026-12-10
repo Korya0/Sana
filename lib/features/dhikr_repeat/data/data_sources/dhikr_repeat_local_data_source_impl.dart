@@ -9,7 +9,9 @@ import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_window.dart';
 
+/// Local settings storage over the key-value store.
 class DhikrRepeatLocalDataSourceImpl implements DhikrRepeatLocalDataSource {
+  // Creates data source
   const DhikrRepeatLocalDataSourceImpl(this._store, this._logger);
 
   final AppKeyValueStore _store;
@@ -41,23 +43,32 @@ class DhikrRepeatLocalDataSourceImpl implements DhikrRepeatLocalDataSource {
   Future<void> save(DhikrRepeatSettingsEntity settings) => _store.write(
     AppStorageKeys.dhikrRepeatSettings,
     jsonEncode(<String, Object>{
-      DhikrRepeatConstants.keyVersion: DhikrRepeatConstants.schemaVersion,
-      DhikrRepeatConstants.keyEnabled: settings.isEnabled,
-      DhikrRepeatConstants.keySound: settings.sound.key,
-      DhikrRepeatConstants.keyIntervalMinutes: settings.intervalMinutes,
-      DhikrRepeatConstants.keyWindow: settings.window.key,
-      DhikrRepeatConstants.keyCustomStartMinute: settings.customStartMinute,
-      DhikrRepeatConstants.keyCustomEndMinute: settings.customEndMinute,
+      DhikrRepeatConstants.dhikrRepeatVersionKey:
+          DhikrRepeatConstants.currentDhikrRepeatSchemaVersion,
+      DhikrRepeatConstants.dhikrRepeatEnabledKey: settings.isEnabled,
+      DhikrRepeatConstants.dhikrRepeatSoundKey: settings.sound.key,
+      DhikrRepeatConstants.dhikrRepeatIntervalMinutesKey:
+          settings.intervalMinutes,
+      DhikrRepeatConstants.dhikrRepeatWindowKey: settings.window.key,
+      DhikrRepeatConstants.dhikrRepeatCustomStartMinuteKey:
+          settings.customStartMinute,
+      DhikrRepeatConstants.dhikrRepeatCustomEndMinuteKey:
+          settings.customEndMinute,
     }),
   );
 
   // Maps stored json, ignoring unknown or out-of-range values
   static DhikrRepeatSettingsEntity _fromJson(Map<String, dynamic> json) {
-    final soundKey = json[DhikrRepeatConstants.keySound];
-    final windowKey = json[DhikrRepeatConstants.keyWindow];
-    final interval = json[DhikrRepeatConstants.keyIntervalMinutes];
+    final version = json[DhikrRepeatConstants.dhikrRepeatVersionKey];
+    if (version is int &&
+        version > DhikrRepeatConstants.currentDhikrRepeatSchemaVersion) {
+      throw const FormatException('Unsupported settings schema version');
+    }
+    final soundKey = json[DhikrRepeatConstants.dhikrRepeatSoundKey];
+    final windowKey = json[DhikrRepeatConstants.dhikrRepeatWindowKey];
+    final interval = json[DhikrRepeatConstants.dhikrRepeatIntervalMinutesKey];
     return DhikrRepeatSettingsEntity(
-      isEnabled: json[DhikrRepeatConstants.keyEnabled] == true,
+      isEnabled: json[DhikrRepeatConstants.dhikrRepeatEnabledKey] == true,
       sound: soundKey is String
           ? DhikrRepeatSound.fromKey(soundKey) ?? DhikrRepeatSound.defaultSound
           : DhikrRepeatSound.defaultSound,
@@ -68,11 +79,11 @@ class DhikrRepeatLocalDataSourceImpl implements DhikrRepeatLocalDataSource {
           ? DhikrRepeatWindow.fromKey(windowKey) ?? DhikrRepeatWindow.allDay
           : DhikrRepeatWindow.allDay,
       customStartMinute: _minuteOfDay(
-        json[DhikrRepeatConstants.keyCustomStartMinute],
+        json[DhikrRepeatConstants.dhikrRepeatCustomStartMinuteKey],
         DhikrRepeatConstants.tenToTenStartMinute,
       ),
       customEndMinute: _minuteOfDay(
-        json[DhikrRepeatConstants.keyCustomEndMinute],
+        json[DhikrRepeatConstants.dhikrRepeatCustomEndMinuteKey],
         DhikrRepeatConstants.tenToTenEndMinute,
       ),
     );

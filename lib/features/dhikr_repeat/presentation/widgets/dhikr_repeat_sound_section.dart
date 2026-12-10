@@ -7,7 +7,6 @@ import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_sound_tile.dart';
 
-/// The bundled sounds as one strip, like the Quran reading strip on Home.
 class DhikrRepeatSoundSection extends StatelessWidget {
   const DhikrRepeatSoundSection({
     required this.selected,

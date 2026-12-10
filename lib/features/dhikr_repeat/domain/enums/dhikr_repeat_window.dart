@@ -1,3 +1,4 @@
+/// When the reminder may fire during the day.
 enum DhikrRepeatWindow {
   allDay('all_day'),
   tenToTen('ten_to_ten'),

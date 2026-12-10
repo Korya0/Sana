@@ -3,7 +3,7 @@ import 'package:sana/features/dhikr_repeat/data/constants/dhikr_repeat_constants
 import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_window.dart';
-import 'package:sana/features/dhikr_repeat/domain/utils/dhikr_repeat_schedule.dart';
+import 'package:sana/features/dhikr_repeat/domain/extensions/dhikr_repeat_schedule.dart';
 
 void main() {
   group('DhikrRepeatConstants.clampInterval', () {

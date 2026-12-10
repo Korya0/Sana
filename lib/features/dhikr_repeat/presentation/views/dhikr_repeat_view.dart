@@ -27,9 +27,10 @@ import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhik
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_state.dart';
 import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_counter_stepper.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_permission_sheet.dart';
+import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_permission_bottom_sheet.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_sound_section.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/dhikr_repeat_window_section.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class DhikrRepeatView extends StatelessWidget {
   const DhikrRepeatView({super.key});
@@ -108,9 +109,14 @@ class _DhikrRepeatSliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (state) {
-    DhikrRepeatInitial() || DhikrRepeatLoading() => const SliverFillRemaining(
-      hasScrollBody: false,
-      child: Center(child: CircularProgressIndicator()),
+    DhikrRepeatInitial() || DhikrRepeatLoading() => const SliverToBoxAdapter(
+      child: Skeletonizer(
+        child: _DhikrRepeatBody(
+          settings: DhikrRepeatSettingsEntity(),
+          playing: null,
+          hasPermissionGap: false,
+        ),
+      ),
     ),
     DhikrRepeatFailure(:final message) => SliverFillRemaining(
       hasScrollBody: false,
@@ -168,14 +174,14 @@ class _DhikrRepeatBody extends StatelessWidget {
       initialTime: DhikrRepeatTime.toTimeOfDay(current),
     );
     if (picked == null) return;
-    onChanged(picked.hour * Duration.minutesPerHour + picked.minute);
+    onChanged(DhikrRepeatTime.fromTimeOfDay(picked));
   }
 
   // Grant permission before enabling
   Future<void> _onToggle(BuildContext context, bool isEnabled) async {
     final cubit = context.read<DhikrRepeatCubit>();
     if (isEnabled && hasPermissionGap) {
-      final granted = await DhikrRepeatPermissionSheet.show(
+      final granted = await DhikrRepeatPermissionBottomSheet.show(
         context,
         cubit: cubit,
       );
@@ -201,63 +207,11 @@ class _DhikrRepeatBody extends StatelessWidget {
               title: AppStrings.dhikrRepeatReminderSection,
             ),
             AppGap.h(AppSize.p8),
-            AppInsetCard(
-              width: double.infinity,
-              padding: EdgeInsets.zero,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Reminder switch row
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: AppSize.p12,
-                      end: AppSize.p12,
-                      top: AppSize.p12,
-                      bottom: AppSize.p8,
-                    ),
-                    child: _SwitchRow(
-                      isEnabled: settings.isEnabled,
-                      onToggled: (value) =>
-                          unawaited(_onToggle(context, value)),
-                    ),
-                  ),
-                  const AppActionToolbarDivider(direction: Axis.vertical),
-
-                  // Repetition row
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: AppSize.p12,
-                      end: AppSize.p12,
-                      top: AppSize.p8,
-                      bottom: AppSize.p12,
-                    ),
-                    child: _IntervalRow(
-                      minutes: settings.intervalMinutes,
-                      onDecrease:
-                          settings.intervalMinutes >
-                              DhikrRepeatConstants.intervalMinMinutes
-                          ? () => unawaited(
-                              cubit.setInterval(
-                                settings.intervalMinutes -
-                                    DhikrRepeatConstants.intervalStepMinutes,
-                              ),
-                            )
-                          : null,
-                      onIncrease:
-                          settings.intervalMinutes <
-                              DhikrRepeatConstants.intervalMaxMinutes
-                          ? () => unawaited(
-                              cubit.setInterval(
-                                settings.intervalMinutes +
-                                    DhikrRepeatConstants.intervalStepMinutes,
-                              ),
-                            )
-                          : null,
-                    ),
-                  ),
-                ],
-              ),
+            _ReminderCard(
+              settings: settings,
+              onToggled: (value) => unawaited(_onToggle(context, value)),
+              onIntervalChanged: (minutes) =>
+                  unawaited(cubit.setInterval(minutes)),
             ),
             AppGap.h(AppSize.p12),
 
@@ -300,6 +254,55 @@ class _DhikrRepeatBody extends StatelessWidget {
   }
 }
 
+class _ReminderCard extends StatelessWidget {
+  const _ReminderCard({
+    required this.settings,
+    required this.onToggled,
+    required this.onIntervalChanged,
+  });
+
+  final DhikrRepeatSettingsEntity settings;
+  final ValueChanged<bool> onToggled;
+  final ValueChanged<int> onIntervalChanged;
+
+  @override
+  Widget build(BuildContext context) => AppInsetCard(
+    width: double.infinity,
+    padding: EdgeInsets.zero,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: AppSize.p12,
+            end: AppSize.p12,
+            top: AppSize.p12,
+            bottom: AppSize.p8,
+          ),
+          child: _SwitchRow(
+            isEnabled: settings.isEnabled,
+            onToggled: onToggled,
+          ),
+        ),
+        const AppActionToolbarDivider(direction: Axis.vertical),
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: AppSize.p12,
+            end: AppSize.p12,
+            top: AppSize.p8,
+            bottom: AppSize.p12,
+          ),
+          child: _IntervalRow(
+            minutes: settings.intervalMinutes,
+            onIntervalChanged: onIntervalChanged,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class _SwitchRow extends StatelessWidget {
   const _SwitchRow({required this.isEnabled, required this.onToggled});
 
@@ -338,13 +341,11 @@ class _SwitchRow extends StatelessWidget {
 class _IntervalRow extends StatelessWidget {
   const _IntervalRow({
     required this.minutes,
-    required this.onDecrease,
-    required this.onIncrease,
+    required this.onIntervalChanged,
   });
 
   final int minutes;
-  final VoidCallback? onDecrease;
-  final VoidCallback? onIncrease;
+  final ValueChanged<int> onIntervalChanged;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -364,8 +365,16 @@ class _IntervalRow extends StatelessWidget {
         child: DhikrRepeatCounterStepper(
           value: minutes,
           label: AppStrings.dhikrRepeatMinuteUnit,
-          onIncrement: onIncrease,
-          onDecrement: onDecrease,
+          onIncrement: minutes < DhikrRepeatConstants.intervalMaxMinutes
+              ? () => onIntervalChanged(
+                  minutes + DhikrRepeatConstants.intervalStepMinutes,
+                )
+              : null,
+          onDecrement: minutes > DhikrRepeatConstants.intervalMinMinutes
+              ? () => onIntervalChanged(
+                  minutes - DhikrRepeatConstants.intervalStepMinutes,
+                )
+              : null,
         ),
       ),
     ],

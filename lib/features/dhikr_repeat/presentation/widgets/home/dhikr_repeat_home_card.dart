@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
-import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -11,14 +9,14 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 
-/// The entry under the reading section on Home: one centred card with the
-/// repeat mark, the title and the one line that says what it does.
 class DhikrRepeatHomeCard extends StatelessWidget {
-  const DhikrRepeatHomeCard({super.key});
+  const DhikrRepeatHomeCard({required this.onPressed, super.key});
+
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) => AppPressable(
-    onPressed: () => context.pushNamed<void>(AppRoutes.dhikrRepeatView),
+    onPressed: onPressed,
     semanticLabel: AppStrings.dhikrRepeatTitle,
     semanticValue: AppStrings.dhikrRepeatHomeHint,
     excludeChildSemantics: true,

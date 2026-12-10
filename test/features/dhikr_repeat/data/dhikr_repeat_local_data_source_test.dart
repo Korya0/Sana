@@ -60,12 +60,12 @@ void main() {
   test('ignores unknown values and out of range minutes', () async {
     store.values[AppStorageKeys.dhikrRepeatSettings] = jsonEncode(
       <String, Object>{
-        DhikrRepeatConstants.keyEnabled: true,
-        DhikrRepeatConstants.keySound: 'unknown',
-        DhikrRepeatConstants.keyIntervalMinutes: 500,
-        DhikrRepeatConstants.keyWindow: 'unknown',
-        DhikrRepeatConstants.keyCustomStartMinute: 5000,
-        DhikrRepeatConstants.keyCustomEndMinute: -3,
+        DhikrRepeatConstants.dhikrRepeatEnabledKey: true,
+        DhikrRepeatConstants.dhikrRepeatSoundKey: 'unknown',
+        DhikrRepeatConstants.dhikrRepeatIntervalMinutesKey: 500,
+        DhikrRepeatConstants.dhikrRepeatWindowKey: 'unknown',
+        DhikrRepeatConstants.dhikrRepeatCustomStartMinuteKey: 5000,
+        DhikrRepeatConstants.dhikrRepeatCustomEndMinuteKey: -3,
       },
     );
 
@@ -85,7 +85,7 @@ void main() {
   test('snaps a stored interval onto the step grid', () async {
     store.values[AppStorageKeys.dhikrRepeatSettings] = jsonEncode(
       <String, Object>{
-        DhikrRepeatConstants.keyIntervalMinutes: 32,
+        DhikrRepeatConstants.dhikrRepeatIntervalMinutesKey: 32,
       },
     );
 

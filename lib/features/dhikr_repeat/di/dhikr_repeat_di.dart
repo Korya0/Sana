@@ -6,8 +6,11 @@ import 'package:sana/features/dhikr_repeat/data/data_sources/dhikr_repeat_schedu
 import 'package:sana/features/dhikr_repeat/data/repositories/dhikr_repeat_repository_impl.dart';
 import 'package:sana/features/dhikr_repeat/domain/repositories/dhikr_repeat_repository.dart';
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_cubit.dart';
+import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_notification_navigation.dart';
 
 void setupDhikrRepeatDependencies(GetIt sl) {
+  DhikrRepeatNotificationNavigation.register();
+
   sl
     // Data sources
     ..registerLazySingleton<DhikrRepeatLocalDataSource>(

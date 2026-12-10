@@ -7,9 +7,12 @@ import 'package:sana/features/dhikr_repeat/data/data_sources/dhikr_repeat_local_
 import 'package:sana/features/dhikr_repeat/data/data_sources/dhikr_repeat_schedule_request.dart';
 import 'package:sana/features/dhikr_repeat/data/data_sources/dhikr_repeat_scheduler_data_source.dart';
 import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
+import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
 import 'package:sana/features/dhikr_repeat/domain/repositories/dhikr_repeat_repository.dart';
 
+/// Repository implementation over the local store and native scheduler.
 class DhikrRepeatRepositoryImpl implements DhikrRepeatRepository {
+  // Creates repository
   const DhikrRepeatRepositoryImpl(this._local, this._scheduler, this._logger);
 
   final DhikrRepeatLocalDataSource _local;
@@ -47,9 +50,9 @@ class DhikrRepeatRepositoryImpl implements DhikrRepeatRepository {
 
   // Preview
   @override
-  Future<Result<void>> preview(String soundKey) async {
+  Future<Result<void>> preview(DhikrRepeatSound sound) async {
     try {
-      final played = await _scheduler.preview(soundKey);
+      final played = await _scheduler.preview(sound.key);
       if (!played) {
         return const FailureResult(
           UnknownFailure(message: AppStrings.dhikrRepeatPreviewError),

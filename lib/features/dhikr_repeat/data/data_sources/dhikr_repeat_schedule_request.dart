@@ -1,7 +1,9 @@
 import 'package:sana/features/dhikr_repeat/data/constants/dhikr_repeat_constants.dart';
 import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
 
+/// One native chain request with its notification copy.
 class DhikrRepeatScheduleRequest {
+  // Creates request
   const DhikrRepeatScheduleRequest({
     required this.settings,
     required this.title,

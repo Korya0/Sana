@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_sizes.dart';
+import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
 import 'package:sana/features/dhikr_repeat/presentation/widgets/home/dhikr_repeat_home_card.dart';
 
@@ -46,9 +48,12 @@ class HomeView extends StatelessWidget {
                 constraints: const BoxConstraints(
                   maxWidth: AppSize.contentMaxWidth,
                 ),
-                child: const SizedBox(
+                child: SizedBox(
                   width: double.infinity,
-                  child: DhikrRepeatHomeCard(),
+                  child: DhikrRepeatHomeCard(
+                    onPressed: () =>
+                        context.pushNamed<void>(AppRoutes.dhikrRepeatView),
+                  ),
                 ),
               ),
             ),

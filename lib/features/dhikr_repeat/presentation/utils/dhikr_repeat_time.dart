@@ -27,6 +27,10 @@ abstract final class DhikrRepeatTime {
     minute: minuteOfDay % Duration.minutesPerHour,
   );
 
+  // Minute of day for a time
+  static int fromTimeOfDay(TimeOfDay time) =>
+      time.hour * Duration.minutesPerHour + time.minute;
+
   // Localized clock label for a minute of the day
   static String label(BuildContext context, int minuteOfDay) =>
       MaterialLocalizations.of(context).formatTimeOfDay(

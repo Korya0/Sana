@@ -1,20 +1,23 @@
-class DhikrRepeatConstants {
-  const DhikrRepeatConstants._();
+import 'package:sana/features/dhikr_repeat/domain/entities/dhikr_repeat_settings_entity.dart';
 
+/// Feature constants for storage, channels and interval bounds.
+abstract final class DhikrRepeatConstants {
   static const String owner = 'dhikr_repeat';
   static const String notificationId = 'dhikr_repeat_salawat';
+  static const String notificationPayload = '$owner:open';
 
   // Interval bounds, in minutes
   static const int intervalMinMinutes = 15;
   static const int intervalMaxMinutes = 120;
   static const int intervalStepMinutes = 5;
-  static const int defaultIntervalMinutes = 30;
-
-  // Slots this feature may take out of the shared budget
+  static const int defaultIntervalMinutes =
+      DhikrRepeatSettingsEntity.defaultIntervalMinutes;
 
   // The 10:00 to 22:00 window
-  static const int tenToTenStartMinute = 600;
-  static const int tenToTenEndMinute = 1320;
+  static const int tenToTenStartMinute =
+      DhikrRepeatSettingsEntity.tenToTenStartMinute;
+  static const int tenToTenEndMinute =
+      DhikrRepeatSettingsEntity.tenToTenEndMinute;
 
   // Default custom window, 08:00 to 23:00
   static const int customDefaultStartMinute = 8 * Duration.minutesPerHour;
@@ -33,14 +36,14 @@ class DhikrRepeatConstants {
   static const int channelVersion = 1;
 
   // Persisted JSON keys (snake_case)
-  static const int schemaVersion = 1;
-  static const String keyVersion = 'version';
-  static const String keyEnabled = 'enabled';
-  static const String keySound = 'sound';
-  static const String keyIntervalMinutes = 'interval_minutes';
-  static const String keyWindow = 'window';
-  static const String keyCustomStartMinute = 'custom_start_minute';
-  static const String keyCustomEndMinute = 'custom_end_minute';
+  static const int currentDhikrRepeatSchemaVersion = 1;
+  static const String dhikrRepeatVersionKey = 'version';
+  static const String dhikrRepeatEnabledKey = 'enabled';
+  static const String dhikrRepeatSoundKey = 'sound';
+  static const String dhikrRepeatIntervalMinutesKey = 'interval_minutes';
+  static const String dhikrRepeatWindowKey = 'window';
+  static const String dhikrRepeatCustomStartMinuteKey = 'custom_start_minute';
+  static const String dhikrRepeatCustomEndMinuteKey = 'custom_end_minute';
 
   // Native payload keys
   static const String payloadEnabled = 'enabled';

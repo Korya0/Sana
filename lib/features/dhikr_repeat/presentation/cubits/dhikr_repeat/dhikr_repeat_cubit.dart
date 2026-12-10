@@ -14,13 +14,9 @@ import 'package:sana/features/dhikr_repeat/domain/repositories/dhikr_repeat_repo
 import 'package:sana/features/dhikr_repeat/presentation/cubits/dhikr_repeat/dhikr_repeat_state.dart';
 import 'package:sana/features/dhikr_repeat/presentation/utils/dhikr_repeat_time.dart';
 
-/// The reminder screen's state.
-///
-/// The screen edits a draft and nothing reaches the repository until [save]
-/// runs, so a change the user makes and does not save leaves the running
-/// reminder exactly as it was.
 class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
     with WidgetsBindingObserver {
+  // Creates cubit
   DhikrRepeatCubit({
     required this.repository,
     required this.notificationService,
@@ -74,7 +70,13 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
         if (data.isEnabled) {
           final sync = await repository.resync();
           if (isClosed) return;
-          if (sync case Success(:final data)) nextFire = data;
+          switch (sync) {
+            case Success(:final data):
+              nextFire = data;
+            case FailureResult():
+              // No next firing shown; the chain re-arms on resume
+              break;
+          }
         }
         await _emitReady(saved: data, draft: data, nextFireAt: nextFire);
     }
@@ -107,7 +109,7 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
   // is already playing stops it
   Future<void> selectSound(DhikrRepeatSound sound) async {
     final ready = _ready;
-    if (ready == null) return;
+    if (ready == null || _isBusy) return;
 
     if (ready.settings.sound != sound) {
       emit(ready.copyWith(settings: ready.settings.copyWith(sound: sound)));
@@ -117,7 +119,7 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
       return;
     }
 
-    final result = await repository.preview(sound.key);
+    final result = await repository.preview(sound);
     if (isClosed) return;
     final current = _ready;
     if (current == null) return;
@@ -168,30 +170,31 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
 
     final next = ready.settings;
     _isBusy = true;
-    final Result<DateTime?> result;
     try {
-      result = await repository.save(next);
+      final result = await repository.save(next);
+      if (isClosed) return;
+      switch (result) {
+        case Success(:final data):
+          // The confirmation proves the reminder works, so it only fires while
+          // the reminder is on; a failed confirmation never fails the save
+          if (next.isEnabled) {
+            await repository.confirm(next, _confirmationBody(next));
+            if (isClosed) return;
+          }
+          await _emitReady(
+            saved: next,
+            draft: next,
+            nextFireAt: data,
+            preview: _ready?.previewSound ?? ready.previewSound,
+            showSavedNotice: true,
+          );
+        case FailureResult(:final failure):
+          final current = _ready;
+          if (current == null) return;
+          emit(current.copyWith(errorMessage: () => failure.message));
+      }
     } finally {
       _isBusy = false;
-    }
-    if (isClosed) return;
-    switch (result) {
-      case Success(:final data):
-        // The confirmation proves the reminder works, so it only fires while
-        // the reminder is on; a failed confirmation never fails the save
-        if (next.isEnabled) {
-          await repository.confirm(next, _confirmationBody(next));
-          if (isClosed) return;
-        }
-        await _emitReady(
-          saved: next,
-          draft: next,
-          nextFireAt: data,
-          preview: ready.previewSound,
-          showSavedNotice: true,
-        );
-      case FailureResult(:final failure):
-        emit(ready.copyWith(errorMessage: () => failure.message));
     }
   }
 
@@ -206,31 +209,34 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
 
   // Notification permission
   Future<void> requestNotificationPermission() async {
+    if (_isRequestingPermission) return;
     final ready = _ready;
     if (ready == null) return;
     _isRequestingPermission = true;
     try {
       final result = await notificationService.requestNotificationPermission();
       if (isClosed) return;
+      final current = _ready;
+      if (current == null) return;
       switch (result) {
         case Success(:final data):
           if (data) {
             await _emitReady(
-              saved: ready.savedSettings,
-              draft: ready.settings,
-              nextFireAt: ready.nextFireAt,
-              preview: ready.previewSound,
+              saved: current.savedSettings,
+              draft: current.settings,
+              nextFireAt: current.nextFireAt,
+              preview: current.previewSound,
             );
           } else {
             emit(
-              ready.copyWith(
+              current.copyWith(
                 needsNotificationPermission: true,
                 notificationDenied: true,
               ),
             );
           }
         case FailureResult(:final failure):
-          emit(ready.copyWith(errorMessage: () => failure.message));
+          emit(current.copyWith(errorMessage: () => failure.message));
       }
     } finally {
       _isRequestingPermission = false;
@@ -239,6 +245,7 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
 
   // System settings
   Future<void> openNotificationSettings() async {
+    if (_isRequestingPermission) return;
     _isRequestingPermission = true;
     try {
       await notificationService.openNotificationSettings();
@@ -259,13 +266,16 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
   // Exact alarms; a granted permission re-arms the pending alarm as exact
   // without moving the time it was set for
   Future<void> requestExactAlarms() async {
+    if (_isRequestingPermission) return;
     final ready = _ready;
     if (ready == null) return;
     _isRequestingPermission = true;
     try {
       await notificationService.requestExactAlarms();
       if (isClosed) return;
-      await _rearm(ready.savedSettings);
+      final current = _ready;
+      if (current == null) return;
+      await _rearm(current.savedSettings);
     } finally {
       _isRequestingPermission = false;
     }
@@ -273,6 +283,7 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
 
   // Battery optimization exemption
   Future<void> requestBatteryOptimizationExemption() async {
+    if (_isRequestingPermission) return;
     final ready = _ready;
     if (ready == null) return;
     _isRequestingPermission = true;
@@ -280,16 +291,18 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
       final result = await notificationService
           .requestIgnoreBatteryOptimizations();
       if (isClosed) return;
+      final current = _ready;
+      if (current == null) return;
       switch (result) {
         case Success():
           await _emitReady(
-            saved: ready.savedSettings,
-            draft: ready.settings,
-            nextFireAt: ready.nextFireAt,
-            preview: ready.previewSound,
+            saved: current.savedSettings,
+            draft: current.settings,
+            nextFireAt: current.nextFireAt,
+            preview: current.previewSound,
           );
         case FailureResult(:final failure):
-          emit(ready.copyWith(errorMessage: () => failure.message));
+          emit(current.copyWith(errorMessage: () => failure.message));
       }
     } finally {
       _isRequestingPermission = false;
@@ -323,7 +336,13 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
     if (saved.isEnabled) {
       final sync = await repository.resync();
       if (isClosed) return;
-      if (sync case Success(:final data)) nextFire = data;
+      switch (sync) {
+        case Success(:final data):
+          nextFire = data;
+        case FailureResult():
+          // No next firing shown; the chain re-arms on resume
+          break;
+      }
     }
     final ready = _ready;
     if (ready == null) return;
@@ -356,14 +375,20 @@ class DhikrRepeatCubit extends Cubit<DhikrRepeatState>
 
     var needsExactAlarm = false;
     var needsBatteryOptimization = false;
-    if (granted && _isAndroid) {
+    if (_isAndroid) {
       needsExactAlarm = !await notificationService.canScheduleExact();
       if (isClosed) return;
     }
     // Battery reported alongside the notification permission
     final battery = await notificationService.isIgnoringBatteryOptimizations();
     if (isClosed) return;
-    if (battery case Success(:final data)) needsBatteryOptimization = !data;
+    switch (battery) {
+      case Success(:final data):
+        needsBatteryOptimization = !data;
+      case FailureResult():
+        // Unknown battery state counts as no gap
+        break;
+    }
 
     emit(
       DhikrRepeatReady(

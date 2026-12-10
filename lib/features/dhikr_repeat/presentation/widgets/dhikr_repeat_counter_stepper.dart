@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
@@ -7,9 +9,6 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 
-/// Bar counter: `[ + ] | value | [ − ]`, fixed LTR so plus stays left.
-///
-/// Presentation only; the caller owns [value] and handles the callbacks.
 class DhikrRepeatCounterStepper extends StatelessWidget {
   const DhikrRepeatCounterStepper({
     required this.value,
@@ -38,7 +37,7 @@ class DhikrRepeatCounterStepper extends StatelessWidget {
           color: colors.dividerColor,
         ),
       ),
-      // Fixed LTR: a counter island, plus stays left even under RTL
+      // Plus stays left
       child: Row(
         textDirection: TextDirection.ltr,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,12 +53,17 @@ class DhikrRepeatCounterStepper extends StatelessWidget {
             child: Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSize.p8),
-                child: Text(
-                  '$value $label',
-                  maxLines: AppConstants.maxOneLine,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.font11W700Primary(context),
+                child: Semantics(
+                  label: AppStrings.dhikrRepeatIntervalTitle,
+                  value: AppStrings.dhikrRepeatIntervalValue(value),
+                  excludeSemantics: true,
+                  child: Text(
+                    '$value $label',
+                    maxLines: AppConstants.maxOneLine,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.font11W700Primary(context),
+                  ),
                 ),
               ),
             ),
@@ -96,14 +100,15 @@ class _StepButton extends StatelessWidget {
         ? color.withValues(alpha: AppConstants.opacityDisabled)
         : color;
 
-    // Visual segment is compact; the touch target stays 48 by overflow
+    final target = math.max(AppSize.h48, AppConstants.minTapTarget);
+
     return SizedBox(
       width: AppSize.h40,
       child: OverflowBox(
-        minWidth: AppSize.h48,
-        maxWidth: AppSize.h48,
-        minHeight: AppSize.h48,
-        maxHeight: AppSize.h48,
+        minWidth: target,
+        maxWidth: target,
+        minHeight: target,
+        maxHeight: target,
         alignment: Alignment.center,
         child: AppPressable(
           onPressed: onPressed,

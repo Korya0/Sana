@@ -348,7 +348,6 @@ class AppStrings {
   static const String dhikrRepeatReminderSection = 'التذكير';
   static const String dhikrRepeatHomeHint = 'تذكير متكرر بصوت تختاره';
   static const String dhikrRepeatSoundSection = 'الصوت';
-  static String dhikrRepeatSoundCount(int count) => '$count أصوات';
   static String dhikrRepeatSoundLabel(int number) => 'الصوت $number';
   static const String dhikrRepeatPreview = 'تجربة الصوت';
   static const String dhikrRepeatPreviewStop = 'إيقاف التجربة';
@@ -358,18 +357,11 @@ class AppStrings {
   static const String dhikrRepeatIntervalDecrease = 'تقليل الفاصل';
   static const String dhikrRepeatIntervalIncrease = 'زيادة الفاصل';
   static const String dhikrRepeatIntervalTitle = 'تكرار التنبيه';
-  static const String dhikrRepeatIntervalHint =
-      'من 15 إلى 120 دقيقة، وقد تختلف الأوقات قليلاً حسب نظام الهاتف.';
   static const String dhikrRepeatWindowSection = 'فترة التفعيل';
   static const String dhikrRepeatWindowAllDay = 'طوال اليوم';
   static const String dhikrRepeatWindowTenToTen = 'من 10 صباحًا إلى 10 مساءً';
   static const String dhikrRepeatWindowCustom = 'تحديد وقت مخصص';
-  static const String dhikrRepeatNextLabel = 'مفعّل · التالي';
-  static String dhikrRepeatNextAt(String time) => 'مفعّل · التالي $time';
-  static const String dhikrRepeatDisabledHint = 'موقوف · فعّل التذكير ليصلك';
   static const String dhikrRepeatSaved = 'تم حفظ التغييرات';
-  static String dhikrRepeatPausedUntil(String time) =>
-      'مفعّل · متوقف ويعود $time';
   static String dhikrRepeatCustomSummary(String start, String end) =>
       '$start إلى $end';
   static const String dhikrRepeatNotificationTitle = 'الصلاة على النبي';
@@ -385,22 +377,10 @@ class AppStrings {
   static const String dhikrRepeatSaveError = 'تعذّر حفظ التذكير';
   static const String dhikrRepeatPreviewError = 'تعذّر تشغيل الصوت';
   static const String dhikrRepeatToggleLabel = 'تشغيل تذكير الصلاة على النبي';
-  static const String dhikrRepeatOpen = 'فتح';
-  static const String dhikrRepeatPermissionNotificationAsk =
-      'إذن الإشعارات مطلوب';
-  static const String dhikrRepeatPermissionNotificationDenied =
-      'إذن الإشعارات غير ممنوح';
-  static const String dhikrRepeatPermissionNotificationBody =
-      'بدون الإذن لن يصلك تذكير';
-  static const String dhikrRepeatPermissionExactBody =
-      'بدونه قد يتأخر التذكير دقائق';
-  static const String dhikrRepeatPermissionBatteryBody =
-      'بعض الهواتف توقف التذكيرات المتكررة';
   static const String dhikrRepeatSave = 'حفظ';
   static const String dhikrRepeatPermissionSheetTitle = 'أذونات التذكير';
   static const String dhikrRepeatPermissionSheetBody =
       'ليصلك التذكير والتطبيق مغلق نحتاج الإشعارات وإيقاف تحسين البطارية. ويمكنك المتابعة بدونها، لكن التذكير قد يتأخر أو يتوقف.';
-  static const String dhikrRepeatPermissionSheetContinue = 'متابعة';
   static const String dhikrRepeatStartTime = 'من';
   static const String dhikrRepeatEndTime = 'إلى';
 

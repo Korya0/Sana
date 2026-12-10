@@ -172,7 +172,10 @@ void main() {
   });
 
   test('preview and stop reach the native chain', () async {
-    expect(await repository.preview('salawat_nabi_1'), isA<Success<void>>());
+    expect(
+      await repository.preview(DhikrRepeatSound.salawatNabi1),
+      isA<Success<void>>(),
+    );
     expect(scheduler.lastPreviewKey, 'salawat_nabi_1');
 
     await repository.stopPreview();
@@ -182,7 +185,7 @@ void main() {
   test('a failed preview reports the preview error', () async {
     scheduler.failPreview = true;
 
-    final result = await repository.preview('salawat_nabi_1');
+    final result = await repository.preview(DhikrRepeatSound.salawatNabi1);
 
     expect(result, isA<FailureResult<void>>());
     expect(
@@ -194,7 +197,7 @@ void main() {
   test('a missing sound file reports the preview error', () async {
     scheduler.previewPlays = false;
 
-    final result = await repository.preview('salawat_nabi_1');
+    final result = await repository.preview(DhikrRepeatSound.salawatNabi1);
 
     expect(result, isA<FailureResult<void>>());
     expect(

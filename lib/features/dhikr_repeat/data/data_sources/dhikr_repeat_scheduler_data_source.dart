@@ -1,5 +1,6 @@
 import 'package:sana/features/dhikr_repeat/data/data_sources/dhikr_repeat_schedule_request.dart';
 
+/// Pushes the reminder chain to the native scheduler.
 abstract interface class DhikrRepeatSchedulerDataSource {
   /// Pushes the request to the native chain and returns the next firing.
   Future<DateTime?> sync(DhikrRepeatScheduleRequest request);

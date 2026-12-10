@@ -8,6 +8,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
@@ -41,7 +43,12 @@ object DhikrRepeatScheduler {
     private const val KEY_BODY = "body"
     private const val KEY_NEXT_FIRE = "next_fire_epoch_ms"
 
+    // Mirrors DhikrRepeatConstants.notificationPayload
+    private const val PAYLOAD = "dhikr_repeat:open"
+
     private var previewPlayer: MediaPlayer? = null
+    private var previewFocusRequest: AudioFocusRequest? = null
+    private var previewContext: Context? = null
 
     // Saves the settings, arms the next alarm and returns when it will fire.
     //
@@ -171,13 +178,45 @@ object DhikrRepeatScheduler {
         stopPreview()
         val resId = context.resources.getIdentifier(soundKey, "raw", context.packageName)
         if (resId == 0) return false
-        val player = MediaPlayer.create(context, resId) ?: return false
-        previewPlayer =
-            player.apply {
-                setOnCompletionListener { stopPreview() }
-                start()
+        val player = MediaPlayer()
+        try {
+            val attributes =
+                AudioAttributes
+                    .Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            player.setAudioAttributes(attributes)
+            // Focus changes never interrupt the preview sound
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val focusRequest =
+                    AudioFocusRequest
+                        .Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                        .setAudioAttributes(attributes)
+                        .setOnAudioFocusChangeListener { }
+                        .build()
+                val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                if (audioManager.requestAudioFocus(focusRequest) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+                    player.release()
+                    return false
+                }
+                previewFocusRequest = focusRequest
+                previewContext = context.applicationContext
             }
-        return true
+            player.setDataSource(context, Uri.parse("android.resource://${context.packageName}/$resId"))
+            player.setOnCompletionListener { stopPreview() }
+            player.setOnErrorListener { _, _, _ ->
+                stopPreview()
+                true
+            }
+            player.prepare()
+            player.start()
+            previewPlayer = player
+            return true
+        } catch (e: Exception) {
+            player.release()
+            return false
+        }
     }
 
     // Stops the preview
@@ -187,6 +226,13 @@ object DhikrRepeatScheduler {
             player.release()
         }
         previewPlayer = null
+        previewFocusRequest?.let { request ->
+            val audioManager =
+                previewContext?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            audioManager?.abandonAudioFocusRequest(request)
+        }
+        previewFocusRequest = null
+        previewContext = null
     }
 
     // Next firing for the given rule
@@ -351,6 +397,7 @@ object DhikrRepeatScheduler {
         val intent =
             context.packageManager.getLaunchIntentForPackage(context.packageName)
                 ?: Intent(context, MainActivity::class.java)
+        intent.putExtra("payload", PAYLOAD)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return PendingIntent.getActivity(
             context,

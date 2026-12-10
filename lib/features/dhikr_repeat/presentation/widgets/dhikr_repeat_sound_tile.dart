@@ -12,11 +12,6 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/features/dhikr_repeat/domain/enums/dhikr_repeat_sound.dart';
 
-/// One sound in the strip: a disc, the sound's name, and nothing else.
-///
-/// One tap picks the sound and plays it; a second tap on the sound that is
-/// playing stops it. While it plays the disc fills and a ring around it shows
-/// how much of the sound is left.
 class DhikrRepeatSoundTile extends StatefulWidget {
   const DhikrRepeatSoundTile({
     required this.sound,
@@ -40,27 +35,45 @@ class DhikrRepeatSoundTile extends StatefulWidget {
 class _DhikrRepeatSoundTileState extends State<DhikrRepeatSoundTile>
     with SingleTickerProviderStateMixin {
   late final AnimationController _progress;
+  Timer? _timer;
+  bool _reduceMotion = false;
+  bool _initialPlayHandled = false;
+
+  Duration get _soundDuration => Duration(
+    milliseconds:
+        (widget.sound.durationSeconds * Duration.millisecondsPerSecond).round(),
+  );
 
   @override
   void initState() {
     super.initState();
-    _progress = AnimationController(
-      vsync: this,
-      duration: Duration(
-        milliseconds: (widget.sound.durationSeconds * 1000).round(),
-      ),
-    );
-    if (widget.isPlaying) unawaited(_play());
+    _progress = AnimationController(vsync: this, duration: _soundDuration);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = context.shouldReduceMotion;
+    if (widget.isPlaying && !_initialPlayHandled) {
+      _initialPlayHandled = true;
+      unawaited(_play());
+    }
   }
 
   @override
   void didUpdateWidget(DhikrRepeatSoundTile oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.sound != oldWidget.sound) {
+      _progress.duration = _soundDuration;
+    }
     if (widget.isPlaying == oldWidget.isPlaying) return;
     if (widget.isPlaying) {
+      _initialPlayHandled = true;
       unawaited(_play());
       return;
     }
+    _initialPlayHandled = false;
+    _timer?.cancel();
     _progress
       ..stop()
       ..value = 0;
@@ -68,12 +81,20 @@ class _DhikrRepeatSoundTileState extends State<DhikrRepeatSoundTile>
 
   @override
   void dispose() {
+    _timer?.cancel();
     _progress.dispose();
     super.dispose();
   }
 
-  // Runs the ring for as long as the sound plays
+  // Ring progress
   Future<void> _play() async {
+    if (_reduceMotion) {
+      _timer?.cancel();
+      _timer = Timer(_soundDuration, () {
+        if (mounted) widget.onPreviewEnded();
+      });
+      return;
+    }
     try {
       await _progress.forward(from: 0).orCancel;
     } on TickerCanceled {
@@ -116,7 +137,7 @@ class _DhikrRepeatSoundTileState extends State<DhikrRepeatSoundTile>
                   progress: _progress,
                 ),
                 AppGap.h(AppSize.p4),
-                // Spoken by the tile itself, so the name is not read twice
+                // Name text
                 ExcludeSemantics(
                   child: Text(
                     AppStrings.dhikrRepeatSoundLabel(widget.sound.number),
@@ -140,7 +161,7 @@ class _DhikrRepeatSoundTileState extends State<DhikrRepeatSoundTile>
   }
 }
 
-// The disc: outlined while the sound rests, filled and ringed while it plays
+// Sound disc
 class _SoundDisc extends StatelessWidget {
   const _SoundDisc({
     required this.isSelected,
@@ -162,7 +183,7 @@ class _SoundDisc extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // How much of the sound is left, drawn around the disc
+          // Progress ring
           if (isPlaying)
             Positioned.fill(
               child: ExcludeSemantics(
@@ -212,7 +233,7 @@ class _SoundDisc extends StatelessWidget {
   }
 }
 
-// Three bars of a running equalizer, sized off the disc they sit in
+// Equalizer bars
 class _EqualizerBars extends StatelessWidget {
   const _EqualizerBars({required this.color});
 
@@ -228,15 +249,23 @@ class _EqualizerBars extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.center,
     children: [
-      _bar(_shortBar),
+      _EqualizerBar(share: _shortBar, color: color),
       AppGap.w(AppSize.p2),
-      _bar(_tallBar),
+      _EqualizerBar(share: _tallBar, color: color),
       AppGap.w(AppSize.p2),
-      _bar(_middleBar),
+      _EqualizerBar(share: _middleBar, color: color),
     ],
   );
+}
 
-  Widget _bar(double share) => Container(
+class _EqualizerBar extends StatelessWidget {
+  const _EqualizerBar({required this.share, required this.color});
+
+  final double share;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
     width: AppSize.p2,
     height: AppSize.w24 * share,
     decoration: BoxDecoration(

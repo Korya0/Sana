@@ -3,8 +3,10 @@ import 'package:sana/features/dhikr_repeat/data/constants/dhikr_repeat_constants
 import 'package:sana/features/dhikr_repeat/data/data_sources/dhikr_repeat_schedule_request.dart';
 import 'package:sana/features/dhikr_repeat/data/data_sources/dhikr_repeat_scheduler_data_source.dart';
 
+/// Scheduler data source over the native method channel.
 class DhikrRepeatSchedulerDataSourceImpl
     implements DhikrRepeatSchedulerDataSource {
+  // Creates data source
   const DhikrRepeatSchedulerDataSourceImpl([
     MethodChannel channel = const MethodChannel(
       DhikrRepeatConstants.methodChannel,
