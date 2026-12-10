@@ -342,47 +342,47 @@ class AppStrings {
   static const String qiblaHelpStepFacing =
       'عندما تضيء العلامات تظهر رسالة «$qiblaFacing».';
 
-  // Dhikr repeat
-  static const String dhikrRepeatTitle = 'الصلاة على النبي';
-  static const String dhikrRepeatEnableTitle = 'تفعيل التذكير';
-  static const String dhikrRepeatReminderSection = 'التذكير';
-  static const String dhikrRepeatHomeHint = 'تذكير متكرر بصوت تختاره';
-  static const String dhikrRepeatSoundSection = 'الصوت';
-  static String dhikrRepeatSoundLabel(int number) => 'الصوت $number';
-  static const String dhikrRepeatPreview = 'تجربة الصوت';
-  static const String dhikrRepeatPreviewStop = 'إيقاف التجربة';
-  static const String dhikrRepeatMinuteUnit = 'دقيقة';
-  static String dhikrRepeatIntervalValue(int minutes) => '$minutes دقيقة';
-  static String dhikrRepeatIntervalEvery(int minutes) => 'كل $minutes دقيقة';
-  static const String dhikrRepeatIntervalDecrease = 'تقليل الفاصل';
-  static const String dhikrRepeatIntervalIncrease = 'زيادة الفاصل';
-  static const String dhikrRepeatIntervalTitle = 'تكرار التنبيه';
-  static const String dhikrRepeatWindowSection = 'فترة التفعيل';
-  static const String dhikrRepeatWindowAllDay = 'طوال اليوم';
-  static const String dhikrRepeatWindowTenToTen = 'من 10 صباحًا إلى 10 مساءً';
-  static const String dhikrRepeatWindowCustom = 'تحديد وقت مخصص';
-  static const String dhikrRepeatSaved = 'تم حفظ التغييرات';
-  static String dhikrRepeatCustomSummary(String start, String end) =>
+  // Salawat repeat
+  static const String salawatRepeatTitle = 'الصلاة على النبي';
+  static const String salawatRepeatEnableTitle = 'تفعيل التذكير';
+  static const String salawatRepeatReminderSection = 'التذكير';
+  static const String salawatRepeatHomeHint = 'تذكير متكرر بصوت تختاره';
+  static const String salawatRepeatSoundSection = 'الصوت';
+  static String salawatRepeatSoundLabel(int number) => 'الصوت $number';
+  static const String salawatRepeatPreview = 'تجربة الصوت';
+  static const String salawatRepeatPreviewStop = 'إيقاف التجربة';
+  static const String salawatRepeatMinuteUnit = 'دقيقة';
+  static String salawatRepeatIntervalValue(int minutes) => '$minutes دقيقة';
+  static String salawatRepeatIntervalEvery(int minutes) => 'كل $minutes دقيقة';
+  static const String salawatRepeatIntervalDecrease = 'تقليل الفاصل';
+  static const String salawatRepeatIntervalIncrease = 'زيادة الفاصل';
+  static const String salawatRepeatIntervalTitle = 'تكرار التنبيه';
+  static const String salawatRepeatWindowSection = 'فترة التفعيل';
+  static const String salawatRepeatWindowAllDay = 'طوال اليوم';
+  static const String salawatRepeatWindowTenToTen = 'من 10 صباحًا إلى 10 مساءً';
+  static const String salawatRepeatWindowCustom = 'تحديد وقت مخصص';
+  static const String salawatRepeatSaved = 'تم حفظ التغييرات';
+  static String salawatRepeatCustomSummary(String start, String end) =>
       '$start إلى $end';
-  static const String dhikrRepeatNotificationTitle = 'الصلاة على النبي';
-  static const String dhikrRepeatNotificationBody = 'تذكير الصلاة على النبي';
-  static const String dhikrRepeatConfirmTitle = 'تم حفظ التذكير';
-  static String dhikrRepeatConfirmBody(
+  static const String salawatRepeatNotificationTitle = 'الصلاة على النبي';
+  static const String salawatRepeatNotificationBody = 'تذكير الصلاة على النبي';
+  static const String salawatRepeatConfirmTitle = 'تم حفظ التذكير';
+  static String salawatRepeatConfirmBody(
     String sound,
     String interval,
     String window,
   ) => '$sound · $interval · $window';
-  static const String dhikrRepeatChannelName = 'تكرار الذكر';
-  static const String dhikrRepeatLoadError = 'تعذّر تحميل التذكير';
-  static const String dhikrRepeatSaveError = 'تعذّر حفظ التذكير';
-  static const String dhikrRepeatPreviewError = 'تعذّر تشغيل الصوت';
-  static const String dhikrRepeatToggleLabel = 'تشغيل تذكير الصلاة على النبي';
-  static const String dhikrRepeatSave = 'حفظ';
-  static const String dhikrRepeatPermissionSheetTitle = 'أذونات التذكير';
-  static const String dhikrRepeatPermissionSheetBody =
+  static const String salawatRepeatChannelName = 'تكرار الذكر';
+  static const String salawatRepeatLoadError = 'تعذّر تحميل التذكير';
+  static const String salawatRepeatSaveError = 'تعذّر حفظ التذكير';
+  static const String salawatRepeatPreviewError = 'تعذّر تشغيل الصوت';
+  static const String salawatRepeatToggleLabel = 'تشغيل تذكير الصلاة على النبي';
+  static const String salawatRepeatSave = 'حفظ';
+  static const String salawatRepeatPermissionSheetTitle = 'أذونات التذكير';
+  static const String salawatRepeatPermissionSheetBody =
       'ليصلك التذكير والتطبيق مغلق نحتاج الإشعارات وإيقاف تحسين البطارية. ويمكنك المتابعة بدونها، لكن التذكير قد يتأخر أو يتوقف.';
-  static const String dhikrRepeatStartTime = 'من';
-  static const String dhikrRepeatEndTime = 'إلى';
+  static const String salawatRepeatStartTime = 'من';
+  static const String salawatRepeatEndTime = 'إلى';
 
   // Help
   static const String helpGuide = 'الإرشادات';

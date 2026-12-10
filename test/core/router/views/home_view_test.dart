@@ -23,9 +23,9 @@ GoRouter _router() => GoRouter(
       builder: (context, state) => const Text('reader'),
     ),
     GoRoute(
-      path: AppRoutes.dhikrRepeatView,
-      name: AppRoutes.dhikrRepeatView,
-      builder: (context, state) => const Text('dhikr'),
+      path: AppRoutes.salawatRepeatView,
+      name: AppRoutes.salawatRepeatView,
+      builder: (context, state) => const Text('salawat'),
     ),
   ],
 );
@@ -134,16 +134,16 @@ void main() {
     expect(position!.extentAfter, greaterThan(0));
   });
 
-  testWidgets('the dhikr repeat card opens its screen', (tester) async {
+  testWidgets('the salawat repeat card opens its screen', (tester) async {
     await _pumpHome(tester, size: const Size(400, 900), topInset: 0);
 
-    final card = find.bySemanticsLabel(AppStrings.dhikrRepeatTitle);
+    final card = find.bySemanticsLabel(AppStrings.salawatRepeatTitle);
     expect(card, findsOneWidget);
 
     await tester.tap(card);
     await tester.pumpAndSettle();
 
-    expect(find.text('dhikr'), findsOneWidget);
+    expect(find.text('salawat'), findsOneWidget);
   });
 
   testWidgets('tapping start reading pushes the reader route', (tester) async {

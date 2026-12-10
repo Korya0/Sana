@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
-import 'package:sana/features/dhikr_repeat/presentation/widgets/home/dhikr_repeat_home_card.dart';
+import 'package:sana/features/salawat_repeat/presentation/widgets/home/salawat_repeat_home_card.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({required this.readingSection, super.key});
@@ -38,7 +38,7 @@ class HomeView extends StatelessWidget {
           ),
         ),
 
-        // Dhikr repeat entry
+        // Salawat repeat entry
         SliverPadding(
           padding: AppSize.shp.copyWith(top: AppSize.p12),
           sliver: SliverToBoxAdapter(
@@ -50,9 +50,9 @@ class HomeView extends StatelessWidget {
                 ),
                 child: SizedBox(
                   width: double.infinity,
-                  child: DhikrRepeatHomeCard(
+                  child: SalawatRepeatHomeCard(
                     onPressed: () =>
-                        context.pushNamed<void>(AppRoutes.dhikrRepeatView),
+                        context.pushNamed<void>(AppRoutes.salawatRepeatView),
                   ),
                 ),
               ),

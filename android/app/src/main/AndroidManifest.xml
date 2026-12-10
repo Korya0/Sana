@@ -82,9 +82,9 @@
         </receiver>
         <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" android:exported="true" />
 
-        <!-- Dhikr repeat chain: one link per firing, re-armed after a reboot -->
-        <receiver android:name=".DhikrRepeatReceiver" android:exported="false" />
-        <receiver android:name=".DhikrRepeatBootReceiver" android:exported="true">
+        <!-- Salawat repeat chain: one link per firing, re-armed after a reboot -->
+        <receiver android:name=".SalawatRepeatReceiver" android:exported="false" />
+        <receiver android:name=".SalawatRepeatBootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>

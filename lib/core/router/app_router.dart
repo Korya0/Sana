@@ -10,7 +10,7 @@ import 'package:sana/core/widgets/navigation/main_view.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/core/router/views/home_view.dart';
 import 'package:sana/core/router/views/settings_view.dart';
-import 'package:sana/features/dhikr_repeat/presentation/views/dhikr_repeat_view.dart';
+import 'package:sana/features/salawat_repeat/presentation/views/salawat_repeat_view.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_reading_section.dart';
 
@@ -57,11 +57,11 @@ abstract final class AppRouter {
         builder: (context, state) => const QiblaView(),
       ),
 
-      // Dhikr repeat
+      // Salawat repeat
       GoRoute(
-        path: AppRoutes.dhikrRepeatView,
-        name: AppRoutes.dhikrRepeatView,
-        builder: (context, state) => const DhikrRepeatView(),
+        path: AppRoutes.salawatRepeatView,
+        name: AppRoutes.salawatRepeatView,
+        builder: (context, state) => const SalawatRepeatView(),
       ),
 
       // Main shell

@@ -19,8 +19,8 @@ class AppStorageKeys {
   static const String tasbeehItemsUnreadable = 'tasbeeh_items_unreadable';
   static const String azkarReminders = 'azkar_reminders';
 
-  // Dhikr repeat
-  static const String dhikrRepeatSettings = 'dhikr_repeat_settings';
+  // Salawat repeat
+  static const String salawatRepeatSettings = 'salawat_repeat_settings';
 
   // Qibla
   static const String qiblaHelpSeen = 'qibla_help_seen';
