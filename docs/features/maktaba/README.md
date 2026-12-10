@@ -1,6 +1,6 @@
 # Maktaba
 
-> **Last reviewed:** 2026-12-09
+> **Last reviewed:** 2026-12-10
 > **Status:** In development
 
 ## Purpose & Scope
@@ -83,6 +83,7 @@ The index (7,695 rows) ships inside the app; book texts read online stay in memo
 - **Large books** show a confirmation dialog before the download starts; cancelling does not open the reader or mark the book opened.
 - **Offline:** works fully offline for anything already downloaded; no offline banner is shown. Deleting one downloaded tafsir keeps the shared Quran text while another downloaded tafsir still needs it.
 - **Source markup:** stripped at parse time in `lib/features/maktaba/data/parsers/maktaba_parsers.dart` for every book kind (OpenITI, hadith, tafsir) — Markdown cover images and bare URLs, `@TAG@<number>` markers such as `@QUR@014`, `ms` manuscript markers, `AUT`/`NOTMATCH` heading tags, and markup symbols (`| * ~ # < > { } [ ] \ ^ $ % &` and backticks/underscores) never reach the reader as text.
+- **No Latin text:** nothing in Latin letters surfaces anywhere in the library. Catalog rows whose title or author contains Latin letters are skipped at parse time (7450 of 7695 rows remain), source/license display values are Arabic-only, hadith grades are arabized (a grade that stays partly Latin is dropped), and Latin words are stripped from book texts by the same marker cleaning.
 
 ## Decisions
 
