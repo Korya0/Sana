@@ -13,9 +13,9 @@
 |---|---|
 | blocker | 0 |
 | major | 4 |
-| minor | 17 |
+| minor | 16 |
 | nit | 5 |
-| doc | 19 |
+| doc | 20 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
@@ -38,7 +38,6 @@
 | DFT-016 | `docs/modules/features/qibla/spec.md:3` | `DOC-LIFE` | minor | The spec status is "Production (confirmed 2026-11-28)" while the README status is "In development", reopened 2026-12-07; the lifecycle rule pairs a live spec with an `In development` README | Set one status for the pair and keep the reopening history in a note |
 | DFT-017 | `docs/modules/features/quran/spec.md:44` | `DOC-SPEC-5` | major | `[x]` claims a full integration suite, naming `integration_test/quran_flow_test.dart`; the file does not exist and the note directly under it says so, but the box stays checked | Uncheck it and keep the journeys in the proposed list below |
 | DFT-018 | `docs/modules/features/quran/spec.md:48` | `DOC-SHOTS` | minor | `[x]` says screenshots are "organized under `screenshots/quran/{reader,index,tasmee}/`" and line 60 says the closure files are `.jpeg`; the gallery is flat `.png` files (`screenshots/quran/reader_ready_light.png`) and no such subfolders exist; 26 expected paths are missing | Restate what was delivered and delete the 26 stale paths |
-| DFT-019 | `docs/modules/features/quran/README.md:10` | `DOC-README` | minor | Sources of Truth lists seven files; the rule allows 3 to 6 | Drop the least load-bearing entry (the microphone service is a dependency, not a source of the reader) |
 | DFT-020 | `docs/modules/features/quran/spec.md:18` | `DOC-PRINC` | minor | The spec labels the home action «ابدأ قراءة» while `AppStrings.quranStartReading` is «ابدأ القراءة» (`app_strings.dart:23`), and the integration list at line 54 names a shortcut «البحث» that is not one of the four home actions | Use the shipped strings verbatim |
 | DFT-021 | `docs/modules/features/quran/spec.md:13` | `DOC-SPEC-2` | minor | The single Requirements Part holds 19 requirement lines, over the 8 to 15 band, and the file numbers its QA section "Part 2" with no Part 1 | Split the requirements by screen and number the Parts consistently |
 | DFT-022 | `docs/modules/features/quran/README.md:4` | `DOC-README` | nit | The status line reads "In development (developer decision 2026-12-07; closed 2026-11-30 by developer confirmation)", which is two statuses in one field | Keep the current status in the header and move the closure history to a note |
@@ -65,6 +64,7 @@
 | DFT-043 | `docs/modules/features/salawat_repeat/README.md:72` | `DOC-DEC` | minor | D-002 is `Active` and titled "The settings are pushed to Kotlin on every change", but D-013 made the screen save only on «حفظ»; D-013's Supersedes line names D-005 and spec lines 15, 43 and 45 and leaves D-002 standing, so the log holds two Active decisions that disagree on when a push happens | Add D-002 to D-013's Supersedes line, or retitle D-002 to "pushed on save" |
 | DFT-044 | `docs/modules/features/salawat_repeat/README.md:1` | `DOC-README` | doc | The README is 254 lines against the 80 to 200 typical size, with 21 inline decisions and no split; the same condition on the 221-line logo README is filed as `DSV-018`, so the size rule is applied to one file and not the other | Cut the README back toward 200 lines; the 21 decisions are most of the excess, so trim their reasons rather than the behaviour sections |
 | DFT-045 | `docs/modules/features/salawat_repeat/README.md:132` | `DOC-README` | nit | `## Review passes` is not one of the documented README sections (`documentation.md:43`), and its content (two review passes, 2026-12-09) is a process note rather than a doc section | Fold the note into Tech Debt or delete it |
+| DFT-046 | `docs/modules/features/qibla/spec.md:50` | `DOC-PRINC` | doc | The first clause of the requirement, "A circular compass turns with the direction my phone is facing", has no counterpart in the code: `CompassDialPainter.paint` draws the ring (`compass_dial_painter.dart:56-61`) and all 72 ticks (`:88-139`) at fixed angles and rotates only the needle by `qiblaDirection - heading` (`:48`, `:67-70`), so the dial never turns. `DFT-031` covers only the second clause of the same line (the missing pointer), so the turning claim is unrecorded | Rewrite the requirement as a fixed dial with a rotating needle, or widen `DFT-031` to the whole of `:50` and drop this row |
 
 ## Dismissed (checked, not a violation)
 

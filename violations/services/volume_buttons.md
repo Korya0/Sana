@@ -9,8 +9,8 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 |---|---|
 | blocker | 0 |
 | major | 0 |
-| minor | 6 |
-| nit | 4 |
+| minor | 5 |
+| nit | 3 |
 | doc | 0 |
 ## Violations
 
@@ -21,9 +21,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | VOL-003 | `lib/core/services/volume_buttons/volume_buttons_service_impl.dart:8-10` | `PERF-9` | minor | The constructor registers `_channel.setMethodCallHandler` and the service has no `close()`/`dispose()`, so the handler and its captured logger live for the app's lifetime and cannot be cleared, unlike the native side which clears its handlers in `MainActivity.onDestroy` | Add `close()` that clears the handler and detaches, and call it from the container teardown |
 | VOL-004 | `lib/core/services/volume_buttons/volume_buttons_service_impl.dart:27`, `:37` | `STYLE-ASYNC` | minor | `_setEnabled(true)` and `_setEnabled(false)` are `Future`s fired from `void` methods with no `await` and no `unawaited(...)`, so a rejected native call is dropped without a trace at the call site | `unawaited(_setEnabled(true))` with the reason, or make `attach`/`detach` return the future |
 | VOL-005 | `lib/core/services/volume_buttons/volume_buttons_service_impl.dart:13-15` | `ARCH-DI-4` | minor | The `MethodChannel` is built in a field initializer with no seam, so the only way to test the service is to mock the platform channel globally; `MethodChannelAppIconPlatform` next door takes an optional channel for exactly this reason | Accept an optional `MethodChannel` in the constructor |
-| VOL-006 | `lib/core/services/volume_buttons/volume_buttons_constants.dart:1-2` | `STYLE-NAME` | nit | `abstract final class` with a private constructor whose body is unreachable: `abstract final` already prevents instantiation and extension | Delete the constructor |
 | VOL-007 | `test/core/services/volume_buttons/volume_buttons_service_test.dart:11` | `STYLE-KEYS` | nit | The channel name is a raw literal (`MethodChannel('sana/volume_buttons')`) instead of `VolumeButtonsConstants.channelName`, so a rename would silently leave the test mocking a channel nobody uses | Reference the constant |
-| VOL-008 | `test/core/services/volume_buttons/volume_buttons_service_test.dart:8-124` | `TEST-4` | minor | No group per class: seven flat `test()` calls, none inside a `group('VolumeButtonsServiceImpl')` | Wrap them in one group |
 | VOL-009 | `test/core/services/volume_buttons/volume_buttons_service_test.dart:119-120` | `TEST-3` | nit | The test observes the unawaited native call with `await Future<void>.delayed(Duration.zero)`, an arbitrary delay; once VOL-004 returns the future it can await it instead | Await the returned future |
 | VOL-010 | `lib/core/services/volume_buttons/volume_buttons_service_impl.dart:49`, `:55` | `STYLE-LOG` | nit | Both log tags are `VolumeButtons:`, while the rule fixes the message as `'<ClassNameWithoutImpl>: <operation> failed'` and the sibling services use their full name (`AppIconService:`, `LocationService:`, `NotificationService:`, `KeyValueNotificationStore:`). A log search for the service name misses these two lines | Tag them `VolumeButtonsService:` |
 

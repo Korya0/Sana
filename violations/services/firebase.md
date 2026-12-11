@@ -9,17 +9,16 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 |---|---|
 | blocker | 0 |
 | major | 1 |
-| minor | 2 |
+| minor | 1 |
 | nit | 1 |
 | doc | 0 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
 |---|---|---|---|---|---|
-| FB-001 | `lib/core/services/firebase/firebase_options.dart:1-88` | `DATA-FIREBASE` | major | Nothing in `lib/` imports this file and no code calls `Firebase.initializeApp` (`rg` over `lib/` and `test/` finds only the file itself), so the whole service folder is dead and `firebase_core` is an unused dependency in `pubspec.yaml:33`; the rule wants Firebase behind a service and initialized once in `AppInitializer` | Delete the folder and the dependency, or add the service and the `AppInitializer` step that uses this file |
+| FB-001 | `lib/core/services/firebase/firebase_options.dart:1-88` | `DATA-FIREBASE` | major | Nothing in `lib/` imports this file and no code calls `Firebase.initializeApp` (`rg` over `lib/` and `test/` finds only the file itself), so the whole service folder is dead and `firebase_core` is an unused dependency in `pubspec.yaml:33`; the rule wants Firebase behind a service and initialized once in `AppInitializer` | Delete the folder and the dependency, or add the service and the `AppInitializer` step that uses this file. The same removal covers `firebase.json` and `firebase_options.dart` at the repo root: both are committed and nothing reads them (`CFG-005`, folded here) |
 | FB-002 | `firebase.json:12` | `STYLE-GEN` | minor | The FlutterFire config declares its Dart output as `lib/firebase_options.dart`, but the generated file sits at `lib/core/services/firebase/firebase_options.dart`; it was moved out of the generator's path, so the next `flutterfire configure` writes a second copy at the root and the two drift | Regenerate with the intended output path, or move the file back and delete the copy |
 | FB-003 | `lib/core/services/firebase/firebase_options.dart:67`, `:76` | `PROJ-ID` | nit | The generated iOS and macOS options carry `iosBundleId` `com.korya.muslimapp` and `com.example.muslimApp`, while `project.md:8` fixes the bundle id as `com.sana.muslim.app` | Regenerate the options with the real bundle id (harmless today because iOS is not shipped, wrong the day it is) |
-| FB-004 | `pubspec.yaml:33` | `DATA-PKG-5` | minor | `firebase_core` is declared but no entry in `docs/decisions.md` records the package, its version, the reason or the rejected alternative; `docs/backlog.md:11` still says the crash service is undecided | Record the decision, or drop the dependency with FB-001 |
 
 ## Dismissed
 

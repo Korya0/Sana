@@ -17,14 +17,13 @@ Second pass (2026-12-11): an independent reviewer's delta was verified against t
 | major | 0 |
 | minor | 1 |
 | nit | 1 |
-| doc | 1 |
+| doc | 0 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
 |---|---|---|---|---|---|
 | AST-001 | `docs/modules/features/azkar/README.md:163` | `DOC-SHOTS` | minor | Six azkar states the README itself lists as "not captured yet" have no frame in `screenshots/azkar/` (`edit_target_count_sheet`, `home_options_sheet_volume_button_enabled`, `reminder_sheet_exact_alarm`, `reminder_sheet_permission_required`, `reminder_sheet_permission_denied`, `tasbeeh_error`), while the spec marks "capture screenshots for every azkar screen and state" as `[x]` | Take the six frames, or uncheck the spec line and keep the list as the outstanding work |
 | AST-002 | `assets/fonts/cairo/Cairo-VariableFont_slnt,wght.ttf:1`, `assets/fonts/amiri_quran/AmiriQuran-Regular.ttf:1` | `STYLE-NAME` | nit | Asset file names are supposed to be `snake_case`; both font files keep the vendor's PascalCase names and the Cairo file additionally carries a comma, which breaks naive shell and tooling handling of the path | Rename to `cairo_variable.ttf` and `amiri_quran_regular.ttf` and update `pubspec.yaml:95` and `:99` |
-| AST-003 | `screenshots/logo/README` (folder name) | `DOC-LAYOUT` | doc | The screenshot folder is `screenshots/logo/` while the module it documents is `lib/core/services/app_icon/`; `documentation.md:25` requires lowercase `snake_case` folder names for features and services, and the same mismatch is recorded for `docs/modules/services/logo/` in `docs/docs_root.md` DRO-003 | Rename the folder to `app_icon` together with the service doc folder, or record the alias in the logo README |
 
 ## Dismissed (checked, not a violation)
 

@@ -1,5 +1,7 @@
 # Observer report on the phase 1 rules audit
 
+> **Superseded.** This is a pre-pass-2 snapshot: it describes the tree at `a35d159` (28 files, 719 rows), and the row ids it quotes have since been removed, merged or corrected (`MIC-001`, `AZK-W-112`, `CORE-CTL-029`, `QIB-DOC-001/004/007`, `QUR-DOC-002/003/004`, `NTF-020/023/024/025`, `LOC-021/022`, `FB-005`, and `GIT-ENHANCE`, which `config/platform.md:10` and `:69` record as corrected to `PLT-002` and withdrawn as `PLT-015`). Read it as the history of that pass, not as a current id list; `violations/README.md` is the live index.
+
 - Reviewer: independent observer over the ten-auditor pass
 - Repo: `Korya0/Sana`, branch `final/refactor`, head `a35d159`
 - Line-reference base: `375022d` (confirmed: `git diff 375022d a35d159` adds only `violations/`, so every cited line still resolves)

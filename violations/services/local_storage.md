@@ -9,7 +9,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 |---|---|
 | blocker | 0 |
 | major | 0 |
-| minor | 5 |
+| minor | 4 |
 | nit | 1 |
 | doc | 0 |
 ## Violations
@@ -21,7 +21,6 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | LST-003 | `lib/core/services/local_storage/hive_key_value_store.dart:11-15` | `DATA-STORAGE` | minor | `open()` has no failure path: a corrupt or locked box throws out of `setupCoreDependencies`, so the app never starts and no fallback or backup exists | Catch, log, and fall back to an empty box (or recreate the box) so startup survives |
 | LST-004 | `test/core/services/local_storage/` (missing file) | `TEST-4` | minor | The only `AppKeyValueStore` implementation has no test; `app_storage_keys_test.dart` pins the key strings but nothing exercises read/write/delete. The class cannot be tested as written either: the constructor is private and `open()` does the I/O | Add a test-visible constructor that takes a `Box` and cover read/write/delete plus the type-mismatch path |
 | LST-005 | `lib/core/services/local_storage/app_storage_keys.dart:16`, `:11-13` | `STYLE-KEYS` | nit | Two names no longer match their data: `customAzkar` holds the custom *categories* list (written by `custom_category_local_data_source_impl`), and the `reading*` keys are the tasbeeh/reader settings written by `azkar_tasbeeh_settings_repository_impl` | Keep the values, rename the members to the concepts they hold, and note the rename since the stored values must not change |
-| LST-007 | `pubspec.yaml:36` | `DATA-PKG-5` | minor | `hive_flutter` is the project's storage choice but no entry in `docs/decisions.md` records the package, version, reason or the rejected alternative | Add the decision entry `project.md` and the package policy both require |
 
 ## Dismissed
 

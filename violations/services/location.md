@@ -9,8 +9,8 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 |---|---|
 | blocker | 0 |
 | major | 1 |
-| minor | 6 |
-| nit | 4 |
+| minor | 4 |
+| nit | 3 |
 | doc | 0 |
 ## Violations
 
@@ -18,14 +18,11 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 |---|---|---|---|---|---|
 | LOC-001 | `lib/core/services/location/location_service.dart:6-9` | `DATA-PERM`, `CR-SENS` | major | `checkPermission`/`requestPermission` return `Result<bool>`, and the adapter asks `permission_handler` for a granted/not-granted boolean (lines 15-20 of the adapter). Permanently denied cannot be expressed at all, so no consumer can offer the settings route only for the case that needs it, while the microphone service next door models granted/denied/permanentlyDenied | Return a three-value status like `MicrophonePermissionStatus` and read it from an API that reports denied-forever (`Geolocator.checkPermission`) |
 | LOC-002 | `lib/core/services/location/location_service_impl.dart:104-125`, `:129-150` | `ARCH-ERR` | minor | Both settings methods report the wrong cause on a throw: `openAppSettings` returns `GeneralFailure(locationPermissionDeniedTitle)` and `openLocationSettings` returns `GeneralFailure(locationUnavailableTitle)`, while `AppStrings.locationSettingsError` already exists and is used for the "not opened" branch two lines above | Use `locationSettingsError` in both catch blocks |
-| LOC-003 | `lib/core/services/location/location_service_impl.dart:22-150` | `STYLE-ORG` | minor | Six methods repeat the same `try / on Failure / on Object catch / log / return` block; 129 of the file's 151 lines are that skeleton around six single calls | Extract one guard helper at the boundary and let each method pass its call, its failure type and its message |
 | LOC-004 | `lib/core/services/location/location_service_impl.dart:60-75` | `DATA-PERM` | minor | `getCurrentLocation` does not check permission before asking for a fix; a permission denial raised by the plugin is caught by the catch-all and becomes `LocationFailure`, so a caller cannot tell "permission denied" from "no fix available" | Check permission first and return `PermissionFailure` for the denial case |
 | LOC-005 | `lib/core/services/location/location_service_impl.dart:79-100` | `STYLE-SIZE` | nit | The stream is wrapped in a `StreamTransformer.fromHandlers` whose `handleData` is a no-op pass-through (`sink.add(fix)`), so the transformer only exists to map errors | Use `handleError` on the stream, or a typed `.map` plus `.handleError`, and drop the transformer |
-| LOC-006 | `lib/core/services/location/location_service_impl.dart:17-18` | `STYLE-NAME` | nit | `logger` and `platform` are public mutable-looking fields (they are final but unprefixed) while every sibling service keeps `_logger`/`_platform` | Make both private |
 | LOC-008 | `lib/core/services/location/location_service_impl.dart:79-100` | `DATA-RT` | minor | `watchLocation` exposes the plugin stream directly: no reconnect, no backoff and no recovery, so one transient platform error ends the position stream for the rest of the session and the consumer must recreate the whole cubit | Reconnect with backoff, or emit a terminal state the cubit can restart deliberately |
 | LOC-009 | `lib/core/services/location/geolocator_location_platform.dart:15` | `STYLE-TOOL` | nit | Line 15 is 88 characters and is the only over-length code line in the folder (the other long lines are import URIs), so the file is not `dart format`-clean | Re-run `dart format` on the folder |
 | LOC-010 | `test/core/services/location/` (missing file) | `TEST-WHAT` | minor | Only `LocationServiceImpl` is tested; `GeolocatorLocationPlatform` (65 lines, the one place plugin types, `hasHeading` and the time limit are mapped) has no test at all, although the app-icon adapter does have one | Add a test that maps a `Position` to a `LocationFix`, including the null-heading case, and asserts the `LocationSettings` passed to the plugin |
-| LOC-011 | `pubspec.yaml:53`, `:59` | `DATA-PKG-5` | minor | `geolocator` and `permission_handler` are used here and neither is recorded in `docs/decisions.md` | Record package, version, reason and the rejected alternative |
 | LOC-012 | `lib/core/services/location/geolocator_location_platform.dart:59` | `STYLE-NAME-REST` | nit | The mapper that builds a `LocationFix` is named `_toResult`. The rule reserves `Result` for success/failure and uses this exact case as its example ("`LocationFix`, not `LocationResult`"), so the name points at the wrong type on the only file that maps plugin data | Rename it `_toFix` |
 
 ## Dismissed

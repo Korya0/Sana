@@ -13,7 +13,7 @@ Second pass (2026-12-11): an independent reviewer's delta was verified against t
 | blocker | 0 |
 | major | 6 |
 | minor | 13 |
-| nit | 13 |
+| nit | 12 |
 | doc | 0 |
 ## Violations
 
@@ -21,7 +21,6 @@ Second pass (2026-12-11): an independent reviewer's delta was verified against t
 |---|---|---|---|---|---|
 | UTL-001 | `lib/core/error/failure.dart:4` | `ARCH-ERR` | major | `Failure`'s only payload is `message`, and every call site fills it with `AppStrings` user text (41 sites of `Failure(message: AppStrings.…)`, e.g. `notification_service.dart:68`, `location_service_impl.dart:34`). The data layer therefore chooses the copy the view shows, which the rule forbids: states carry a failure or a code, and views map it. | Carry a failure code or enum on `Failure` and resolve the Arabic text in the view. |
 | UTL-002 | `lib/core/utils/context_extension.dart:31-36` | `UI-WIDGETS` | major | `popOnce` does not do what its comment says: when `ModalRoute.of` returns null it pops anyway, and there is no `canPop` guard, so a stray call can pop the route beneath or assert on an empty stack. The helper is the one every double-tap guard relies on. | Pop only when the route exists, is current, and the navigator can pop. |
-| UTL-003 | `lib/core/utils/context_extension.dart:7`, `:47-53` | `STYLE-ORG` | nit | `AppSizeClass` and the `sizeClass` getter have no reader anywhere in `lib/` or `test/`. That is provisioned, not deviant: `PROJ-OVR-5` records the breakpoints as defined and unused because the app is portrait-locked, and `ui.md:58` names `context.sizeClass` as a sanctioned layout driver, so the helper is waiting for a layout that is not built. The fourth `large` class is not a deviation either: the three breakpoint values at `project.md:31` define four width bands. | Keep both and record in the `PROJ-OVR-5` override that the helper ships unused until a breakpoint layout exists; drop it only if the breakpoint layout is dropped. |
 | UTL-004 | `lib/core/utils/context_extension.dart:11` vs `lib/core/theme/extensions/assets_extension.dart:15` | `STYLE-ORG` | minor | The brightness check is written twice: `context.isDark` exists and `AppImages` rebuilds the same expression from `Theme.of`. | Delete the duplicate with THM-013, or route it through `context.isDark`. |
 | UTL-005 | `lib/core/utils/app_bloc_observer.dart:21` | `STYLE-KEYS`, `ARCH-DIR` | minor | A core file compares `bloc.runtimeType.toString()` against the raw literal `'QiblaCubit'`, so `core/` knows a feature by its type name and the guard breaks silently on a rename. The noise it suppresses is the high-frequency cubit's own job. | Remove the special case; make `QiblaCubit` skip same-type emits, or key it off a marker interface. |
 | UTL-006 | `lib/core/utils/app_bloc_observer.dart:7` | `PERF-1` | nit | `final AppLogger logger = const AppLogger()` is an instance field on a const class; it is a constant and can be static. | `static const`. |

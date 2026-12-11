@@ -9,7 +9,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 |---|---|
 | blocker | 0 |
 | major | 0 |
-| minor | 5 |
+| minor | 4 |
 | nit | 2 |
 | doc | 0 |
 ## Violations
@@ -17,7 +17,6 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | # | Location | Rule | Severity | Violation | Fix |
 |---|---|---|---|---|---|
 | MIC-002 | `lib/core/services/microphone/permission_handler_microphone_permission_service.dart:8-9` | `STYLE-NAME` | minor | The implementation is named after the plugin (`PermissionHandlerMicrophonePermissionService`) where the naming table asks for `MicrophonePermissionServiceImpl`; the technology prefix is reserved for storage implementations | Rename to `MicrophonePermissionServiceImpl` and update `app_injector.dart:72-73` |
-| MIC-003 | `lib/core/services/microphone/permission_handler_microphone_permission_service.dart:14-66` | `STYLE-ORG` | minor | Three methods repeat the same `try / log / return default` block around one call each | Extract one guard helper at the boundary |
 | MIC-004 | `lib/core/services/microphone/permission_handler_microphone_permission_service.dart:68-74` | `DATA-PERM` | minor | `_mapStatus` folds `isRestricted` (iOS parental control, not changeable by the user) into `permanentlyDenied`, so the UI offers a settings button that cannot change the outcome | Give `restricted` its own status, or map it to `denied` with its own explanation |
 | MIC-005 | `lib/core/services/microphone/` (structure) | `DATA-PLATFORM` | nit | Every other plugin in `core/services` is wrapped in a `*Platform` adapter (app icon, location, notifications); this service calls `permission_handler` inline, so the status mapping cannot be tested without the plugin and the folder has no contract/adapter/impl split | Split a `MicrophonePlatform` adapter from the service, as location does |
 | MIC-006 | `test/core/services/microphone/` (missing folder) | `TEST-WHAT` | minor | The service has no test at all: the status mapping, the settings path and the error paths are unverified, and this is the only `core/services` folder besides `firebase` with no test file | Add tests with a fake platform once MIC-005 is split |

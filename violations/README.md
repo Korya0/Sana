@@ -4,11 +4,11 @@ Three phases, three kinds of finding. This folder holds all of them.
 
 | Phase | Kind | What it measures | Status |
 |---|---|---|---|
-| 1 | Rules audit | The code against `.agents/standards/*`, `AGENTS.md` and the skills | done (29 files, 789 rows, 2 blockers) |
+| 1 | Rules audit | The code against `.agents/standards/*`, `AGENTS.md` and the skills | done (29 files, 732 rows, 2 blockers) |
 | 2 | maktaba2 adoption | `maktaba_feature_adoption_plan.md` — the feature brought into our tree file by file under the current rules, not a branch merge | done (audit + execution plan) |
-| 3 | UI consistency | The app against itself: the same job done two different ways | done — 66 rows in `ui-consistency/` (see its README) |
+| 3 | UI consistency | The app against itself: the same job done two different ways | done — 89 rows in `ui-consistency/` (see its README) |
 
-Whole folder: 35 finding files, 886 rows — phase 1 789, phase 2 31, phase 3 66 — with 2 blockers, both in phase 1. Counted from the rows in the files, not carried over.
+Whole folder: 36 finding files, 855 rows — phase 1 732, phase 2 34, phase 3 89 — with 2 blockers, both in phase 1. Counted from the rows in the files, not carried over.
 
 Base commit for every line reference: `375022d33446b48446f8790e369be9b108782761` (branch `final/refactor`, cut from `rebuild/develop`). Cite `path:line` from that commit.
 
@@ -74,40 +74,40 @@ Rules for rows:
 
 ### Phase 1 — the rules audit of this repo
 
-29 files, 789 rows. Two blockers.
+29 files, 732 rows. Two blockers.
 
 | File | Owner | Rows | blocker | major | minor | nit | doc |
 |---|---|---|---|---|---|---|---|
-| `agents_playbook.md` | audit lead (playbook) | 15 | 0 | 1 | 4 | 3 | 7 |
-| `config/assets.md` | tests-docs-config | 3 | 0 | 0 | 1 | 1 | 1 |
-| `config/config.md` | tests-docs-config | 16 | 0 | 4 | 4 | 4 | 4 |
-| `config/platform.md` | tests-docs-config | 19 | 1 | 6 | 6 | 6 | 0 |
-| `core/router_di.md` | core-foundation | 26 | 0 | 3 | 17 | 6 | 0 |
+| `agents_playbook.md` | audit lead (playbook) | 12 | 0 | 1 | 1 | 1 | 9 |
+| `config/assets.md` | tests-docs-config | 2 | 0 | 0 | 1 | 1 | 0 |
+| `config/config.md` | tests-docs-config | 14 | 0 | 3 | 3 | 4 | 4 |
+| `config/platform.md` | tests-docs-config | 17 | 1 | 6 | 5 | 5 | 0 |
+| `core/router_di.md` | core-foundation | 22 | 0 | 3 | 14 | 5 | 0 |
 | `core/theme_constants.md` | core-foundation | 22 | 0 | 0 | 13 | 9 | 0 |
-| `core/utils_foundation.md` | core-foundation | 32 | 0 | 6 | 13 | 13 | 0 |
-| `core/widgets_controls.md` | core-widgets | 42 | 0 | 7 | 24 | 10 | 1 |
-| `core/widgets_overlays_states.md` | core-widgets | 57 | 0 | 9 | 23 | 22 | 3 |
-| `docs/docs_features.md` | tests-docs-config | 45 | 0 | 4 | 17 | 5 | 19 |
-| `docs/docs_root.md` | tests-docs-config | 6 | 0 | 1 | 2 | 1 | 2 |
-| `docs/docs_services.md` | tests-docs-config | 24 | 0 | 5 | 10 | 1 | 8 |
+| `core/utils_foundation.md` | core-foundation | 31 | 0 | 6 | 13 | 12 | 0 |
+| `core/widgets_controls.md` | core-widgets | 41 | 0 | 7 | 24 | 10 | 0 |
+| `core/widgets_overlays_states.md` | core-widgets | 52 | 0 | 7 | 22 | 20 | 3 |
+| `docs/docs_features.md` | tests-docs-config | 45 | 0 | 4 | 16 | 5 | 20 |
+| `docs/docs_root.md` | tests-docs-config | 3 | 0 | 1 | 1 | 1 | 0 |
+| `docs/docs_services.md` | tests-docs-config | 22 | 0 | 5 | 9 | 1 | 7 |
 | `features/azkar_cubits.md` | azkar-cubits-views | 26 | 1 | 5 | 12 | 8 | 0 |
-| `features/azkar_data_domain.md` | azkar-data-domain | 45 | 0 | 6 | 23 | 16 | 0 |
-| `features/azkar_views.md` | azkar-cubits-views | 18 | 0 | 5 | 8 | 5 | 0 |
-| `features/azkar_widgets_azkar.md` | azkar-widgets-a | 141 | 0 | 26 | 74 | 41 | 0 |
-| `features/azkar_widgets_tasbeeh.md` | azkar-widgets-b | 44 | 0 | 5 | 21 | 17 | 1 |
-| `features/qibla.md` | qibla-quran | 49 | 0 | 9 | 33 | 7 | 0 |
-| `features/quran.md` | qibla-quran | 39 | 0 | 12 | 19 | 8 | 0 |
-| `features/salawat_repeat.md` | salawat-repeat | 35 | 0 | 5 | 19 | 11 | 0 |
-| `services/app_icon.md` | core-services | 9 | 0 | 0 | 4 | 5 | 0 |
-| `services/clipboard.md` | core-services | 6 | 0 | 0 | 4 | 2 | 0 |
-| `services/firebase.md` | core-services | 4 | 0 | 1 | 2 | 1 | 0 |
-| `services/local_storage.md` | core-services | 6 | 0 | 0 | 5 | 1 | 0 |
-| `services/location.md` | core-services | 11 | 0 | 1 | 6 | 4 | 0 |
-| `services/microphone.md` | core-services | 7 | 0 | 0 | 5 | 2 | 0 |
-| `services/notifications.md` | core-services | 19 | 0 | 0 | 13 | 6 | 0 |
-| `services/volume_buttons.md` | core-services | 10 | 0 | 0 | 6 | 4 | 0 |
+| `features/azkar_data_domain.md` | azkar-data-domain | 44 | 0 | 6 | 23 | 15 | 0 |
+| `features/azkar_views.md` | azkar-cubits-views | 14 | 0 | 4 | 5 | 5 | 0 |
+| `features/azkar_widgets_azkar.md` | azkar-widgets-a | 133 | 0 | 21 | 71 | 41 | 0 |
+| `features/azkar_widgets_tasbeeh.md` | azkar-widgets-b | 42 | 0 | 5 | 20 | 17 | 0 |
+| `features/qibla.md` | qibla-quran | 46 | 0 | 8 | 32 | 6 | 0 |
+| `features/quran.md` | qibla-quran | 38 | 0 | 11 | 19 | 8 | 0 |
+| `features/salawat_repeat.md` | salawat-repeat | 35 | 0 | 5 | 20 | 10 | 0 |
+| `services/app_icon.md` | core-services | 7 | 0 | 0 | 3 | 4 | 0 |
+| `services/clipboard.md` | core-services | 3 | 0 | 0 | 3 | 0 | 0 |
+| `services/firebase.md` | core-services | 3 | 0 | 1 | 1 | 1 | 0 |
+| `services/local_storage.md` | core-services | 5 | 0 | 0 | 4 | 1 | 0 |
+| `services/location.md` | core-services | 8 | 0 | 1 | 4 | 3 | 0 |
+| `services/microphone.md` | core-services | 6 | 0 | 0 | 4 | 2 | 0 |
+| `services/notifications.md` | core-services | 18 | 0 | 0 | 12 | 6 | 0 |
+| `services/volume_buttons.md` | core-services | 8 | 0 | 0 | 5 | 3 | 0 |
 | `tests/conventions.md` | tests-docs-config | 13 | 0 | 0 | 11 | 2 | 0 |
-| **total** | | **789** | **2** | **121** | **399** | **221** | **46** |
+| **total** | | **732** | **2** | **110** | **371** | **206** | **43** |
 
 ### Phase 2 — maktaba2 adoption
 
@@ -115,8 +115,8 @@ The feature audit for the branch being merged, in the same format. No blocker re
 
 | File | Owner | Rows | blocker | major | minor | nit | doc |
 |---|---|---|---|---|---|---|---|
-| `features/maktaba2.md` | audit lead (phase 2) | 31 | 0 | 10 | 15 | 4 | 2 |
-| **total** | | **31** | **0** | **10** | **15** | **4** | **2** |
+| `features/maktaba2.md` | audit lead (phase 2) | 34 | 0 | 12 | 17 | 3 | 2 |
+| **total** | | **34** | **0** | **12** | **17** | **3** | **2** |
 
 ### Blockers
 
@@ -131,7 +131,7 @@ Ordered by what would hurt a user or a build. From the observer's shortlist, ded
 
 1. `PLT-001` — the Android build cannot run on a clean clone (missing `google-services.json`, gitignored).
 2. `AZK-CB-024`: saving an edit to a built-in category always fails with a duplicate-name error, so the only edit the app offers there (delete a zikr, change a target count) never lands.
-3. `AZK-VW-005` / `AZK-WT-002` — the azkar home screen can push content past the viewport on a `NeverScrollableScrollPhysics` view, and its own test asserts the overflow as a pass.
+3. `AZK-WT-002` — the azkar home screen can push content past the viewport on a `NeverScrollableScrollPhysics` view, and its own test asserts the overflow as a pass.
 4. `CORE-OVS-009` — `AppStateView`'s screen variant pads `p24` where every other screen uses `shp`, so five screens are 8 px out.
 5. `CORE-OVS-007` — `AppStateHeader` caps title and message at two lines, so long errors are cut on every failure path.
 6. `SLW-RP-001` / `CORE-OVS-025` — the salawat app bar floats and scrolling hides the only save action while a draft is dirty; fix the core default, which closes both.

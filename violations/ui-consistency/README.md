@@ -42,6 +42,7 @@ Ids are file-local: `UIC-CTL-001`, `UIC-SRF-001`, `UIC-FLW-001`, `UIC-STS-001`, 
 | `flows.md` | Step counts and order to reach the same goal, permission asking, setting edits: the shortest path wins and the others are brought to it |
 | `states.md` | Loading, empty, error, offline, toasts and confirmations: one visual and one wording per state across features |
 | `rhythm.md` | Spacing, gutters, section labels, text scale behaviour: the same rhythm on every screen and the same behaviour at large text |
+| `motion.md` | Durations, curves, reduce-motion coverage, and the transitions themselves: content swaps, page pushes, overlays, skeletons, counting and completion motion |
 
 ## The pattern, with the worked example
 
@@ -55,20 +56,21 @@ The same pattern applies to a control built two ways (`controls.md`), a card use
 
 ## Results
 
-66 rows, 5 files, separate from the 789 rules rows in `../README.md`.
+89 rows, 6 files, separate from the 732 rules rows in `../README.md`.
 
 | File | Ids | Rows | major | minor | nit | Covers |
 |---|---|---|---|---|---|---|
 | `controls.md` | `UIC-CTL-nnn` | 15 | 5 | 9 | 1 | Switches, steppers, sliders, selection controls, buttons, inputs, gestures |
 | `surfaces.md` | `UIC-SRF-nnn` | 12 | 4 | 7 | 1 | Cards, list rows, section headers, app bars, sheets, dialogs |
 | `flows.md` | `UIC-FLW-nnn` | 10 | 7 | 2 | 1 | Step counts and order, permission asking, setting edits, where an action lives |
-| `states.md` | `UIC-STS-nnn` | 15 | 5 | 8 | 2 | Loading, empty, error, offline, toasts, confirmations |
-| `rhythm.md` | `UIC-RHY-nnn` | 14 | 1 | 9 | 4 | Spacing, gutters, section labels, text scale behaviour, motion |
-| **total** | | **66** | **22** | **35** | **9** | 5 files |
+| `states.md` | `UIC-STS-nnn` | 13 | 4 | 7 | 2 | Loading, empty, error, offline, toasts, confirmations |
+| `rhythm.md` | `UIC-RHY-nnn` | 13 | 1 | 9 | 3 | Spacing, gutters, section labels, text scale behaviour, entry motion |
+| `motion.md` | `UIC-MTN-nnn` | 26 | 3 | 20 | 3 | Durations, curves, reduce-motion coverage, the transitions themselves, motion that is missing and motion that runs where it should not |
+| **total** | | **89** | **24** | **54** | **11** | 6 files |
 
 Five rows also describe a defect phase 1 already filed (`UIC-SRF-001`, `UIC-SRF-002`, `UIC-SRF-006`, `UIC-STS-001`, `UIC-RHY-002`). Each names its phase-1 id and carries the phase-1 severity; fix the defect once, against the phase-1 row.
 
-The text scale is pinned to 1.0 at `lib/sana_app.dart:67`, so no row in this folder compares a large-text layout: nothing here can be observed above 1.0 until the pin is lifted.
+The shipped app pins the text scale to 1.0 at `lib/sana_app.dart:67`, so phase 3 records no large-text comparison. The phase-1 rows on scale behaviour rest on tests that raise the scale rather than on anything this folder can observe.
 
 ## Method
 

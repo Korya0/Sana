@@ -9,8 +9,8 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 |---|---|
 | blocker | 0 |
 | major | 0 |
-| minor | 4 |
-| nit | 2 |
+| minor | 3 |
+| nit | 0 |
 | doc | 0 |
 ## Violations
 
@@ -19,9 +19,6 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | CLP-001 | `lib/core/services/clipboard/clipboard_service.dart:16-20` | `STYLE-LOG` | minor | The log message is the user-facing string `AppStrings.clipboardCopyError` ("تعذّر نسخ النص"), so a localised UI string is used as a log message and the entry never names the class or the operation | Log `'ClipboardService: copy failed'` with the error and stack trace, and keep the `AppStrings` value for the `Failure` only |
 | CLP-002 | `lib/core/services/clipboard/clipboard_service.dart:8`, `:16` | `ARCH-DI-4`, `STYLE-LOG` | minor | The service builds its own `const AppLogger()` inside the method instead of taking one in the constructor, so the logger registered in the container (and any sink it will carry) is bypassed; every other service in `core/services` injects it | Take `AppLogger` as a constructor parameter and register the service in `app_injector` |
 | CLP-003 | `lib/core/services/clipboard/clipboard_copy.dart:1-21` | `ARCH-FOLD` | minor | A `BuildContext` helper that shows a toast lives in `core/services/`, which the folder structure reserves for platform and infrastructure services; it depends on `AppToast` and on widgets, and cannot be used outside a UI tree | Move it to `core/utils/` (or `core/widgets/`) beside the other context helpers |
-| CLP-004 | `lib/core/services/clipboard/clipboard_copy.dart:7-21` | `STYLE-SIZE` | nit | `copyText` returns `Future<bool>` and both call sites discard it (`zikr_item_card.dart:57`, `tasbeeh_item_card.dart:51`), so the return value is dead surface | Return `Future<void>`, or have a caller branch on the result |
-| CLP-005 | `lib/core/services/clipboard/clipboard_service.dart:7-8` | `ARCH-DI-3` | nit | `ClipboardService` is a core service that is never registered in the container and is instead constructed at each call site through a default parameter, while every other core service is a lazy singleton | Register it in `app_injector` and inject it where `copyText` is called |
-| CLP-006 | `test/core/services/clipboard/clipboard_copy_test.dart:25`, `clipboard_service_test.dart:8` | `TEST-4` | minor | No group per class: both files are flat `test`/`testWidgets` lists with no `group('copyText')` or `group('ClipboardService')` | Wrap each file's tests in one group |
 
 ## Dismissed
 
