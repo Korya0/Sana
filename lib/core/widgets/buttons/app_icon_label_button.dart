@@ -3,8 +3,8 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/core/widgets/app_marquee_text.dart';
+import 'package:sana/core/widgets/app_pressable.dart';
 
 class AppIconLabelButton extends StatelessWidget {
   const AppIconLabelButton({
@@ -43,6 +43,7 @@ class AppIconLabelButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
     if ((icon == null) == (iconWidget == null)) {
+      // The assert only runs in debug; this throw is the release guard.
       throw ArgumentError('Provide exactly one of icon or iconWidget.');
     }
 
