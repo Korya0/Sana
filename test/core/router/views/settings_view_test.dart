@@ -7,10 +7,10 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/router/app_routes.dart';
+import 'package:sana/core/router/views/settings_view.dart';
 import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
-import 'package:sana/core/router/views/settings_view.dart';
 
 import '../../../helpers/fake_app_key_value_store.dart';
 

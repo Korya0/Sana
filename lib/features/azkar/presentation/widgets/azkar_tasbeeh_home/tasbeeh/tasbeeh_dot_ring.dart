@@ -3,12 +3,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/rolling_number_text.dart';
-import 'package:sana/core/constants/app_durations.dart';
 
 /// How many of the 33 dots are filled for [count] and optional [target].
 int tasbeehFilledDots({required int count, int? target}) {

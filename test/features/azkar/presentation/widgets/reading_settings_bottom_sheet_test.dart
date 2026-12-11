@@ -5,8 +5,8 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/features/azkar/presentation/widgets/common/azkar_tasbeeh_settings_section.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
+import 'package:sana/features/azkar/presentation/widgets/common/azkar_tasbeeh_settings_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/reading_settings_bottom_sheet.dart';
 
 import 'azkar_widget_test_harness.dart';

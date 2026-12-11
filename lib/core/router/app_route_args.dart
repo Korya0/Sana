@@ -24,10 +24,10 @@ class AppRouteArgsException implements Exception {
 
 extension AppRouteArgsReader on GoRouterState {
   // Optional extra
-  T? extraOf<T>() {
+  T? extraOf<T extends Object>() {
     final extra = this.extra;
     if (extra == null) return null;
-    if (extra is T) return extra as T;
+    if (extra is T) return extra;
     throw AppRouteArgsException(
       uri: uri,
       expected: T,
@@ -36,7 +36,7 @@ extension AppRouteArgsReader on GoRouterState {
   }
 
   // Required extra
-  T requireExtra<T>() {
+  T requireExtra<T extends Object>() {
     final extra = extraOf<T>();
     if (extra != null) return extra;
     throw AppRouteArgsException(uri: uri, expected: T);
@@ -45,8 +45,9 @@ extension AppRouteArgsReader on GoRouterState {
 
 extension AppRouteArgsContext on BuildContext {
   // Optional extra
-  T? extraOf<T>() => GoRouterState.of(this).extraOf<T>();
+  T? extraOf<T extends Object>() => GoRouterState.of(this).extraOf<T>();
 
   // Required extra
-  T requireExtra<T>() => GoRouterState.of(this).requireExtra<T>();
+  T requireExtra<T extends Object>() =>
+      GoRouterState.of(this).requireExtra<T>();
 }

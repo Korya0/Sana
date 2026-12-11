@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/services/location/location_service_impl.dart';
 import 'package:sana/core/services/location/location_fix.dart';
 import 'package:sana/core/services/location/location_platform.dart';
+import 'package:sana/core/services/location/location_service_impl.dart';
 import 'package:sana/core/utils/app_logger.dart';
 
 class _FakePlatform implements LocationPlatform {

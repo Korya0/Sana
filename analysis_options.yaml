@@ -23,4 +23,4 @@ linter:
     prefer_final_locals: true
     unnecessary_this: true
     avoid_print: true
-
+    directives_ordering: true

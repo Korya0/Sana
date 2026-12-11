@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
@@ -11,7 +12,6 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_help_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_help_page.dart';
-import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 

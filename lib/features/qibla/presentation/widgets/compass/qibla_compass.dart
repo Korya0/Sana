@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/utils/angle_utils.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_kaaba_icon.dart';
-import 'package:sana/core/constants/app_durations.dart';
 
 class QiblaCompassDial extends StatefulWidget {
   const QiblaCompassDial({

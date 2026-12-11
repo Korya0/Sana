@@ -7,7 +7,9 @@ import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/features/qibla/presentation/widgets/qibla_help_dialog.dart';
+import 'package:sana/core/widgets/animations/app_fade_through_switcher.dart';
+import 'package:sana/core/widgets/app_pressable.dart';
+import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -22,13 +24,11 @@ import 'package:sana/features/qibla/domain/use_cases/request_location_permission
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
-import 'package:sana/features/qibla/presentation/widgets/loading_skeleton.dart';
-import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
-import 'package:sana/core/widgets/states/app_state_view.dart';
-import 'package:sana/core/widgets/animations/app_fade_through_switcher.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
-import 'package:sana/core/widgets/app_pressable.dart';
+import 'package:sana/features/qibla/presentation/widgets/loading_skeleton.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_help_dialog.dart';
 
 import '../../../../helpers/scroll_assertions.dart';
 import '../widgets/widget_test_harness.dart';
