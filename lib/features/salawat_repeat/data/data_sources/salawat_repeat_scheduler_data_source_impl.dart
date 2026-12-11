@@ -17,16 +17,11 @@ class SalawatRepeatSchedulerDataSourceImpl
 
   // Sync
   @override
-  Future<DateTime?> sync(SalawatRepeatScheduleRequest request) async {
-    final result = await _channel.invokeMethod<Object?>(
-      SalawatRepeatConstants.methodSync,
-      request.toMap(),
-    );
-    if (result is int && result > 0) {
-      return DateTime.fromMillisecondsSinceEpoch(result);
-    }
-    return null;
-  }
+  Future<void> sync(SalawatRepeatScheduleRequest request) =>
+      _channel.invokeMethod<void>(
+        SalawatRepeatConstants.methodSync,
+        request.toMap(),
+      );
 
   // Cancel
   @override

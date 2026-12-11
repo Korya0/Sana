@@ -2,8 +2,8 @@ import 'package:sana/features/salawat_repeat/data/data_sources/salawat_repeat_sc
 
 /// Pushes the reminder chain to the native scheduler.
 abstract interface class SalawatRepeatSchedulerDataSource {
-  /// Pushes the request to the native chain and returns the next firing.
-  Future<DateTime?> sync(SalawatRepeatScheduleRequest request);
+  /// Pushes the request to the native chain.
+  Future<void> sync(SalawatRepeatScheduleRequest request);
 
   /// Cancels the native chain.
   Future<void> cancel();

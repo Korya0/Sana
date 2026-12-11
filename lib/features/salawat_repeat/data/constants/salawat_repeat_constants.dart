@@ -6,9 +6,12 @@ abstract final class SalawatRepeatConstants {
   static const String notificationPayload = '$owner:open';
 
   // Interval bounds, in minutes
-  static const int intervalMinMinutes = 15;
-  static const int intervalMaxMinutes = 120;
-  static const int intervalStepMinutes = 5;
+  static const int intervalMinMinutes =
+      SalawatRepeatSettingsEntity.intervalMinMinutes;
+  static const int intervalMaxMinutes =
+      SalawatRepeatSettingsEntity.intervalMaxMinutes;
+  static const int intervalStepMinutes =
+      SalawatRepeatSettingsEntity.intervalStepMinutes;
   static const int defaultIntervalMinutes =
       SalawatRepeatSettingsEntity.defaultIntervalMinutes;
 
@@ -19,8 +22,10 @@ abstract final class SalawatRepeatConstants {
       SalawatRepeatSettingsEntity.tenToTenEndMinute;
 
   // Default custom window, 08:00 to 23:00
-  static const int customDefaultStartMinute = 8 * Duration.minutesPerHour;
-  static const int customDefaultEndMinute = 23 * Duration.minutesPerHour;
+  static const int customDefaultStartMinute =
+      SalawatRepeatSettingsEntity.customDefaultStartMinute;
+  static const int customDefaultEndMinute =
+      SalawatRepeatSettingsEntity.customDefaultEndMinute;
 
   // Native channel
   static const String methodChannel = 'sana/salawat_repeat';

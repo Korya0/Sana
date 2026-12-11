@@ -1,4 +1,3 @@
-import 'package:sana/features/salawat_repeat/data/constants/salawat_repeat_constants.dart';
 import 'package:sana/features/salawat_repeat/domain/entities/salawat_repeat_settings_entity.dart';
 import 'package:sana/features/salawat_repeat/domain/enums/salawat_repeat_window.dart';
 
@@ -17,9 +16,9 @@ abstract final class SalawatRepeatValidation {
 
   // Interval in allowed range
   static bool _isIntervalValid(int minutes) =>
-      minutes >= SalawatRepeatConstants.intervalMinMinutes &&
-      minutes <= SalawatRepeatConstants.intervalMaxMinutes &&
-      minutes % SalawatRepeatConstants.intervalStepMinutes == 0;
+      minutes >= SalawatRepeatSettingsEntity.intervalMinMinutes &&
+      minutes <= SalawatRepeatSettingsEntity.intervalMaxMinutes &&
+      minutes % SalawatRepeatSettingsEntity.intervalStepMinutes == 0;
 
   // A custom window needs two different ends inside the day
   static bool _isWindowValid(

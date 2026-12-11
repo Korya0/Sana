@@ -18,6 +18,7 @@
 - Feature renamed from DhikrRepeat to SalawatRepeat everywhere (folders, classes, strings, route, native channel/prefs/classes, docs and tests); persisted values use the new names, so a reminder enabled by a dev build before the rename must be turned on again once.
 - Constants audit fixes: dead tokens and duplicate strings removed across the core constants files, feature DI and routers moved to the `core/di/features/` and `core/router/features/` wiring folders called from the injector, and role-named size tokens replaced by value tokens (`w640`, `w260`, `icon34`, ...).
 - Theme/widgets cleanup per developer decisions: `surfaceBrandMuted` removed (chosen rows fill with `primary`), dead `AppPermissionCard`, dead text styles and dead palette fields removed, `AppSelectionMark` reduced to its tinted form, icon names unified (`add`/`addCircle`/`minus`/`minusCircle`, `house` removed), `AppSectionHeader` accent bar always shown with a unified title style, and `AppStateView` split into per-widget files in `core/widgets/states/`.
+- Domain/cubit cleanup per developer decisions: the test-only `SalawatRepeatSchedule` mirror and the unused `nextFireAt` state plumbing removed, interval and custom-default bounds moved onto the settings entity (data constants and validation delegate to it), the dead `labelForMoment` time helper removed, and the cubit's permission actions extracted into the `SalawatRepeatPermissions` mixin.
 
 ## In progress
 - Nothing open on the code side.

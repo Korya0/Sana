@@ -11,11 +11,12 @@ import 'package:sana/features/salawat_repeat/domain/entities/salawat_repeat_sett
 import 'package:sana/features/salawat_repeat/domain/enums/salawat_repeat_sound.dart';
 import 'package:sana/features/salawat_repeat/domain/enums/salawat_repeat_window.dart';
 import 'package:sana/features/salawat_repeat/domain/repositories/salawat_repeat_repository.dart';
+import 'package:sana/features/salawat_repeat/presentation/cubits/salawat_repeat/salawat_repeat_permissions.dart';
 import 'package:sana/features/salawat_repeat/presentation/cubits/salawat_repeat/salawat_repeat_state.dart';
 import 'package:sana/features/salawat_repeat/presentation/utils/salawat_repeat_time.dart';
 
 class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SalawatRepeatPermissions {
   // Creates cubit
   SalawatRepeatCubit({
     required this.repository,
@@ -25,16 +26,22 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
   }
 
   final SalawatRepeatRepository repository;
+
+  @override
   final NotificationService notificationService;
+
+  @override
+  bool isRequestingPermission = false;
+
   bool _isBusy = false;
-  bool _isRequestingPermission = false;
 
   // Exact alarms only exist on Android; elsewhere the guidance is noise
   bool get _isAndroid =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   // Current ready state, when the page has one
-  SalawatRepeatReady? get _ready {
+  @override
+  SalawatRepeatReady? get readyState {
     final current = state;
     return current is SalawatRepeatReady ? current : null;
   }
@@ -51,7 +58,7 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
-    if (_isRequestingPermission) return;
+    if (isRequestingPermission) return;
     unawaited(_refreshOnResume());
   }
 
@@ -66,25 +73,17 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
       case FailureResult(:final failure):
         emit(SalawatRepeatFailure(failure.message));
       case Success(:final data):
-        DateTime? nextFire;
         if (data.isEnabled) {
-          final sync = await repository.resync();
+          await repository.resync();
           if (isClosed) return;
-          switch (sync) {
-            case Success(:final data):
-              nextFire = data;
-            case FailureResult():
-              // No next firing shown; the chain re-arms on resume
-              break;
-          }
         }
-        await _emitReady(saved: data, draft: data, nextFireAt: nextFire);
+        await emitReady(saved: data, draft: data);
     }
   }
 
   // The reminder switch, on the draft only
   Future<void> setEnabled(bool isEnabled) async {
-    final ready = _ready;
+    final ready = readyState;
     if (ready == null || _isBusy) return;
     if (ready.settings.isEnabled == isEnabled) return;
     emit(
@@ -94,7 +93,7 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
 
   // Interval, on the draft only
   Future<void> setInterval(int minutes) async {
-    final ready = _ready;
+    final ready = readyState;
     if (ready == null || _isBusy) return;
     final clamped = SalawatRepeatConstants.clampInterval(minutes);
     if (clamped == ready.settings.intervalMinutes) return;
@@ -108,7 +107,7 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
   // One tap on a sound picks it and plays it; a second tap on the sound that
   // is already playing stops it
   Future<void> selectSound(SalawatRepeatSound sound) async {
-    final ready = _ready;
+    final ready = readyState;
     if (ready == null || _isBusy) return;
 
     if (ready.settings.sound != sound) {
@@ -121,7 +120,7 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
 
     final result = await repository.preview(sound);
     if (isClosed) return;
-    final current = _ready;
+    final current = readyState;
     if (current == null) return;
     switch (result) {
       case Success():
@@ -133,7 +132,7 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
 
   // Window, on the draft only
   Future<void> setWindow(SalawatRepeatWindow window) async {
-    final ready = _ready;
+    final ready = readyState;
     if (ready == null || _isBusy) return;
     if (ready.settings.window == window) return;
     emit(ready.copyWith(settings: ready.settings.copyWith(window: window)));
@@ -141,31 +140,33 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
 
   // Custom window start, as a minute of the day, on the draft only
   Future<void> setCustomStart(int minuteOfDay) async {
-    final ready = _ready;
+    final ready = readyState;
     if (ready == null || _isBusy) return;
-    if (minuteOfDay == ready.settings.customStartMinute) return;
+    final clamped = minuteOfDay.clamp(0, Duration.minutesPerDay - 1);
+    if (clamped == ready.settings.customStartMinute) return;
     emit(
       ready.copyWith(
-        settings: ready.settings.copyWith(customStartMinute: minuteOfDay),
+        settings: ready.settings.copyWith(customStartMinute: clamped),
       ),
     );
   }
 
   // Custom window end, as a minute of the day, on the draft only
   Future<void> setCustomEnd(int minuteOfDay) async {
-    final ready = _ready;
+    final ready = readyState;
     if (ready == null || _isBusy) return;
-    if (minuteOfDay == ready.settings.customEndMinute) return;
+    final clamped = minuteOfDay.clamp(0, Duration.minutesPerDay - 1);
+    if (clamped == ready.settings.customEndMinute) return;
     emit(
       ready.copyWith(
-        settings: ready.settings.copyWith(customEndMinute: minuteOfDay),
+        settings: ready.settings.copyWith(customEndMinute: clamped),
       ),
     );
   }
 
   // Stores the draft: the only path to the repository
   Future<void> save() async {
-    final ready = _ready;
+    final ready = readyState;
     if (ready == null || _isBusy || !ready.canSave) return;
 
     final next = ready.settings;
@@ -174,22 +175,21 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
       final result = await repository.save(next);
       if (isClosed) return;
       switch (result) {
-        case Success(:final data):
+        case Success():
           // The confirmation proves the reminder works, so it only fires while
           // the reminder is on; a failed confirmation never fails the save
           if (next.isEnabled) {
             await repository.confirm(next, _confirmationBody(next));
             if (isClosed) return;
           }
-          await _emitReady(
+          await emitReady(
             saved: next,
             draft: next,
-            nextFireAt: data,
-            preview: _ready?.previewSound ?? ready.previewSound,
+            preview: readyState?.previewSound ?? ready.previewSound,
             showSavedNotice: true,
           );
         case FailureResult(:final failure):
-          final current = _ready;
+          final current = readyState;
           if (current == null) return;
           emit(current.copyWith(errorMessage: () => failure.message));
       }
@@ -202,154 +202,45 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
   Future<void> stopPreview() async {
     await repository.stopPreview();
     if (isClosed) return;
-    final ready = _ready;
+    final ready = readyState;
     if (ready == null) return;
     emit(ready.copyWith(previewSound: () => null));
   }
 
-  // Notification permission
-  Future<void> requestNotificationPermission() async {
-    if (_isRequestingPermission) return;
-    final ready = _ready;
-    if (ready == null) return;
-    _isRequestingPermission = true;
-    try {
-      final result = await notificationService.requestNotificationPermission();
-      if (isClosed) return;
-      final current = _ready;
-      if (current == null) return;
-      switch (result) {
-        case Success(:final data):
-          if (data) {
-            await _emitReady(
-              saved: current.savedSettings,
-              draft: current.settings,
-              nextFireAt: current.nextFireAt,
-              preview: current.previewSound,
-            );
-          } else {
-            emit(
-              current.copyWith(
-                needsNotificationPermission: true,
-                notificationDenied: true,
-              ),
-            );
-          }
-        case FailureResult(:final failure):
-          emit(current.copyWith(errorMessage: () => failure.message));
-      }
-    } finally {
-      _isRequestingPermission = false;
-    }
-  }
-
-  // System settings
-  Future<void> openNotificationSettings() async {
-    if (_isRequestingPermission) return;
-    _isRequestingPermission = true;
-    try {
-      await notificationService.openNotificationSettings();
-      if (isClosed) return;
-      final ready = _ready;
-      if (ready == null) return;
-      await _emitReady(
-        saved: ready.savedSettings,
-        draft: ready.settings,
-        nextFireAt: ready.nextFireAt,
-        preview: ready.previewSound,
-      );
-    } finally {
-      _isRequestingPermission = false;
-    }
-  }
-
-  // Exact alarms; a granted permission re-arms the pending alarm as exact
-  // without moving the time it was set for
-  Future<void> requestExactAlarms() async {
-    if (_isRequestingPermission) return;
-    final ready = _ready;
-    if (ready == null) return;
-    _isRequestingPermission = true;
-    try {
-      await notificationService.requestExactAlarms();
-      if (isClosed) return;
-      final current = _ready;
-      if (current == null) return;
-      await _rearm(current.savedSettings);
-    } finally {
-      _isRequestingPermission = false;
-    }
-  }
-
-  // Battery optimization exemption
-  Future<void> requestBatteryOptimizationExemption() async {
-    if (_isRequestingPermission) return;
-    final ready = _ready;
-    if (ready == null) return;
-    _isRequestingPermission = true;
-    try {
-      final result = await notificationService
-          .requestIgnoreBatteryOptimizations();
-      if (isClosed) return;
-      final current = _ready;
-      if (current == null) return;
-      switch (result) {
-        case Success():
-          await _emitReady(
-            saved: current.savedSettings,
-            draft: current.settings,
-            nextFireAt: current.nextFireAt,
-            preview: current.previewSound,
-          );
-        case FailureResult(:final failure):
-          emit(current.copyWith(errorMessage: () => failure.message));
-      }
-    } finally {
-      _isRequestingPermission = false;
-    }
-  }
-
   // Clears a shown error
   void clearError() {
-    final ready = _ready;
+    final ready = readyState;
     if (ready == null || ready.errorMessage == null) return;
     emit(ready.copyWith(errorMessage: () => null));
   }
 
   // Clears the saved notice
   void clearSavedNotice() {
-    final ready = _ready;
+    final ready = readyState;
     if (ready == null || !ready.showSavedNotice) return;
     emit(ready.copyWith(showSavedNotice: false));
   }
 
   // Re-checks the permissions and the chain when the app comes back
   Future<void> _refreshOnResume() async {
-    final ready = _ready;
-    if (ready == null || _isBusy) return;
-    await _rearm(ready.savedSettings);
+    if (readyState == null || _isBusy) return;
+    await rearm();
   }
 
   // Re-arms the chain from the saved settings and re-reads the system state
-  Future<void> _rearm(SalawatRepeatSettingsEntity saved) async {
-    DateTime? nextFire;
-    if (saved.isEnabled) {
-      final sync = await repository.resync();
+  @override
+  Future<void> rearm() async {
+    final saved = readyState;
+    if (saved == null) return;
+    if (saved.savedSettings.isEnabled) {
+      await repository.resync();
       if (isClosed) return;
-      switch (sync) {
-        case Success(:final data):
-          nextFire = data;
-        case FailureResult():
-          // No next firing shown; the chain re-arms on resume
-          break;
-      }
     }
-    final ready = _ready;
+    final ready = readyState;
     if (ready == null) return;
-    await _emitReady(
-      saved: saved,
+    await emitReady(
+      saved: ready.savedSettings,
       draft: ready.settings,
-      nextFireAt: nextFire,
       preview: ready.previewSound,
     );
   }
@@ -363,10 +254,10 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
       );
 
   // Builds the ready state from the saved settings, the draft and the system
-  Future<void> _emitReady({
+  @override
+  Future<void> emitReady({
     required SalawatRepeatSettingsEntity saved,
     required SalawatRepeatSettingsEntity draft,
-    required DateTime? nextFireAt,
     SalawatRepeatSound? preview,
     bool showSavedNotice = false,
   }) async {
@@ -394,7 +285,6 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
       SalawatRepeatReady(
         savedSettings: saved,
         settings: draft,
-        nextFireAt: nextFireAt,
         needsNotificationPermission: !granted,
         needsExactAlarm: needsExactAlarm,
         needsBatteryOptimization: needsBatteryOptimization,

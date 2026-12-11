@@ -33,7 +33,6 @@ class _FakeLocal implements SalawatRepeatLocalDataSource {
 
 class _FakeScheduler implements SalawatRepeatSchedulerDataSource {
   SalawatRepeatScheduleRequest? lastRequest;
-  DateTime? next;
   bool failSync = false;
   bool failPreview = false;
   bool previewPlays = true;
@@ -47,10 +46,9 @@ class _FakeScheduler implements SalawatRepeatSchedulerDataSource {
   String? lastPreviewKey;
 
   @override
-  Future<DateTime?> sync(SalawatRepeatScheduleRequest request) async {
+  Future<void> sync(SalawatRepeatScheduleRequest request) async {
     if (failSync) throw StateError('sync failed');
     lastRequest = request;
-    return next;
   }
 
   @override
@@ -118,15 +116,13 @@ void main() {
   test('saving a disabled reminder cancels the chain', () async {
     final result = await repository.save(const SalawatRepeatSettingsEntity());
 
-    expect(result, isA<Success<DateTime?>>());
-    expect((result as Success<DateTime?>).data, isNull);
+    expect(result, isA<Success<void>>());
     expect(scheduler.cancelCount, 1);
     expect(scheduler.lastRequest, isNull);
     expect(local.saved.single.isEnabled, isFalse);
   });
 
   test('saving an enabled reminder syncs the chain with its channel', () async {
-    scheduler.next = DateTime(2026, 3, 10, 12, 30);
     const settings = SalawatRepeatSettingsEntity(
       isEnabled: true,
       sound: SalawatRepeatSound.salawatNabi2,
@@ -134,7 +130,7 @@ void main() {
 
     final result = await repository.save(settings);
 
-    expect((result as Success<DateTime?>).data, DateTime(2026, 3, 10, 12, 30));
+    expect(result, isA<Success<void>>());
     final request = scheduler.lastRequest!;
     expect(
       request.channelId,
@@ -152,9 +148,9 @@ void main() {
       const SalawatRepeatSettingsEntity(isEnabled: true),
     );
 
-    expect(result, isA<FailureResult<DateTime?>>());
+    expect(result, isA<FailureResult<void>>());
     expect(
-      (result as FailureResult<DateTime?>).failure.message,
+      (result as FailureResult<void>).failure.message,
       AppStrings.azkarReminderSaveError,
     );
     // The previous settings are restored so local and native stay paired.
@@ -163,11 +159,10 @@ void main() {
 
   test('resync asks the chain to keep a pending alarm', () async {
     local.settings = const SalawatRepeatSettingsEntity(isEnabled: true);
-    scheduler.next = DateTime(2026, 3, 10, 13);
 
     final result = await repository.resync();
 
-    expect((result as Success<DateTime?>).data, DateTime(2026, 3, 10, 13));
+    expect(result, isA<Success<void>>());
     expect(scheduler.lastRequest, isNotNull);
     // A resync must not move a reminder that is still coming
     expect(scheduler.lastRequest!.resync, isTrue);

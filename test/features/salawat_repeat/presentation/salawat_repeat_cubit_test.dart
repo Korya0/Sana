@@ -29,7 +29,6 @@ class _FakeRepository implements SalawatRepeatRepository {
   int confirmCount = 0;
   int saveCount = 0;
   String? lastConfirmBody;
-  DateTime? next = DateTime(2026, 3, 10, 12, 30);
 
   @override
   Future<Result<SalawatRepeatSettingsEntity>> load() async {
@@ -40,7 +39,7 @@ class _FakeRepository implements SalawatRepeatRepository {
   }
 
   @override
-  Future<Result<DateTime?>> save(
+  Future<Result<void>> save(
     SalawatRepeatSettingsEntity value, {
     bool resync = false,
   }) async {
@@ -50,11 +49,11 @@ class _FakeRepository implements SalawatRepeatRepository {
       return const FailureResult(UnknownFailure(message: 'save failed'));
     }
     settings = value;
-    return Success(value.isEnabled ? next : null);
+    return const Success(null);
   }
 
   @override
-  Future<Result<DateTime?>> resync() async {
+  Future<Result<void>> resync() async {
     resyncCount++;
     return save(settings, resync: true);
   }
@@ -190,7 +189,6 @@ void main() {
     expect(state.isDirty, isFalse);
     expect(state.canSave, isFalse);
     expect(state.needsNotificationPermission, isFalse);
-    expect(state.nextFireAt, isNull);
   });
 
   test('load reports a failure', () async {
@@ -201,13 +199,13 @@ void main() {
     expect(cubit.state, isA<SalawatRepeatFailure>());
   });
 
-  test('an enabled reminder resyncs and shows the next fire', () async {
+  test('an enabled reminder resyncs on load', () async {
     repository.settings = const SalawatRepeatSettingsEntity(isEnabled: true);
 
     await cubit.load();
 
-    final state = cubit.state as SalawatRepeatReady;
-    expect(state.nextFireAt, DateTime(2026, 3, 10, 12, 30));
+    expect(repository.resyncCount, 1);
+    expect(cubit.state, isA<SalawatRepeatReady>());
   });
 
   test('missing notification permission is reported first', () async {
@@ -320,7 +318,6 @@ void main() {
     expect(repository.settings.isEnabled, isTrue);
     expect(state.savedSettings.isEnabled, isTrue);
     expect(state.isDirty, isFalse);
-    expect(state.nextFireAt, DateTime(2026, 3, 10, 12, 30));
     expect(state.showSavedNotice, isTrue);
   });
 
@@ -424,7 +421,6 @@ void main() {
       final state = cubit.state as SalawatRepeatReady;
       expect(state.needsNotificationPermission, isFalse);
       expect(repository.resyncCount, greaterThan(before));
-      expect(state.nextFireAt, DateTime(2026, 3, 10, 12, 30));
     },
   );
 
@@ -443,7 +439,6 @@ void main() {
     // The chain is asked to keep the pending time, so granting the permission
     // makes the alarm exact instead of postponing the reminder
     expect(repository.lastSaveResync, isTrue);
-    expect(state.nextFireAt, DateTime(2026, 3, 10, 12, 30));
   });
 
   test('a denied permission request shows the denied card', () async {

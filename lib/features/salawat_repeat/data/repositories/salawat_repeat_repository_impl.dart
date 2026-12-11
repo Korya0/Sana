@@ -38,7 +38,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
 
   // Resync
   @override
-  Future<Result<DateTime?>> resync() async {
+  Future<Result<void>> resync() async {
     final loaded = await load();
     switch (loaded) {
       case Success(:final data):
@@ -114,7 +114,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
 
   // Save and sync
   @override
-  Future<Result<DateTime?>> save(
+  Future<Result<void>> save(
     SalawatRepeatSettingsEntity settings, {
     bool resync = false,
   }) async {
@@ -126,7 +126,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
           await _scheduler.cancel();
           return const Result.success(null);
         }
-        final next = await _scheduler.sync(
+        await _scheduler.sync(
           _requestFor(
             settings,
             title: AppStrings.salawatRepeatTitle,
@@ -134,7 +134,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
             resync: resync,
           ),
         );
-        return Result.success(next);
+        return const Result.success(null);
       } catch (_) {
         // Restore the previous settings so local and native stay paired.
         try {

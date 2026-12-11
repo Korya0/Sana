@@ -41,18 +41,17 @@ class _FakeRepository implements SalawatRepeatRepository {
       const Success(SalawatRepeatSettingsEntity());
 
   @override
-  Future<Result<DateTime?>> save(
+  Future<Result<void>> save(
     SalawatRepeatSettingsEntity settings, {
     bool resync = false,
   }) async {
     saveCount++;
     this.settings = settings;
-    return Success(settings.isEnabled ? DateTime(2026, 3, 10, 15, 45) : null);
+    return const Success(null);
   }
 
   @override
-  Future<Result<DateTime?>> resync() async =>
-      Success(DateTime(2026, 3, 10, 15, 45));
+  Future<Result<void>> resync() async => const Success(null);
 
   @override
   Future<Result<bool>> confirm(
@@ -190,7 +189,6 @@ SalawatRepeatReady _ready({
   SalawatRepeatWindow window = SalawatRepeatWindow.allDay,
   int customStartMinute = 600,
   int customEndMinute = 1320,
-  DateTime? nextFireAt,
   bool needsNotificationPermission = false,
   bool needsExactAlarm = false,
   bool needsBatteryOptimization = false,
@@ -209,7 +207,6 @@ SalawatRepeatReady _ready({
   return SalawatRepeatReady(
     savedSettings: saved ?? draft,
     settings: draft,
-    nextFireAt: nextFireAt,
     needsNotificationPermission: needsNotificationPermission,
     needsExactAlarm: needsExactAlarm,
     needsBatteryOptimization: needsBatteryOptimization,
@@ -364,7 +361,7 @@ void main() {
   testWidgets('on state shows the enable card with values', (tester) async {
     await _pump(
       tester,
-      _ready(isEnabled: true, nextFireAt: DateTime(2026, 3, 10, 15, 45)),
+      _ready(isEnabled: true),
     );
 
     expect(
@@ -641,7 +638,7 @@ void main() {
       find.text(AppStrings.salawatRepeatSoundLabel(4)),
     ),
     'the enabled state': (
-      _ready(isEnabled: true, nextFireAt: DateTime(2026, 3, 10, 15, 45)),
+      _ready(isEnabled: true),
       find.text(AppStrings.salawatRepeatSoundLabel(4)),
     ),
     'the custom window': (

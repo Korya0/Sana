@@ -9,8 +9,8 @@ class SalawatRepeatSettingsEntity {
     this.sound = SalawatRepeatSound.defaultSound,
     this.intervalMinutes = defaultIntervalMinutes,
     this.window = SalawatRepeatWindow.allDay,
-    this.customStartMinute = tenToTenStartMinute,
-    this.customEndMinute = tenToTenEndMinute,
+    this.customStartMinute = customDefaultStartMinute,
+    this.customEndMinute = customDefaultEndMinute,
   });
 
   // Default interval, in minutes
@@ -19,6 +19,15 @@ class SalawatRepeatSettingsEntity {
   // The 10:00 to 22:00 window bounds
   static const int tenToTenStartMinute = 600;
   static const int tenToTenEndMinute = 1320;
+
+  // Default custom window bounds, 08:00 to 23:00
+  static const int customDefaultStartMinute = 8 * Duration.minutesPerHour;
+  static const int customDefaultEndMinute = 23 * Duration.minutesPerHour;
+
+  // Interval bounds, in minutes
+  static const int intervalMinMinutes = 15;
+  static const int intervalMaxMinutes = 120;
+  static const int intervalStepMinutes = 5;
 
   final bool isEnabled;
   final SalawatRepeatSound sound;
