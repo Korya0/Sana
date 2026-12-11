@@ -81,4 +81,4 @@
 - The branch's own docs are unusually good: the spec has 7 Parts plus a QA Part, the README has `Last reviewed`, `Status`, Sources of Truth and five decisions (D-001 to D-005), 181 lines. Only the path and the developer-owned sections are wrong.
 - `hideShia`, `hideHomeTotal` and `useJsDelivr` are settings, not defects. `hideShia` filters hadith sources and needs a product decision, recorded in the merge plan.
 - Not adopted from the branch: its `android/` changes (they remove `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` and the launcher aliases), the splash pubspec edits, its `docs/architecture|design_system|ui|superpowers` trees, its `integration_test/` files and its screenshots. See the merge plan.
-- Row count if the branch is merged as planned: this file's 31 rows all land, because every one of them is in code the merge keeps.
+- Row count if the branch is merged as planned: this file's 34 rows all land, because every one of them is in code the merge keeps.
