@@ -44,12 +44,16 @@ Out of scope: `packages/` (vendored `quran_library`). For `lib/features/quran`, 
 
 One row per violation. `#` is a file-local id: file prefix + counter (`AZK-DD-001`).
 
+Every row is bilingual. The `Violation` and `Fix` cells carry an Arabic sentence first, then a plain `<br>`, then the original English sentence unchanged. The Dismissed tables and the `Notes for the next auditor` bullets follow the same shape, and so does the one-line scope sentence in each file's header.
+
 | # | Location | Rule | Severity | Violation | Fix |
 |---|---|---|---|---|---|
-| AZK-DD-001 | `lib/features/azkar/data/repositories/x.dart:42` | `ARCH-ERR` | major | Returns a raw exception; no `Result` at the boundary | Convert to `FailureResult` and log once at the catch site |
+| AZK-DD-001 | `lib/features/azkar/data/repositories/x.dart:42` | `ARCH-ERR` | major | بيرجّع exception خام من غير `Result` عند الحدود<br>Returns a raw exception; no `Result` at the boundary | حوّله لـ `FailureResult` وسجّل مرة واحدة عند الـ catch site<br>Convert to `FailureResult` and log once at the catch site |
 
 Rules for rows:
 - One row per violation. When the same rule repeats mechanically across many locations in the same file's scope (e.g. a raw string in 40 widgets), write **one** row: list up to five locations, then `+N more` and the count.
+- Both halves say the same thing: the Arabic is written for the developer reading his own audit, the English is the original text and stays byte-identical. A language pass never rewords, adds or drops a finding.
+- IDs, file paths, code identifiers, widget and package names stay in English inside both halves.
 - Cite the narrowest rule id. Two ids are allowed when two rules genuinely bite (`UI-1, PROJ-GOT-2`).
 - The `Fix` column is a recommendation, never a patch. No code blocks.
 - Every file ends with a **Dismissed** table (checked, not a violation, with why) and a **Summary** count table at the top.
