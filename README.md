@@ -5,7 +5,7 @@
   <a href="https://github.com/Korya0/Sana/graphs/contributors">
     <img src="https://img.shields.io/github/contributors/Korya0/Sana" alt="contributors" />
   </a>
-  <a href="https://github.com/Korya0/Sana/commits/master">
+  <a href="https://github.com/Korya0/Sana/commits/rebuild/develop">
     <img src="https://img.shields.io/github/last-commit/Korya0/Sana" alt="last update" />
   </a>
   <a href="https://github.com/Korya0/Sana/network/members">
@@ -17,7 +17,7 @@
   <a href="https://github.com/Korya0/Sana/issues/">
     <img src="https://img.shields.io/github/issues/Korya0/Sana" alt="open issues" />
   </a>
-  <a href="https://github.com/Korya0/Sana/blob/master/LICENSE">
+  <a href="https://github.com/Korya0/Sana/blob/rebuild/develop/LICENSE">
     <img src="https://img.shields.io/github/license/Korya0/Sana" alt="license" />
   </a>
 </p>
@@ -104,6 +104,18 @@
         <a href="docs/modules/services/logo/README.md#screenshots"><kbd>المزيد</kbd></a>
       </td>
     </tr>
+    <tr>
+      <td colspan="2" align="center" valign="top">
+        <b>🔁 الصلاة على النبي</b>
+        <table>
+          <tr>
+            <td align="center"><img src="screenshots/salawat_repeat/salawat_settings_on_light.png" width="180"></td>
+            <td align="center"><img src="screenshots/salawat_repeat/salawat_settings_on_dark.png" width="180"></td>
+          </tr>
+        </table>
+        <a href="docs/modules/features/salawat_repeat/README.md#screenshots"><kbd>المعرض الكامل</kbd></a>
+      </td>
+    </tr>
   </table>
 </div>
 
@@ -152,6 +164,21 @@
 - متابعة التسبيح من كارد الهوم مباشرةً أو من شاشة السبحة، مع تحكّم سلس في الإنقاص والتصفير.
 
 **التفاصيل الكاملة** (التدفقات، القرارات، حالات الحدود، والمواصفات) في [`docs/modules/features/azkar/`](docs/modules/features/azkar/).
+</details>
+
+<details>
+<summary><b>🔁 Salawat Repeat</b></summary>
+<br>
+
+> **Status:** In development · **Docs:** [`docs/modules/features/salawat_repeat/README.md`](docs/modules/features/salawat_repeat/README.md) · **Spec:** [`docs/modules/features/salawat_repeat/spec.md`](docs/modules/features/salawat_repeat/spec.md) · **Screenshots:** [`docs/modules/features/salawat_repeat/README.md#screenshots`](docs/modules/features/salawat_repeat/README.md#screenshots)
+
+**ببساطة:** تذكير متكرر بالصلاة على النبي يوصلك وانت قافل التطبيق، بصوت تختاره من أربعة أصوات، كل فترة من 15 لـ120 دقيقة، جوه نافذة تفعيل من اختيارك.
+
+**اللي تقدر تعمله**
+- تشغيل التذكير بمفتاح واحد، وتأكيده بإشعار فوري عند الحفظ.
+- اختيار الصوت والفاصل ونافذة التفعيل (طوال اليوم أو وقت مخصص يعدي نص الليل)، مع معاينة الصوت جوه الشاشة.
+
+**التفاصيل الكاملة** في [`docs/modules/features/salawat_repeat/`](docs/modules/features/salawat_repeat/).
 </details>
 
 ---

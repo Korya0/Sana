@@ -139,7 +139,17 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 
 ## Screenshots
 
-The developer captures them under `screenshots/salawat_repeat/` once the screen is verified in the app.
+Full gallery: [`screenshots/salawat_repeat/`](../../../../screenshots/salawat_repeat/). Every frame exists as a `_light.png` / `_dark.png` pair, captured from `rebuild/develop @ 328805e8`. Duplicate and near-duplicate captures (interval extremes, single-permission sheets, transient toasts) were trimmed to the representative states below.
+
+| State | Light | Dark |
+|---|---|---|
+| `salawat_settings_off` | <img src="../../../../screenshots/salawat_repeat/salawat_settings_off_light.png" width="150"> | <img src="../../../../screenshots/salawat_repeat/salawat_settings_off_dark.png" width="150"> |
+| `salawat_settings_on` | <img src="../../../../screenshots/salawat_repeat/salawat_settings_on_light.png" width="150"> | <img src="../../../../screenshots/salawat_repeat/salawat_settings_on_dark.png" width="150"> |
+| `salawat_settings_loading` | <img src="../../../../screenshots/salawat_repeat/salawat_settings_loading_light.png" width="150"> | <img src="../../../../screenshots/salawat_repeat/salawat_settings_loading_dark.png" width="150"> |
+| `salawat_settings_error` | <img src="../../../../screenshots/salawat_repeat/salawat_settings_error_light.png" width="150"> | <img src="../../../../screenshots/salawat_repeat/salawat_settings_error_dark.png" width="150"> |
+| `salawat_settings_window_custom` | <img src="../../../../screenshots/salawat_repeat/salawat_settings_window_custom_light.png" width="150"> | <img src="../../../../screenshots/salawat_repeat/salawat_settings_window_custom_dark.png" width="150"> |
+| `salawat_settings_sound_playing` | <img src="../../../../screenshots/salawat_repeat/salawat_settings_sound_playing_light.png" width="150"> | <img src="../../../../screenshots/salawat_repeat/salawat_settings_sound_playing_dark.png" width="150"> |
+| `salawat_permission_sheet` | <img src="../../../../screenshots/salawat_repeat/salawat_permission_sheet_light.png" width="150"> | <img src="../../../../screenshots/salawat_repeat/salawat_permission_sheet_dark.png" width="150"> |
 
 ### D-010: A missing permission is one compact line
 - **Decision:** A missing permission shows `AppPermissionCard` (core, `core/widgets/states/app_permission_card.dart`): the icon, a title, one line of reason and a small «فتح» button, one permission at a time. The card is built once in core so no screen writes its own version.
