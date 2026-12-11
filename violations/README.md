@@ -6,7 +6,9 @@ Three phases, three kinds of finding. This folder holds all of them.
 |---|---|---|---|
 | 1 | Rules audit | The code against `.agents/standards/*`, `AGENTS.md` and the skills | done (29 files, 789 rows, 2 blockers) |
 | 2 | maktaba2 adoption | `maktaba_feature_adoption_plan.md` — the feature brought into our tree file by file under the current rules, not a branch merge | done (audit + execution plan) |
-| 3 | UI consistency | The app against itself: the same job done two different ways | done — 63 rows in `ui-consistency/` (see its README) |
+| 3 | UI consistency | The app against itself: the same job done two different ways | done — 66 rows in `ui-consistency/` (see its README) |
+
+Whole folder: 35 finding files, 886 rows — phase 1 789, phase 2 31, phase 3 66 — with 2 blockers, both in phase 1. Counted from the rows in the files, not carried over.
 
 Base commit for every line reference: `375022d33446b48446f8790e369be9b108782761` (branch `final/refactor`, cut from `rebuild/develop`). Cite `path:line` from that commit.
 

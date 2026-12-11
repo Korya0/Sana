@@ -55,18 +55,18 @@ The same pattern applies to a control built two ways (`controls.md`), a card use
 
 ## Results
 
-63 rows, 5 files, separate from the 789 rules rows in `../README.md`.
+66 rows, 5 files, separate from the 789 rules rows in `../README.md`.
 
 | File | Ids | Rows | major | minor | nit | Covers |
 |---|---|---|---|---|---|---|
-| `controls.md` | `UIC-CTL-nnn` | 12 | 5 | 6 | 1 | Switches, steppers, sliders, selection controls, buttons, inputs, gestures |
-| `surfaces.md` | `UIC-SRF-nnn` | 11 | 4 | 6 | 1 | Cards, list rows, section headers, app bars, sheets, dialogs |
-| `flows.md` | `UIC-FLW-nnn` | 9 | 6 | 2 | 1 | Step counts and order, permission asking, setting edits, where an action lives |
-| `states.md` | `UIC-STS-nnn` | 15 | 5 | 7 | 3 | Loading, empty, error, offline, toasts, confirmations |
-| `rhythm.md` | `UIC-RHY-nnn` | 16 | 3 | 9 | 4 | Spacing, gutters, section labels, text scale behaviour, motion |
-| **total** | | **63** | **23** | **30** | **10** | 5 files |
+| `controls.md` | `UIC-CTL-nnn` | 15 | 5 | 9 | 1 | Switches, steppers, sliders, selection controls, buttons, inputs, gestures |
+| `surfaces.md` | `UIC-SRF-nnn` | 12 | 4 | 7 | 1 | Cards, list rows, section headers, app bars, sheets, dialogs |
+| `flows.md` | `UIC-FLW-nnn` | 10 | 7 | 2 | 1 | Step counts and order, permission asking, setting edits, where an action lives |
+| `states.md` | `UIC-STS-nnn` | 15 | 5 | 8 | 2 | Loading, empty, error, offline, toasts, confirmations |
+| `rhythm.md` | `UIC-RHY-nnn` | 14 | 1 | 9 | 4 | Spacing, gutters, section labels, text scale behaviour, motion |
+| **total** | | **66** | **22** | **35** | **9** | 5 files |
 
-Seven rows also describe a defect phase 1 already filed (`UIC-SRF-001`, `UIC-SRF-002`, `UIC-SRF-006`, `UIC-STS-001`, `UIC-RHY-002`, `UIC-RHY-010`, `UIC-RHY-012`). Each names its phase-1 id and carries the phase-1 severity; fix the defect once, against the phase-1 row.
+Five rows also describe a defect phase 1 already filed (`UIC-SRF-001`, `UIC-SRF-002`, `UIC-SRF-006`, `UIC-STS-001`, `UIC-RHY-002`). Each names its phase-1 id and carries the phase-1 severity; fix the defect once, against the phase-1 row.
 
 The text scale is pinned to 1.0 at `lib/sana_app.dart:67`, so no row in this folder compares a large-text layout: nothing here can be observed above 1.0 until the pin is lifted.
 
