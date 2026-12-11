@@ -14,9 +14,10 @@ Phase 1 already covers code against the standards. This phase never re-files a r
 
 ## Row format
 
-| # | Place A | Place B | What differs | Why it matters | Which wins | Recommendation |
-|---|---|---|---|---|---|---|
+| # | Severity | Place A | Place B | What differs | Why it matters | Which wins | Recommendation |
+|---|---|---|---|---|---|---|---|
 
+- `Severity`: `major`, `minor` or `nit`, per the key below. Every row carries it, and each file's summary table is a count of its own column.
 - `Place A` and `Place B`: `path:line` for a control, surface or state, or, for a flow, the ordered steps written as `step -> step -> step` with the files that own them.
 - `What differs`: the observable difference, not the implementation. "Two controls for one boolean" beats "Switch here, FilterChip there".
 - `Why it matters`: what the user experiences, in one sentence.
@@ -54,16 +55,20 @@ The same pattern applies to a control built two ways (`controls.md`), a card use
 
 ## Results
 
-54 rows, 5 files, separate from the 720 rules rows in `../README.md`.
+63 rows, 5 files, separate from the 720 rules rows in `../README.md`.
 
 | File | Ids | Rows | major | minor | nit | Covers |
 |---|---|---|---|---|---|---|
-| `controls.md` | `UIC-CTL-nnn` | 10 | 4 | 5 | 1 | Switches, steppers, sliders, selection controls, buttons, inputs |
-| `surfaces.md` | `UIC-SRF-nnn` | 9 | 1 | 8 | 0 | Cards, list rows, section headers, app bars, sheets, dialogs |
-| `flows.md` | `UIC-FLW-nnn` | 7 | 5 | 2 | 0 | Step counts and order to reach the same goal, permission asking, setting edits |
-| `states.md` | `UIC-STS-nnn` | 13 | 4 | 7 | 2 | Loading, empty, error, offline, toasts, confirmations |
-| `rhythm.md` | `UIC-RHY-nnn` | 15 | 0 | 11 | 4 | Spacing, gutters, section labels, text scale behaviour |
-| **total** | | **54** | **14** | **33** | **7** | 5 files |
+| `controls.md` | `UIC-CTL-nnn` | 12 | 5 | 6 | 1 | Switches, steppers, sliders, selection controls, buttons, inputs, gestures |
+| `surfaces.md` | `UIC-SRF-nnn` | 11 | 4 | 6 | 1 | Cards, list rows, section headers, app bars, sheets, dialogs |
+| `flows.md` | `UIC-FLW-nnn` | 9 | 6 | 2 | 1 | Step counts and order, permission asking, setting edits, where an action lives |
+| `states.md` | `UIC-STS-nnn` | 15 | 5 | 7 | 3 | Loading, empty, error, offline, toasts, confirmations |
+| `rhythm.md` | `UIC-RHY-nnn` | 16 | 3 | 9 | 4 | Spacing, gutters, section labels, text scale behaviour, motion |
+| **total** | | **63** | **23** | **30** | **10** | 5 files |
+
+Seven rows also describe a defect phase 1 already filed (`UIC-SRF-001`, `UIC-SRF-002`, `UIC-SRF-006`, `UIC-STS-001`, `UIC-RHY-002`, `UIC-RHY-010`, `UIC-RHY-012`). Each names its phase-1 id and carries the phase-1 severity; fix the defect once, against the phase-1 row.
+
+The text scale is pinned to 1.0 at `lib/sana_app.dart:67`, so no row in this folder compares a large-text layout: nothing here can be observed above 1.0 until the pin is lifted.
 
 ## Method
 
