@@ -1,7 +1,9 @@
-# maktaba2 merge plan
+# maktaba feature adoption plan
+
+The `maktaba` branch is not merged. The feature is brought into our tree file by file, and every file is fixed to the current rules as it lands; what does not belong to the feature is dropped and listed below.
 
 Branch: `maktaba` at `02d423e` (2026-12-10). Host: `final/refactor`, base `375022d`. Comparison: diverged, 36 ahead, 75 behind.
-Feature audit: `violations/features/maktaba2.md` (24 rows: 1 blocker, 9 major, 14 minor, 4 nit, 2 doc).
+Feature audit: `violations/features/maktaba2.md` (24 rows: 1 blocker, 9 major, 9 minor, 3 nit, 2 doc).
 Shape: `lib/features/maktaba` 259 files / 12,885 lines, `test/features/maktaba` 25 files / 5,013 lines, `assets/json/maktaba/openiti.json` 1.3 MB, 9 routes, 81 strings, 30 icons, 18 colours, 42 text styles, 8 storage keys, `dio ^5.11.1`.
 
 ## Decisions — settled
