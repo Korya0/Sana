@@ -52,6 +52,19 @@ That is what a `flows.md` finding looks like: the goal is "a reminder that will 
 
 The same pattern applies to a control built two ways (`controls.md`), a card used for one job here and a different card for the same job there (`surfaces.md`), two error treatments (`states.md`) and two rhythms on screens of the same rank (`rhythm.md`). Phase 3 generalises it by inspecting the app, not by restating this example, and it covers `maktaba` as it will sit against the rest.
 
+## Results
+
+54 rows, 5 files, separate from the 720 rules rows in `../README.md`.
+
+| File | Ids | Rows | major | minor | nit | Covers |
+|---|---|---|---|---|---|---|
+| `controls.md` | `UIC-CTL-nnn` | 10 | 4 | 5 | 1 | Switches, steppers, sliders, selection controls, buttons, inputs |
+| `surfaces.md` | `UIC-SRF-nnn` | 9 | 1 | 8 | 0 | Cards, list rows, section headers, app bars, sheets, dialogs |
+| `flows.md` | `UIC-FLW-nnn` | 7 | 5 | 2 | 0 | Step counts and order to reach the same goal, permission asking, setting edits |
+| `states.md` | `UIC-STS-nnn` | 13 | 4 | 7 | 2 | Loading, empty, error, offline, toasts, confirmations |
+| `rhythm.md` | `UIC-RHY-nnn` | 15 | 0 | 11 | 4 | Spacing, gutters, section labels, text scale behaviour |
+| **total** | | **54** | **14** | **33** | **7** | 5 files |
+
 ## Method
 
 1. Build the inventory of screens, sheets, dialogs and flows from the router and the views.
