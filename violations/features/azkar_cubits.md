@@ -69,6 +69,6 @@
 
 - Doc defects for this area are owned by `docs/docs_features.md`; 1 doc row(s) moved there (0 filed as new, the rest already existed).
 - `azkar-data-domain` owns the root cause of AZK-CB-001 and AZK-CB-004: the repositories build `CacheFailure(message: AppStrings...)`, so the copy is frozen at the data boundary. `domain/extensions/custom_category_id_extension.dart:1` also imports `data/constants/azkar_constants.dart`, which is a domain-to-data import for that file's scope.
-- `azkar-widgets-a` / `azkar-widgets-b`: the empty-list path in AZK-CB-006 crashes inside `widgets/zikr_list/zikr_list_content.dart:77`, and `widgets/common/azkar_category_actions_bottom_sheet.dart:6` repeats the data import from AZK-CB-005.
+- `azkar-widgets-a` / `azkar-widgets-b`: the empty-list path in AZK-CB-006 crashes inside `widgets/zikr_list/zikr_list_content.dart:77`, and `widgets/common/azkar_category_actions_bottom_sheet.dart:6` repeats the data import from `AZK-DD-002`.
 - `core-services` (notifications): the platform question in AZK-CB-013 (`canScheduleExact` on non-Android) is answered inside `NotificationService`.
 - Phase 3 candidate, not a rule breach: `cubits/azkar_tasbeeh_settings` exposes `preview*` methods for a live slider while `cubits/azkar` mutates counters synchronously and returns a result; the two "change a value and persist" paths are shaped differently.

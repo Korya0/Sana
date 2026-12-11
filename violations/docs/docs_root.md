@@ -38,6 +38,6 @@
 
 ## Notes for the next auditor
 
-- The two structural gaps here (DRO-001, DRO-002) are the same gap from two angles: the project log has never been used for packages or architecture overrides, only for the playbook migration and one visual deviation.
+- The structural gap here (DRO-001) has two faces: the project log has never been used for packages or architecture overrides, only for the playbook migration and one visual deviation.
 - Feature-scoped decisions live in the feature READMEs and `docs/modules/features/azkar/decisions.md`, which `documentation.md:52` allows; the project log is for project-wide choices only.
 - `docs/backlog.md` is the only place the missing integration suite is tracked; the per-feature specs contradict it (see `docs/docs_features.md` DFT-010 and DFT-017).

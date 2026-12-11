@@ -4,7 +4,7 @@
 - Scope: `lib/features/azkar/presentation/widgets/{tasbeeh,azkar_tasbeeh_home}/**`, `lib/features/azkar/presentation/utils/**`, `lib/features/azkar/presentation/extensions/**`, and their tests
 - Size: 24 lib files (2,577 lines), 20 test files (4,003 lines)
 - Base commit: `375022d33446b48446f8790e369be9b108782761`
-- Pass 2 applied 2026-12-11: 6 rows added (`AZK-WT-039`..`AZK-WT-044`), 4 corrected in place. Counts below are reconciled with the rows.
+- Pass 2 applied 2026-12-11: 6 rows added (`AZK-WT-039`..`AZK-WT-044`), 4 corrected in place. Pass 3 removed `AZK-WT-039`, folded into `DFT-025`/`DFT-026`. Counts below are reconciled with the rows.
 - Rule index, severity key and row format: `violations/README.md`
 - Status: audited (phase 1). No code was changed.
 

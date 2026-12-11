@@ -49,7 +49,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | `spec.md:3` vs `README.md:4` | `DOC-LIFE` | A spec kept at `Production` with the README at `In development` is exactly the lifecycle the standard describes |
 | `spec.md:9`, `README.md:9` | `DOC-SPEC-4` | A `Pending` Goal is what the standard asks an agent to leave |
 | `spec.md:20`, `:22` | `DOC-SPEC-5` | The exact-alarm and inexact-fallback explanations now exist in the two permission sheets |
-| `notification_constants.dart:1-2` | — | `abstract final class` with a private constructor; the constructor is unreachable but harmless here (see VOL-006 for the same pattern flagged where it is duplicated) |
+| `notification_constants.dart:1-2` | — | `abstract final class` with a private constructor; the constructor is unreachable but harmless here (the same pattern in `volume_buttons_constants.dart` was filed as `VOL-006` and withdrawn in pass 3) |
 | `README.md:45` | — | The boot receiver is declared at `AndroidManifest.xml:75` |
 
 ## Notes for the next auditor

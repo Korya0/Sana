@@ -41,7 +41,7 @@ Second pass (2026-12-11): an independent reviewer's delta was verified against t
 
 | Location | Rule | Why not a violation |
 |---|---|---|
-| `firebase.json:1` | `PROJ-DEC` | The file is well formed and matches `firebase_options.dart` (same project id and Android app id); the problem is that nothing initializes Firebase (CFG-005), not the config itself |
+| `firebase.json:1` | `PROJ-DEC` | The file is well formed and matches `firebase_options.dart` (same project id and Android app id); the problem is that nothing initializes Firebase (`FB-001`), not the config itself |
 | `shorebird.yaml:7` | `PROJ-ENV` | The app id is present and the file says it holds nothing sensitive; the CLI reads it at build time, so keeping it in the repo is correct |
 | `pubspec.yaml:103` | `PROJ-DEC` | `ios: true` in the launcher-icon and splash config is inert because the repo has no `ios/` folder, and the logo README records that explicitly |
 | `pubspec.yaml:86` | `PERF-15` | The bundled assets are small and all used: `assets/fonts` 496K, `assets/json` 152K, `assets/svgs` 32K, and the 23 azkar JSON files match the 23 keys in `categories.json` |

@@ -4,7 +4,7 @@ Phase 1 (rules audit). Base commit `375022d33446b48446f8790e369be9b108782761`, b
 
 Scope: `lib/core/router/**`, `lib/core/di/**`, and their tests `test/core/router/**`, `test/core/di/**`. Every file in scope was read in full; feature code is cited only where a router or DI file reaches into it. No code was changed.
 
-Second pass (2026-12-11): an independent reviewer's delta was verified against the code and applied. Added `RTD-025` and `RTD-026`; corrected the site count in `RTD-003` and the citations in `RTD-004` and `RTD-009`; narrowed the `app_routes.dart:13` dismissal. The utils half of the same delta is in `utils_foundation.md`.
+Second pass (2026-12-11): an independent reviewer's delta was verified against the code and applied. Added `RTD-025` and `RTD-026`; corrected the site count in `RTD-003` and the citations in `RTD-004` and `RTD-009` (pass 3 folded `RTD-004` into `CORE-OVS-039`); narrowed the `app_routes.dart:13` dismissal. The utils half of the same delta is in `utils_foundation.md`.
 
 ## Summary
 

@@ -4,7 +4,7 @@ Phase 1 (rules audit). Base commit `375022d33446b48446f8790e369be9b108782761`, b
 
 Scope: `lib/core/utils/**`, `lib/core/error/**`, `lib/core/app_cubit/**`, `lib/main.dart`, `lib/sana_app.dart`, and their tests under `test/core/utils/**` and `test/core/app_cubit/**`. Every file in scope was read in full. No code was changed.
 
-Second pass (2026-12-11): an independent reviewer's delta was verified against the code and applied. Added `UTL-028` to `UTL-032`; rewrote `UTL-003`, `UTL-020` and `UTL-024`; corrected the citation in `UTL-007`. The router half of the same delta is in `router_di.md`.
+Second pass (2026-12-11): an independent reviewer's delta was verified against the code and applied. Added `UTL-028` to `UTL-032`; rewrote `UTL-020` and `UTL-024`, and moved `UTL-003` to Dismissed, which is where its own text pointed; corrected the citation in `UTL-007`. The router half of the same delta is in `router_di.md`.
 
 ## Summary
 
@@ -71,6 +71,7 @@ Second pass (2026-12-11): an independent reviewer's delta was verified against t
 | `lib/core/utils/app_bloc_observer.dart:10-37` | `STYLE-SIZE` | `BlocBase<dynamic>`/`Change<dynamic>` are the framework's own signatures, not a choice. |
 | `lib/core/di/app_initializer.dart:22` | `STYLE-LOG` | `Get.isLogEnable = false` is set at startup as the rule asks. |
 | `lib/main.dart:40` | `ARCH-ENV` | The `kDebugMode` fork wraps the debug preview widget, not business logic. |
+| `lib/core/utils/context_extension.dart:7`, `:47-53` | `STYLE-ORG` | `AppSizeClass` and the `sizeClass` getter have no reader anywhere in `lib/` or `test/`. That is provisioned, not deviant: `PROJ-OVR-5` records the breakpoints as defined and unused because the app is portrait-locked, and `ui.md:58` names `context.sizeClass` as a sanctioned layout driver, so the helper waits for a layout that is not built. The fourth `large` class is not a deviation either: the three breakpoint values at `project.md:31` define four width bands. Keep both, and drop the helper only if the breakpoint layout is dropped. |
 
 ## Notes for the next auditor
 

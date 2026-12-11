@@ -7,7 +7,7 @@
 - Rule index, severity key and row format: `violations/README.md`
 - Status: audited (2026-12-11)
 
-Second pass (2026-12-11): an independent reviewer's delta was verified against the code and applied. Added `PLT-016` to `PLT-020`; corrected the citation in `PLT-001`, the rule id in `PLT-002` and the fix in `PLT-007`; removed `PLT-015`, whose premise the code contradicts (see Notes).
+Second pass (2026-12-11): an independent reviewer's delta was verified against the code and applied. Added `PLT-016` to `PLT-020` (pass 3 folded `PLT-020` into `PLT-009`); corrected the citation in `PLT-001`, the rule id in `PLT-002` and the fix in `PLT-007`; removed `PLT-015`, whose premise the code contradicts (see Notes).
 
 ## Summary
 

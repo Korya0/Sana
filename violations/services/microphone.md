@@ -36,5 +36,5 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 ## Notes for the next auditor
 
 - `lib/features/quran/presentation/views/quran_view.dart:304,522,552,568` resolves `sl<MicrophonePermissionService>()` inside a view, which `AGENTS-3` forbids; that call site belongs to `qibla-quran`.
-- `permission_handler` is not recorded in `docs/decisions.md`; the package row is listed once, in `location.md` LOC-011.
+- `permission_handler` is not recorded in `docs/decisions.md`; the package row is listed once, in `docs/docs_root.md` `DRO-001`.
 - iOS is not shipped and `ios/` is absent, so `NSMicrophoneUsageDescription` has nowhere to be checked.

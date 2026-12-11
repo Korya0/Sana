@@ -68,7 +68,7 @@ The same pattern applies to a control built two ways (`controls.md`), a card use
 | `motion.md` | `UIC-MTN-nnn` | 26 | 3 | 20 | 3 | Durations, curves, reduce-motion coverage, the transitions themselves, motion that is missing and motion that runs where it should not |
 | **total** | | **89** | **24** | **54** | **11** | 6 files |
 
-Five rows also describe a defect phase 1 already filed (`UIC-SRF-001`, `UIC-SRF-002`, `UIC-SRF-006`, `UIC-STS-001`, `UIC-RHY-002`). Each names its phase-1 id and carries the phase-1 severity; fix the defect once, against the phase-1 row.
+Four rows also describe a defect phase 1 has filed (`UIC-SRF-002`, `UIC-SRF-006`, `UIC-STS-001`, `UIC-RHY-002`). Each names its phase-1 id and carries the phase-1 severity; fix the defect once, against the phase-1 row. `UIC-SRF-001` was the fifth such pair, but its phase-1 copy (`CORE-OVS-030`) was folded into this row in pass 3, so the row here is now the only record of it.
 
 The shipped app pins the text scale to 1.0 at `lib/sana_app.dart:67`, so phase 3 records no large-text comparison. The phase-1 rows on scale behaviour rest on tests that raise the scale rather than on anything this folder can observe.
 

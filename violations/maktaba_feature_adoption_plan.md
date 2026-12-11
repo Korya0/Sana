@@ -35,9 +35,9 @@ Files: `docs/decisions.md`, `.agents/standards/project.md`, `violations/README.m
 
 Files: `lib/core/error/failure.dart` (+`NetworkFailure`), `lib/core/utils/delayed_loading_mixin.dart` (new), `lib/core/constants/app_constants.dart` (8 `maktaba*` members), `lib/core/constants/app_strings.dart` (81 `maktaba*` keys), `lib/core/theme/icons/app_icons.dart` (30 entries), `lib/core/theme/colors/app_colors_common.dart` (18 lines), `lib/core/theme/fonts/app_text_styles.dart` (42 lines), `lib/core/services/local_storage/app_storage_keys.dart` (8 keys).
 - `app_constants.dart` is not optional: the feature reads eight members that exist only on the branch (`maktabaCoverAspectRatio`, `maktabaRecentBooksLimit`, `maktabaRecentBooksStoredLimit`, `maktabaScrollCacheExtent`, `maktabaSkeletonCoverCount`, `maktabaSkeletonCategoryCount`, `maktabaSkeletonPassageCount`, `maktabaSkeletonLines`) and the host file has none of them, so Step 2 cannot compile without them.
-- Do not take `lib/core/constants/app_map_keys.dart`: nothing in maktaba uses it (MKT-021).
+- Do not take `lib/core/constants/app_map_keys.dart`: nothing in maktaba uses it.
 - `flutter analyze` clean after the step. Nothing else in the repo changes behaviour.
-- Closes: MKT-006 (keys), MKT-005 (icons, partially), MKT-021 (by omission).
+- Closes: MKT-006 (keys).
 
 ## Step 2 — feature data and domain
 
@@ -56,7 +56,6 @@ Files: `lib/features/maktaba/presentation/**` (163 files).
 - Move the 12 helpers out of `views/` into `widgets/` and `utils/` (MKT-009).
 - `maktaba_reader_settings.dart`, `maktaba_navigation.dart`: resolve nothing; the cubit calls the use cases (MKT-002, MKT-003).
 - `maktaba_reader_palette.dart`: becomes `core/theme/colors/maktaba_reader_palette.dart` as a `ThemeExtension`; `maktaba_cover_gold.dart`, `maktaba_category_display.dart:41` become tokens (MKT-004).
-- 47 `Icons.` replaced with `AppIcons` entries (MKT-005).
 - `maktaba_reader_scaffold.dart`: `SafeArea(bottom: false)` around the column, with the bottom inset from `MediaQuery.paddingOf` on the scroll body. Do not drop the `SafeArea` outright: the reader has no `AppBar`, so the top inset is what keeps the custom top bar clear of the status bar (MKT-010).
 - `maktaba_font_size_preview.dart`, `maktaba_cover_title_block.dart`, `maktaba_cover_chip.dart`, `maktaba_passage_card.dart`: use the `AppTextStyles` override helper at the six `.copyWith(fontSize:)` sites (MKT-011). `maktaba_settings_font_section.dart` needs nothing here; its two cited lines are argument passes, not overrides.
 - `maktaba_recent_row.dart`: it is a horizontal cover strip, so `AppSliverList` cannot replace it. Add a core horizontal cover strip (or an axis option on the list) and use it, or record the exception in `docs/decisions.md` (MKT-012).
