@@ -1,7 +1,6 @@
 # Violations — local_storage
 
-النطاق: `lib/core/services/local_storage/**` (3 ملفات، 73 سطر) و`test/core/services/local_storage/**` (ملف واحد، 30 سطر).<br>
-Scope: `lib/core/services/local_storage/**` (3 files, 73 lines) and `test/core/services/local_storage/**` (1 file, 30 lines).<br>
+النطاق: `lib/core/services/local_storage/**` (3 ملفات، 73 سطر) و`test/core/services/local_storage/**` (ملف واحد، 30 سطر).<br>Scope: `lib/core/services/local_storage/**` (3 files, 73 lines) and `test/core/services/local_storage/**` (1 file, 30 lines).
 Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 
 ## Summary

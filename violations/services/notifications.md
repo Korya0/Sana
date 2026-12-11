@@ -1,7 +1,6 @@
 # Violations — notifications
 
-النطاق: `lib/core/services/notifications/**` (11 ملف، 789 سطر) و`test/core/services/notifications/**` (7 ملفات، 1127 سطر).<br>
-Scope: `lib/core/services/notifications/**` (11 files, 789 lines) and `test/core/services/notifications/**` (7 files, 1127 lines).<br>
+النطاق: `lib/core/services/notifications/**` (11 ملف، 789 سطر) و`test/core/services/notifications/**` (7 ملفات، 1127 سطر).<br>Scope: `lib/core/services/notifications/**` (11 files, 789 lines) and `test/core/services/notifications/**` (7 files, 1127 lines).
 Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 
 ## Summary

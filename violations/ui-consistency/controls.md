@@ -1,7 +1,6 @@
 # UI consistency — controls
 
-سويتشات وsteppers وسلايدرات وcontrols اختيار وأزرار وحقول نص وعدادات وأزرار أيقونات وtargets قابلة للتاتش، كلهم متقارنين ببعض. وده مش تدقيق قواعد: مفيش صف بيستشهد بـ rule id، ومفيش صف هنا لأن الكود كسر standard. كل صف هو نفس الشغلانة متعملة بطريقتين في مكانين، وجهة متختارة والتانية بتتقرب ليها.<br>
-Switches, steppers, sliders, selection controls, buttons, text inputs, counters, icon buttons and pressable targets, compared against each other. This is not a rules audit: no row cites a rule id, and no row is here because the code breaks a standard. Each row is the same job done two ways in two places, with one side chosen and the other brought to it.<br>
+سويتشات وsteppers وسلايدرات وcontrols اختيار وأزرار وحقول نص وعدادات وأزرار أيقونات وtargets قابلة للتاتش، كلهم متقارنين ببعض. وده مش تدقيق قواعد: مفيش صف بيستشهد بـ rule id، ومفيش صف هنا لأن الكود كسر standard. كل صف هو نفس الشغلانة متعملة بطريقتين في مكانين، وجهة متختارة والتانية بتتقرب ليها.<br>Switches, steppers, sliders, selection controls, buttons, text inputs, counters, icon buttons and pressable targets, compared against each other. This is not a rules audit: no row cites a rule id, and no row is here because the code breaks a standard. Each row is the same job done two ways in two places, with one side chosen and the other brought to it.
 
 **Base for every line reference:** `final/refactor` at `00e15003` (the phase-3 docs commit) and `maktaba` at `02d423ee` (read-only worktree). `lib/` is identical between `375022d` and `00e15003` (`git diff --name-only` touches `violations/` only), so phase-1 line numbers still line up.
 

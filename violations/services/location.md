@@ -1,7 +1,6 @@
 # Violations — location
 
-النطاق: `lib/core/services/location/**` (5 ملفات، 276 سطر) و`test/core/services/location/**` (ملف واحد، 339 سطر).<br>
-Scope: `lib/core/services/location/**` (5 files, 276 lines) and `test/core/services/location/**` (1 file, 339 lines).<br>
+النطاق: `lib/core/services/location/**` (5 ملفات، 276 سطر) و`test/core/services/location/**` (ملف واحد، 339 سطر).<br>Scope: `lib/core/services/location/**` (5 files, 276 lines) and `test/core/services/location/**` (1 file, 339 lines).
 Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 
 ## Summary

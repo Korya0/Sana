@@ -1,7 +1,6 @@
 # UI consistency — flows
 
-نفس الهدف، بعدد خطوات مختلف أو بترتيب مختلف. الـ app بيقارن نفسه بنفسه.<br>
-Same goal, different number of steps or different order. The app against itself.<br>
+نفس الهدف، بعدد خطوات مختلف أو بترتيب مختلف. الـ app بيقارن نفسه بنفسه.<br>Same goal, different number of steps or different order. The app against itself.
 
 Base commit for `final/refactor` references: `375022d33446b48446f8790e369be9b108782761` (`lib/` is byte-identical to the current branch head). `maktaba` references are marked **(maktaba branch)** and are read from `origin/maktaba`; that branch carries an older `core/`, so only its feature-level behaviour is cited.
 

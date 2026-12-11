@@ -1,7 +1,6 @@
 # Violations — volume_buttons
 
-النطاق: `lib/core/services/volume_buttons/**` (3 ملفات، 105 سطر) و`test/core/services/volume_buttons/**` (ملف واحد، 150 سطر).<br>
-Scope: `lib/core/services/volume_buttons/**` (3 files, 105 lines) and `test/core/services/volume_buttons/**` (1 file, 150 lines).<br>
+النطاق: `lib/core/services/volume_buttons/**` (3 ملفات، 105 سطر) و`test/core/services/volume_buttons/**` (ملف واحد، 150 سطر).<br>Scope: `lib/core/services/volume_buttons/**` (3 files, 105 lines) and `test/core/services/volume_buttons/**` (1 file, 150 lines).
 Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 
 ## Summary

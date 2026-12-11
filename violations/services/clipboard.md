@@ -1,7 +1,6 @@
 # Violations — clipboard
 
-النطاق: `lib/core/services/clipboard/**` (ملفين، 47 سطر) و`test/core/services/clipboard/**` (ملفين، 163 سطر).<br>
-Scope: `lib/core/services/clipboard/**` (2 files, 47 lines) and `test/core/services/clipboard/**` (2 files, 163 lines).<br>
+النطاق: `lib/core/services/clipboard/**` (ملفين، 47 سطر) و`test/core/services/clipboard/**` (ملفين، 163 سطر).<br>Scope: `lib/core/services/clipboard/**` (2 files, 47 lines) and `test/core/services/clipboard/**` (2 files, 163 lines).
 Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 
 ## Summary

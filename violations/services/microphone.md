@@ -1,7 +1,6 @@
 # Violations — microphone
 
-النطاق: `lib/core/services/microphone/**` (ملفين، 86 سطر) و`test/core/services/microphone/**` (الفولدر مش موجود).<br>
-Scope: `lib/core/services/microphone/**` (2 files, 86 lines) and `test/core/services/microphone/**` (folder absent).<br>
+النطاق: `lib/core/services/microphone/**` (ملفين، 86 سطر) و`test/core/services/microphone/**` (الفولدر مش موجود).<br>Scope: `lib/core/services/microphone/**` (2 files, 86 lines) and `test/core/services/microphone/**` (folder absent).
 Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 
 ## Summary

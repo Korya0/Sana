@@ -1,7 +1,6 @@
 # Violations — firebase
 
-النطاق: `lib/core/services/firebase/**` (ملف واحد، 88 سطر) و`test/core/services/firebase/**` (الفولدر مش موجود).<br>
-Scope: `lib/core/services/firebase/**` (1 file, 88 lines) and `test/core/services/firebase/**` (folder absent).<br>
+النطاق: `lib/core/services/firebase/**` (ملف واحد، 88 سطر) و`test/core/services/firebase/**` (الفولدر مش موجود).<br>Scope: `lib/core/services/firebase/**` (1 file, 88 lines) and `test/core/services/firebase/**` (folder absent).
 Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 
 ## Summary

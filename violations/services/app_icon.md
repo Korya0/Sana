@@ -1,7 +1,6 @@
 # Violations — app_icon
 
-النطاق: `lib/core/services/app_icon/**` (ملفين، 116 سطر) و`test/core/services/app_icon/**` (3 ملفات، 255 سطر).<br>
-Scope: `lib/core/services/app_icon/**` (2 files, 116 lines) and `test/core/services/app_icon/**` (3 files, 255 lines).<br>
+النطاق: `lib/core/services/app_icon/**` (ملفين، 116 سطر) و`test/core/services/app_icon/**` (3 ملفات، 255 سطر).<br>Scope: `lib/core/services/app_icon/**` (2 files, 116 lines) and `test/core/services/app_icon/**` (3 files, 255 lines).
 Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 
 ## Summary

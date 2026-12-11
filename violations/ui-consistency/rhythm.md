@@ -1,7 +1,6 @@
 # Rhythm: spacing, gutters, section labels, title and body tiers, text scale
 
-المرحلة 3، اتساق الـ UI. الـ app متقارن بنفسه. مفيش rule ids، ومفيش تغيير في الكود.<br>
-Phase 3, UI consistency. The app compared against itself. No rule ids, no code changes.<br>
+المرحلة 3، اتساق الـ UI. الـ app متقارن بنفسه. مفيش rule ids، ومفيش تغيير في الكود.<br>Phase 3, UI consistency. The app compared against itself. No rule ids, no code changes.
 
 - `final/refactor` at `375022d33446b48446f8790e369be9b108782761` for every `final/refactor` line reference.
 - `maktaba` branch for every `maktaba:lib/features/maktaba/**` line reference (read-only worktree, the feature is not on `final/refactor`).
