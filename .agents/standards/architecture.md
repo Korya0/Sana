@@ -59,8 +59,8 @@ There is no single official standard for GetIt layout, so this is a community-pr
 1. One container, `GetIt.instance` aliased `sl`. Wiring lives in `core/di/app_injector.dart`.
 2. Per-feature registration: if the feature has more than about 4 registrations, a `setup<Feature>Dependencies(GetIt sl)` function in `core/di/features/<feature>_di.dart` that `app_injector` calls. Otherwise register directly in `app_injector`. Core services register in the injector too. `setup<Feature>Dependencies` returns `void`; only the core setup returns `Future<void>`.
 3. Lifetimes: services, data sources, repositories: lazy singleton. Cubits/Blocs: factory (new per view). App-wide cubits: singleton. Exceptions: `ThemeCubit` and `AzkarRemindersCubit` are lazy singletons.
-4. Constructor injection everywhere. `sl<T>()` is called only in the injector, route builders, and `BlocProvider(create: ...)`. Data and domain never resolve it.
-5. Order: initializer runs async setup, then injector, then `runApp`. Tests reset the container and register fakes. Startup order in `AppInitializer` is fixed: `Bloc.observer` → core DI → notifications → feature DI → pending navigation.
+4. Constructor injection everywhere. `sl<T>()` is called only in the injector, route builders, and `BlocProvider(create: ...)`. Data and domain never resolve it. The one sanctioned fourth site is the `main()` bootstrap error handlers, which resolve `AppLogger` before DI completes (guarded by `isRegistered`) so startup errors are caught.
+5. Order: initializer runs async setup, then injector, then `runApp`. Tests reset the container and register fakes. Startup order in `AppInitializer` is fixed: `Bloc.observer` → core DI (feature registrations included, lazy) → notifications init → Quran init → pending navigation.
 
 ## Routing: go_router
 - Path/name constants in `core/router/app_routes.dart`; no magic strings. A route with arguments uses typed args extending a base in `core/router`. Every `GoRoute` uses `path: AppRoutes.x, name: AppRoutes.x`; path parameter names are constants too.
@@ -71,7 +71,7 @@ There is no single official standard for GetIt layout, so this is a community-pr
 
 ## Errors across layers
 - Repositories and services return `Result<T>`: `Success<T>` / `FailureResult<T>`, consumed with pattern matching. Failures extend a sealed `Failure`: `CacheFailure`, `NetworkFailure`, `PermissionFailure`, `LocationFailure`, `GeneralFailure`, `UnknownFailure` (extend as needed).
-- The data boundary catches, logs, and converts to `Failure`. Cubits translate a failure to a state and do not log. Views map the failure to localized text (l10n needs `BuildContext`, so states carry the failure or a code, not final user text). A raw exception never reaches an upper layer.
+- The data boundary catches, logs, and converts to `Failure`. Deliberate choice: `Failure` carries a `message` resolved to `AppStrings` at the data boundary; states may carry the failure or its mapped message string, and views render it. Cubits translate a failure to a state and do not log. A raw exception never reaches an upper layer.
 - Logging rules: `code-style.md`.
 
 ## Environments

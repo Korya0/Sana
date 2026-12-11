@@ -71,8 +71,8 @@ No flavors and no dart-define config files. Firebase config via `firebase.json` 
 - Pressable: `AppPressable` (shared tap feedback).
 - Buttons: `AppButton` (primary/secondary/destructive), `AppIconButton`, `AppTextButton`.
 - Inputs: `AppTextField`, `AppTextAreaField`.
-- Slivers: `AppSliverList`, `AppSliverGrid`, `CommonSliverAppBar`.
-- Layout: `AppSectionHeader`, `AppGap`, `CustomAppDivider`.
+- Slivers: `AppSliverList`, `CommonSliverAppBar` (grids use `SliverGrid` directly).
+- Layout: `AppSectionHeader`, `AppGap`, `AppDivider` (plain rule, ~20 sites), `CustomAppDivider` (ornamented rule, 1 site).
 
 ## Overlay identity owners
 | Overlay | Owner |
@@ -89,7 +89,7 @@ No flavors and no dart-define config files. Firebase config via `firebase.json` 
 - `Override: ui.md l10n (gen-l10n, ARB, context.l10n, ICU plurals)` -> `AppStrings` class, Arabic only, no ARB and no plural layer -> single-language app; strings centralised in one class. (Developer decision, 2026-12-08)
 - `Override: ui.md size tokens are const` -> `AppSize` values are scaled getters (shortest side / 375, clamped 0.8×–1.3×), resolved after `AppSize.init(context)` in `MaterialApp.builder` -> responsive visual scale on every device.
 - `Override: ui.md respect text scale, never lock it` -> text scale is pinned at 1.0 via `context.preventTextScaling` in `SanaApp`; 1.5 is used only as a test stress value -> stable layout. (Developer decision, 2026-12-08)
-- `Override: ui.md ListView.builder is fine for simple lists` -> `AppSliverList`/`AppSliverGrid` only; `ListView`/`GridView` are forbidden.
+- `Override: ui.md ListView.builder is fine for simple lists` -> `AppSliverList` only for lists (grids use `SliverGrid` directly); `ListView`/`GridView` are forbidden.
 - `Override: ui.md breakpoints define compact/medium/expanded behavior` -> portrait locked; breakpoints exist but no breakpoint layout is built.
 - `Override: ui.md shared widgets live in core/widgets` -> feature-shared widgets live in `features/<feature>/presentation/widgets/common/`; app-wide shared widgets in `core/widgets/`.
 - `Override: ui.md names` -> the repo keeps `lib/core/theme/fonts/app_fonts_family.dart` and `context.shouldReduceMotion` (not `font/app_font_family.dart` / `context.reduceMotion`).

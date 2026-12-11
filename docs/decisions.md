@@ -17,3 +17,17 @@ Format: `D-00X` decisions per `.agents/standards/documentation.md` (date | decis
 - **Rejected alternatives:** keeping the raw numbers in the feature files (what the review flagged); rounding the rows to the 60 dp build value or the pill to a 48 dp capsule (both visible at the render's own size); a feature-local constant for the muted gold (it is a surface colour the widget uses, so it belongs in the palette).
 - **Date:** 2026-12-09
 - **Status:** Active
+
+### D-003: Role-named brand tokens intentionally repeat the primary value
+- **Decision:** the role-named brand tokens (`textBrand`, `iconBrand`, `surfaceBrand`, `actionPrimary`, and `borderBrand` where it matches) intentionally repeat the `primary` literal in each palette instead of collapsing onto `primary`. Each role keeps its own token so it can diverge per role without touching the others.
+- **Reason:** the roles are already diverging — `borderBrand` differs from `primary` in the dark palette (`0xFFE6C85A` vs `0xFFD4AF37`) — and future per-role corrections (for example a text brand colour adjusted for contrast on a specific surface) must not move icon, surface and action colours with it. Collapsing the duplicates would save a few repeated literals at the cost of that independence.
+- **Rejected alternatives:** collapsing every duplicate onto `primary` (couples the roles: a later text-only brand tweak would silently recolour surfaces and actions); keeping only the roles that differ today (the same coupling returns for the others).
+- **Date:** 2026-12-11
+- **Status:** Active
+
+### D-004: Text line height is set per role, not uniformly
+- **Decision:** `height` in `AppTextStyles` stays set per role (Quran, zikr reading, dialog and compact values in `AppConstants.lineHeight*`) and unset elsewhere, rather than being set on every style or on none.
+- **Reason:** the set heights are load-bearing where they are used: reading leading (Quran and zikr text) would collide or sprawl without them, dialog copy needs its looser leading, and compact labels inside buttons and chips rely on the unset (font-default) height to stay inside their capsules. Forcing uniformity in either direction breaks reading leading or button capsules.
+- **Rejected alternatives:** setting `height` on every style of a size (changes compact label and button metrics); setting it on none (removes reading and dialog leading, changing every reading surface).
+- **Date:** 2026-12-11
+- **Status:** Active

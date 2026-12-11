@@ -26,7 +26,7 @@ lib/core/constants/  app_sizes.dart, app_durations.dart, assets, keys
 11. Size tokens that are scaled getters resolved after app init can never be `const` defaults or appear inside `const` widgets: resolve them in `build()` and never cache them. Only unscaled metrics are const-safe.
 12. `AppGap` takes `p*` tokens (`.h` is vertical, `.w` horizontal); `h*` / `w*` are dimensions for `height` / `width`. A `SizedBox` that constrains a child is not spacing.
 13. Classify padding by what it touches, never by value: screen-edge gutters use the composite screen tokens (`shp` sides, `stp` top, fixed bottom inset); padding inside a card, sheet, tile, field or dialog is a plain `p*`.
-14. Scale families are value-named (`p16`, `h48`); component metrics are role-named (`borderWidth`, `contentMaxWidth`). Never mix the two in a group or repeat the value in a role name.
+14. Scale families are value-named (`p16`, `h48`); component metrics are role-named (`borderWidth`, `tooltipRadius`). Never mix the two in a group or repeat the value in a role name.
 15. `AppConstants` owns everything that is not a pixel or duration (limits, ratios, keys); input rules live in `AppValidators`; `BuildContext` sugar lives in `ContextExtensions`.
 
 ## Widgets
@@ -57,9 +57,9 @@ Primary text stays readable in full; an ellipsized button label is a design fail
 ## Layout, scrolling, safe area
 - Layout is driven by available space (`LayoutBuilder`, `MediaQuery.sizeOf`, `context.sizeClass`), never by device model or `Platform`. Breakpoints are tokens; the spec defines compact/medium/expanded behavior. Must hold on small phone, large phone, tablet/landscape, 200% text scale, long translations; no fixed heights for text containers.
 - **Edge-to-edge:** enable `SystemUiMode.edgeToEdge` once at startup and apply `context.systemUiOverlay(child)` at the app root. Forbid per-screen `SystemUiOverlayStyle`, `immersive`, or `leanBack`.
-- **Safe area:** scrollables are NOT wrapped in `SafeArea` (it clips content while scrolling). Let the scrollable reach the screen edge; use `SliverSafeArea` or padding from `MediaQuery.paddingOf(context)` (at least the bottom, so the last item clears the gesture bar). Fixed (non-scrolling) content uses `SafeArea`. Pass `bottom: false` to `SliverSafeArea` when a bottom bar owns that edge. `Scaffold` + `AppBar` already handle the top inset.
+- **Safe area:** scrollables are NOT wrapped in `SafeArea` (it clips content while scrolling). Let the scrollable reach the screen edge; use `SliverSafeArea` or padding from `MediaQuery.paddingOf(context)` (at least the bottom, so the last item clears the gesture bar). Fixed (non-scrolling) content uses `SafeArea`. Bottom clearance is in-scroll padding, never a `Scaffold.bottomNavigationBar` inset bar: the last sliver (or padding around a fill-remaining sliver) carries `sbp + MediaQuery.paddingOf(context).bottom` (a custom height only where a screen already used one, e.g. p32). Pass `bottom: false` to `SliverSafeArea` only when that in-scroll padding already accounts for the inset. Read system padding through `ContextExtension` (`context.topPadding` / `context.bottomPadding`); do not call `MediaQuery.paddingOf` in widgets. `Scaffold` + `AppBar` already handle the top inset.
 - Screen-level scroll container: `CustomScrollView` with slivers when there is an app bar or mixed content; `ListView.builder` is fine for a simple list. A `ListView`/`GridView` wrapped with `shrinkWrap` inside a scroll view loses laziness: avoid.
-- Every branch of a `switch`/`BlocBuilder` inside a `sliver:` slot must return a sliver. Tab-bar root `CommonSliverAppBar` passes `showBack: false`. `Scrollable.ensureVisible` and drag boundaries subtract `AppSize.appBarInset(context)`.
+- Every branch of a `switch`/`BlocBuilder` inside a `sliver:` slot must return a sliver. Tab-bar root `CommonSliverAppBar` passes `showBack: false`. `Scrollable.ensureVisible` and drag boundaries subtract `context.appBarInset`.
 - A max content width on tablets lives inside the child (e.g. `Align` + constrained box) or in the sliver padding, never around the `CustomScrollView`.
 - Do not nest a second screen-level scrollable inside a sliver. A bounded inner scroll area is allowed only as a deliberate part of a fixed layout (e.g. long reading text inside a card).
 - A view whose content fits must not scroll (`ScrollPosition.extentAfter == 0`), and its app bar must not be draggable away. If it can scroll, pin the app bar.
@@ -72,7 +72,7 @@ Primary text stays readable in full; an ellipsized button label is a design fail
 - `TextAlign.start`, `.center` or `.justify`; never `.left` / `.right`.
 - List rhythm is bottom padding on each item, not separator widgets.
 - `Stack` only for genuine overlap: `StackFit.loose` for content-sized overlays, `expand` for full-surface layers; give `AnimatedSwitcher` fixed surrounding space so a swap never jumps the layout.
-- `SingleChildScrollView` only in content-sized overlays (dialogs), never for a screen.
+- `SingleChildScrollView` only in content-sized overlays (dialogs), never for a screen. Exception: `AppStateView` screen variant uses `SingleChildScrollView` inside a sliver/screen for tall step lists (bounded by the sliver remainder, so fitting states do not scroll while tall ones can).
 
 ## Text
 - Respect the system text scale. Never lock it to 1. If a layout truly breaks, clamp to a reasonable maximum (about 1.5 to 2.0) and log the reason in `docs/decisions.md`.
@@ -110,8 +110,8 @@ Prefer implicit animations. `AnimationController` only when needed, always dispo
 Use `AppToast` (forbid `SnackBar`), dialogs, and bottom sheets: triggered from cubit state via `BlocListener` (use `listenWhen: previous is! Error && current is Error` so one failure shows one message), text from l10n, one shared helper per type, content widgets separate from the show helper. Destructive actions need confirmation. A modal sheet is already height-bounded. Resolve overlay colors inside the builder, not when the route opens, so an open overlay follows a live theme switch. Pop routes once via `context.popOnce()`; sheets return typed nullable results.
 
 - Each overlay type has one implementation or theme owner; a new call site uses it instead of a new `Dialog`, route or popup. Open overlays through static `show` methods on a non-widget class and return typed results.
-- **Sheet contract:** one entry (`show`), scroll-controlled and root navigator by default; height ceilings from the viewport (`maxSheetHeight`, `maxSheetBodyHeight`) and keyboard height counted once; typed nullable results popped once with `context.popOnce()` after a `mounted` check; nested sheets are sequential and return `true`; back is intercepted with `PopScope`; the drag handle exists only when dragging is enabled.
-- **Toast:** one at a time, top-center, short lifetime, identical messages debounced, max width `contentMaxWidth`, non-interactive; replacing a toast dismisses it immediately.
+- **Sheet contract:** one entry (`show`), scroll-controlled and root navigator by default; height ceilings from the viewport (`context.maxSheetHeight`, `context.maxSheetBodyHeight`) and keyboard height counted once; typed nullable results popped once with `context.popOnce()` after a `mounted` check; nested sheets are sequential and return `true`; back interception belongs to the content that needs it (`PopScope` in `AppFormSheet`), not to the sheet entry; the drag handle exists only when dragging is enabled.
+- **Toast:** one at a time, top-center, short lifetime, identical messages debounced, max width `AppSize.w640`, non-interactive; replacing a toast dismisses it immediately.
 - Use the app wrappers for time pickers, dropdowns and tooltips so theming stays consistent; never call the framework widget directly at a call site. `AppFormSheet` is reusable content, not a route or visual identity; `AppSheetHeader` is shared by sheets and dialogs.
 
 ## Fidelity check (before done)
