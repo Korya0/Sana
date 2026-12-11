@@ -10,7 +10,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | blocker | 0 |
 | major | 0 |
 | minor | 6 |
-| nit | 3 |
+| nit | 4 |
 | doc | 0 |
 ## Violations
 
@@ -25,6 +25,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | VOL-007 | `test/core/services/volume_buttons/volume_buttons_service_test.dart:11` | `STYLE-KEYS` | nit | The channel name is a raw literal (`MethodChannel('sana/volume_buttons')`) instead of `VolumeButtonsConstants.channelName`, so a rename would silently leave the test mocking a channel nobody uses | Reference the constant |
 | VOL-008 | `test/core/services/volume_buttons/volume_buttons_service_test.dart:8-124` | `TEST-4` | minor | No group per class: seven flat `test()` calls, none inside a `group('VolumeButtonsServiceImpl')` | Wrap them in one group |
 | VOL-009 | `test/core/services/volume_buttons/volume_buttons_service_test.dart:119-120` | `TEST-3` | nit | The test observes the unawaited native call with `await Future<void>.delayed(Duration.zero)`, an arbitrary delay; once VOL-004 returns the future it can await it instead | Await the returned future |
+| VOL-010 | `lib/core/services/volume_buttons/volume_buttons_service_impl.dart:49`, `:55` | `STYLE-LOG` | nit | Both log tags are `VolumeButtons:`, while the rule fixes the message as `'<ClassNameWithoutImpl>: <operation> failed'` and the sibling services use their full name (`AppIconService:`, `LocationService:`, `NotificationService:`, `KeyValueNotificationStore:`). A log search for the service name misses these two lines | Tag them `VolumeButtonsService:` |
 
 ## Dismissed
 
@@ -39,6 +40,8 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | `test/core/services/volume_buttons/volume_buttons_service_test.dart:29-43` | — | The support test covers both the holder and the service, and restores `debugDefaultTargetPlatformOverride` in `tearDown` |
 
 ## Notes for the next auditor
+
+- `VolumeButtonsService` is a plain `abstract class` where `code-style.md:61` asks a pure contract to be `abstract interface class`; the row is filed once as `AIC-009` in `app_icon.md`.
 
 - `test/helpers/fake_volume_buttons_service.dart` exists and is used by the azkar view tests, while `test/features/azkar/presentation/widgets/volume_counter_binding_test.dart:272` defines its own `_FakeVolumeButtonsService`: the shared fake and the local one duplicate each other (`azkar-widgets-b`).
 - `lib/features/azkar/presentation/widgets/common/volume_button_count_toggle_tile.dart:41` reads `VolumeButtonsPlatform.isSupported` directly instead of through the service, so the support check is also reachable from a widget (`azkar-widgets-a`).

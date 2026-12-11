@@ -9,8 +9,8 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 |---|---|
 | blocker | 0 |
 | major | 1 |
-| minor | 7 |
-| nit | 3 |
+| minor | 6 |
+| nit | 4 |
 | doc | 0 |
 ## Violations
 
@@ -22,11 +22,11 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | LOC-004 | `lib/core/services/location/location_service_impl.dart:60-75` | `DATA-PERM` | minor | `getCurrentLocation` does not check permission before asking for a fix; a permission denial raised by the plugin is caught by the catch-all and becomes `LocationFailure`, so a caller cannot tell "permission denied" from "no fix available" | Check permission first and return `PermissionFailure` for the denial case |
 | LOC-005 | `lib/core/services/location/location_service_impl.dart:79-100` | `STYLE-SIZE` | nit | The stream is wrapped in a `StreamTransformer.fromHandlers` whose `handleData` is a no-op pass-through (`sink.add(fix)`), so the transformer only exists to map errors | Use `handleError` on the stream, or a typed `.map` plus `.handleError`, and drop the transformer |
 | LOC-006 | `lib/core/services/location/location_service_impl.dart:17-18` | `STYLE-NAME` | nit | `logger` and `platform` are public mutable-looking fields (they are final but unprefixed) while every sibling service keeps `_logger`/`_platform` | Make both private |
-| LOC-007 | `lib/core/services/location/location_fix.dart:16`, `lib/core/services/location/geolocator_location_platform.dart:63` | `DATA-TIME` | minor | `takenAt` is `Position.timestamp`, i.e. device local time, and is never normalised; a stored or compared fix carries no zone and a Qibla cache comparison across a timezone change is ambiguous | Store UTC (`position.timestamp.toUtc()`) and convert at render |
 | LOC-008 | `lib/core/services/location/location_service_impl.dart:79-100` | `DATA-RT` | minor | `watchLocation` exposes the plugin stream directly: no reconnect, no backoff and no recovery, so one transient platform error ends the position stream for the rest of the session and the consumer must recreate the whole cubit | Reconnect with backoff, or emit a terminal state the cubit can restart deliberately |
 | LOC-009 | `lib/core/services/location/geolocator_location_platform.dart:15` | `STYLE-TOOL` | nit | Line 15 is 88 characters and is the only over-length code line in the folder (the other long lines are import URIs), so the file is not `dart format`-clean | Re-run `dart format` on the folder |
 | LOC-010 | `test/core/services/location/` (missing file) | `TEST-WHAT` | minor | Only `LocationServiceImpl` is tested; `GeolocatorLocationPlatform` (65 lines, the one place plugin types, `hasHeading` and the time limit are mapped) has no test at all, although the app-icon adapter does have one | Add a test that maps a `Position` to a `LocationFix`, including the null-heading case, and asserts the `LocationSettings` passed to the plugin |
 | LOC-011 | `pubspec.yaml:53`, `:59` | `DATA-PKG-5` | minor | `geolocator` and `permission_handler` are used here and neither is recorded in `docs/decisions.md` | Record package, version, reason and the rejected alternative |
+| LOC-012 | `lib/core/services/location/geolocator_location_platform.dart:59` | `STYLE-NAME-REST` | nit | The mapper that builds a `LocationFix` is named `_toResult`. The rule reserves `Result` for success/failure and uses this exact case as its example ("`LocationFix`, not `LocationResult`"), so the name points at the wrong type on the only file that maps plugin data | Rename it `_toFix` |
 
 ## Dismissed
 
@@ -36,6 +36,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | `geolocator_location_platform.dart:24-39` | — | Throwing `LocationFailure` before asking for a fix is exactly what README:44 describes, and the service passes it through unlogged |
 | `location_service_impl.dart:35`, `:53` | `ARCH-ERR` | `PermissionFailure` for permission calls, `LocationFailure` for positions and `GeneralFailure` for settings match README:46 |
 | `location_fix.dart:1-17` | `STYLE-NAME` | `LocationFix` is the value-object name `code-style.md:61` uses as its own example |
+| `location_fix.dart:16`, `geolocator_location_platform.dart:63` | `DATA-TIME` | `takenAt` is written once from `Position.timestamp` and read nowhere: the only consumer of `LocationService` maps `latitude`, `longitude` and `heading` and drops it (`qibla/data/data_sources/location_local_data_source_impl.dart:16-20`), and neither `LocationModel` nor `QiblaLocation` carries a timestamp. No fix is stored and no Qibla cache compares one, so there is no zone ambiguity to fix; at most the field is an unused surface on `LocationFix` |
 | `location_service.dart:15` | `DATA-RT` | `watchLocation` returns a typed `Stream<LocationFix>` and errors arrive as `Failure`s; the missing reconnect is flagged once, in LOC-008 |
 | `location_service_impl.dart:25`, `:44`, `:63`, `:113`, `:138` | — | Passing an existing `Failure` through without logging is the one-owner-per-error rule and is tested |
 | `spec.md:19` | `DOC-SPEC-5` | "Rechecks permission automatically when the user returns from system settings" holds: `qibla_cubit.dart:93-99` rechecks on resume |

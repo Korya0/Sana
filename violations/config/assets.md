@@ -2,10 +2,12 @@
 
 - Owner: `tests-docs-config`
 - Scope: `assets/` naming and secret scan, `screenshots/` naming against `documentation.md`
-- Size: `assets/` 41 files (fonts 2, json 24, native 10, svgs 3), `screenshots/` 140 files in 5 folders
+- Size: `assets/` 39 files (fonts 2, json 24, native 10, svgs 3), `screenshots/` 140 files in 5 folders
 - Base commit: `375022d33446b48446f8790e369be9b108782761`
 - Rule index, severity key and row format: `violations/README.md`
 - Status: audited (2026-12-11)
+
+Second pass (2026-12-11): an independent reviewer's delta was verified against the code and applied. The `Size` line overcounted the tree: `assets/` holds 39 files, which is what its own breakdown sums to; the rows are unchanged.
 
 ## Summary
 

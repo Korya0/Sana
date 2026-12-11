@@ -7,13 +7,15 @@
 - Rule index, severity key and row format: `violations/README.md`
 - Status: audited (2026-12-11)
 
+Second pass (2026-12-11): an independent reviewer's delta was verified against the code and applied. Added `TST-011` to `TST-013`; widened `TST-008` with a third suite that skips the contrast guideline.
+
 ## Summary
 
 | Severity | Count |
 |---|---|
 | blocker | 0 |
 | major | 0 |
-| minor | 8 |
+| minor | 11 |
 | nit | 2 |
 | doc | 0 |
 ## Violations
@@ -27,9 +29,12 @@
 | TST-005 | `test/features/azkar/presentation/views/tasbeeh_view_test.dart:55`, `test/features/azkar/presentation/views/zikr_list_view_interactions_test.dart:71`, `test/features/azkar/presentation/views/custom_azkar_list_view_test.dart:61` | `TEST-SCROLL` | minor | These suites only assert `extentAfter == 0`; none keeps a tall-content case asserting `extentAfter > 0`, so legitimate scrolling could be "fixed" away without a failing test | Keep one overflowing case per screen |
 | TST-006 | `test/features/qibla/presentation/cubits/qibla/qibla_cubit_test.dart:364`, `test/features/qibla/presentation/cubits/qibla/qibla_cubit_test.dart:455`, `test/features/quran/domain/use_cases/initialize_quran_use_case_test.dart:29`, `test/features/qibla/data/data_sources/compass_local_data_source_impl_test.dart:34` | `TEST-3` | minor | Ordering of async work is produced by wall-clock waits (`Future.delayed` of 1 ms and 10 ms) and sensor events are stamped with `DateTime.now()`, so the outcome depends on machine timing rather than a controlled sequence | Complete the fakes' futures from a `Completer` and pass fixed timestamps |
 | TST-007 | `test/helpers/fake_volume_buttons_service.dart:1` | `TEST-4`, `TEST-PAT-LAYOUT` | nit | A shared fake sits in `test/helpers/` under a `fake_*` name; shared builders and fakes are supposed to be `*_harness.dart` | Rename it to a `*_harness.dart` file or move it beside its single consumer |
-| TST-008 | `test/features/qibla/presentation/views/qibla_view_test.dart:49`, `test/features/quran/presentation/views/quran_view_test.dart:181` | `TEST-7` | minor | Both view suites check the tap-target and label guidelines but skip `textContrastGuideline`, leaving contrast unverified on the two screens with the most custom painting and the most overlay text | Add the contrast guideline to the same tests |
+| TST-008 | `test/features/qibla/presentation/views/qibla_view_test.dart:49`, `test/features/quran/presentation/views/quran_view_test.dart:181`, `test/features/quran/presentation/widgets/quran_help/quran_help_dialog_test.dart:153` | `TEST-7` | minor | These three suites check the tap-target and label guidelines but skip `textContrastGuideline`, leaving contrast unverified on the two screens with the most custom painting and the most overlay text, and on the help dialog, the one overlay that paints text on a tinted surface | Add the contrast guideline to the same tests |
 | TST-009 | `test/features/salawat_repeat/presentation/salawat_repeat_view_test.dart:573`, `test/features/salawat_repeat/presentation/salawat_repeat_view_test.dart:599` | `TEST-SCROLL` | nit | Fit is asserted against raw viewport numbers (`lessThanOrEqualTo(900)`, `lessThanOrEqualTo(900.5)`) instead of the pumped size or `closeTo` | Compare against `size.height` or wrap the value in `closeTo` |
 | TST-010 | `integration_test/` (absent) | `TEST-WHAT` | minor | The critical-journey layer of the test strategy does not exist in the repository; `docs/backlog.md` records the rebuild as deferred | Recorded once here; do not repeat it per feature |
+| TST-011 | `test/core/router/views/home_view_test.dart:113-135` | `TEST-SCROLL` | minor | The home suite's only tall-content case pumps a bare `MaterialApp` with a synthetic `SizedBox(height: AppSize.h150 * 27)` instead of the real screen, so it proves the assertion mechanism and not that the assertion catches `HomeView`; the helper half of the same suite (a private `_expectRouteNoScroll` instead of the shared `expectNoExtraScroll`) is `RTD-019` | Pump `HomeView` with taller content so the positive case guards the screen it names |
+| TST-012 | `test/core/router/views/settings_view_test.dart:18-63` | `TEST-7` | minor | The settings suite runs no accessibility guideline at all, although the screen it drives is one `AppPressable` row plus a dropdown and the test hand-checks `isButton` from the semantics tree | Add `androidTapTargetGuideline`, `labeledTapTargetGuideline` and `textContrastGuideline` to the pumped screen |
+| TST-013 | `test/` (all widget suites) | `TEST-PAT-WIDGET` | minor | No widget test sets `localizationsDelegates`, `supportedLocales` or a `Locale`, although `lib/sana_app.dart:40-46` pins `locale: ar` with the flutter_localizations delegates; the suites wrap views in a bare `MaterialApp` and some add a hand-made `Directionality(rtl)` (for example `home_view_test.dart:49-59`), so the RTL locale the app ships is never the one under test and Material strings inside sheets and dialogs resolve in English | Build one shared harness that mounts `MaterialApp` with the app's locale and delegates, and pump the views through it |
 
 ## Dismissed (checked, not a violation)
 

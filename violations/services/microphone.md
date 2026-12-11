@@ -9,7 +9,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 |---|---|
 | blocker | 0 |
 | major | 0 |
-| minor | 4 |
+| minor | 5 |
 | nit | 2 |
 | doc | 0 |
 ## Violations
@@ -22,6 +22,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | MIC-005 | `lib/core/services/microphone/` (structure) | `DATA-PLATFORM` | nit | Every other plugin in `core/services` is wrapped in a `*Platform` adapter (app icon, location, notifications); this service calls `permission_handler` inline, so the status mapping cannot be tested without the plugin and the folder has no contract/adapter/impl split | Split a `MicrophonePlatform` adapter from the service, as location does |
 | MIC-006 | `test/core/services/microphone/` (missing folder) | `TEST-WHAT` | minor | The service has no test at all: the status mapping, the settings path and the error paths are unverified, and this is the only `core/services` folder besides `firebase` with no test file | Add tests with a fake platform once MIC-005 is split |
 | MIC-007 | `lib/core/services/microphone/permission_handler_microphone_permission_service.dart:24`, `:42` | `ARCH-ERR` | nit | A plugin failure on the permission surface is reported as `UnknownFailure`, while the sibling location and notification services use `PermissionFailure` for the same class of error | Use `PermissionFailure` for check and request failures |
+| MIC-008 | `lib/core/services/microphone/permission_handler_microphone_permission_service.dart:53-55`, `:62-64` | `ARCH-ERR` | minor | "The settings screen did not open" is returned as a `PermissionFailure` on both paths, while the location service returns `GeneralFailure(locationSettingsError)` for the identical case (`location_service_impl.dart:107-111`, `:132-136`). The same failure type therefore means "permission denied" in one service and "settings did not open" in the other, so a screen that offers the settings route on `PermissionFailure` offers it for a failed launch | Return `GeneralFailure` from both settings branches, matching location, and keep `PermissionFailure` for the check and request surfaces |
 
 ## Dismissed
 
@@ -31,7 +32,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | `microphone_permission_service.dart:1-11` | `STYLE-NAME` | `MicrophonePermissionService` is a pure contract declared `abstract interface class`, and the enum sits beside it as the owner's aspect |
 | `microphone_permission_service.dart:3` | `STYLE-MODERN` | The three-value enum is the right shape for a permission that can be permanently denied |
 | `permission_handler_microphone_permission_service.dart:10-12` | `ARCH-DI-4` | The logger is constructor-injected, unlike the clipboard service |
-| `permission_handler_microphone_permission_service.dart:52` | — | Returning success only when `openAppSettings` reports it opened, and `PermissionFailure` otherwise, matches the location service |
+| `permission_handler_microphone_permission_service.dart:52` | — | Returning success only when `openAppSettings` reports it opened is the right shape, but the failure type is not the location service's: location returns `GeneralFailure(locationSettingsError)` for the same case (`location_service_impl.dart:107-111`), so the divergence is filed as MIC-008 |
 
 ## Notes for the next auditor
 

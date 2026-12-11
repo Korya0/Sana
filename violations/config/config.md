@@ -7,22 +7,24 @@
 - Rule index, severity key and row format: `violations/README.md`
 - Status: audited (2026-12-11)
 
+Second pass (2026-12-11): an independent reviewer's delta was verified against the code and applied. Added `CFG-016`; corrected the fix in `CFG-001` and the version-code clause in `CFG-003`.
+
 ## Summary
 
 | Severity | Count |
 |---|---|
 | blocker | 0 |
 | major | 4 |
-| minor | 3 |
+| minor | 4 |
 | nit | 4 |
 | doc | 4 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
 |---|---|---|---|---|---|
-| CFG-001 | `analysis_options.yaml:6` | `STYLE-TOOL` | major | The analyzer block has no `language:` section, so `strict-casts`, `strict-inference` and `strict-raw-types` are all off, and four required lints are missing: `always_declare_return_types`, `avoid_dynamic_calls`, `directives_ordering` and `unawaited_futures`; `flutter analyze` therefore cannot see the class of defects the standard exists to catch | Add the three strict flags and the four lints exactly as `code-style.md:8-27` prescribes |
+| CFG-001 | `analysis_options.yaml:6` | `STYLE-TOOL` | major | The analyzer block has no `language:` section, so `strict-casts`, `strict-inference` and `strict-raw-types` are all off, and four required lints are missing: `always_declare_return_types`, `avoid_dynamic_calls`, `directives_ordering` and `unawaited_futures`; `flutter analyze` therefore cannot see the class of defects the standard exists to catch | Add the three strict flags, and the four lints as a `linter: rules:` map (`always_declare_return_types: true`, and so on). Do not copy `code-style.md:8-27` verbatim: it writes the rules as a YAML sequence, which the analyzer rejects (`PB-014`) |
 | CFG-002 | repository root | `GIT-ENFORCE` | major | There is no CI configuration and no git hook: no `.github/`, no `.githooks/`, no `lefthook`/`husky` config, so format, analyze and test are enforced only by the agent reading `AGENTS.md` | Add a workflow that runs `dart format --set-exit-if-changed`, `flutter analyze` and `flutter test`, plus a pre-commit hook that runs the same three |
-| CFG-003 | `android/local.properties:1` | `GIT-COMMIT` | major | `android/local.properties` is tracked in git even though `android/.gitignore:6` lists it; it pins one developer's machine (`sdk.dir=D:\\Android\\Sdk`, `flutter.sdk=D:\\dev\\flutter`) and a stale `flutter.versionCode=5`, so a clean clone on another machine or in CI cannot resolve the Flutter SDK path that `android/settings.gradle.kts:3-9` requires | Untrack the file, document the two properties in the setup section, and let each machine generate it |
+| CFG-003 | `android/local.properties:1` | `GIT-COMMIT` | major | `android/local.properties` is tracked in git even though `android/.gitignore:6` lists it; it pins one developer's machine (`sdk.dir=D:\\Android\\Sdk`, `flutter.sdk=D:\\dev\\flutter`), so a clean clone on another machine or in CI cannot resolve the Flutter SDK path that `android/settings.gradle.kts:3-9` requires. The `flutter.versionName=1.1.0` and `flutter.versionCode=5` it carries are current, not stale (`pubspec.yaml:5`), so leave them alone when fixing this | Untrack the file, document the two properties in the setup section, and let each machine generate it |
 | CFG-004 | `lib/core/services/firebase/firebase_options.dart:44` | `GIT-COMMIT`, `DATA-AUTH` | minor | The file is tracked although `.gitignore:61` names it as something to ignore, so the ignore rule has no effect and the project's Firebase web `apiKey` is in the tree; the repository's own policy classifies the file as sensitive | Either drop the ignore rule and keep the file deliberately (a Firebase client key is public by design), or untrack it and document the generation step; do not leave both |
 | CFG-005 | `pubspec.yaml:33` | `DATA-PKG-4` | major | `firebase_core` is a runtime dependency, `firebase.json` configures a Firebase project and `firebase_options.dart` is committed, but nothing in `lib/` calls `Firebase.initializeApp`; the only reference is the doc comment inside the generated file, so the dependency and its config are dead weight in every build | Remove `firebase_core`, `firebase.json` and the generated options until a feature actually initializes Firebase, or wire the initializer in `AppInitializer` |
 | CFG-006 | `pubspec.yaml:30` | `PROJ-DEP` | doc | `device_preview` sits in `dependencies`, not `dev_dependencies`, so a preview tool ships inside release builds; `project.md:44-50` does not list it at all, and the dependency list is the project's record of what is in use | Move it to `dev_dependencies` and add it to the project dependency list |
@@ -35,6 +37,7 @@
 | CFG-013 | `.gitattributes:4` | `DOC-PRINC` | nit | `*.html`, `*.css` and `*.js` are marked `linguist-vendored`, which also covers `web/index.html`, the app's only HTML entry point and a hand-maintained file with the splash markup | Narrow the pattern to the generated web output (`web/canvaskit/**`, `build/**`) |
 | CFG-014 | `pubspec.yaml:44` | `PERF-15` | nit | `cupertino_icons` is declared and never imported anywhere in `lib/`; the icon set in use is `solar_icons_flutter` plus `flutter_islamic_icons` | Remove the dependency |
 | CFG-015 | `pubspec.yaml:66` | `DOC-PRINC` | nit | `flutter_local_notifications` is pinned to an exact version (`22.3.0`) while every other dependency uses a caret range, so the pin is either deliberate and undocumented or an accident | Use the same constraint style, or record why this one is pinned |
+| CFG-016 | `README.md:192` | `DOC-TRUTH` | minor | The Tech Stack block lists `Cloud Interface: Firebase (Core)` as a shipped interface; nothing in `lib/` calls `Firebase.initializeApp` and no initializer exists (`CFG-005`, `PLT-001`), so the root README advertises an integration the app does not have | Drop the line, or replace it with what the app actually uses (local notifications, Hive) |
 
 ## Dismissed (checked, not a violation)
 

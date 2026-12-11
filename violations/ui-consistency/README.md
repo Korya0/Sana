@@ -55,7 +55,7 @@ The same pattern applies to a control built two ways (`controls.md`), a card use
 
 ## Results
 
-63 rows, 5 files, separate from the 720 rules rows in `../README.md`.
+63 rows, 5 files, separate from the 789 rules rows in `../README.md`.
 
 | File | Ids | Rows | major | minor | nit | Covers |
 |---|---|---|---|---|---|---|

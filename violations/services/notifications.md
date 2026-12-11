@@ -9,8 +9,8 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 |---|---|
 | blocker | 0 |
 | major | 0 |
-| minor | 11 |
-| nit | 5 |
+| minor | 13 |
+| nit | 6 |
 | doc | 0 |
 ## Violations
 
@@ -32,6 +32,9 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | NTF-031 | `test/core/services/notifications/key_value_notification_store_test.dart:61`, `:75`, `:82`, `:133` | `STYLE-KEYS` | nit | The tests assert the storage keys as raw literals (`'active_notifications'`, `'active_notifications_unreadable'`) instead of the constants that write them | Reference `NotificationConstants.storageKey` and `unreadableStorageKey` |
 | NTF-032 | `test/core/services/notifications/local_notification_platform_test.dart:56-169` | `TEST-WHAT` | minor | `initialize()` is never exercised: the timezone setup, plugin initialization and the terminated-app launch-details branch (lines 42-49 of the adapter) have no test, so the cold-start payload path is unverified | Add fake-plugin tests for `initialize` with and without launch details |
 | NTF-033 | `pubspec.yaml:66-68` | `DATA-PKG-5` | minor | `flutter_local_notifications`, `timezone`, `flutter_timezone` and `permission_handler` are used here and none is recorded in `docs/decisions.md` (which holds only D-001 and D-002) | Record each package, version, reason and the rejected alternative |
+| NTF-034 | `lib/core/services/notifications/key_value_notification_store.dart:60-61`, `:81-96` | `DATA-STORAGE` | minor | `save` writes `storageVersionKey: storageVersion`, and `_decode` never reads it: a stored blob is decoded as v1 whatever its `version` says, so a later v2 envelope is accepted as v1 instead of being migrated or backed up. `DATA-STORAGE` asks for a versioned schema with migrations, and the app's own `VersionedListStore` does check (`versioned_list_store.dart:131-147`, "newer schema, reading best effort"), which makes this store the outlier | Read `decoded[storageVersionKey]` in `_decode` and send an unknown version down the existing unreadable-backup path |
+| NTF-035 | `lib/core/services/notifications/notification_service.dart:166-173` | `STYLE-ASYNC` | minor | The budget check reads the store and passes the result to `NotificationBudget.canAdd`, then `await _register` re-reads and writes the store. Two schedules started before the first await of `_register` completes both see the same list and both pass, so the 25-slot schedulable cap (and the adhan reserve it protects) can be exceeded. `_register` re-reads the store after its awaits, so the lost item is not lost, only the cap | Re-check the cap inside `_register` after the await, or hold an in-flight flag while a schedule is running, as the async section asks for an action that can fire twice |
+| NTF-036 | `lib/core/services/notifications/local_notification_platform.dart:31` | `PERF-12` | nit | `tzdata.initializeTimeZones()` parses the whole IANA database synchronously inside the startup chain: `app_initializer.dart:40` awaits `initialize()` before the first frame, and nothing needs a zone until the first `zonedSchedule` at `:83`. The plugin init and the launch-details read do belong on that path; the zone data does not | Load the zone database on first use, or after the first frame, and keep the startup path to the plugin init |
 
 ## Dismissed
 

@@ -10,7 +10,7 @@ Scope: `lib/core/theme/**`, `lib/core/constants/**`, and their tests `test/core/
 |---|---|
 | blocker | 0 |
 | major | 0 |
-| minor | 12 |
+| minor | 13 |
 | nit | 9 |
 | doc | 0 |
 ## Violations
@@ -26,7 +26,7 @@ Scope: `lib/core/theme/**`, `lib/core/constants/**`, and their tests `test/core/
 | THM-007 | `lib/core/constants/app_sizes.dart:35-46` | `STYLE-ORG` | nit | `textBlockMinHeight` does layout arithmetic (`p16` plus `borderWidth` times 2 as block chrome) inside the token holder. | Move it to a layout helper, or name the block chrome it adds. |
 | THM-008 | `lib/core/constants/app_sizes.dart:102` | `STYLE-ORG` | minor | `f32` has no reader in `lib/` or `test/`. Dead token. | Delete it. |
 | THM-009 | `lib/core/theme/colors/app_colors_common.dart:19` and `:25` | `STYLE-ORG` | minor | `warningColor` and `infoColor` have no reader; only `successColor` and `errorColor` are used. Dead tokens. | Delete both, or use them in the feedback surfaces they were added for. |
-| THM-010 | `lib/core/constants/app_constants.dart:24-50`, `:105-117` | `ARCH-FOLD` | minor | Feature tuning lives in `core/constants`, which the fixed structure reserves for app-wide assets, durations, keys, sizes and storage keys: `azkarCategorySkeletonCount`…`tasbeehChipIntervalSpan`, and `qiblaFacingTolerance`…`qiblaHelpRotateCycles`. | Move each feature block to its feature constants file; keep `AppConstants` for cross-cutting values. |
+| THM-010 | `lib/core/constants/app_constants.dart:15-17`, `:24-50`, `:93`, `:103`, `:105-117` | `ARCH-FOLD` | minor | Feature tuning lives in `core/constants`, which the fixed structure reserves for app-wide assets, durations, keys, sizes and storage keys: `azkarCategorySkeletonCount`…`tasbeehChipIntervalSpan`, `qiblaFacingTolerance`…`qiblaHelpRotateCycles`, and the same pattern at `:15-17` (`zikrTextMaxLength`, `zikrVirtueMaxLength`, `targetCountMaxDigits`), `:93` (`counterCompactLimit`) and `:103` (`locationDistanceFilter10m`). | Move each feature block to its feature constants file; keep `AppConstants` for cross-cutting values. |
 | THM-011 | `lib/core/constants/app_strings.dart:329` | `PROJ-COPY` | minor | `salawatRepeatMinuteUnit` has no reader in `lib/` or `test/`; the interval strings build their own «دقيقة». Dead string. | Delete it. |
 | THM-012 | `lib/core/constants/app_strings.dart:32` vs `:41` | `PROJ-COPY` | nit | One control is named twice: the toggle strings say «التمرير» and the help step says «التمرير التلقائي» for the same feature. | Pick one term and use it in both strings. |
 | THM-013 | `lib/core/theme/extensions/assets_extension.dart:4-16` | `STYLE-NAME` | minor | One file holds two public declarations (the `AppImages` class and the `AssetsExtension`), so the file name does not match its class; and nothing in `lib/` reads `context.image`, so the whole file is dead. | Delete the file and its two tests, or fold `logo` into the asset tokens with a single declaration. |
@@ -38,6 +38,7 @@ Scope: `lib/core/theme/**`, `lib/core/constants/**`, and their tests `test/core/
 | THM-019 | `test/core/theme/assets_extension_test.dart:1-30` | `TEST-WHAT` | minor | Two widget tests cover `context.image`, which no view uses; the suite pins dead code in place. | Delete with THM-013, or cover it only once it has a reader. |
 | THM-020 | `test/core/constants/app_strings_test.dart:5-20` | `TEST-WHAT` | minor | Three of 258 strings are tested. Nothing enforces the copy contract the file header states (no `!`, no `…`, `؟` only in dialog questions, no duplicates, no dead strings), and one dead string survives at `:329`. | Add one contract test that scans `AppStrings` for punctuation, duplicate values and unreferenced keys. |
 | THM-021 | `test/core/theme/`, `test/core/constants/` | `TEST-4` | minor | No test exists for `app_theme.dart` (slot mapping and `AppColors` parity), `app_sizes.dart` (the 0.8–1.3 clamp and `textBlockMinHeight`), `app_icons.dart`, `app_constants.dart`, `app_durations.dart`, `app_assets.dart`; only `app_scroll_behavior` and `app_strings` have counterparts. | Add the missing unit tests, starting with the size clamp and the theme slot parity. |
+| THM-022 | `lib/core/constants/app_sizes.dart:14-46` | `UI-15` | minor | Five `BuildContext` layout helpers sit in the size-token holder: `keyboardHeight`, `appBarInset`, `maxSheetHeight`, `maxSheetBodyHeight`, `textBlockMinHeight`. `UI-15` puts `BuildContext` sugar in `ContextExtensions`, which already exists (`lib/core/utils/context_extension.dart:9`) and already reads `MediaQuery` there (`sizeClass`, `:47-53`). THM-006 and THM-007 flag two of these for their arithmetic and naming, not for living in the token file | Move the five onto `ContextExtension` (`context.keyboardHeight`, `context.maxSheetBodyHeight`) and leave `AppSize` with tokens plus `init` |
 
 ## Dismissed
 
@@ -59,6 +60,8 @@ Scope: `lib/core/theme/**`, `lib/core/constants/**`, and their tests `test/core/
 | `lib/core/theme/app_scroll_behavior.dart:1-18` | `AGENTS-5` | Overscroll is disabled app-wide through `AppScrollBehavior`. |
 
 ## Notes for the next auditor
+
+- Pass 2 measured the icon set in `app_icons.dart`: 61 icons, 47 from Solar, 10 from Flutter Islamic Icons and 4 from Material (`Icons.check_rounded` `:24`, `Icons.fingerprint_rounded` `:39`, `Icons.wc` `:62`, `Icons.child_care` `:70`), so `Icons.check_rounded` sits beside `SolarIconsBold.checkCircle` at `:23` as a second check mark in another stroke weight. No rule in the index covers which family the set is drawn from, and `UI-1` is satisfied because every reference is inside `AppIcons` (see Dismissed), so it is not a row here. It belongs in `ui-consistency/` as a preference, or in `docs/decisions.md` as a recorded exception for the four glyphs that have no Solar equivalent.
 
 - `project.md:44` lists the dependencies but omits `device_preview` and `flutter_localizations`, both of which are in `pubspec.yaml` (`:13`, `:30`). Ground rule 3 marks this a doc violation; it belongs in `config/config.md` or `docs/docs_root.md`, not here.
 - `AppColorsCommon.successColor` is the only fixed feedback color in use; when the feedback surfaces are audited, check whether the warning and info tokens (THM-009) were meant for them.

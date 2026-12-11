@@ -4,14 +4,16 @@ Phase 1 (rules audit). Base commit `375022d33446b48446f8790e369be9b108782761`, b
 
 Scope: `lib/core/router/**`, `lib/core/di/**`, and their tests `test/core/router/**`, `test/core/di/**`. Every file in scope was read in full; feature code is cited only where a router or DI file reaches into it. No code was changed.
 
+Second pass (2026-12-11): an independent reviewer's delta was verified against the code and applied. Added `RTD-025` and `RTD-026`; corrected the site count in `RTD-003` and the citations in `RTD-004` and `RTD-009`; narrowed the `app_routes.dart:13` dismissal. The utils half of the same delta is in `utils_foundation.md`.
+
 ## Summary
 
 | Severity | Count |
 |---|---|
 | blocker | 0 |
 | major | 3 |
-| minor | 16 |
-| nit | 5 |
+| minor | 17 |
+| nit | 6 |
 | doc | 0 |
 ## Violations
 
@@ -19,13 +21,13 @@ Scope: `lib/core/router/**`, `lib/core/di/**`, and their tests `test/core/router
 |---|---|---|---|---|---|
 | RTD-001 | `lib/core/router/views/home_view.dart:8`, `lib/core/router/views/settings_view.dart:11` | `ARCH-FOLD` | major | Two routed views live in `core/router/views/`, a folder the fixed structure does not define (`core/router/` is `app_router.dart`, `app_routes.dart`, route args and `features/<feature>_router.dart`). Screen code has moved into the composition root. | Move both views into a feature (a shell feature, or the home/settings features) and keep `core/router/` to wiring. |
 | RTD-002 | `lib/core/router/views/home_view.dart:6`, `lib/core/router/app_router.dart:14`, `:78` | `ARCH-DIR`, `AGENTS-2` | major | A view inside `core/router/` imports a feature widget (`SalawatRepeatHomeCard`) and `app_router` constructs another (`QuranReadingSection()`) and injects it into `HomeView`. The core-to-feature exemption covers the composition-root wiring files, not view composition, so the shell now depends on two features' presentation layers. | Let each feature contribute its own home section through its route or a registered slot, and move `HomeView` out of core. |
-| RTD-003 | `lib/core/router/views/home_view.dart:20-38`, `:42-61` | `STYLE-ORG` | minor | The same `Align` + `ConstrainedBox(maxWidth: w640)` + `SizedBox(width: infinity)` wrapper is written twice in one build, and the same wrapper is rebuilt at `app_toast.dart:87`, `tasbeeh_view.dart:161`, `tasbeeh_loaded_body.dart:31`, `tasbeeh_reader_skeleton.dart:29`, `tasbeeh_home_card.dart:24` — seven max-width sites in all, plus a hand-computed centering offset at `custom_azkar_list_view.dart:97`. | One `AppContentWidth` widget in `core/widgets/layout/`. |
-| RTD-004 | `lib/core/router/views/home_view.dart:29`, `:48` | `UI-14` | minor | The maximum content width is expressed as the value token `w640`, where the rule wants a role-named component metric for a component constraint. | Add a role token (`contentMaxWidth`) and use it at every site. |
+| RTD-003 | `lib/core/router/views/home_view.dart:20-38`, `:42-61` | `STYLE-ORG` | minor | The same `Align` + `ConstrainedBox(maxWidth: w640)` + `SizedBox(width: double.infinity)` wrapper is written twice in one build, and the same wrapper is rebuilt at `app_toast.dart:87`, `tasbeeh_view.dart:161`, `tasbeeh_loaded_body.dart:31`, `tasbeeh_reader_skeleton.dart:29`, `tasbeeh_home_card.dart:24`, `qibla_compass_content.dart:29` and `lib/features/qibla/presentation/widgets/loading_skeleton.dart:75`, with `azkar_section.dart:95` and `:117` using `Center` around the same `ConstrainedBox` — eleven max-width sites in all, plus a hand-computed centering offset at `custom_azkar_list_view.dart:97`. | One `AppContentWidth` widget in `core/widgets/layout/`. |
+| RTD-004 | `lib/core/router/views/home_view.dart:29`, `:49` | `UI-14` | minor | The maximum content width is expressed as the value token `w640`, where the rule wants a role-named component metric for a component constraint. | Add a role token (`contentMaxWidth`) and use it at every site. |
 | RTD-005 | `lib/core/router/features/azkar_tasbeeh_router.dart:20` | `DATA-DEEPLINK` | minor | The path parameter is defaulted to `''` rather than validated, so a bad or missing `:categoryKey` opens the reader on an empty category with the generic title. The router parses but never checks. | Validate the key and send an invalid value to the not-found state. |
 | RTD-006 | `lib/core/router/features/azkar_tasbeeh_router.dart:21` | `ARCH-ROUTER` | minor | The route carries a display title (`categoryTitle`) as `extra`, so localized copy travels through navigation and the destination cannot re-resolve it after a language change. | Pass the category key only and resolve the title in the cubit. |
 | RTD-007 | `lib/core/router/features/azkar_tasbeeh_router.dart:42-44` | `ARCH-ROUTER` | major | A whole `CustomCategoryEntity` travels as route `extra`. The rule is to pass IDs, not objects, so the form now depends on a domain entity surviving navigation. | Pass the category id and load it in the form. |
 | RTD-008 | `lib/core/router/features/quran_router.dart:12-15` | `STYLE-ORG` | nit | The router re-implements the typed extra read with `shortcut is QuranLibraryShortcut` instead of the `state.extraOf<T>()` helper that exists for exactly this in `app_route_args.dart:27`. | Use the helper. |
-| RTD-009 | `lib/core/router/app_route_args.dart:31` | `STYLE-SIZE` | nit | `if (extra is T) return extra as T;` casts after a successful type test; the cast is redundant and hides the invariant the `is` already proved. | Return `extra`. |
+| RTD-009 | `lib/core/router/app_route_args.dart:30` | `STYLE-SIZE` | nit | `if (extra is T) return extra as T;` casts after a successful type test; the cast is redundant and hides the invariant the `is` already proved. | Return `extra`. |
 | RTD-010 | `lib/core/router/app_route_observer.dart:4-8` | `ARCH-DI-1` | minor | The route observer is a hard-coded singleton (`AppRouteObserver.instance`) handed to `GoRouter`, so a second global exists beside the container and cannot be swapped in tests. | Register it in the injector and read it from there in `app_router`. |
 | RTD-011 | `lib/core/router/app_route_observer.dart:4` | `STYLE-SIZE` | nit | `RouteObserver<ModalRoute<dynamic>>` leaves the type argument open where `ModalRoute<void>` states the intent. | `RouteObserver<ModalRoute<void>>`. |
 | RTD-012 | `lib/core/router/app_routes.dart:4`, `:12` | `STYLE-NAME-REST` | nit | Route holders and their screens have drifted: `customAzkarView` holds `/custom-azkar-list` and opens `CustomAzkarListView`, and `azkarView` opens `AzkarTasbeehHomeView`. | Name each holder after the screen it opens. |
@@ -41,6 +43,8 @@ Scope: `lib/core/router/**`, `lib/core/di/**`, and their tests `test/core/router
 | RTD-022 | `lib/core/router/views/settings_view.dart:15-17` | `PERF-4` | minor | The builder subscribes to `ThemeState` and then ignores it, reading `context.read<ThemeCubit>().currentMode` instead, so the rebuild is wired to a value it re-derives. | Use the state, or select `currentMode` directly. |
 | RTD-023 | `lib/core/di/app_initializer.dart:38-45` | `ARCH-DI-5` | minor | The fixed startup order is `Bloc.observer` → core DI → notifications → feature DI → pending navigation. The code runs the four feature setups inside `setupCoreDependencies`, so feature DI lands before notification init, and the Quran init sits between notifications and the pending navigation. | Reorder to the recorded sequence, or correct `architecture.md:63` to the order the app actually needs. |
 | RTD-024 | `lib/core/router/views/settings_view.dart:3-14`, `lib/core/router/features/azkar_tasbeeh_router.dart:1-11`, `lib/core/di/features/azkar_di.dart:1-36` | `STYLE-IMPORT` | nit | Imports are not sorted in these three files (`core/widgets/slivers` before `core/widgets/layout`; `custom_category_entity` before `views/…`; `custom_category_repository_impl` before `azkar_tasbeeh_settings_repository_impl`). `directives_ordering` is not enabled, so analyze stays clean. | Sort the import blocks. |
+| RTD-025 | `test/core/router/` (no `app_route_args_test.dart`) | `TEST-4` | minor | `lib/core/router/app_route_args.dart` has no test. `extraOf<T>()` (`:27-36`), `requireExtra<T>()` (`:39-43`) and `AppRouteArgsException.toString()` (`:20-22`) are the typed-argument contract every route carrying `extra` depends on (`zikrFormView`, `customAzkarFormView`, `tasbeehView`, `zikrListView`), and nothing covers the correct type, a wrong type (the `actual` field) or a missing required extra. `RTD-015` covers the route table; `UTL-024` lists the untested core files and does not reach this one. | Add `test/core/router/app_route_args_test.dart` covering those three cases, driving a small `GoRouter` navigation or a constructed `GoRouterState`. |
+| RTD-026 | `lib/core/router/app_routes.dart:9`, `:13` | `ARCH-ROUTER` | nit | The path spells its parameter inline (`'/azkar/:categoryKey'`) while `categoryParam` (`:13`) names the same parameter and is used only on the reading side (`azkar_tasbeeh_router.dart:20`). `architecture.md:66` asks for path parameter names to be constants too, and as written a rename on one side leaves the other silently stale. | `static const String zikrListView = '/azkar/:$categoryParam';` |
 
 ## Dismissed
 
@@ -50,7 +54,7 @@ Scope: `lib/core/router/**`, `lib/core/di/**`, and their tests `test/core/router
 | `lib/core/router/app_router.dart:66-98` | `ARCH-ROUTER` | `StatefulShellRoute.indexedStack` with three fixed branches, and `mainBottomNavTabs` (`main_view.dart:9`) lists the same three in the same order. |
 | `lib/core/router/app_router.dart:23-43` | `UI-LAYOUT` | The not-found state is a `CustomScrollView` with `SliverLayoutBuilder` feeding `remainingPaintExtent`, so a fitting state cannot scroll and no `LayoutBuilder` sits inside `SliverFillRemaining`. |
 | `lib/core/router/app_router.dart:18-19` | `ARCH-ROUTER` | `initialLocation` and `observers` come from constants and the observer instance, no magic strings. |
-| `lib/core/router/app_routes.dart:13` | `STYLE-NAME-REST` | The path parameter is a named constant (`categoryParam`), as required. |
+| `lib/core/router/app_routes.dart:13` | `STYLE-NAME-REST` | The read side names the path parameter through the constant (`categoryParam`), as required. The path string itself still spells the name inline, which is `RTD-026`. |
 | `lib/core/router/app_route_args.dart:4-6` | `STYLE-NAME-REST` | `AppRouteArgs` is `abstract class`, correct for a marker that args extend. |
 | `lib/core/router/features/azkar_tasbeeh_router.dart:14`, `:64` | `ARCH-ROUTER` | A feature with several routes exposes `List<RouteBase>` plus exactly one tab route, and the DI file keeps the slice name. |
 | `lib/core/di/app_injector.dart:28` | `ARCH-DI-1` | One container, `GetIt.instance` aliased `sl`, wiring in `app_injector.dart`. |
