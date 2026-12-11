@@ -16,7 +16,6 @@
 | minor | 20 |
 | nit | 22 |
 | doc | 3 |
-
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |

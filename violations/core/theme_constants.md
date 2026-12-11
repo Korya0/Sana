@@ -13,8 +13,6 @@ Scope: `lib/core/theme/**`, `lib/core/constants/**`, and their tests `test/core/
 | minor | 12 |
 | nit | 9 |
 | doc | 0 |
-| **total** | **21** |
-
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |

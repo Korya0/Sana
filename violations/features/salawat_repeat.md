@@ -15,9 +15,6 @@
 | minor | 15 |
 | nit | 10 |
 | doc | 0 |
-
-Doc findings for this feature live in `docs/modules/features/salawat_repeat/`, which is `docs/docs_features.md`'s scope; they are listed under Notes, not here.
-
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |

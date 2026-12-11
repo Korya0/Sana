@@ -12,8 +12,6 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | minor | 5 |
 | nit | 2 |
 | doc | 0 |
-| **total** | **7** |
-
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |

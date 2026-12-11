@@ -13,8 +13,6 @@ Scope: `lib/core/utils/**`, `lib/core/error/**`, `lib/core/app_cubit/**`, `lib/m
 | minor | 13 |
 | nit | 9 |
 | doc | 0 |
-| **total** | **27** |
-
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |

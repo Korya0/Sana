@@ -11,9 +11,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | major | 0 |
 | minor | 4 |
 | nit | 4 |
-| doc | 3 |
-| **total** | **11** |
-
+| doc | 0 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
@@ -26,9 +24,6 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | AIC-006 | `lib/core/services/app_icon/app_icon_service_impl.dart:60` | `ARCH-ERR` | minor | `apply` returns `Success` both when the platform is unsupported and when a switch is already running, so a variant requested during a switch is dropped silently and the caller cannot tell the three outcomes apart; `AppIconBinding` fires on `paused`, `hidden` and `detached` in one leave, so the drop is reachable | Return a distinct result for "already switching" (or keep the last requested variant and apply it once the current switch finishes) |
 | AIC-007 | `test/core/services/app_icon/app_icon_service_impl_test.dart:11`, `app_icon_variant_resolver_test.dart:5` | `TEST-4` | minor | No group per class in either file: eleven flat `test()` calls, none inside `group('AppIconServiceImpl')` or `group('AppIconVariantResolver')` | Wrap each file's tests in one group |
 | AIC-008 | `test/core/services/app_icon/app_icon_service_impl_test.dart:124-137`, `app_icon_variant_resolver_test.dart:1-56` | `TEST-2` | nit | Three test files declare three unrelated local helpers (`_FakePlatform`, `_RecordingLogger`) and none of them is shared, while `test/helpers/` already holds the shared doubles | Move `_RecordingLogger` to `test/helpers/` once a second folder needs it |
-| AIC-020 | `docs/modules/services/logo/README.md:13-19` | `DOC-README` | doc | Sources of Truth lists seven files; the standard caps it at 3 to 6 | Fold the asset and manifest lines into one, or drop the SVG/pubspec line |
-| AIC-021 | `docs/modules/services/logo/README.md:1-221` | `DOC-README` | doc | The README is 221 lines against the 80-200 typical size, with an 11-decision log and a 20-row behavior matrix inline | Move the decisions to `services/logo/decisions.md` (the standard allows the split past ~300 lines of README) or trim the matrix |
-| AIC-022 | `docs/modules/services/logo/` | `DOC-LAYOUT` | doc | The service folder in `lib/` is `app_icon` and the code names every type `AppIcon*`, while the doc folder and the index call it `logo`; one name per concept is the rule, and the index row reads "Logo (app icon)" to bridge the gap | Rename the doc folder to `services/app_icon/` and update `docs/modules/README.md` and the links |
 
 ## Dismissed
 
@@ -44,6 +39,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 
 ## Notes for the next auditor
 
+- Doc defects for this area are owned by `docs/docs_services.md`; 3 doc row(s) moved there (3 filed as new, the rest already existed).
 - `lib/core/widgets/app_icon_binding.dart:38` resolves `sl<AppIconService>()` inside a widget's `didChangeDependencies`, which `AGENTS-3` forbids; the file belongs to `core-widgets`.
 - The same Android-support check is duplicated here, in `volume_buttons_service.dart:20-21` and in `permission_handler_battery_optimization_platform.dart:11-12` (VOL-001).
 - `LocalNotificationPlatform` picks the notification accent from the same two palettes this service's icons follow; the palette read is flagged in `notifications.md` NTF-012.

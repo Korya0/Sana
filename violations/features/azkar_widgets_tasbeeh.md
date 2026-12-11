@@ -15,8 +15,7 @@
 | major | 5 |
 | minor | 18 |
 | nit | 15 |
-| doc | 5 |
-
+| doc | 0 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
@@ -59,11 +58,6 @@
 | AZK-WT-036 | `test/features/azkar/presentation/widgets/tasbeeh_card_test.dart:156`; `test/.../widgets/tasbeeh_home_card_test.dart:31` | `TEST-4` | nit | One group (`Tasbeeh skeletons`) covers two classes (`TasbeehInitialSkeleton`, `TasbeehCountingSkeleton`), and `tasbeeh_home_card_test.dart` has no group at all. | Give each class its own group (or its own file) and wrap the home-card tests in `group('TasbeehHomeCard')`. |
 | AZK-WT-037 | `test/.../widgets/azkar_section_actions_test.dart:364-376` vs `test/.../widgets/azkar_section_widget_test.dart:86-95` | `TEST-4` | nit | Two test files assert the same two facts (the section title renders and the manage entry is absent) with different harnesses, so the same behaviour has two maintenance points. | Keep the header assertions in one file and let the other cover only the create/navigation flow. |
 | AZK-WT-038 | `lib/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_grid.dart:102-106` | `UI-12` | nit | An empty cell slot is filled with a `SizedBox` whose only job is to reserve the divider's width (`dividerThickness + p4 * 2`) as spacing, so spacing is expressed as a sized box rather than `AppGap`. | Use `AppGap.w` for the slot, or build the row from a shared cell list so the spacer is not needed. |
-| AZK-WT-039 | `docs/modules/features/azkar/README.md:61` | `DOC-PRINC` | doc | The doc says the home gauge "displays free counts modulo 1000 (`tasbeehFreeModeCount`)". The code is a hard reset, not a modulo: `tasbeehFreeModeCount(1050)` returns `0`, and the unit test pins that (`tasbeeh_dot_ring_test.dart:230`). | Say the displayed free count resets to zero at 1000. |
-| AZK-WT-040 | `docs/modules/features/azkar/decisions.md:144` | `DOC-PRINC` | doc | The motion decision says that in free mode the displayed count wraps to `0` at 1000 "while the ring still fills against the 999 ceiling". The ring's fill is recomputed from the wrapped display value (`tasbeeh_dot_ring.dart:143-146`), so at 1000 the ring empties instead of staying full — which is what the same decision's rejected alternative ("keeping a full free-mode ring at zero") implies should happen. | Correct the sentence to say the ring empties when the displayed count wraps. |
-| AZK-WT-041 | `docs/modules/features/azkar/README.md:64` | `DOC-PRINC` | doc | The doc says "skeleton loading only for full-page loads", but the home card and the home section both render skeletons (`TasbeehInitialSkeleton`, `TasbeehCountingSkeleton`, `AzkarCategoriesSkeleton`). | Reword to the real rule: skeletons cover full-page loads and the two home blocks, with no spinner anywhere. |
-| AZK-WT-042 | `docs/modules/features/azkar/decisions.md:57` | `DOC-PRINC` | doc | The skeleton decision claims a skeleton "that mirrors the loaded layout pixel-for-pixel". `TasbeehReaderSkeleton` does not: it hardcodes a 24 px font size, drops the hint text style, and uses a different child structure from `TasbeehLoadedBody` (see AZK-WT-003). | Either record that the azkar skeletons are not pixel-parity yet, or (after AZK-WT-003) keep the claim and point at the real-tree skeleton. |
-| AZK-WT-043 | `docs/modules/features/azkar/decisions.md:144` | `DOC-PRINC` | doc | The motion decision says "every animation is skipped under `context.shouldReduceMotion`". Two animations in the same card are only shortened to 120 ms and still fade (see AZK-WT-006). | Narrow the claim to the animations that are actually skipped, or list the reduced-motion behaviour per animation. |
 
 ## Dismissed (checked, not a violation)
 
@@ -111,6 +105,7 @@
 
 ## Notes for the next auditor
 
+- Doc defects for this area are owned by `docs/docs_features.md`; 5 doc row(s) moved there (5 filed as new, the rest already existed).
 - `lib/features/azkar/presentation/widgets/common/count_adjust_control.dart:62` renders a raw `'0'` label and builds its own 48×48 reset target; that is in `azkar_widgets_azkar`'s scope, and it is the widget the tasbeeh counter row relies on.
 - `lib/core/constants/app_constants.dart:40-44` holds five pixel values used by this slice (AZK-WT-005). The declarations are `core/utils_foundation.md`'s scope; this file records only the consumption.
 - `lib/core/theme/fonts/app_text_styles.dart:68` declares `font12W700PrimaryCategory`, a component-named style used by the grid (AZK-WT-028). The theme auditor owns the token.

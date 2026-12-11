@@ -15,8 +15,7 @@
 | major | 5 |
 | minor | 10 |
 | nit | 1 |
-| doc | 0 |
-
+| doc | 8 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
@@ -37,6 +36,14 @@
 | DSV-014 | `docs/modules/services/location/spec.md:3` | `DOC-LIFE` | minor | The spec status is "Production (confirmed 2026-11-28)" while the README status is "In development", reopened 2026-12-07, and the spec's own revision line records the mismatch without resolving it | Set one status for the pair |
 | DSV-015 | `docs/modules/services/logo/README.md:12` | `DOC-README` | minor | Sources of Truth lists eight entries (two `res/` rows, the manifest, three Dart files, a Kotlin file and two asset files); the rule allows 3 to 6 | Merge the asset and resource rows into one each |
 | DSV-016 | `docs/modules/services/logo/README.md:196` | `DOC-SHOTS` | nit | The README renders the six logo screenshots and then repeats them as an unchecked "Screenshots (expected)" checklist, so the same six files are both delivered and pending | Delete the checklist and keep the rendered gallery |
+| DSV-017 | `docs/modules/services/logo/README.md:13-19` | `DOC-README` | doc | Sources of Truth lists seven files; the standard caps it at 3 to 6 | Fold the asset and manifest lines into one, or drop the SVG/pubspec line |
+| DSV-018 | `docs/modules/services/logo/README.md:1-221` | `DOC-README` | doc | The README is 221 lines against the 80-200 typical size, with an 11-decision log and a 20-row behavior matrix inline | Move the decisions to `services/logo/decisions.md` (the standard allows the split past ~300 lines of README) or trim the matrix |
+| DSV-019 | `docs/modules/services/logo/` | `DOC-LAYOUT` | doc | The service folder in `lib/` is `app_icon` and the code names every type `AppIcon*`, while the doc folder and the index call it `logo`; one name per concept is the rule, and the index row reads "Logo (app icon)" to bridge the gap | Rename the doc folder to `services/app_icon/` and update `docs/modules/README.md` and the links |
+| DSV-020 | `.agents/standards/project.md:17` | `PROJ-DEC` | doc | The per-project decision table records "Backend / Firebase: Firebase (`firebase_core`, `firebase.json`)" with the reason "Notifications and platform config", but notifications are fully local (`flutter_local_notifications`) and no Firebase code runs, so the decision describes a backend the app does not have | Change the row to "none" (and the reason with it), or implement the service the row claims |
+| DSV-021 | `docs/modules/services/location/spec.md:18` | `DOC-SPEC-5` | doc | `[x]` "The app checks permission status before every location request" is not backed: `getCurrentLocation` has no guard (LOC-004), and only the Qibla cubit checks before calling | Uncheck it, or implement the guard in the service and keep it checked |
+| DSV-022 | `lib/core/services/notifications/key_value_notification_store.dart:73` | `PROJ-ID` | doc | The map entry uses a Dart 3.9 null-aware element (`?item.payload`), the only occurrence in `lib/`, while `pubspec.yaml:8` and `project.md:8` pin Dart `^3.8.1`; the stated minimum SDK cannot compile this file | Raise the pinned SDK (pubspec and `project.md`) or drop the syntax |
+| DSV-023 | `docs/modules/services/notifications/README.md:74`, `:75` | `DOC-README` | doc | Two sections describe `cancelByOwner` ("continues after a failure and saves the remaining list"); the service has only `cancel(String id)` | Replace both references with `cancel` and describe what it actually does |
+| DSV-024 | `docs/modules/services/notifications/README.md:75` | `DOC-README` | doc | The README states `hasNotificationPermission`, `canScheduleExact` and `requestExactAlarms` "still pass platform errors to the caller"; all three catch and return `false`/`void` (lines 44-98) | Rewrite the line to say they log and degrade like the rest |
 
 ## Dismissed (checked, not a violation)
 

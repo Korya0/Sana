@@ -11,9 +11,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | major | 1 |
 | minor | 7 |
 | nit | 3 |
-| doc | 3 |
-| **total** | **14** |
-
+| doc | 0 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
@@ -29,9 +27,6 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | LOC-009 | `lib/core/services/location/geolocator_location_platform.dart:15` | `STYLE-TOOL` | nit | Line 15 is 88 characters and is the only over-length code line in the folder (the other long lines are import URIs), so the file is not `dart format`-clean | Re-run `dart format` on the folder |
 | LOC-010 | `test/core/services/location/` (missing file) | `TEST-WHAT` | minor | Only `LocationServiceImpl` is tested; `GeolocatorLocationPlatform` (65 lines, the one place plugin types, `hasHeading` and the time limit are mapped) has no test at all, although the app-icon adapter does have one | Add a test that maps a `Position` to a `LocationFix`, including the null-heading case, and asserts the `LocationSettings` passed to the plugin |
 | LOC-011 | `pubspec.yaml:53`, `:59` | `DATA-PKG-5` | minor | `geolocator` and `permission_handler` are used here and neither is recorded in `docs/decisions.md` | Record package, version, reason and the rejected alternative |
-| LOC-020 | `docs/modules/services/location/spec.md:18` | `DOC-SPEC-5` | doc | `[x]` "The app checks permission status before every location request" is not backed: `getCurrentLocation` has no guard (LOC-004), and only the Qibla cubit checks before calling | Uncheck it, or implement the guard in the service and keep it checked |
-| LOC-021 | `docs/modules/services/location/spec.md:46` | `DOC-SPEC-5` | doc | `[x]` "Verify that every location service file has complete unit and widget test coverage" is false: the geolocator adapter has no test (LOC-010) | Uncheck it and list the untested file |
-| LOC-022 | `docs/modules/services/location/spec.md:47` | `DOC-SPEC-5` | doc | `[x]` "A full integration test suite covers permission, success, denial, service-off and no-fix flows" while the README states at line 86 that the `integration_test/` suite was removed from the repository | Uncheck it and point at the backlog entry (ground rule 6: record the missing suite once) |
 
 ## Dismissed
 
@@ -51,6 +46,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 
 ## Notes for the next auditor
 
+- Doc defects for this area are owned by `docs/docs_services.md`; 3 doc row(s) moved there (1 filed as new, the rest already existed).
 - `LocationLocalDataSourceImpl.getCurrentLocation` (`lib/features/qibla/data/data_sources/location_local_data_source_impl.dart:21`) throws a `Failure` out of a data source; that boundary belongs to `qibla-quran`.
 - `QiblaRepositoryImpl` takes both the data source and `LocationService` (lines 22-29), so the service is injected twice on the same path (`qibla-quran`).
 - No service README covers `local_storage`, `microphone`, `volume_buttons`, `clipboard` or `firebase`; the gap is tracked in `docs/backlog.md:14`, so it is not listed as a violation here.

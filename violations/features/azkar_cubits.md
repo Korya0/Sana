@@ -14,8 +14,7 @@
 | major | 4 |
 | minor | 10 |
 | nit | 8 |
-| doc | 1 |
-
+| doc | 0 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
@@ -41,7 +40,6 @@
 | AZK-CB-019 | `test/.../cubits/azkar/azkar_cubit_test.dart`, `.../categories/azkar_categories_cubit_test.dart`, `.../custom_azkar/custom_azkar_cubit_test.dart`, `.../tasbeeh/tasbeeh_cubit_test.dart`, `.../azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit_test.dart`, `.../reminders/azkar_reminders_cubit_test.dart` | `TEST-PAT-UNIT` | minor | No test closes a cubit while an async call is in flight, so the `isClosed` branches that every one of these cubits contains (and that guard real emit-after-dispose crashes) are never executed. test-patterns.md:11 asks for exactly that case | One test per cubit: start the awaited call with a fake that completes late, `close()`, then complete and assert no emit |
 | AZK-CB-020 | `test/.../cubits/reminders/` | `TEST-4` | minor | `azkar_reminders_state.dart` has no state test, while the other five state files do. The getters `isReady`, `needsPermission`, `hasFailed` and the default empty `reminders` list are untested | Add `azkar_reminders_state_test.dart` with one group per behaviour |
 | AZK-CB-021 | `test/.../cubits/custom_azkar/custom_azkar_cubit_test.dart:99,131,158` | `TEST-4` | nit | Test names say "save returns true", "delete returns true", "restore keeps..." while the API returns `Result<void>`; the names describe a signature the cubit no longer has | Rename to the observed outcome, e.g. "save returns success and reloads the categories" |
-| AZK-CB-022 | `docs/modules/features/azkar/spec.md:222` | `DOC-SPEC-5` | doc | The line is checked `[x]` with evidence "0 files without tests", but three files in this slice have no test at all: `cubits/reminders/azkar_reminders_state.dart`, `cubits/azkar/zikr_progress.dart`, `cubits/common/counter_increment_result.dart` | Either add the three tests or soften the line to what is true; the code stays as it is |
 | AZK-CB-023 | `cubits/categories/azkar_categories_state.dart:16,26` | `ARCH-CUBIT` | nit | `AzkarCategoriesLoaded` carries `isPartial` plus an optional `message` instead of a distinct variant, which is the "explicit states, not scattered booleans" case in architecture.md:41; the view then re-branches on the flag | Add `AzkarCategoriesPartial(categories, message)` and drop the two fields |
 
 ## Dismissed (checked, not a violation)
@@ -63,6 +61,7 @@
 
 ## Notes for the next auditor
 
+- Doc defects for this area are owned by `docs/docs_features.md`; 1 doc row(s) moved there (0 filed as new, the rest already existed).
 - `azkar-data-domain` owns the root cause of AZK-CB-001 and AZK-CB-004: the repositories build `CacheFailure(message: AppStrings...)`, so the copy is frozen at the data boundary. `domain/extensions/custom_category_id_extension.dart:1` also imports `data/constants/azkar_constants.dart`, which is a domain-to-data import for that file's scope.
 - `azkar-widgets-a` / `azkar-widgets-b`: the empty-list path in AZK-CB-006 crashes inside `widgets/zikr_list/zikr_list_content.dart:77`, and `widgets/common/azkar_category_actions_bottom_sheet.dart:6` repeats the data import from AZK-CB-005.
 - `core-services` (notifications): the platform question in AZK-CB-013 (`canScheduleExact` on non-Android) is answered inside `NotificationService`.

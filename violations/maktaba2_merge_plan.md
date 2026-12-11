@@ -1,75 +1,115 @@
 # maktaba2 merge plan
 
-Branch audited: `maktaba` at `02d423e` (2026-12-10, "docs(maktaba): document the no-Latin policy"). `elmaktaba` (`3486997`, 2026-12-08) carries no maktaba feature code, only the playbook adoption, so `maktaba` is the branch to merge. Compare against `rebuild/develop` = `375022d`: **diverged, 36 ahead, 75 behind**.
+Branch: `maktaba` at `02d423e` (2026-12-10). Host: `final/refactor`, base `375022d`. Comparison: diverged, 36 ahead, 75 behind.
+Feature audit: `violations/features/maktaba2.md` (24 rows: 1 blocker, 9 major, 14 minor, 4 nit, 2 doc).
+Shape: `lib/features/maktaba` 259 files / 12,885 lines, `test/features/maktaba` 25 files / 5,013 lines, `assets/json/maktaba/openiti.json` 1.3 MB, 9 routes, 81 strings, 30 icons, 18 colours, 42 text styles, 8 storage keys, `dio ^5.11.1`.
 
-## 1. The branch cannot be merged
+## Decisions — settled
 
-Its base predates the playbook, the docs reorganisation, the icon-switching launcher, the battery-optimisation permission and the light/dark splash split. `git merge` would revert about 394 files, including `.agents/` (the whole rules system), `docs/modules/`, the `AppSliver*` core widgets and the widget restructure (`core/widgets/<group>/`). Every file the branch "modifies" under `android/` and `docs/` is a regression.
+The developer approved whatever this plan recommends; each decision below is closed and is executed as written.
 
-Merge by area, not by branch. Take the feature and its wiring; leave everything else at `rebuild/develop`.
+| # | Decision | Settled answer | Where it lands |
+|---|---|---|---|
+| D-1 | Add a network layer at all | Yes. maktaba ships dio with four public GitHub data sources and an on-device cache. Record it as a project decision and change the two `project.md` rows that say otherwise | `project.md` (HTTP client, offline), `docs/decisions.md` D-003 |
+| D-2 | Where the client lives | One `Dio` in `core/di/app_injector.dart` with 15 s connect and 30 s receive timeouts, passed into `MaktabaRemoteDataSourceImpl`. No `Dio()` construction inside the feature | closes MKT-001 |
+| D-3 | Offline strategy | Cache-first for catalog and book text, network-first for tafsir and hadith, freshness 7 days. Declared in the feature spec, shown as a state in the UI | closes MKT-008 |
+| D-4 | Source pinning | Pin the three GitHub sources to a commit SHA per source and keep the jsDelivr toggle. Recorded in `MaktabaConstants` | MKT-008 |
+| D-5 | `hideShia` content filter | Keep it, default off, as the branch has it. It is a user setting over source metadata, not a shipped editorial default. Recorded in the feature README's Decisions, not in the app's global decision log | feature README |
+| D-6 | 1.3 MB `openiti.json` | Ship it, parse off the isolate on first use of the reader, not at startup (already `compute()`; move the trigger off `AppInitializer`) | `PERF-10`, `PERF-12` |
+| D-7 | Branch `android/` changes | Dropped. They remove `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` and the light/dark launcher aliases that `rebuild/develop` added | see Dropped |
+| D-8 | Old rules docs on the branch | Dropped. `docs/FEATURE_DOCS_RULES.md`, `docs/architecture/`, `docs/design_system/`, `docs/ui/`, `docs/superpowers/` were superseded by `.agents/` (`DEC-D001`) | see Dropped |
+| D-9 | Branch `integration_test/` | Dropped. Six files written against the pre-playbook tree; `docs/backlog.md` owns rebuilding that suite | see Dropped |
+| D-10 | Repository split into 14 files | Keep it, document it in the feature README's Architecture section as one class in cooperating files | MKT-015 |
+| D-11 | Reader visual identity | Keep the paper/desk/ink palette, but as a `ThemeExtension` in `core/theme/colors/`, not literals in the feature | MKT-004, MKT-019 |
 
-## 2. What it brings
+## Step 0 — nothing merges until this is done
 
-| Area | Content |
-|---|---|
-| Feature code | `lib/features/maktaba/**` — 259 Dart files, 12,885 lines: data (constants 22, data_sources 14, repositories 14, parsers 7), domain (entities 9, use_cases 21, repositories 5, enums 3, utils 1), presentation (widgets 68, reader 35, cubits 31, views 21, utils 8) |
-| Tests | `test/features/maktaba/**` — 25 files, 5,013 lines (cubit, repository, parser, use-case, normaliser, 9 view tests, a harness and a fake repository) |
-| Core wiring | `core/di/features/maktaba_di.dart` (126), `core/router/features/maktaba_router.dart` (92), 9 routes + 3 params + a path builder in `app_routes.dart`, `NetworkFailure` in `failure.dart`, `core/utils/delayed_loading_mixin.dart`, `core/constants/app_map_keys.dart` |
-| Core surface added | 81 `maktaba*` keys in `AppStrings`, 30 icon entries, 18 colour lines, 42 text-style lines, 8 `AppStorageKeys` (all `maktaba_*`, snake_case) |
-| Dependency | `dio: ^5.11.1` (the project has no HTTP layer today) and `integration_test` in dev |
-| Asset | `assets/json/maktaba/openiti.json`, 1.3 MB, declared as `assets/json/maktaba/` |
-| Routes (9) | `/maktaba`, `/maktaba/books/:categoryKey`, `/maktaba/book/:bookId`, `/maktaba/reader/:bookId`, `/maktaba/tafsir/:tafsirSlug`, `/maktaba/tafsir/:tafsirSlug/:surahNumber`, `/maktaba/search`, `/maktaba/my-books`, `/maktaba/settings` |
-| Network | Books, tafsir and hadith are fetched from `raw.githubusercontent.com` (quran-api, tafsir_api, hadith-api, OpenITI) with an optional `cdn.jsdelivr.net` mirror toggle |
+Files: `docs/decisions.md`, `.agents/standards/project.md`, `violations/README.md` (no change), feature spec (draft).
+- Add D-003 to `docs/decisions.md`: "Adds a network layer for maktaba (dio, four public data sources, on-device cache)" with the rejected alternative (bundling the whole library in the APK) and the date.
+- `project.md` per-project decisions: HTTP client row from `n.a.` to `dio ^5.11.1`, one client in the injector; add an offline row with the cache-first strategy. Dependency list: add `dio`, `device_preview` and `flutter_localizations` (the last two are missing today and are filed as doc rows in `config/config.md`).
+- Acceptance: `docs/decisions.md` has D-003; `project.md` has no row that contradicts the merge.
 
-## 3. What to take, and what not to
+## Step 1 — additive core, no feature code yet
 
-Take:
-1. `lib/features/maktaba/**` as-is (no cross-feature imports; it uses `core` only).
-2. The core additions: `maktaba_di.dart`, `maktaba_router.dart`, the `app_routes.dart` block, `NetworkFailure`, `delayed_loading_mixin.dart`, `app_map_keys.dart`, the strings, icons, colours, text styles and storage keys.
-3. `test/features/maktaba/**` (paths already match `TEST-4`).
-4. `assets/json/maktaba/openiti.json` plus the pubspec asset entry.
-5. The maktaba entry in the settings view (the branch edits its old `core/widgets/views/settings_view.dart`; port the row to `core/router/views/settings_view.dart`).
+Files: `lib/core/error/failure.dart` (+`NetworkFailure`), `lib/core/utils/delayed_loading_mixin.dart` (new), `lib/core/constants/app_strings.dart` (81 `maktaba*` keys), `lib/core/theme/icons/app_icons.dart` (30 entries), `lib/core/theme/colors/app_colors_common.dart` (18 lines), `lib/core/theme/fonts/app_text_styles.dart` (42 lines), `lib/core/services/local_storage/app_storage_keys.dart` (8 keys).
+- Do not take `lib/core/constants/app_map_keys.dart`: nothing in maktaba uses it (MKT-021).
+- `flutter analyze` clean after the step. Nothing else in the repo changes behaviour.
+- Closes: MKT-006 (keys), MKT-005 (icons, partially), MKT-021 (by omission).
 
-Do not take:
-1. `android/**` (15 launcher PNGs, `local.properties`, manifest): the branch removes `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` and the launcher `activity-alias` pair.
-2. The pubspec splash edits (`splash.png` replacing `splash_light`/`splash_dark`).
-3. `assets/native/splash.png`, `assets/svgs/logo.svg` and the branch's screenshots.
-4. `integration_test/*` (6 files written against the old tree). `docs/backlog.md` owns rebuilding that suite.
-5. `docs/FEATURE_DOCS_RULES.md`, `docs/architecture/`, `docs/design_system/`, `docs/ui/`, `docs/superpowers/`: superseded by `.agents/` (`DEC-D001`). Merging them re-creates the old rules system `D-001` deleted.
-6. `docs/features/maktaba/*` in place: move to `docs/modules/features/maktaba/` and rewrite to `DOC-SPEC-*` / `DOC-README` (Parts, mandatory Out of Scope, QA Part, `Last reviewed`, index row in `docs/modules/README.md`).
+## Step 2 — feature data and domain
 
-## 4. What must change for it to work like the rest
+Files: `lib/features/maktaba/data/**` (57 files), `lib/features/maktaba/domain/**` (39 files), `assets/json/maktaba/openiti.json`, `pubspec.yaml` (`dio`, `assets/json/maktaba/`).
+- `maktaba_remote_data_source_impl.dart`: accept the injected `Dio` (MKT-001 closed).
+- `maktaba_cache_data_source_impl.dart`: open through the store abstraction with the `AppStorageKeys` entry (MKT-006).
+- `maktaba_recent_data_source_impl.dart`, `maktaba_downloaded_data_source_impl.dart`, `maktaba_reading_position_data_source_impl.dart`: wrap in `VersionedListStore` (MKT-007).
+- `maktaba_constants.dart`: pinned refs per source (MKT-008); move the OpenITI URL builder beside the other three (MKT-022).
+- `maktaba_repository_impl.dart`: one file per concern stays, header comment states it is one class (MKT-015).
+- Acceptance: `flutter test test/features/maktaba/data test/features/maktaba/domain` green.
 
-Blocking correctness:
-1. **Dio is created ad hoc**: `MaktabaRemoteDataSourceImpl({Dio? dio}) : _dio = dio ?? Dio();` — no base options, no timeouts, no cancellation, no shared client (`DATA-HTTP`). One client built in `core/di`, timeouts set, requests cancelled when the reader is disposed, status mapped to a typed `Failure`.
-2. **`sl<>` resolved outside the three allowed sites** (`ARCH-DI-4`): `presentation/reader/maktaba_reader_settings.dart:16,26` and `presentation/utils/maktaba_navigation.dart:56,69` resolve use cases directly. Move into the cubit.
-3. **Raw colours** (`UI-7`): a full reader palette in `presentation/reader/maktaba_reader_palette.dart` (13 colours × 2 themes) plus `maktaba_cover_gold.dart:5`, `maktaba_category_display.dart:41`. Move into the palette files and the theme extension; the reader's paper/desk/ink identity needs tokens, not literals.
-4. **`Icons.` used 47 times** in feature code (`UI-1`): every one belongs in `AppIcons`.
-5. **`ListView.builder` twice** (`maktaba_recent_row.dart:22`, `maktaba_reader_continuous_body.dart:22`) against `PROJ-OVR-4`. The reader's continuous body is a deliberate inner scroll (`UI-LAYOUT` allows a bounded inner area); the recent row must become `AppSliverList`.
-6. **`SafeArea` at `maktaba_reader_scaffold.dart:36`** wrapping the reader body (`UI-SAFE`) — confirm whether it sits around a scrollable and replace with `SliverSafeArea`/padding.
-7. **21 files in `presentation/views/`**, of which 12 are helpers (`maktaba_reader_actions`, `_body`, `_document_apply`, `_document_build`, `_document_sync`, `_lifecycle`, `_state_fields`, and the four tafsir equivalents). Only `*_view.dart` belongs in `views/`; the rest are widgets (`ARCH-FOLD`, `UI-WIDGETS`).
-8. **`NetworkFailure` is new to `failure.dart`** — allowed by `ARCH-ERR`, but add it to `docs/decisions.md` with the rest.
-9. **Persisted lists** (`maktabaRecentBookIds`, `maktabaDownloadedBookIds`, `maktabaReadingPositions`): confirm the `{version, items}` envelope via `VersionedListStore` (`PROJ-DATA`) or migrate.
-10. **Arabic literals in data/domain** (7 files, including the text normaliser): confirm they are data and regexes, not user-facing strings (`PROJ-OVR-1` keeps UI strings in `AppStrings`).
-11. **Downloads and storage permissions**: the feature writes book text and a cache; check the manifest needs and the permission rationale (`DATA-PERM`), and that nothing is written to a path that scoped storage blocks.
+## Step 3 — feature presentation
 
-Decisions the developer must make before merge:
-1. **Adding a network layer at all.** `project.md` records "HTTP client n.a. — no remote API layer" and "no backend = no sync, no accounts". maktaba breaks that: dio, four external GitHub sources, an on-device download cache. Needs `project.md` rows (HTTP client, JSON, offline strategy) and a `docs/decisions.md` entry.
-2. **`hideShia`** (`maktaba_settings_entity.dart:6`): a content-filter setting over hadith sources. It is a product and editorial decision, not a code decision. It needs an explicit call, plus a decision-log entry either way.
-3. **Source fragility**: books come from `raw.githubusercontent.com` with a jsDelivr fallback. No version pinning beyond branch names (`1`, `main`, `master`). Decide whether the app ships a fallback bundle or accepts runtime failure (`DATA-OFFLINE` requires a declared strategy per data type).
-4. **The 1.3 MB `openiti.json`** parsed at startup or on first use: check `PERF-10` (off-isolate) and whether it can be deferred (`PERF-12`).
+Files: `lib/features/maktaba/presentation/**` (163 files).
+- Move the 12 helpers out of `views/` into `widgets/` and `utils/` (MKT-009).
+- `maktaba_reader_settings.dart`, `maktaba_navigation.dart`: resolve nothing; the cubit calls the use cases (MKT-002, MKT-003).
+- `maktaba_reader_palette.dart`: becomes `core/theme/colors/maktaba_reader_palette.dart` as a `ThemeExtension`; `maktaba_cover_gold.dart`, `maktaba_category_display.dart:41` become tokens (MKT-004, MKT-019).
+- 47 `Icons.` replaced with `AppIcons` entries (MKT-005).
+- `maktaba_reader_scaffold.dart`: `SafeArea` out, `MediaQuery.paddingOf` in (MKT-010).
+- `maktaba_font_size_preview.dart`, `maktaba_settings_font_section.dart`, `maktaba_passage_card.dart`: use the `AppTextStyles` override helper (MKT-011).
+- `maktaba_recent_row.dart`: `AppSliverList` (MKT-012).
+- Seven raw `SizedBox` values become tokens (MKT-013).
+- `maktaba_reader_continuous_body.dart` keeps its `ListView.builder`: it is a bounded inner reading column, allowed by `UI-LAYOUT`, and the exception is recorded in the feature README.
+- Acceptance: `flutter analyze` clean; the reader renders in both themes at 200% text scale.
 
-## 5. Order of work
+## Step 4 — wiring
 
-1. Decisions first: `project.md` rows and `docs/decisions.md` entries (network layer, dio, external sources, `hideShia`, offline strategy). No code before this.
-2. Additive core: `NetworkFailure`, `delayed_loading_mixin.dart`, `app_map_keys.dart`, the 81 strings, icons, colours, text styles, storage keys. `flutter analyze` clean.
-3. `lib/features/maktaba/**` with imports fixed to the current core paths (`core/widgets/views/settings_view.dart` → `core/router/views/settings_view.dart`, widget groups per the current `core/widgets/<group>/` layout).
-4. `maktaba_di.dart`, `maktaba_router.dart`, `app_routes.dart` block, `app_initializer` registration, settings row.
-5. `test/features/maktaba/**` green.
-6. The 11 conformance fixes above, one commit per kind (`refactor(maktaba): ...`), tests passing unchanged.
-7. Docs: `docs/modules/features/maktaba/{spec,README}.md` in the playbook shape, row in `docs/modules/README.md`, screenshots requested from the developer.
-8. Verification: `dart format .`, `flutter analyze` zero warnings, `flutter test`, then a manual pass of the nine routes in both themes and at 200% text scale.
+Files: `lib/core/di/features/maktaba_di.dart`, `lib/core/router/features/maktaba_router.dart`, `lib/core/router/app_routes.dart`, `lib/core/di/app_initializer.dart`, `lib/core/router/views/settings_view.dart`.
+- Port `maktaba_di.dart` unchanged (data sources, repository and use cases lazy singleton, cubits factory — already correct).
+- Port `maktaba_router.dart` with the `?? ''` fallbacks replaced by a redirect to `AppRoutes.maktabaView` (MKT-014).
+- Add the 9 route constants, 3 parameter constants and the path builder to `app_routes.dart`.
+- Register `setupMaktabaDependencies(sl)` in `app_initializer.dart` in the feature-DI position.
+- Port the settings entry row into `core/router/views/settings_view.dart` (the branch edits the old path).
+- Acceptance: all 9 routes reachable from the app; back navigation returns to settings.
 
-## 6. Effort
+## Step 5 — tests
 
-Feature code and tests land almost as-is (steps 2-5, low risk, mostly mechanical import and path fixes). The real work is steps 1 and 6: the network-layer decision, the dio client, the GetIt leaks, the reader palette tokenisation, the 47 icons and the `presentation/views` split. Estimate 2-3 days of focused work, one commit per step.
+Files: `test/features/maktaba/**` (25 files), plus the feature harness and fake.
+- Land as they are, paths already mirror `lib/`.
+- Add the three accessibility guidelines to each of the 9 view tests (MKT-017) and an RTL locale to the 8 that run LTR (MKT-018).
+- Split `maktaba_repository_impl_test.dart` (993 lines) by concern (MKT-016).
+- Tests that must exist before merge: the 9 view tests, 7 cubit tests, repository, parser, constants, use-case and normaliser tests, plus one test that proves a failed download surfaces a `Failure` state and one that proves a missing route parameter redirects.
+- Acceptance: `flutter test` green, and the new tests fail if the injected `Dio` is removed.
+
+## Step 6 — docs
+
+Files: `docs/modules/features/maktaba/spec.md` (from `docs/features/maktaba/spec.md`), `docs/modules/features/maktaba/README.md`, `docs/modules/README.md`, `screenshots/maktaba/` (developer captures).
+- Move both files to `docs/modules/features/maktaba/` (MKT-023).
+- Add the index row to `docs/modules/README.md`: Maktaba, In development, README, Spec.
+- Ask the developer to confirm Goal, Out of Scope and Open Questions, which the branch filled in itself (MKT-024); keep them "Pending" until answered.
+- Add the decisions from this plan to the feature README's Decisions section (D-1 to D-11 as they affect the feature), keep `Last reviewed` current, and add `maktaba_reader_continuous_body`'s exception to Edge Cases.
+- Acceptance: `docs/modules/README.md` lists the feature; the spec has no agent-authored Goal/Out of Scope/Open Questions.
+
+## Step 7 — close-out
+
+- `dart format .`, `flutter analyze` (zero warnings), `flutter test`.
+- Manual pass: the 9 routes in light and dark, 200% text scale, offline (airplane mode) on the catalog and the reader, a download and a delete, and the settings entry.
+- Verify no file under `packages/` changed.
+
+## Dropped, and why
+
+| Path | Files | Reason |
+|---|---|---|
+| `android/app/src/main/res/mipmap-*/ic_launcher_*.png` | 15 | The branch's icon set replaces the light/dark launcher aliases `rebuild/develop` ships |
+| `android/app/src/main/AndroidManifest.xml` | 1 | Removes `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` and the launcher `activity-alias` pair |
+| `android/local.properties` | 1 | Machine-local file |
+| `pubspec.yaml` splash entries | 4 lines | Replaces `splash_light`/`splash_dark` with one `splash.png` |
+| `assets/native/splash.png`, `assets/svgs/logo.svg` | 2 | Belong to the dropped splash change |
+| `integration_test/*` | 6 | Written against the pre-playbook tree; `docs/backlog.md` owns the rebuild |
+| `docs/FEATURE_DOCS_RULES.md`, `docs/architecture/`, `docs/design_system/`, `docs/ui/`, `docs/superpowers/` | 24 | Superseded by `.agents/` (`DEC-D001`); merging them restores the rules system D-001 deleted |
+| `docs/features/{azkar,location,notifications,qibla,quran}/` | 11 | The branch's copies of docs that now live under `docs/modules/` |
+| `lib/core/widgets/views/*`, `lib/core/widgets/cards/*` and the other old core paths | 22 | Same widgets at pre-restructure paths; the host's `core/widgets/<group>/` versions win |
+| `screenshots/azkar`, `screenshots/qibla`, `screenshots/quran` | 74 | Stale captures; screenshots are taken by the developer per change |
+| `flutter_launcher_icons` images and `web/` changes | — | Not part of the feature |
+
+## Order and effort
+
+Steps 1-2 are mechanical and low risk. Step 3 carries the real work (palette, icons, view split). Step 4 is small but must land with 3 to compile. Steps 5-6 are documentation and test debt. Estimated 2-3 focused days, one commit per step, tests green at each step.

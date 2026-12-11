@@ -15,10 +15,7 @@
 | major | 30 |
 | minor | 72 |
 | nit | 36 |
-| doc | 2 |
-
-No blocker was found. The two closest candidates are `AZK-W-020` (the action menu's placement math uses hard-coded menu dimensions, so the menu can land off-screen on the smallest phone) and `AZK-W-112` (the custom-category row has no `Flexible` around three fixed-width trailing controls). Both are visible defects, neither makes the rest of the slice unreviewable, so both are `major`.
-
+| doc | 0 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
@@ -161,8 +158,6 @@ No blocker was found. The two closest candidates are `AZK-W-020` (the action men
 | AZK-W-136 | `test/features/azkar/presentation/widgets/zikr_item_card_test.dart:52-70`, `font_size_section_test.dart:26-62`, `zikr_reorder_card_test.dart:38-63`, `tasbeeh_options_bottom_sheet_test.dart:13-36`, `tasbeeh_item_form_bottom_sheet_test.dart:246-260` | `TEST-1` | minor | These assert implementation details rather than behaviour: a hard-coded `Size.square(AppSize.w48)` and an equality of two widgets' sizes, a `BoxDecoration`'s `border`/`color`, a `ConstrainedBox.constraints.minHeight` and an `Align.alignment`, the vertical centres of an icon and a label, and `TextField.expands`/`minLines`. Each one breaks on a harmless refactor and none of them would catch a behaviour regression. | Assert what the user gets (tap result, visible text, enabled state). |
 | AZK-W-137 | `test/features/azkar/presentation/widgets/volume_counter_binding_test.dart:1-40` | `STYLE-NAME-REST` | minor | The test declares its own `_FakeVolumeButtonsService`, duplicating `test/helpers/fake_volume_buttons_service.dart` almost verbatim. `code-style.md` puts shared test doubles in `test/helpers/`. | Use the shared fake. |
 | AZK-W-138 | `lib/features/azkar/presentation/widgets/common/progress_ring.dart`, `azkar_options_sheet_scaffold.dart`, `azkar_tasbeeh_settings_section.dart`, `font_size_thumb_shape.dart`, `reading_item_card.dart`, `zikr_list/zikr_list_skeleton.dart` | `TEST-WHAT` | minor | No test exercises these subjects at all, and none of the six illustration widgets or `azkar_help_preview_widgets.dart` is rendered by a test. `testing.md` asks for a per-feature plan from the acceptance criteria; the font-size preview and the sheet scaffold are both user-visible and untested. | Cover the sheet scaffold, the settings section and the preview card at minimum. |
-| AZK-W-139 | `docs/modules/features/azkar/README.md:94` | `DOC-TRUTH` | doc | The README describes `ZikrListSkeleton` as "a fixed-height placeholder list". The code is a `SliverFillRemaining(hasScrollBody: false)` with `Skeletonizer.sliver`, not a fixed-height list. | Correct the README sentence to match the code. |
-| AZK-W-140 | `docs/modules/features/azkar/decisions.md` (D-006) | `DOC-TRUTH` | doc | D-006 records `ZikrCounter`/`TasbeehCounter` as kept public wrappers over `CounterRing`. `ZikrCounter` has call sites; `TasbeehCounter` has none anywhere in `lib/` or `test/`. | Either record that `TasbeehCounter` was dropped, or delete the decision's claim about it. |
 
 ## Dismissed (checked, not a violation)
 
@@ -190,6 +185,7 @@ No blocker was found. The two closest candidates are `AZK-W-020` (the action men
 
 ## Notes for the next auditor
 
+- Doc defects for this area are owned by `docs/docs_features.md`; 2 doc row(s) moved there (2 filed as new, the rest already existed).
 - `azkar_options_sheet_scaffold.dart` is shared with the tasbeeh sheets, so `AZK-W-001` and `AZK-W-002` also change the sheet anatomy seen from `features/azkar_widgets_tasbeeh.md`. Fix them once, in core.
 - `OptionTile` (`AZK-W-053`) and `CardActionMenu` (`AZK-W-025`) are the two row implementations the tasbeeh sheets also copy; a shared row would land in `common/`, which is my scope, but its call sites are not.
 - All six `azkar_help` illustrations keep an `AnimationController.repeat()` alive for the life of the dialog, and a `PageView` builds adjacent pages, so at least two animations run off-screen. No rule id covers "stop when not visible" cleanly (nearest are `UI-ANIM` and `PERF-13`); decide with the `azkar_help` owner whether it is worth a row.

@@ -11,9 +11,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | major | 1 |
 | minor | 2 |
 | nit | 1 |
-| doc | 1 |
-| **total** | **5** |
-
+| doc | 0 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
@@ -22,7 +20,6 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 | FB-002 | `firebase.json:8` | `STYLE-GEN` | minor | The FlutterFire config declares its Dart output as `lib/firebase_options.dart`, but the generated file sits at `lib/core/services/firebase/firebase_options.dart`; it was moved out of the generator's path, so the next `flutterfire configure` writes a second copy at the root and the two drift | Regenerate with the intended output path, or move the file back and delete the copy |
 | FB-003 | `lib/core/services/firebase/firebase_options.dart:67`, `:76` | `PROJ-ID` | nit | The generated iOS and macOS options carry `iosBundleId` `com.korya.muslimapp` and `com.example.muslimApp`, while `project.md:8` fixes the bundle id as `com.sana.muslim.app` | Regenerate the options with the real bundle id (harmless today because iOS is not shipped, wrong the day it is) |
 | FB-004 | `pubspec.yaml:33` | `DATA-PKG-5` | minor | `firebase_core` is declared but no entry in `docs/decisions.md` records the package, its version, the reason or the rejected alternative; `docs/backlog.md:11` still says the crash service is undecided | Record the decision, or drop the dependency with FB-001 |
-| FB-005 | `.agents/standards/project.md:17` | `PROJ-DEC` | doc | The per-project decision table records "Backend / Firebase: Firebase (`firebase_core`, `firebase.json`)" with the reason "Notifications and platform config", but notifications are fully local (`flutter_local_notifications`) and no Firebase code runs, so the decision describes a backend the app does not have | Change the row to "none" (and the reason with it), or implement the service the row claims |
 
 ## Dismissed
 
@@ -36,6 +33,7 @@ Base: `final/refactor` @ `375022d33446b48446f8790e369be9b108782761`.
 
 ## Notes for the next auditor
 
+- Doc defects for this area are owned by `docs/docs_services.md`; 1 doc row(s) moved there (1 filed as new, the rest already existed).
 - `project.md:44` (the dependency list) omits `device_preview` and `flutter_localizations`, which are both in `pubspec.yaml`; ground rule 3 records that as a `project.md` doc violation, and it is not repeated here.
 - `AppLogger`'s crash-reporting sink (`lib/core/utils/app_logger.dart:3-22`) is registered nowhere: `app_injector.dart:34` registers `const AppLogger()` with the default `NoopAppLoggerSink`, so the `report: true` path is inert. That is the `core-foundation` / `config` side of `docs/backlog.md:11`.
 - If FB-001 is resolved by implementing Firebase, the service must follow `DATA-FIREBASE`: crash reporting and analytics initialized once in `AppInitializer`, off in debug.

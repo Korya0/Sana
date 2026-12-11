@@ -15,10 +15,7 @@
 | major | 11 |
 | minor | 18 |
 | nit | 6 |
-| doc | 8 |
-
-Totals: 43 rows (35 code and test rows + 8 doc rows).
-
+| doc | 0 |
 ## Boundary verdict
 
 The package is **not wrapped**. Its widgets, controllers and style objects are constructed directly in the view, the home section and the help illustrations, and one domain file imports the package itself. `lib/src` is never imported from the app (checked), so that specific rule holds; everything else about the boundary is a violation, listed below in `QUR-BND-*`.
@@ -62,14 +59,6 @@ The package is **not wrapped**. Its widgets, controllers and style objects are c
 | QUR-TEST-004 | `test/features/quran/presentation/widgets/quran_reading_section_test.dart:107-113` | `TEST-1` | minor | `findsNWidgets(4)` asserts the structural count of pressables rather than the four actions | Assert the four actions by label, then check the tap floor |
 | QUR-TEST-005 | `test/features/quran/domain/use_cases/initialize_quran_use_case_test.dart:24-38` | `TEST-3` | nit | The concurrency case orders the two calls with a real 10 ms delay | Gate the init with a `Completer` instead |
 | QUR-TEST-006 | `lib/features/quran/presentation/quran_library_shortcut.dart:9` and `test/features/quran/presentation/quran_library_shortcut_test.dart:13-14` | `STYLE-ORG` | minor | `QuranLibraryShortcut.quranSearch` is never used from `lib/`: no home action requests search, so the variant is reachable only from tests | Remove the variant, or add the search action the spec's proposed journey assumes |
-| QUR-DOC-001 | `docs/modules/features/quran/README.md:54` | `DOC-PRINC` | doc | "uses a wider fixed item (`AppSize.w88`)" for «ابدأ قراءة»; the code uses `AppSize.w72` (`quran_reading_section.dart:38`) | Correct the width in the text |
-| QUR-DOC-002 | `docs/modules/features/quran/README.md:11-17` | `DOC-README` | doc | Sources of Truth lists 7 files; the standard asks for 3 to 6 | Trim to the 6 that carry the boundary |
-| QUR-DOC-003 | `docs/modules/features/quran/spec.md:44` | `DOC-SPEC-5` | doc | `[x] A full integration test suite covers the complete feature flows` is ticked while the note directly under it says `integration_test/` is not in the repository, so the claim was never verified | Untick and keep the proposed journeys |
-| QUR-DOC-004 | `docs/modules/features/quran/spec.md:54` | `DOC-SPEC-1` | doc | The proposed journey names a «البحث» shortcut, but the Home screen offers only start, index, bookmarks and help - no search action exists to test | Drop «البحث» or add the action |
-| QUR-DOC-005 | `docs/modules/features/quran/spec.md:3` | `DOC-LIFE` | doc | Spec status reads `Stable`, which is not one of the lifecycle values (`Draft` / `In progress` / `Done, awaiting production confirmation` / `Production (confirmed DATE)`) | Use the documented status value |
-| QUR-DOC-006 | `docs/modules/features/quran/README.md:58-63` (D-001) | `DOC-DEC` | doc | D-001 (no app-owned loading UI) deviates from `ui.md`'s "every view handles all states, skeletons from the real tree" and is recorded only in the feature README | Log the deviation in `docs/decisions.md` (or remove the deviation, see QUR-PRES-009) |
-| QUR-DOC-007 | `docs/modules/features/quran/README.md:42` | `DOC-PRINC` | doc | "The sheet has a header titled «التسميع» with a close action, matching the Azkar permission sheets" - the header matches, but the body is a hand-rolled `Flexible` + `SingleChildScrollView` instead of the shared `AppSheetBody` the Azkar sheets use, so the claim overstates the match | Fix the sheet first (QUR-PRES-007) or narrow the sentence |
-| QUR-DOC-008 | `docs/modules/features/quran/local_library_maintenance.md:13-24` | `DOC-PRINC` | doc | The guide describes the local patches by their `lib/src/...` paths; the app never imports `lib/src` (it uses the barrel), so a reader can mistake those paths for app imports | Add one line stating that the app only uses the package barrel and those paths are package-internal |
 
 ## Dismissed (checked, not a violation)
 
@@ -90,6 +79,7 @@ The package is **not wrapped**. Its widgets, controllers and style objects are c
 
 ## Notes for the next auditor
 
+- Doc defects for this area are owned by `docs/docs_features.md`; 8 doc row(s) moved there (7 filed as new, the rest already existed).
 - `lib/core/di/app_initializer.dart:42` awaits `sl<InitializeQuranUseCase>()()` during startup, before the first frame, so the reader's `QuranLoading` state is effectively unreachable in the running app. That is a `core/di` finding (core-foundation), but it is the reason QUR-PRES-009 has no visible cost today.
 - `lib/features/quran/presentation/views/quran_view.dart` uses `get` (`Get.find`, `Obx`). The dependency itself is allowed (`project.md` lists `get`), so only the container/state-system overlap is flagged, not the package.
 - `lib/core/router/views/home_view.dart` mounts `QuranReadingSection` through `app_router.dart:78`; the home view's own layout rules belong to `core/router_di.md` and `ui-consistency/`.

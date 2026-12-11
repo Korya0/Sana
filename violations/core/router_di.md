@@ -13,8 +13,6 @@ Scope: `lib/core/router/**`, `lib/core/di/**`, and their tests `test/core/router
 | minor | 16 |
 | nit | 5 |
 | doc | 0 |
-| **total** | **24** |
-
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |

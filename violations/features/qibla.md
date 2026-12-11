@@ -15,10 +15,7 @@
 | major | 8 |
 | minor | 29 |
 | nit | 8 |
-| doc | 8 |
-
-Totals: 53 rows (45 code and test rows + 8 doc rows).
-
+| doc | 0 |
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
@@ -68,14 +65,6 @@ Totals: 53 rows (45 code and test rows + 8 doc rows).
 | QIB-TEST-010 | `test/features/qibla/data/data_sources/compass_local_data_source_impl_test.dart:47-64` | `TEST-3` | minor | The timeout case awaits the real `AppDurations.ms600` clock, making the suite slow and time-dependent | Inject the timeout duration into the data source and use a fake clock |
 | QIB-TEST-011 | `test/core/di/features/qibla_di_test.dart:30-55` | `TEST-WHAT` | minor | The tests only assert `isRegistered`; nothing resolves the graph, so a missing or mis-ordered registration inside `QiblaRepositoryImpl`'s four `sl()` arguments would still pass | Resolve `QiblaCubit` and assert its collaborators |
 | QIB-TEST-012 | `lib/features/qibla/presentation/widgets/message_card.dart:58-62` (no test) | `TEST-PAT-WIDGET` | minor | The README claims entering the success or error tone fires `AppHaptics.doubleTapImpact()` once; no test covers the haptic, and none covers the 300 ms text throttle | Add a haptics/throttle widget test with a fake `AppHaptics` sink |
-| QIB-DOC-001 | `docs/modules/features/qibla/README.md:143` (D-009) | `DOC-PRINC` | doc | D-009 says "padding is `AppSize.p20`"; the card uses `start: p24, end/top/bottom: p16` (`message_card.dart:130-135`) | Correct the decision text to the code |
-| QIB-DOC-002 | `docs/modules/features/qibla/spec.md:52` | `DOC-PRINC` | doc | The spec says "A Kaaba icon marks the Qibla direction on the compass rim, joined by a line to a very small circle at the center". The code pins the Kaaba badge at the top of the ring and rotates a diamond-headed needle from the hub, so the icon does not mark the Qibla | Rewrite the requirement to describe the badge at the top plus the rotating needle |
-| QIB-DOC-003 | `docs/modules/features/qibla/spec.md:50` | `DOC-PRINC` | doc | "A fixed pointer at its top edge" has no counterpart in `CompassDialPainter`: the ring and ticks are fixed, there is no pointer element | Drop the pointer wording or describe the fixed badge |
-| QIB-DOC-004 | `docs/modules/features/qibla/spec.md:75` | `DOC-SPEC-5` | doc | `[x] A full integration test suite covers the complete Qibla feature flows` is ticked, while the same document lists those journeys as proposed and the README Tech Debt says `integration_test/` was removed from the repository | Untick and keep the proposed list as the record |
-| QIB-DOC-005 | `docs/modules/features/qibla/spec.md:80` | `DOC-SPEC-5` | doc | `[x] Capture screenshots for every Qibla screen and state` is ticked, while the README lists eight states as "Not captured yet" and only three pairs exist in `screenshots/qibla/` | Untick until the missing frames are captured |
-| QIB-DOC-006 | `docs/modules/features/qibla/spec.md:5` | `DOC-TRUTH` | doc | "836 unit/widget tests and 11 integration tests passing" cannot be reproduced: the integration suite is not in the repository and the count is not dated to a command output | Drop the numbers or cite the run that produced them |
-| QIB-DOC-007 | `docs/modules/features/qibla/spec.md:3` vs `docs/modules/features/qibla/README.md:4-6` | `DOC-LIFE` | doc | The spec still reads `Production (confirmed 2026-11-28)` while the feature was reopened as In development on 2026-12-07 and the review requirements were added afterwards | Record the reopen in the spec header |
-| QIB-DOC-008 | `docs/modules/features/qibla/README.md:121-126` (D-013) | `DOC-DEC` | doc | D-013 records a deviation from `ui.md`'s "skeletons are built from the real widget tree" rule only in the feature README | Log the deviation in `docs/decisions.md` (or remove the hand-drawn dial, see QIB-PRES-003) |
 
 ## Dismissed (checked, not a violation)
 
@@ -99,6 +88,7 @@ Totals: 53 rows (45 code and test rows + 8 doc rows).
 
 ## Notes for the next auditor
 
+- Doc defects for this area are owned by `docs/docs_features.md`; 8 doc row(s) moved there (4 filed as new, the rest already existed).
 - `lib/core/utils/app_logger.dart:68-78`: `error()` always passes `report: true` and `_log` exposes no `report` parameter, so no call site can follow `STYLE-LOG`'s "expected failures pass `report: false`". That is a `core/utils` finding (core-foundation), and it is why QIB-DATA-007 cannot be fixed inside this feature alone.
 - `lib/core/router/app_router.dart:51-55` registers the Qibla route inline, which matches D-010; `test/core/router/app_router_test.dart` owns the route assertions, so route coverage is not counted here.
 - `lib/features/qibla/presentation/views/qibla_view.dart` has no offline state by design (the feature is fully offline), so the "all states" checklist has nothing to add.
