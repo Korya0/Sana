@@ -1,34 +1,99 @@
 # widgets controls violations
 
 - Owner: `core-widgets`
-- Scope: lib/core/widgets root files + {buttons,inputs,navigation}, matching tests
-- Size: ~21 dart files, ~2,600 lines
+- Scope: `lib/core/widgets/` root files + `buttons/`, `inputs/`, `navigation/`, matching tests under `test/core/widgets/`
+- Size: 23 dart files, 2,038 lines; 9 test files, 1,142 lines
 - Base commit: `375022d33446b48446f8790e369be9b108782761`
 - Rule index, severity key and row format: `violations/README.md`
-- Status: skeleton, not audited
+- Status: audited line by line. `flutter analyze` and `flutter test` could not be run in this environment (no Flutter SDK); every row is a static reading of the code.
 
 ## Summary
 
 | Severity | Count |
 |---|---|
-| blocker | — |
-| major | — |
-| minor | — |
-| nit | — |
-| doc | — |
+| blocker | 0 |
+| major | 8 |
+| minor | 23 |
+| nit | 7 |
+| doc | 1 |
 
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
 |---|---|---|---|---|---|
-| | | | | | |
+| CORE-CTL-001 | `lib/core/widgets/app_icon_binding.dart:38` | `ARCH-DI-4` | major | The widget resolves `sl<AppIconService>()` itself, in `didChangeDependencies`. `sl<T>()` is allowed only in the injector, route builders and `BlocProvider.create`; this is the live production path (`lib/sana_app.dart:26` constructs `AppIconBinding` with no `service`), so the rule is broken on every launch | Inject the service at the composition root and pass it into `AppIconBinding` as a constructor argument |
+| CORE-CTL-002 | `lib/core/widgets/app_icon_binding.dart:36-39` | `STYLE-ASYNC` | minor | `_service ??=` caches the resolved service and is never re-run when `widget.service` changes, so a swapped service is ignored for the widget's lifetime | Re-resolve in `didUpdateWidget` when the parameter changes |
+| CORE-CTL-003 | `lib/core/widgets/app_pressable.dart:228`, `lib/core/widgets/inputs/app_text_field.dart:388`, `lib/core/widgets/inputs/app_text_field.dart:394` | `UI-ANIM` | minor | Raw `Curves.easeOut` at the animation site while the repo already owns motion curves (`AppOverlayMotion.enterCurve`/`exitCurve`). Curves are used as literals in 9 places across the two files of this audit | Promote the curves to a shared token set in `core/constants` and reference it from both overlays and controls |
+| CORE-CTL-004 | `lib/core/widgets/buttons/app_button.dart:74-77`, `lib/core/widgets/buttons/app_text_button.dart:43-46` | `UI-WIDGETS`, `PERF-8` | minor | The disabled state is painted by wrapping the whole pressable in `Opacity`, while `AppPressable` already exposes `disabledOpacity` and `AppIconButton` uses it (`app_icon_button.dart:45`). Two ways to dim one control, and `Opacity` costs a `saveLayer` | Pass `disabledOpacity` to `AppPressable` and drop the wrapper, as the icon button already does |
+| CORE-CTL-005 | `lib/core/widgets/buttons/app_button.dart:41-51` | `STYLE-MODERN`, `STYLE-SIZE` | nit | A three-level nested conditional picks the label style out of six `AppTextStyles` entries | Resolve it with one `switch` expression over `variant` and `isCompact`, or a variant-to-style map |
+| CORE-CTL-006 | `lib/core/widgets/buttons/app_primary_button.dart:4-27`, `lib/core/widgets/buttons/app_secondary_button.dart:4-25` | `PROJ-WIDGETS`, `STYLE-ORG` | major | Two public wrappers forward to `AppButton` with a fixed variant, creating a second button API: features call the wrappers (`custom_azkar_list_skeleton.dart:46`, `tasbeeh_counting_skeleton.dart:69`, `tasbeeh_card.dart:221`) and core calls `AppButton`, and the wrappers expose only part of the API (`AppPrimaryButton` has no `icon`, `AppSecondaryButton` no `isCompact`). The inventory names one button identity: `AppButton` (primary/secondary/destructive) | Delete both wrappers and call `AppButton(variant: ...)` at the three feature sites and the two core sites |
+| CORE-CTL-007 | `lib/core/widgets/buttons/app_icon_label_button.dart:45-47` | `AGENTS-1` | minor | `build()` throws `ArgumentError` when both or neither icon is supplied, duplicating the constructor assert at `:24`. A guard in `build` is logic in a widget and turns a contract mistake into a build-time crash | Keep the constructor assert and delete the throw |
+| CORE-CTL-008 | `lib/core/widgets/buttons/app_text_button.dart:35-41` | `AGENTS-1`, `UI-13` | minor | `build()` resolves the caller's padding against `Directionality.of(context)`, clamps it between two other paddings, and passes the result on. A directional padding silently becomes physical, and a caller's value is silently rewritten | Accept a spacing token or plain `EdgeInsetsGeometry` and let the call site own it; if a guard is wanted, assert it in the constructor |
+| CORE-CTL-009 | `lib/core/widgets/buttons/app_text_button.dart:15,23`, `lib/core/widgets/overlays/app_sheet_header.dart:66` | `UI-TEXT` | minor | A raw `TextStyle?` parameter lets a call site replace the style wholesale; the one caller uses it to re-colour the label to the error role. Typography then bypasses the named `AppTextStyles` entries | Replace `textStyle` with a role flag (plain/destructive) resolved to a named style inside the widget |
+| CORE-CTL-010 | `lib/core/widgets/inputs/app_text_field.dart:108-372` | `STYLE-SIZE`, `PERF-3` | major | `build()` is 265 lines against a ~80-line limit. It holds the fill and text-style resolution, the height arithmetic, the focus border, the page up/down caret interception, the character counter and two error-text branches | Extract the bordered shell, the caret `Actions`, the counter row and the error text into private widget classes in the same file |
+| CORE-CTL-011 | `lib/core/widgets/inputs/app_text_field.dart:201-247` | `STYLE-COMMENT` | minor | The same "move the caret to start/end on page up/down" code is written twice, once as a `CallbackAction` and once as `Focus.onKeyEvent`, and nothing says why the framework's page keys are intercepted at all | One handler used by both paths, with a short comment on the reason |
+| CORE-CTL-012 | `lib/core/widgets/inputs/app_text_field.dart:139` | `UI-FORMS` | minor | `autovalidateMode: AutovalidateMode.onUserInteraction` makes every field validate on each change; the standard says validate on submit and blur | Default to `disabled` and let the form decide |
+| CORE-CTL-013 | `lib/core/widgets/inputs/app_text_field.dart:176-182` | `STYLE-SIZE` | minor | One box gets both a `height` and a `minHeight`, each computed by a different expression (`fieldHeight` clamps to the tap target, the constraint does not) | Keep one constraint source |
+| CORE-CTL-014 | `lib/core/widgets/inputs/app_text_field.dart:21,36,37`, `lib/core/widgets/inputs/app_text_area_field.dart:13`, `lib/core/widgets/app_pressable.dart:25`, `lib/core/widgets/app_selection_mark.dart:13-15` | `CR-ARCH` | minor | Public parameters no caller ever sets: `hintText` (a second spelling of `hint`, merged at `:119`, passed by nobody), `hasError`, `highlightOnFocus`, `minVisible`, `selectedColor`/`unselectedColor`. Six knobs that only widen the API surface and its tests | Delete them, or wire the call site that needs them |
+| CORE-CTL-015 | `lib/core/widgets/inputs/app_text_area_field.dart:16` | `STYLE-ORG` | minor | A generic core text area defaults `maxLength` to `AppConstants.zikrTextMaxLength`, a zikr-data limit, so any new caller inherits another feature's rule without asking | Default to a neutral text-area limit, or make `maxLength` required |
+| CORE-CTL-016 | `lib/core/widgets/navigation/app_bottom_nav_bar.dart:59-98` | `UI-A11Y` | major | The selected tab is shown by colour only: no `Semantics(selected:)` and no selected state on the pressable, so a screen reader reads three identical buttons and "never colour alone for state" is broken | Expose the selected flag through `AppPressable`'s semantics and mark the active item selected |
+| CORE-CTL-017 | `lib/core/widgets/navigation/app_bottom_nav_bar.dart:8-9` | `STYLE-IMPORT` | nit | The same package is imported both by `package:` path and relatively (`../app_gap.dart`, `../app_pressable.dart`) in one file | Use one style throughout the file |
+| CORE-CTL-018 | `lib/core/widgets/app_marquee_text.dart:2-4`, `lib/core/widgets/buttons/app_icon_label_button.dart:6-7`, `lib/core/widgets/inputs/app_text_field.dart:7-14`, `test/core/widgets/app_selection_mark_test.dart:4-5`, `test/core/widgets/interaction/app_pressable_test.dart:3-5` | `STYLE-IMPORT` | nit | Package imports are not in alphabetical order (`app_gap` before `app_durations`, `app_pressable` before `app_marquee_text`, `app_sizes` before `app_durations`). Six files in this scope (4 in `lib/`, 2 in `test/`), plus the mixed-import file in CORE-CTL-017. `directives_ordering` is not enabled, so analyze stays green and the drift keeps growing | Sort each import block and enable `directives_ordering` once, in `config/config.md` |
+| CORE-CTL-019 | `lib/core/widgets/app_section_header.dart:43`, `lib/core/widgets/buttons/app_icon_button.dart:62`, `lib/core/widgets/inputs/app_text_field.dart:81` | `STYLE-SIZE` | nit | `!` on a public final field that Dart cannot promote, with no short proof comment, in three widgets | Add the one-line proof, or copy the value into a local first |
+| CORE-CTL-020 | `lib/core/widgets/buttons/app_icon_button.dart:14-26` | `UI-A11Y` | nit | `tooltip` is optional and is also the only semantic label, so the widget can emit an unlabelled icon-only button. All 20 call sites currently pass it | Require a label (or assert on a null `tooltip` with no `semanticLabel`) |
+| CORE-CTL-021 | `lib/core/widgets/app_marquee_text.dart:24,50-63` | `PERF-2` | minor | Every `build()` lays out a `TextPainter` to measure the line, then disposes it. Measuring is the expensive half of text layout and it re-runs on any rebuild | Measure once per text/style/scale change and cache the result |
+| CORE-CTL-022 | `lib/core/widgets/app_marquee_text.dart:94-128` | `UI-ANIM`, `UI-A11Y` | major | The scrolling marquee starts an endless `repeat()` controller in `initState` with no reduce-motion check, so a user who disabled animations still gets continuous motion under every long label | When `context.shouldReduceMotion`, render the static ellipsised text instead of starting the controller |
+| CORE-CTL-023 | `lib/core/widgets/app_selection_mark.dart:31-32` | `UI-4`, `UI-14` | nit | The selected circle is sized `AppSize.icon20 - AppSize.p2` to reach 18, subtracting a spacing token from a dimension token, although an 18 token (`AppSize.h18`) exists and is used elsewhere | Use the 18 token, or add a role-named token for the mark |
+| CORE-CTL-024 | `lib/core/widgets/app_action_toolbar.dart:6-129` | `UI-WIDGETS` | minor | Three public classes in one file (`AppActionToolbar`, `AppActionToolbarContainer`, `AppActionToolbarDivider`), and features import the parts directly (`azkar_categories_grid.dart:72`, `tasbeeh_preset_toolbar_row.dart:43`, `azkar_categories_skeleton.dart:60,66`), so the composite's internals are part of the public surface | One public class per file, and keep the container and divider private to the toolbar |
+| CORE-CTL-025 | `lib/core/widgets/app_action_toolbar.dart:117-128` | `PROJ-WIDGETS`, `STYLE-ORG` | minor | A third divider implementation, drawn as a bare `Container` with a colour, alongside `AppDivider` and `CustomAppDivider` | Build it from the shared divider, or let the toolbar take a separator widget |
+| CORE-CTL-026 | `lib/core/widgets/app_divider.dart:5-14`, `lib/core/widgets/custom_app_divider.dart:8-54` | `PROJ-WIDGETS`, `STYLE-ORG` | minor | Two divider identities live in core and look nothing alike: the plain `AppDivider` (15 call sites) and the ornamented `CustomAppDivider` (1 call site). The inventory lists only the one callers almost never use | Name both in the inventory with their roles, or collapse them into one divider with a variant |
+| CORE-CTL-027 | `lib/core/widgets/inputs/field_label.dart:8-67` | `UI-WIDGETS` | nit | A public widget file with exactly one consumer (`app_text_field.dart:126`) | Make it a private `_FieldLabel` in the consumer's file |
+| CORE-CTL-028 | `lib/core/widgets/inputs/field_label.dart:54-62` | `UI-OVERFLOW` | minor | The optional mark `(اختياري)` is capped at `AppSize.w48` (41 px at the 320 px floor) and set to `maxLines: 1` with ellipsis, so at the smallest width it renders truncated rather than readable | Let the mark take its natural width and give the flexible label the remaining space |
+| CORE-CTL-029 | `.agents/standards/project.md:67-76` | `PROJ-WIDGETS` | doc | The core widget inventory is the "search before building" list, and it is out of date against the code: it omits `AppActionToolbar` (+ container/divider), `AppDivider`, `AppMarqueeText`, `AppSelectionMark`, `AppIconBinding`, `AppIconLabelButton`, `AppPrimaryButton`, `AppSecondaryButton`, `FieldLabel`, `AppBottomNavBar`, `BottomNavTabConfig`, `MainView`, `AppScreenBottomInset`, and the overlay/state widgets listed in `widgets_overlays_states.md`. A stale list is what lets a second button or divider appear | Regenerate the inventory from `lib/core/widgets/` and keep it current |
+| CORE-CTL-030 | `test/core/widgets/` | `TEST-WHAT` | major | No test exists for the widgets this scope is built around: `AppButton`, `AppIconButton`, `AppTextButton`, `AppPrimaryButton`/`AppSecondaryButton`, `AppActionToolbar`, `AppSectionCard`, `AppSectionHeader`, `CustomAppDivider`, `FieldLabel`, `AppBottomNavBar`, `MainView`. Only `app_icon_label_button_test.dart` exists under `buttons/` | Add behaviour tests per widget state, starting with the three buttons and the nav bar |
+| CORE-CTL-031 | `test/core/widgets/buttons/app_icon_label_button_test.dart:53-82` | `TEST-1` | minor | The test "uses the disabled style and ignores taps when disabled" taps the disabled button and asserts nothing about the tap: no counter, no `expect`. Only the styles are checked | Count taps and assert zero |
+| CORE-CTL-032 | `test/core/widgets/buttons/app_icon_label_button_test.dart:41-45,76-78`, `test/core/widgets/app_selection_mark_test.dart:16-42`, `test/core/widgets/cards/app_inset_card_test.dart:30` | `TEST-1` | minor | Assertions read widget-tree internals instead of behaviour: `BoxDecoration.color`, `label.style?.color`, a `ClipRRect` existing, the `Border.top.color` of a private decoration | Assert what the user sees (a check mark present or absent, the label text, a tap doing something) |
+| CORE-CTL-033 | `test/core/widgets/` (all 9 files) | `TEST-7` | major | None of the nine core widget test files calls `meetsGuideline(androidTapTargetGuideline)`, `labeledTapTargetGuideline` or `textContrastGuideline`. Feature view tests do (e.g. `zikr_list_view_test.dart:56-58`, `custom_azkar_form_view_test.dart:101-103`), so the primitives in this scope are only checked from far away, in whichever screen happens to include them | Add the three guidelines to the pressable, button and nav-bar tests |
+| CORE-CTL-034 | `test/core/widgets/` (8 of 9 files) | `TEST-4` | minor | No `group` per class anywhere except `app_sheet_body_test.dart:11`; each file declares bare `testWidgets` in `main()` | Wrap each file's tests in `group('<ClassName>')` |
+| CORE-CTL-035 | `test/core/widgets/inputs/app_text_field_test.dart` | `TEST-WHAT` | major | The field's largest behaviours are untested: the page up/down caret interception (the block at `app_text_field.dart:201-247`), `validator`/error text, `onChanged`, `isDisabled`, `leading`. The tests cover the locked, required-mark, RTL and caret-tap paths only | Cover the error path, the disabled path and the keyboard interception |
+| CORE-CTL-036 | `test/core/widgets/inputs/app_text_area_field_test.dart:13-267` | `TEST-PAT-LAYOUT` | minor | The same 15-line `MaterialApp` + `AppSize.init` + `Directionality` wrapper is written out seven times instead of one `_pump` helper, as the sibling test files already do | Extract one `_pump` helper |
+| CORE-CTL-037 | `test/core/widgets/inputs/app_text_area_field_test.dart:282-283` | `TEST-SCROLL` | minor | Caret-inside-border is asserted with a raw `greaterThanOrEqualTo(2)` instead of `AppSize.borderWidth` | Assert against the token |
+| CORE-CTL-038 | `test/core/widgets/inputs/app_text_area_field_test.dart:204-240` | `TEST-1` | minor | The test "hint is painted behind the text field so the caret shows above it" asserts `decoration.hintText` and that the text exists; it never checks paint order, so it passes for any layout | Assert the rendered order (the hint is painted under the editable), or rename the test to what it checks |
+| CORE-CTL-039 | `test/core/widgets/interaction/app_pressable_test.dart` | `TEST-WHAT` | minor | No test for keyboard activation (`ActivateIntent` → `_activate`) and none for the minimum-visible window that `_handleTapUp` schedules, although both are implemented behaviour | Add one test per path |
 
 ## Dismissed (checked, not a violation)
 
 | Location | Rule | Why not a violation |
 |---|---|---|
-| | | |
+| `app_pressable.dart:218` | `UI-A11Y` | It uses `GestureDetector`, but this is the one sanctioned implementation of `AppPressable`; the rule forbids it at call sites, not inside the shared pressable |
+| `app_pressable.dart:196-243` | `UI-A11Y` | One semantic node, `button`/`enabled`/`onTap`/`onLongPress`, keyboard activation and the 48 px floor are all present and correct |
+| `app_pressable.dart:231-232`, `app_button.dart:36`, `app_icon_button.dart:33`, `app_text_button.dart:30` | `PROJ-GOT-2` | Every tap target is `max(AppSize.h48, AppConstants.minTapTarget)`; the gotcha is followed |
+| `app_button.dart:84`, `app_icon_label_button.dart:75`, `app_state_strip.dart:27` | `UI-LAYOUT` | Fixed heights for one-line text are safe here because text scale is pinned at 1.0 (`PROJ-OVR-3`) and the labels are single-line with ellipsis |
+| `app_text_field.dart:273` | `PROJ-OVR-8` | `textDirection: TextDirection.rtl` is the documented override, not a violation |
+| `app_text_field.dart:252-254` | `PROJ-GOT-3` | `const BoxConstraints(minHeight: AppConstants.minTapTarget)` uses a const constant, not a scaled `AppSize` getter: correct |
+| `app_text_field.dart:277-281` | `UI-FORMS` | `scrollPadding` is the framework's scroll-into-view distance, not an applied inset; the keyboard inset is not doubled |
+| `app_text_field.dart:266-272` | `STYLE-SIZE` | `buildCounter` returning `null` is the framework's way to suppress its counter so `AppStrings.charCounter` can own it |
+| `app_icon_button.dart:59-67` | `UI-A11Y` | `Tooltip(excludeFromSemantics: true)` plus the pressable's own label is the correct single-node arrangement |
+| `app_icon_button.dart:35-39` | `PROJ-GOT-2` | The icon size is capped below the tap target so the border never pushes the target past 48 px |
+| `app_marquee_text.dart:138-155` | `UI-LAYOUT` | The `SingleChildScrollView` is a horizontal, non-scrollable painting viewport inside one widget, not a screen scroll container |
+| `app_gap.dart:4-5` | `UI-12` | `.h` is vertical and `.w` horizontal, exactly as the standard states |
+| `app_gap.dart` call sites | `PROJ-GOT-3` | Callers use `AppGap.w(AppSize.p8)` and never a const gap with a scaled token |
+| `app_inset_card.dart:25-50` | `UI-12`, `UI-13` | Card padding is a plain `p*`, the radius is `r16`, and the inner margin is a token; nothing raw |
+| `app_section_card.dart:19` | `UI-LAYOUT` | `width: double.infinity` is the card's documented job as a section wrapper |
+| `app_section_header.dart:18-25` | `UI-1` | The accent bar is built from tokens (`w4`, `h18`, `r4`, `context.color.primary`), no raw colour or size |
+| `app_selection_mark.dart:41` | `UI-8` | `AppColorsCommon.black` is the fixed common colour for a mark drawn on the brand fill, not a theme-branching choice |
+| `custom_app_divider.dart:20,30,46` | `UI-7` | Opacity comes from `AppConstants.opacity*` via `withValues(alpha:)` |
+| `field_label.dart:37-63` | `UI-OVERFLOW` | The marks carry `maxLines` + ellipsis as the table requires for a compact label; the defect is the width cap (CORE-CTL-028), not the overflow policy |
+| `app_bottom_nav_bar.dart:29-30` | `UI-SAFE` | `SafeArea` around fixed, non-scrolling content is the sanctioned use |
+| `main_view.dart:15-49` | `ARCH-FOLD` | `MainView` is the app-layer shell view; the standard names it as the owner of tab-switch logging, so its home in `core/widgets/navigation/` is the playbook's arrangement, not a fold breach |
+| `main_view.dart:40` | `STYLE-LOG` | `[NAV]` tab logging in `MainView` is exactly what the logging rule assigns there |
+| `app_icon_label_button.dart:37-39` | `UI-1` | `labelFontSize`/`iconSize` are fed `AppSize` tokens at every call site (`quran_view.dart:223,235,248,271`), not raw numbers |
+| `app_text_button.dart:43-46`, `app_button.dart:74-77` | `UI-TEXT` | Text scale is pinned by the project override, so a fixed-height button with an ellipsised label is the accepted design |
 
 ## Notes for the next auditor
 
-- 
+- `AppPrimaryButton`/`AppSecondaryButton` (CORE-CTL-006) are used by azkar widgets and asserted by name in `zikr_list_view_interactions_test.dart:443,614`, `custom_azkar_list_view_test.dart:140`, `tasbeeh_card_test.dart:80`, `azkar_categories_grid_interactions_test.dart:283`. Removing them is a feature-test change too; it belongs to the feature auditors' files as well as this one.
+- `lib/features/azkar/presentation/widgets/azkar_help/azkar_help_preview_widgets.dart:194` is the only `Colors.transparent` in `lib/` outside core; it is the azkar-widgets auditor's row.
+- The inventory row (CORE-CTL-029) covers the overlay and state widgets audited in `widgets_overlays_states.md`; count it once, here.
+- The circle-with-icon badge (a `Container` with `shape: BoxShape.circle`, a tinted fill and a border) is rebuilt by hand in `custom_azkar_category_list_tile.dart:36-50`, `salawat_repeat_sound_tile.dart:205-220` and `app_selection_mark.dart:30-55`. That is a phase-3 consistency finding, not a rule breach.
+- `AppTextField` is imported by four feature files and `AppTextAreaField` by two; a change to the field's public parameters (CORE-CTL-014) touches all of them.

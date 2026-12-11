@@ -1,34 +1,106 @@
 # qibla violations
 
 - Owner: `qibla-quran`
-- Scope: lib/features/qibla, test/features/qibla
-- Size: 28 + 28 dart files, 6,794 lines
+- Scope: lib/features/qibla, test/features/qibla (plus `test/core/di/features/qibla_di_test.dart`)
+- Size: 28 + 29 dart files, 6,794 lines
 - Base commit: `375022d33446b48446f8790e369be9b108782761`
 - Rule index, severity key and row format: `violations/README.md`
-- Status: skeleton, not audited
+- Status: audited (all 28 lib files and all 29 test files read line by line)
 
 ## Summary
 
 | Severity | Count |
 |---|---|
-| blocker | — |
-| major | — |
-| minor | — |
-| nit | — |
-| doc | — |
+| blocker | 0 |
+| major | 8 |
+| minor | 29 |
+| nit | 8 |
+| doc | 8 |
+
+Totals: 53 rows (45 code and test rows + 8 doc rows).
 
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
 |---|---|---|---|---|---|
-| | | | | | |
+| QIB-DOM-001 | `lib/features/qibla/domain/entities/qibla_entity.dart:3` | `ARCH-DIR` | major | The domain entity imports `features/qibla/data/constants/qibla_constants.dart` to reach the map keys, so domain depends on data and `domain` is no longer pure Dart | Move the map keys into the data layer (`LocationModel`) and drop the import from the entity |
+| QIB-DOM-002 | `lib/features/qibla/domain/entities/qibla_entity.dart:115` | `ARCH-DIR` | major | `QiblaLocation.toMap` serialises JSON keys inside the domain value object | Keep serialisation in `LocationModel.toMap` and remove it from the entity |
+| QIB-DOM-003 | `lib/features/qibla/domain/entities/qibla_entity.dart:5, 98` | `ARCH-FOLD` | minor | Two public classes (`QiblaEntity`, `QiblaLocation`) in one file | Split `QiblaLocation` into `qibla_location.dart` |
+| QIB-DOM-004 | `lib/features/qibla/domain/use_cases/*.dart` (all 8 files, e.g. `calculate_qibla_direction_use_case.dart:11`) | `ARCH-DOMAIN` | major | Eight use cases that each forward one repository call and nothing else, while the only real logic (bearing + distance) sits in `QiblaRepositoryImpl`; the rule says not to add a use case per call "for consistency" | Either drop the eight pass-through use cases and let the cubit call the repository, or move the bearing/distance maths into `CalculateQiblaDirectionUseCase`; record the domain decision in the spec |
+| QIB-DOM-005 | `lib/features/qibla/domain/entities/qibla_entity.dart:52-72` | `ARCH-CUBIT` | minor | `copyWith` uses a private `Object` sentinel plus `(phoneHeading as num?)?.toDouble()`; the rule prescribes `T? Function()?` for nullable fields and no unchecked casts | Adopt the sanctioned nullable-`copyWith` signature |
+| QIB-DOM-006 | `lib/features/qibla/domain/entities/compass_sensor_data.dart:20`, `lib/features/qibla/domain/entities/qibla_entity.dart:43` | `STYLE-ORG` | minor | `tilt > AppConstants.qiblaTiltTolerance` (the `isNotFlat` rule) is implemented twice on two entities that carry the same tilt field | Keep the rule in one place (one of the two types, or a small domain helper) |
+| QIB-DOM-007 | `lib/features/qibla/domain/entities/qibla_entity.dart:108` | `STYLE-ORG` | minor | `QiblaLocation.copyWith` has no caller in `lib/` (only the entity test uses it) | Remove it, or use it where a location is rebuilt |
+| QIB-DOM-008 | `lib/features/qibla/data/constants/qibla_constants.dart:1-4` | `STYLE-NAME` | nit | Four top-level `const String` keys instead of a constants holder (a `class` with a private constructor, per the two static-only tiers) | Move them into one constants class beside the model |
+| QIB-DATA-001 | `lib/features/qibla/data/repositories/qibla_repository_impl.dart:40-45, 156-176` | `PERF-2` | minor | The haversine distance is computed on every calculation and on every location update, but `distanceKm` is never rendered anywhere (the spec puts the distance readout out of scope) | Drop the distance, or keep it only once a consumer exists |
+| QIB-DATA-002 | `lib/features/qibla/data/repositories/qibla_repository_impl.dart:66-68, 86-88, 106-109, 118-121` | `ARCH-ERR` | major | Failures are built with user-facing `AppStrings` text (`AppStrings.locationUnavailableTitle`, `AppStrings.qiblaUnsupportedMessage`); the rule says states carry the failure or a code, never final user text, and that no user-facing text lives inside errors | Carry the failure type and let the view resolve the string |
+| QIB-DATA-003 | `lib/features/qibla/data/repositories/qibla_repository_impl.dart:94-100, 128-133` | `DATA-LAYER` | minor | Four of the eight repository methods (`checkLocationPermission`, `requestLocationPermission`, `openAppSettings`, `openLocationSettings`) are a bare passthrough to `LocationService`, which the repository also holds directly next to the data sources | Call `LocationService` from the cubit, or drop those four from the repository contract |
+| QIB-DATA-004 | `lib/features/qibla/data/data_sources/compass_local_data_source_impl.dart:75, 88, 96-101` | `STYLE-ORG` | minor | `((angle % 360) + 360) % 360` is re-implemented three times although `AngleUtils.normalize` exists in `core/utils` | Use `AngleUtils.normalize` |
+| QIB-DATA-005 | `lib/features/qibla/data/repositories/qibla_repository_impl.dart:152` | `STYLE-ORG` | minor | The same normalisation formula is re-implemented a fourth time in the repository | Use `AngleUtils.normalize` |
+| QIB-DATA-006 | `lib/features/qibla/data/data_sources/compass_local_data_source_impl.dart:49-51, 58, 74, 78-79, 87` | `STYLE-ORG` | minor | Raw magic numbers sit inline (`9.8` gravity seed, `0.001` epsilon, `360`, `180`, `math.pi`) while the neighbouring tolerances are named in `AppConstants` | Name the epsilon and the gravity seed in `AppConstants`; use `AngleUtils` for the degree/radian conversion |
+| QIB-DATA-007 | `lib/features/qibla/data/data_sources/compass_local_data_source_impl.dart:32-39` | `STYLE-LOG` | minor | A device without a magnetometer (the `first` timeout) is logged with `error` level, which the logger always reports as a crash; that is an expected, handled condition | Log it at debug/info, not error |
+| QIB-DATA-008 | `lib/features/qibla/data/data_sources/location_local_data_source_impl.dart:21` | `ARCH-ERR` | minor | The data source throws the `Failure` it received from `LocationService` and the repository catches it, so the boundary conversion is split across two layers instead of converting once at the data boundary | Return `Result` from the data source and convert in the repository only |
+| QIB-DATA-009 | `lib/features/qibla/data/data_sources/compass_local_data_source_impl.dart:44-137` | `STYLE-SIZE` | minor | `onCompassChanged` is ~90 lines and mixes a hand-rolled `StreamController`, accelerometer state, tilt compensation, circular smoothing and the sensor-error forwarding | Extract the heading maths into a pure helper the data source calls |
+| QIB-DATA-010 | `lib/features/qibla/data/repositories/qibla_repository_impl.dart:136-176` | `ARCH-DOMAIN` | minor | Great-circle bearing and haversine distance live as private methods of a repository; they are pure domain maths with no I/O | Move them to a domain helper (or `core/utils`) so they can be reused and tested without the repository |
+| QIB-PRES-001 | `lib/features/qibla/presentation/views/qibla_view.dart:60, 62, 69` | `AGENTS-1`, `ARCH-DI-4` | major | The view resolves `sl<AppKeyValueStore>()` (and checks `sl.isRegistered`) and reads/writes the storage flag itself; `sl<T>()` is allowed only in the injector, route builders and `BlocProvider.create`, and widgets hold no storage | Move the first-run flag behind the cubit (a use case over a storage data source) and let the view only react to state |
+| QIB-PRES-002 | `lib/features/qibla/presentation/cubits/qibla/qibla_state.dart:61-77`, `qibla_cubit.dart:69, 73, 128, 146, 149, 173` | `ARCH-CUBIT` | major | `QiblaDenied.message`, `QiblaFailed.message` and `QiblaUnsupported.message` are written by the cubit and never read: the view hardcodes its own titles, so the fields are dead and the two string sources can drift | Carry the `Failure` (or a code) in the state and delete the unused `message` fields |
+| QIB-PRES-003 | `lib/features/qibla/presentation/widgets/loading_skeleton.dart:243-303` | `UI-WIDGETS` | major | The compass half of the skeleton is a parallel hand-drawn `_CompassSkeletonPainter` with duplicated ratios (`_ringRatio = 0.92`, badge/dot sizes) instead of the real `QiblaCompassDial`; the rule forbids a hand-drawn layout that drifts, and `skeletonizer` is already a declared dependency | Build the skeleton from the real dial with dummy data (the hidden `QiblaMessageCard` already shows the way) |
+| QIB-PRES-004 | `lib/features/qibla/presentation/widgets/loading_skeleton.dart:16, 22, 23` | `UI-7` | minor | Raw alpha literals `0.75`, `0.55`, `0.7` passed to `withValues(alpha:)` instead of `AppConstants.opacity*` | Use the opacity tokens |
+| QIB-PRES-005 | `lib/features/qibla/presentation/widgets/qibla_help_dialog.dart:123, 199-201, 246` | `UI-7` | minor | Raw alpha literals `0.22` for the illustration shadow and ghost phones, and a computed alpha fed straight to `withValues` | Use `AppConstants.opacity*` values |
+| QIB-PRES-006 | `lib/features/qibla/presentation/widgets/message_card.dart:277-279` | `UI-LAYOUT` | minor | The degrees slot is a fixed `AppSize.w72` x `AppSize.h52` box around text, so the number is scaled down by `FittedBox` instead of being sized by its own style | Let the slot size from the text (keep only the `FittedBox` as a guard) |
+| QIB-PRES-007 | `lib/features/qibla/presentation/widgets/compass/qibla_compass.dart:73-74` | `UI-11` | nit | `AppSize.w260` is resolved twice in the same `build` (diameter and radius) and again inside the `PositionedDirectional` | Resolve it once and derive the rest |
+| QIB-PRES-008 | `lib/features/qibla/presentation/widgets/message_card.dart:275, 394`, `lib/features/qibla/presentation/views/qibla_view.dart:109-112` | `STYLE-NAME-REST` | nit | Widget keys are records (`ValueKey((tone, transitionEpoch))`) and `state.runtimeType` instead of the prescribed `snake_case` `<owner>_<part>` string keys | Use named string keys |
+| QIB-PRES-009 | `lib/features/qibla/presentation/views/qibla_view.dart:44-71, 74-77` | `PERF-4` | minor | The first-run help has two triggers (the `initState` post-frame callback and a `BlocListener` with the same predicate) plus a private `_helpAutoShown` flag, so the same decision has three owners | Keep one trigger (the listener) and one flag |
+| QIB-PRES-010 | `lib/features/qibla/presentation/widgets/compass/compass_dial_painter.dart:132-133` | `PERF-3` | nit | `startR`/`endR` are recomputed inside the 72-iteration tick loop although they never change | Hoist them above the loop |
+| QIB-PRES-011 | `lib/features/qibla/presentation/widgets/message_card.dart`, `loading_skeleton.dart`, `qibla_compass_content.dart` (all directly in `widgets/`) | `PROJ-OVR-6` | minor | Widgets shared across the feature (`QiblaMessageCard` is used by both the content and the skeleton) sit in `widgets/` instead of `widgets/common/` | Move the feature-shared widgets into `presentation/widgets/common/` |
+| QIB-PRES-012 | `lib/features/qibla/presentation/views/qibla_view.dart:74-175` | `STYLE-SIZE` | minor | `build` is ~100 lines and holds a seven-arm state switch that builds five `AppStateView` variants inline | Extract the state-to-view mapping into its own widget class |
+| QIB-PRES-013 | `lib/features/qibla/presentation/widgets/loading_skeleton.dart:96-104` | `PERF-8` | nit | A `ShaderMask` wraps the whole skeleton subtree, forcing a `saveLayer` over the full screen on every shimmer frame | Restrict the mask to the skeleton bounds, or accept it and record why |
+| QIB-PRES-014 | `lib/features/qibla/presentation/widgets/qibla_help_dialog.dart:107-229, 231-352, 425-523, 525-589` | `STYLE-ORG` | nit | Four illustration widgets repeat the same controller + `didChangeDependencies` + reduce-motion + dispose boilerplate | Extract one reduced-motion animation base for the illustrations |
+| QIB-PRES-015 | `lib/features/qibla/presentation/widgets/qibla_compass_content.dart:20-59` | `UI-LAYOUT` | nit | The compass column is `Expanded` around a fixed `AppSize.w260` dial, so on a very short viewport the dial is clipped to the remaining height while the painter still draws a 260-wide circle | Give the dial a shrinking box (`FittedBox`) or document the floor |
+| QIB-TEST-001 | `test/features/qibla/domain/repositories/qibla_repository_test.dart:9-51` | `TEST-4` | major | Both tests are written against `_FakeRepository implements QiblaRepository` and assert the values the fake was coded to return; the subject is a local fake, so the test proves nothing about the contract or the impl | Delete it (the impl test covers the surface) or assert the contract through `QiblaRepositoryImpl` with fake data sources |
+| QIB-TEST-002 | `test/features/qibla/data/data_sources/compass_local_data_source_test.dart:6-11`, `test/features/qibla/data/data_sources/location_local_data_source_test.dart:6-15` | `TEST-4` | minor | Same pattern: each file asserts its own `_Fake...DataSource` return values instead of the `Impl` | Remove both; `*_impl_test.dart` already covers the behaviour |
+| QIB-TEST-003 | `test/features/qibla/domain/use_cases/*_test.dart` (all 8 files, ~60 lines of fake each) | `STYLE-NAME-REST` | minor | The identical `_FakeRepository implements QiblaRepository` (with the same eight stubs) is copied into eight test files | One shared `FakeQiblaRepository` in `test/helpers/` |
+| QIB-TEST-004 | `qibla_cubit_test.dart:583`, `qibla_repository_impl_test.dart:398`, `compass_local_data_source_impl_test.dart:166` | `STYLE-NAME-REST` | nit | The same `_RecordingLogger` is copied into three test files | One shared `RecordingAppLogger` in `test/helpers/` |
+| QIB-TEST-005 | `test/features/qibla/presentation/widgets/compass/compass_kaaba_icon_test.dart:15-28` | `TEST-1` | minor | Asserts `container.constraints`, `BoxDecoration.shape` and `Border.top.width` - widget internals rather than what the user sees | Assert the rendered icon, its color and its size only |
+| QIB-TEST-006 | `test/features/qibla/presentation/widgets/compass/compass_dial_painter_test.dart:28-38, 61-71` | `TEST-1` | minor | "stores painter values" restates the constructor fields, and "paint records a picture" only asserts that `endRecording()` returned a non-null picture, which it always does | Keep the `shouldRepaint` cases and drop or replace the other two with an observable assertion |
+| QIB-TEST-007 | `test/features/qibla/presentation/views/qibla_view_test.dart:392-397, 414-419, 465-469` | `TEST-8` | minor | The tests register into the global `sl` and unregister by hand; the container is never reset, so state leaks between tests in this file | Call `sl.reset()` in `setUp`/`tearDown` and register the fakes there |
+| QIB-TEST-008 | `test/features/qibla/presentation/views/qibla_view_test.dart:172-183, 197-315` | `TEST-SCROLL` | minor | The no-scroll matrix runs at 320x640 and 400x900 only; the required 800x1200 viewport and the 600-wide "fits" case are missing (one 600x1000 case exists for the permission state alone) | Add the two missing viewports to the matrix |
+| QIB-TEST-009 | `test/features/qibla/presentation/views/qibla_view_test.dart:43-52` | `TEST-7` | minor | Only `androidTapTargetGuideline` and `labeledTapTargetGuideline` run; `textContrastGuideline` is never checked on the card tones | Add the contrast guideline |
+| QIB-TEST-010 | `test/features/qibla/data/data_sources/compass_local_data_source_impl_test.dart:47-64` | `TEST-3` | minor | The timeout case awaits the real `AppDurations.ms600` clock, making the suite slow and time-dependent | Inject the timeout duration into the data source and use a fake clock |
+| QIB-TEST-011 | `test/core/di/features/qibla_di_test.dart:30-55` | `TEST-WHAT` | minor | The tests only assert `isRegistered`; nothing resolves the graph, so a missing or mis-ordered registration inside `QiblaRepositoryImpl`'s four `sl()` arguments would still pass | Resolve `QiblaCubit` and assert its collaborators |
+| QIB-TEST-012 | `lib/features/qibla/presentation/widgets/message_card.dart:58-62` (no test) | `TEST-PAT-WIDGET` | minor | The README claims entering the success or error tone fires `AppHaptics.doubleTapImpact()` once; no test covers the haptic, and none covers the 300 ms text throttle | Add a haptics/throttle widget test with a fake `AppHaptics` sink |
+| QIB-DOC-001 | `docs/modules/features/qibla/README.md:143` (D-009) | `DOC-PRINC` | doc | D-009 says "padding is `AppSize.p20`"; the card uses `start: p24, end/top/bottom: p16` (`message_card.dart:130-135`) | Correct the decision text to the code |
+| QIB-DOC-002 | `docs/modules/features/qibla/spec.md:52` | `DOC-PRINC` | doc | The spec says "A Kaaba icon marks the Qibla direction on the compass rim, joined by a line to a very small circle at the center". The code pins the Kaaba badge at the top of the ring and rotates a diamond-headed needle from the hub, so the icon does not mark the Qibla | Rewrite the requirement to describe the badge at the top plus the rotating needle |
+| QIB-DOC-003 | `docs/modules/features/qibla/spec.md:50` | `DOC-PRINC` | doc | "A fixed pointer at its top edge" has no counterpart in `CompassDialPainter`: the ring and ticks are fixed, there is no pointer element | Drop the pointer wording or describe the fixed badge |
+| QIB-DOC-004 | `docs/modules/features/qibla/spec.md:75` | `DOC-SPEC-5` | doc | `[x] A full integration test suite covers the complete Qibla feature flows` is ticked, while the same document lists those journeys as proposed and the README Tech Debt says `integration_test/` was removed from the repository | Untick and keep the proposed list as the record |
+| QIB-DOC-005 | `docs/modules/features/qibla/spec.md:80` | `DOC-SPEC-5` | doc | `[x] Capture screenshots for every Qibla screen and state` is ticked, while the README lists eight states as "Not captured yet" and only three pairs exist in `screenshots/qibla/` | Untick until the missing frames are captured |
+| QIB-DOC-006 | `docs/modules/features/qibla/spec.md:5` | `DOC-TRUTH` | doc | "836 unit/widget tests and 11 integration tests passing" cannot be reproduced: the integration suite is not in the repository and the count is not dated to a command output | Drop the numbers or cite the run that produced them |
+| QIB-DOC-007 | `docs/modules/features/qibla/spec.md:3` vs `docs/modules/features/qibla/README.md:4-6` | `DOC-LIFE` | doc | The spec still reads `Production (confirmed 2026-11-28)` while the feature was reopened as In development on 2026-12-07 and the review requirements were added afterwards | Record the reopen in the spec header |
+| QIB-DOC-008 | `docs/modules/features/qibla/README.md:121-126` (D-013) | `DOC-DEC` | doc | D-013 records a deviation from `ui.md`'s "skeletons are built from the real widget tree" rule only in the feature README | Log the deviation in `docs/decisions.md` (or remove the hand-drawn dial, see QIB-PRES-003) |
 
 ## Dismissed (checked, not a violation)
 
 | Location | Rule | Why not a violation |
 |---|---|---|
-| | | |
+| `lib/features/qibla/**` | `PROJ-OVR-2`, `PROJ-OVR-4`, `PROJ-OVR-5` | Every size is an `AppSize` scaled getter, every scroll surface is a sliver, and no orientation or breakpoint layout exists: the project overrides require exactly this |
+| `lib/features/qibla/presentation/views/qibla_view.dart:173` | `UI-SAFE` | The bottom inset is a fixed `AppScreenBottomInset`, not a `SafeArea` around the scrollable |
+| `lib/features/qibla/presentation/widgets/loading_skeleton.dart:121` | `UI-1` | `AppColorsCommon.white` is a palette constant, which `UI-7` allows outside palette files; only the alpha literals are flagged |
+| `lib/features/qibla/presentation/widgets/compass/*`, `message_card.dart`, `qibla_help_dialog.dart` | `UI-1` | Icons come from `AppIcons` and every painter receives already-resolved colors; no `Icons.x`, `Colors.*` or `Color(0x...)` literal appears in the feature |
+| `lib/features/qibla/presentation/widgets/compass/compass_dial_painter.dart:19-34` | `UI-4` | The private painter ratios are geometry constants local to one painter, not design tokens |
+| `lib/features/qibla/presentation/views/qibla_view.dart:98-104` | `UI-LAYOUT` | `SliverLayoutBuilder` reads `remainingPaintExtent` at sliver level and `SliverFillRemaining` has no `LayoutBuilder` inside it: this is the documented way to avoid the intrinsic-size crash |
+| `lib/features/qibla/presentation/cubits/qibla/qibla_cubit.dart:21-43, 270-275` | `ARCH-CUBIT` | `WidgetsBindingObserver` on the cubit with observer removal in `close()` is explicitly allowed; every `emit` after an `await` is preceded by an `isClosed` check |
+| `lib/features/qibla/presentation/cubits/qibla/qibla_cubit.dart:219-239` | `ARCH-CUBIT` | The `_isRecalculating` guard implements the documented single-recalculation rule and releases in `finally` |
+| `lib/features/qibla/presentation/widgets/message_card.dart:43, 75-92` | `ARCH-CUBIT`, `TEST-3` | The 300 ms text throttle and its `Timer` live in the widget, are cancelled in `dispose`, and are the pattern the standards assign to widgets |
+| `test/features/qibla/presentation/widgets/message_card_height_test.dart:35-57` | `TEST-1` | Equal card height across states is a stated design invariant (no layout jump), not a padding or alignment assertion |
+| `test/features/qibla/presentation/views/qibla_view_test.dart:279-315` | `TEST-SCROLL` | Denied and failed states scrolling at 1.5x text is the accepted exception recorded in `testing.md` |
+| `test/features/qibla/domain/entities/qibla_entity_test.dart:49-52` | `TEST-1` | Pinning `qiblaFacingTolerance == 6` protects a documented product value, not an implementation detail |
+| `lib/features/qibla/presentation/widgets/qibla_compass_content.dart:31-40` | `UI-LAYOUT` | The fixed 260 dial fits the 320-wide floor (288 px after `shp` gutters) and no size throws in the widget tests; the short-viewport clipping is recorded as QIB-PRES-015 instead |
+| `test/features/qibla/presentation/widgets/widget_test_harness.dart` | `TEST-4` | The harness is `*_harness.dart`, injects `Directionality`, `AppSize.init` and the text scaler, and resets the view in `addTearDown` |
+| `lib/features/qibla/data/constants/qibla_constants.dart` | `STYLE-KEYS` | These are JSON map keys, not storage keys; they are named `<feature><Field>Key` and no raw literal is used as a key |
 
 ## Notes for the next auditor
 
-- 
+- `lib/core/utils/app_logger.dart:68-78`: `error()` always passes `report: true` and `_log` exposes no `report` parameter, so no call site can follow `STYLE-LOG`'s "expected failures pass `report: false`". That is a `core/utils` finding (core-foundation), and it is why QIB-DATA-007 cannot be fixed inside this feature alone.
+- `lib/core/router/app_router.dart:51-55` registers the Qibla route inline, which matches D-010; `test/core/router/app_router_test.dart` owns the route assertions, so route coverage is not counted here.
+- `lib/features/qibla/presentation/views/qibla_view.dart` has no offline state by design (the feature is fully offline), so the "all states" checklist has nothing to add.
+- `docs/modules/features/qibla/README.md:186` says the screenshots came from `rebuild/develop @ 78475faa`, not from this base commit; a screenshot refresh belongs to `docs/docs_features.md`.
+- The `test/helpers/scroll_assertions.dart` helper used by this feature is shared with azkar; its own review belongs to `tests/conventions.md`.

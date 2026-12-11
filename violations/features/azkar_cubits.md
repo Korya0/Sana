@@ -1,34 +1,69 @@
 # azkar cubits violations
 
 - Owner: `azkar-cubits-views`
-- Scope: lib/features/azkar/presentation/cubits, test/features/azkar/presentation/cubits
-- Size: 14 + ~10 dart files, ~3,300 lines
+- Scope: lib/features/azkar/presentation/cubits (14 files, 1,725 lines), test/features/azkar/presentation/cubits (11 files, 2,529 lines)
 - Base commit: `375022d33446b48446f8790e369be9b108782761`
 - Rule index, severity key and row format: `violations/README.md`
-- Status: skeleton, not audited
+- Status: audited line by line, 2026-12-11
 
 ## Summary
 
 | Severity | Count |
 |---|---|
-| blocker | — |
-| major | — |
-| minor | — |
-| nit | — |
-| doc | — |
+| blocker | 0 |
+| major | 4 |
+| minor | 10 |
+| nit | 8 |
+| doc | 1 |
 
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
 |---|---|---|---|---|---|
-| | | | | | |
+| AZK-CB-001 | `cubits/azkar/azkar_state.dart:122`, `cubits/categories/azkar_categories_state.dart:35`, `cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_state.dart:35`, `cubits/custom_azkar/custom_azkar_state.dart:36`, `cubits/reminders/azkar_reminders_state.dart:42`, `cubits/tasbeeh/tasbeeh_state.dart:19` +1 more | `ARCH-ERR` | major | Every failure state carries `final String message` and every cubit copies `failure.message` into it, so the state carries final user text. architecture.md:72 puts localization in the view and keeps the failure or a code in the state; the repositories already fill `Failure.message` with `AppStrings` copy, so the text is frozen before any view sees it and cannot be re-mapped | Carry the `Failure` (or a failure kind enum) in the state and map it to `AppStrings` in the view; the six state constructors and the six `emit(...Error(failure.message))` call sites change together |
+| AZK-CB-002 | `cubits/azkar/azkar_state.dart:12,14,16,116,118`, `cubits/categories/azkar_categories_state.dart:8,10,12,29,31`, `cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_state.dart:13,21,31`, `cubits/custom_azkar/custom_azkar_state.dart:10,15,20,27,32`, `cubits/tasbeeh/tasbeeh_state.dart:11,13,15,22`, `cubits/common/counter_increment_result.dart:6,11,16` | `ARCH-CUBIT` | minor | State variants are plain `class`, so a subclass can be added outside the file and the exhaustive `switch` in every view is not actually exhaustive. architecture.md:41 asks for `final class` variants; `cubits/reminders/azkar_reminders_state.dart:22` already does it | Mark every variant `final class`; the reminders state file is the pattern to copy |
+| AZK-CB-003 | `cubits/azkar/azkar_cubit.dart:232`, `cubits/reminders/azkar_reminders_cubit.dart:348` | `ARCH-CUBIT` | major | Cubit behaviour is decided by comparing user copy: the reader treats a title equal to `AppStrings.azkarTitle` as "no title given", and the reminders cubit recognises the denied-permission state by `current.message == AppStrings.notificationDeniedTitle`. Editing either string silently changes the flow | Take `String? categoryTitle` and treat null as missing; give denial its own state or code instead of matching the message text |
+| AZK-CB-004 | `cubits/custom_azkar/custom_azkar_cubit.dart:107,130`, `cubits/tasbeeh/tasbeeh_cubit.dart:117,148`, `cubits/reminders/azkar_reminders_cubit.dart:144,169,322` | `ARCH-ERR` | major | Cubits build `Failure`s whose message is user-facing copy (`CacheFailure(message: AppStrings.azkarNameRequired)`, `_fail(AppStrings.azkarReminderLimitReached)`, `_fail(AppStrings.notificationDeniedTitle)`), which code-style.md:105 forbids ("no user-facing text inside exceptions") and which the view then shows verbatim | Validate into a typed error code and let the view choose the string; a validation result type or a `Failure` with a code field |
+| AZK-CB-005 | `cubits/reminders/azkar_reminders_cubit.dart:11` | `ARCH-DIR` | minor | The cubit imports `features/azkar/data/constants/azkar_reminder_constants.dart`, a data-layer file, so presentation depends on data. `azkar_notification_navigation.dart` and `azkar_category_actions_bottom_sheet.dart` do the same (widget scope) | Move the reminder id prefix, owner and eligibility rules to `domain/` (or a core constant) and import that from presentation |
+| AZK-CB-006 | `cubits/azkar/azkar_cubit.dart:160-185`, `cubits/azkar/azkar_state.dart:45` | `ARCH-CUBIT` | major | `applyCategoryUpdate` accepts any list, so saving an edit that removed every zikr emits `AzkarLoaded` with an empty `azkar`. Nothing guards it: `listProgress` divides by `azkar.length` (0/0), and `zikr_list_content.dart:77` indexes `azkar[currentIndex]` and throws `RangeError`. The empty condition already has its own state (`AzkarEmpty`) but is not used on this path | Emit `AzkarEmpty` when the incoming list is empty, and guard `listProgress`; add a test for the empty-list path |
+| AZK-CB-007 | `cubits/custom_azkar/custom_azkar_cubit.dart:111,113`, `cubits/tasbeeh/tasbeeh_cubit.dart:139,141,255,258`, `cubits/azkar/azkar_cubit.dart:204` | `ARCH-ERR` | minor | A closed cubit returns `const Result.success(null)` for work it never did, so a cancelled save reads as saved to any caller that still receives the result | Return a `Failure` (or an explicit cancelled result) when `isClosed`; keep success for work that actually happened |
+| AZK-CB-008 | `cubits/reminders/azkar_reminders_cubit.dart:134-215` | `STYLE-SIZE` | minor | `save()` is 82 lines with five sequential awaits, and the file is 376 lines against the ~300 limit (code-style.md:101) | Split permission check, eligibility check and persist-then-schedule into private methods |
+| AZK-CB-009 | `cubits/tasbeeh/tasbeeh_cubit.dart` | `STYLE-SIZE` | nit | File is 309 lines, just past the ~300 target | Extract the validation helpers (lines 328-360) into a feature validator |
+| AZK-CB-010 | `cubits/reminders/azkar_reminders_cubit.dart:161` | `STYLE-SIZE` | minor | `(loaded as Success<List<AzkarReminderEntity>>).data` is an unchecked cast; code-style.md:101 forbids unchecked casts, and the pattern match four lines above only returns on the failure branch | Bind the data in the pattern: `if (loaded case Success(data: final items))` and return the failure otherwise |
+| AZK-CB-011 | `cubits/tasbeeh/tasbeeh_cubit.dart:196-209,234-247,271-282` | `STYLE-SIZE` | minor | The same optimistic-rollback block (re-read `state`, map the affected item back to the previous value, emit) is copied three times | One private `_revertItem(id, previous)` helper |
+| AZK-CB-012 | `cubits/reminders/azkar_reminders_cubit.dart:36-46` vs `162-171` | `STYLE-SIZE` | nit | The eligibility and five-category cap rule is implemented twice in the same class, once for `canOpenReminderFor` and once inside `save()` | Let `save()` call the same predicate `canOpenReminderFor` uses, so the gate and the button agree |
+| AZK-CB-013 | `cubits/reminders/azkar_reminders_cubit.dart:32-33,87-89` | `DATA-PLATFORM` | nit | The cubit decides Android by `!kIsWeb && defaultTargetPlatform == TargetPlatform.android` and hardcodes `canScheduleExact = true` elsewhere, duplicating knowledge `NotificationService` already owns | Ask the service on every platform and let the platform wrapper answer |
+| AZK-CB-014 | `cubits/tasbeeh/tasbeeh_cubit.dart:120,160,181,263`, `cubits/reminders/azkar_reminders_cubit.dart:128` | `DATA-TIME` | minor | `DateTime.now()` is read inside the cubit and its local value is persisted as `lastUsedAt` and passed to the scheduler, so stored timestamps are not UTC (data-and-integration.md:60) and no test can inject the clock | Inject a `Clock`/`DateTime Function()` through the constructor and store UTC |
+| AZK-CB-015 | `cubits/tasbeeh/tasbeeh_cubit.dart:122` | `STYLE-KEYS` | minor | The persisted id prefix is a raw literal in `'tasbeeh_${now.microsecondsSinceEpoch}'`; code-style.md:81 requires a named constant from first use, and the reminders cubit does it right with `AzkarReminderConstants.notificationIdPrefix` | Add a `tasbeehItemIdPrefix` constant beside the other tasbeeh constants and use it |
+| AZK-CB-016 | `cubits/categories/azkar_categories_cubit.dart:44-52,73-76` | `STYLE-ORG` | nit | The same `customList.where(isCustomCategoryId).map(toCategoryEntity).toList()` is computed in both switch branches, and `customList.where(!isCustomCategoryId)` is walked twice in the success branch | Compute the custom and override lists once before the switch |
+| AZK-CB-017 | `cubits/common/counter_increment_result.dart:1` | `STYLE-NAME-REST` | nit | `CounterIncrementResult` uses the `Result` name that is reserved for success/failure (code-style.md:61); its variants are domain outcomes (incremented, completed, ignored) | Name it for the domain, e.g. `CounterTick` with `CounterIncremented`/`CounterCompleted`/`CounterIgnored` |
+| AZK-CB-018 | `cubits/azkar/azkar_cubit.dart:4-11`, `cubits/categories/azkar_categories_cubit.dart:3-9`, `cubits/custom_azkar/custom_azkar_cubit.dart:7-9` | `STYLE-IMPORT` | nit | Imports are not ordered: `domain/extensions/...` sits above `domain/entities/...`, and `get_zikrs_by_category_use_case` sits above `get_azkar_categories_use_case`. `directives_ordering` is not enforced by analyze (README "Known distorter") | Sort each import block |
+| AZK-CB-019 | `test/.../cubits/azkar/azkar_cubit_test.dart`, `.../categories/azkar_categories_cubit_test.dart`, `.../custom_azkar/custom_azkar_cubit_test.dart`, `.../tasbeeh/tasbeeh_cubit_test.dart`, `.../azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit_test.dart`, `.../reminders/azkar_reminders_cubit_test.dart` | `TEST-PAT-UNIT` | minor | No test closes a cubit while an async call is in flight, so the `isClosed` branches that every one of these cubits contains (and that guard real emit-after-dispose crashes) are never executed. test-patterns.md:11 asks for exactly that case | One test per cubit: start the awaited call with a fake that completes late, `close()`, then complete and assert no emit |
+| AZK-CB-020 | `test/.../cubits/reminders/` | `TEST-4` | minor | `azkar_reminders_state.dart` has no state test, while the other five state files do. The getters `isReady`, `needsPermission`, `hasFailed` and the default empty `reminders` list are untested | Add `azkar_reminders_state_test.dart` with one group per behaviour |
+| AZK-CB-021 | `test/.../cubits/custom_azkar/custom_azkar_cubit_test.dart:99,131,158` | `TEST-4` | nit | Test names say "save returns true", "delete returns true", "restore keeps..." while the API returns `Result<void>`; the names describe a signature the cubit no longer has | Rename to the observed outcome, e.g. "save returns success and reloads the categories" |
+| AZK-CB-022 | `docs/modules/features/azkar/spec.md:222` | `DOC-SPEC-5` | doc | The line is checked `[x]` with evidence "0 files without tests", but three files in this slice have no test at all: `cubits/reminders/azkar_reminders_state.dart`, `cubits/azkar/zikr_progress.dart`, `cubits/common/counter_increment_result.dart` | Either add the three tests or soften the line to what is true; the code stays as it is |
+| AZK-CB-023 | `cubits/categories/azkar_categories_state.dart:16,26` | `ARCH-CUBIT` | nit | `AzkarCategoriesLoaded` carries `isPartial` plus an optional `message` instead of a distinct variant, which is the "explicit states, not scattered booleans" case in architecture.md:41; the view then re-branches on the flag | Add `AzkarCategoriesPartial(categories, message)` and drop the two fields |
 
 ## Dismissed (checked, not a violation)
 
 | Location | Rule | Why not a violation |
 |---|---|---|
-| | | |
+| `cubits/azkar/azkar_cubit.dart:74-98`, `cubits/reminders/azkar_reminders_cubit.dart:277` | `ARCH-CUBIT` | `implements AzkarReminderCleaner` lets the custom-azkar cubit clean reminders without calling another cubit, which is the sanctioned way to avoid cubit-to-cubit calls |
+| `cubits/tasbeeh/tasbeeh_cubit.dart:184-209` | `ARCH-CUBIT` | Optimistic update rollback re-reads `state` and reverts only the affected item, never a snapshot: the rule is met |
+| `cubits/azkar/azkar_state.dart:99-113`, `cubits/tasbeeh/tasbeeh_state.dart:43-51` | `ARCH-CUBIT` | Nullable `copyWith` fields use `T? Function()?`, so setting to null works |
+| `cubits/azkar/azkar_state.dart:35-96`, `cubits/tasbeeh/tasbeeh_state.dart:30-40` | `ARCH-CUBIT` | Progress, selection and titles are derived in the state, not in `build()` |
+| `cubits/azkar/azkar_cubit.dart:37,50,57`, `cubits/reminders/azkar_reminders_cubit.dart:68,80,90,112,127,155,208,265` | `ARCH-CUBIT` | Every `await` is followed by an `isClosed` check before the next `emit`: the rule itself is met (only its test coverage is missing, AZK-CB-019) |
+| `cubits/reminders/azkar_reminders_cubit.dart:24,365-369` | `PERF-9` | The `WidgetsBindingObserver` is added in the constructor and removed in `close()` |
+| `cubits/reminders/azkar_reminders_cubit.dart:186-237` | `ARCH-CUBIT` | Persist-before-schedule and the failure reconciliation are documented (README "Reminder consistency") and match the code |
+| `cubits/custom_azkar/custom_azkar_cubit.dart:96-108`, `cubits/tasbeeh/tasbeeh_cubit.dart:329-360` | `UI-FORMS` | Validating again in the cubit before saving is required ("validate again before saving"), so the duplication with the form validators is deliberate, not a breach |
+| `cubits/categories/azkar_categories_cubit.dart:25-26` | `ARCH-CUBIT` | `getAzkarForCategory` is a thin pass-through to a use case, but it is the boundary the categories grid uses, not dead code |
+| `cubits/*/*_cubit.dart` | `STYLE-LOG` | No `print`, no `debugPrint`, no logging in any cubit; failures are not logged twice |
+| `test/.../cubits/**` | `TEST-2`, `TEST-3` | Hand-written `_Fake*` doubles, no mocktail, no network, no sleeps, no goldens, no skipped tests; the container is reset per test |
+| `test/.../cubits/**` | `TEST-4` | One `group` per class, behaviour names, arrange-act-assert; the one behavioural hole is listed as AZK-CB-019 |
 
 ## Notes for the next auditor
 
-- 
+- `azkar-data-domain` owns the root cause of AZK-CB-001 and AZK-CB-004: the repositories build `CacheFailure(message: AppStrings...)`, so the copy is frozen at the data boundary. `domain/extensions/custom_category_id_extension.dart:1` also imports `data/constants/azkar_constants.dart`, which is a domain-to-data import for that file's scope.
+- `azkar-widgets-a` / `azkar-widgets-b`: the empty-list path in AZK-CB-006 crashes inside `widgets/zikr_list/zikr_list_content.dart:77`, and `widgets/common/azkar_category_actions_bottom_sheet.dart:6` repeats the data import from AZK-CB-005.
+- `core-services` (notifications): the platform question in AZK-CB-013 (`canScheduleExact` on non-Android) is answered inside `NotificationService`.
+- Phase 3 candidate, not a rule breach: `cubits/azkar_tasbeeh_settings` exposes `preview*` methods for a live slider while `cubits/azkar` mutates counters synchronously and returns a result; the two "change a value and persist" paths are shaped differently.

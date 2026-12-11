@@ -4,7 +4,7 @@ Three phases, three kinds of finding. This folder holds all of them.
 
 | Phase | Kind | What it measures | Status |
 |---|---|---|---|
-| 1 | Rules audit | The code against `.agents/standards/*`, `AGENTS.md` and the skills | in progress (skeletons pushed) |
+| 1 | Rules audit | The code against `.agents/standards/*`, `AGENTS.md` and the skills | done (28 files, 719 rows) |
 | 2 | maktaba2 merge plan | How the `maktaba2` feature merges into `final/refactor` | not started |
 | 3 | UI consistency | The app against itself: the same job done two different ways | not started (`ui-consistency/`) |
 
@@ -67,6 +67,47 @@ Rules for rows:
 | core-services | `services/*.md` (all 8) |
 | core-foundation | `core/theme_constants.md`, `core/utils_foundation.md`, `core/router_di.md` |
 | tests-docs-config | `tests/conventions.md`, `docs/docs_root.md`, `docs/docs_features.md`, `docs/docs_services.md`, `config/config.md`, `config/platform.md`, `config/assets.md` |
+
+## Phase 1 results
+
+Every file is audited. Row counts and severity totals:
+
+| File | Auditor | Rows | blocker | major | minor | nit | doc |
+|---|---|---|---|---|---|---|---|
+| `features/azkar_data_domain.md` | azkar-data-domain | 39 | 0 | 6 | 19 | 14 | 0 |
+| `features/azkar_cubits.md` | azkar-cubits-views | 23 | 0 | 4 | 10 | 8 | 1 |
+| `features/azkar_views.md` | azkar-cubits-views | 18 | 0 | 5 | 8 | 5 | 0 |
+| `features/azkar_widgets_azkar.md` | azkar-widgets-a | 140 | 0 | 30 | 72 | 36 | 2 |
+| `features/azkar_widgets_tasbeeh.md` | azkar-widgets-b | 43 | 0 | 5 | 18 | 15 | 5 |
+| `features/qibla.md` | qibla-quran | 53 | 0 | 8 | 29 | 8 | 8 |
+| `features/quran.md` | qibla-quran | 43 | 0 | 11 | 18 | 6 | 8 |
+| `features/salawat_repeat.md` | salawat-repeat | 30 | 0 | 5 | 15 | 10 | 0 |
+| `core/widgets_overlays_states.md` | core-widgets | 54 | 0 | 9 | 20 | 22 | 3 |
+| `core/widgets_controls.md` | core-widgets | 39 | 0 | 8 | 23 | 7 | 1 |
+| `core/theme_constants.md` | core-foundation | 21 | 0 | 0 | 12 | 9 | 0 |
+| `core/utils_foundation.md` | core-foundation | 27 | 0 | 5 | 13 | 9 | 0 |
+| `core/router_di.md` | core-foundation | 24 | 0 | 3 | 16 | 5 | 0 |
+| `services/location.md` | core-services | 14 | 0 | 1 | 7 | 3 | 3 |
+| `services/notifications.md` | core-services | 23 | 0 | 0 | 11 | 5 | 7 |
+| `services/local_storage.md` | core-services | 7 | 0 | 0 | 5 | 2 | 0 |
+| `services/microphone.md` | core-services | 7 | 1 | 0 | 4 | 2 | 0 |
+| `services/volume_buttons.md` | core-services | 9 | 0 | 0 | 6 | 3 | 0 |
+| `services/clipboard.md` | core-services | 6 | 0 | 0 | 4 | 2 | 0 |
+| `services/firebase.md` | core-services | 5 | 0 | 1 | 2 | 1 | 1 |
+| `services/app_icon.md` | core-services | 11 | 0 | 0 | 4 | 4 | 3 |
+| `tests/conventions.md` | tests-docs-config | 10 | 0 | 0 | 8 | 2 | 0 |
+| `docs/docs_root.md` | tests-docs-config | 6 | 0 | 1 | 2 | 1 | 2 |
+| `docs/docs_features.md` | tests-docs-config | 22 | 0 | 4 | 14 | 4 | 0 |
+| `docs/docs_services.md` | tests-docs-config | 16 | 0 | 5 | 10 | 1 | 0 |
+| `config/config.md` | tests-docs-config | 15 | 0 | 4 | 3 | 4 | 4 |
+| `config/platform.md` | tests-docs-config | 11 | 1 | 5 | 2 | 3 | 0 |
+| `config/assets.md` | tests-docs-config | 3 | 0 | 0 | 1 | 1 | 1 |
+| **total** | 10 auditors | **719** | **2** | **120** | **356** | **192** | **49** |
+
+### Blockers
+
+1. `config/platform.md` `PLT-001`: the Google Services Gradle plugin is applied (`android/app/build.gradle.kts:8`, declared `android/settings.gradle.kts:16`) but no `google-services.json` exists in the repo and `.gitignore:59` ignores it, so a clean clone cannot build the Firebase path.
+2. `services/microphone.md` `MIC-001`: `android.permission.RECORD_AUDIO` is not declared in `android/app/src/main/AndroidManifest.xml`, so the microphone permission can never be granted on Android and the Quran recitation flow cannot work.
 
 ## Phase 3: `ui-consistency/`
 

@@ -1,34 +1,97 @@
 # quran violations
 
 - Owner: `qibla-quran`
-- Scope: lib/features/quran, test/features/quran (boundary only for packages/quran_library)
+- Scope: lib/features/quran, test/features/quran (boundary only for `packages/quran_library`)
 - Size: 11 + 6 dart files, 2,392 lines
 - Base commit: `375022d33446b48446f8790e369be9b108782761`
 - Rule index, severity key and row format: `violations/README.md`
-- Status: skeleton, not audited
+- Status: audited (all 11 lib files and all 6 test files read line by line)
 
 ## Summary
 
 | Severity | Count |
 |---|---|
-| blocker | — |
-| major | — |
-| minor | — |
-| nit | — |
-| doc | — |
+| blocker | 0 |
+| major | 11 |
+| minor | 18 |
+| nit | 6 |
+| doc | 8 |
+
+Totals: 43 rows (35 code and test rows + 8 doc rows).
+
+## Boundary verdict
+
+The package is **not wrapped**. Its widgets, controllers and style objects are constructed directly in the view, the home section and the help illustrations, and one domain file imports the package itself. `lib/src` is never imported from the app (checked), so that specific rule holds; everything else about the boundary is a violation, listed below in `QUR-BND-*`.
 
 ## Violations
 
 | # | Location | Rule | Severity | Violation | Fix |
 |---|---|---|---|---|---|
-| | | | | | |
+| QUR-BND-001 | `lib/features/quran/domain/use_cases/initialize_quran_use_case.dart:1, 11` | `ARCH-DIR` | major | The domain layer imports `package:quran_library/quran_library.dart` and calls `QuranLibrary.init`, so `domain` depends on a Flutter UI package and is not pure Dart; the package leaks through the domain contract instead of being wrapped | Declare a `QuranLibraryGateway` (or a `QuranLibraryService`) interface in domain and put the `QuranLibrary.init` call in a data-layer implementation |
+| QUR-BND-002 | `lib/features/quran/presentation/views/quran_view.dart` (whole file) | `STYLE-PKG` | major | ~16 package symbols are used raw in one view: `QuranLibraryScreen`, `QuranMenuController`, `QuranCtrl`, `AudioCtrl`, `AutoScrollCtrl`, `TasmeeCtrl`, `QuranLibraryIcon`, `QuranLibraryIconType`, `FontsDownloadWidget`, `Obx`, `IndexTabStyle`, `BannerStyle`, `TopBottomQuranStyle`, `QuranTopBarStyle`, `AyahMenuStyle`, `DownloadFontsDialogStyle`. The rule says to wrap a package behind our own interface when it spreads like this | Put the reader behind one app-owned adapter widget (or service) exposing app callbacks for tasmee, auto-scroll, fonts and audio, and keep the package types inside it |
+| QUR-BND-003 | `lib/features/quran/presentation/quran_library_shortcut.dart` | `ARCH-FOLD` | nit | The file sits directly in `presentation/`; the fixed folder structure allows only `cubits/`, `views/`, `widgets/` plus the optional `utils/` and `extensions/` | Move it to `presentation/utils/` |
+| QUR-BND-004 | `lib/core/router/features/quran_router.dart:11-16`, `lib/features/quran/presentation/views/quran_view.dart:32-34` | `ARCH-ROUTER` | minor | The route argument is a bare `QuranLibraryShortcut` passed in `state.extra` and type-checked at the builder; the rule asks for typed args extending `AppRouteArgs` in their own file | Add `QuranReaderViewArgs` and pass that as the extra |
+| QUR-BND-005 | `lib/features/quran/presentation/widgets/quran_reading_section.dart:46-50`, `.../quran_help/quran_help_preview_widgets.dart:90-93`, `.../quran_help/quran_long_press_illustration.dart:53-56` | `STYLE-PKG` | minor | Package types also leak into the home section and both help illustrations (`QuranLibraryIcon`, `QuranTopBarStyle.defaults`, `AyahMenuStyle.defaults`) | Route them through the same adapter, or expose app-owned icon tokens and style builders |
+| QUR-BND-006 | `lib/features/quran/domain/use_cases/initialize_quran_use_case.dart:14-22, 29-40` | `ARCH-DOMAIN` | minor | The use case holds mutable state (`_isInitialized`, `_inFlight`) and is the one logging call site for initialization; the rules put mutable lifecycle state and logging at the data boundary | Move the state and the log into the data-layer gateway and keep the use case stateless |
+| QUR-ERR-001 | `lib/features/quran/domain/use_cases/initialize_quran_use_case.dart:35-37` | `ARCH-ERR` | major | `GeneralFailure(message: AppStrings.quranInitError)` puts user-facing text inside a failure, which the rules forbid; the view then prints `failure.message` verbatim | Carry a failure code/type and resolve `AppStrings.quranInitError` in the view |
+| QUR-ERR-002 | `lib/features/quran/presentation/cubits/quran/quran_state.dart:17-21`, `quran_view.dart:59, 67` | `ARCH-CUBIT` | minor | `QuranFailed.message` is a copy of the failure text that the view forwards straight into `AppStateView.error(message:)`; the state duplicates what the failure already holds | Carry the `Failure` in `QuranFailed` and map it to text in the view |
+| QUR-ERR-003 | `lib/features/quran/presentation/views/quran_view.dart:318-319, 531-532, 558-560, 577-578` | `ARCH-ERR` | minor | Permission failures are shown by passing `failure.message` into `AppToast`, so the toast text comes from the failure layer | Map the failure to a string in the view (or a code the view resolves) |
+| QUR-PRES-001 | `lib/features/quran/presentation/views/quran_view.dart:304, 522, 552, 568` | `ARCH-DI-4` | major | `sl<MicrophonePermissionService>()` is resolved inside the view and inside the sheet's `State` at four call sites; `sl<T>()` is allowed only in the injector, route builders and `BlocProvider.create` | Inject the service through a cubit (or pass it into the sheet) and resolve it in `quran_di.dart` |
+| QUR-PRES-002 | `lib/features/quran/presentation/views/quran_view.dart:113, 123-127, 139-140, 239-275, 296-298, 328, 332-338, 353` | `ARCH-DI-1`, `ARCH-CUBIT` | major | GetX is used as a second container and a second state system inside a Bloc view: `Get.isRegistered`, `Get.find<AudioCtrl>()`, `AudioCtrl.instance`, `TasmeeCtrl.instance`, `AutoScrollCtrl.instance`, `QuranCtrl.instance` and two `Obx` builders. One container, and one state system, per app | Move tasmee/auto-scroll/audio state into the feature's own service or cubit and let the view subscribe with `BlocSelector`; keep GetX inside the package |
+| QUR-PRES-003 | `lib/features/quran/presentation/views/quran_view.dart:152-292` | `STYLE-SIZE`, `PERF-3` | major | `build()` is ~140 lines (limit ~80) and constructs six package style objects (`IndexTabStyle`, `BannerStyle`, `TopBottomQuranStyle`, `QuranTopBarStyle`, `AyahMenuStyle`, `DownloadFontsDialogStyle`) plus a 9-entry `customTopBarWidgets` list inline | Extract one widget/helper per style and one for the toolbar actions |
+| QUR-PRES-004 | `lib/features/quran/presentation/views/quran_view.dart:176-177` | `UI-1` | major | `bannerSvgWidth: 150` and `bannerSvgHeight: 40` are raw numbers in a widget | Use `AppSize` tokens (a `w150`/`h40` pair, or the nearest existing token) |
+| QUR-PRES-005 | `lib/features/quran/presentation/views/quran_view.dart:171-174` | `UI-2` | major | `BannerStyle.downloadFonts(isDark: false)` pins the download banner to the light palette while every other style in the same tree uses `context.isDark`; the banner renders wrong in dark mode | Pass `context.isDark` like the neighbouring styles |
+| QUR-PRES-006 | `lib/features/quran/presentation/views/quran_view.dart:178` | `STYLE-COMMENT` | nit | A commented-out `svgBannerColor` line is left in the style call | Delete it |
+| QUR-PRES-007 | `lib/features/quran/presentation/views/quran_view.dart:488-517` | `UI-SHEET` | major | The microphone sheet hand-builds its body as `Flexible(fit: FlexFit.loose)` + `SingleChildScrollView`, which is exactly what the sheet contract forbids: `AppSheetBody` owns the scroll ceiling and the shared body surface | Rebuild the sheet with `AppSheetBody(children: [...])` |
+| QUR-PRES-008 | `lib/features/quran/presentation/views/quran_view.dart:542-546` | `UI-OVERLAY` | minor | The sheet pops itself with `Navigator.of(context).pop()` instead of `context.popOnce()`, so a double tap can pop the reader underneath | Use `context.popOnce()` |
+| QUR-PRES-009 | `lib/features/quran/presentation/views/quran_view.dart:81-91` | `UI-WIDGETS` | minor | The loading state is an empty `Scaffold` with `SizedBox.shrink()`: no skeleton, no indicator, nothing that says the app is working | Show a skeleton from the reader's real tree, or keep D-001 and record the deviation in `docs/decisions.md` |
+| QUR-PRES-010 | `lib/features/quran/presentation/views/quran_view.dart:206-207, 223, 235, 248, 271, 289` | `UI-TEXT` | minor | Font sizes are passed as raw `AppSize.f11`/`AppSize.f10` values into package style APIs instead of coming from `AppTextStyles` | Expose the compact label styles from the theme adapter and pass a `TextStyle` |
+| QUR-PRES-011 | `lib/features/quran/presentation/views/quran_view.dart:345` | `UI-4` | nit | `elevation: AppSize.p4` uses a padding token for an elevation | Use a dimension/elevation token |
+| QUR-PRES-012 | `lib/features/quran/presentation/widgets/quran_reading_section.dart:86-128` and `lib/features/quran/presentation/views/quran_view.dart:399-445` | `STYLE-ORG` | minor | The same "max(width, max(h48, minTapTarget)) + ConstrainedBox + AppIconLabelButton + mutually-exclusive icon assert" pattern is implemented twice inside the feature | One shared action widget (feature `widgets/common/`, or `core/widgets` if it generalises) |
+| QUR-PRES-013 | `lib/features/quran/presentation/widgets/quran_help/quran_help_preview_widgets.dart:29-30` | `UI-1` | minor | Raw string literals `'ayahNumber'` and `'quran_library'` are used as the font family and package in a widget | A named constant beside the reader adapter |
+| QUR-PRES-014 | `lib/features/quran/presentation/widgets/quran_help/quran_long_press_illustration.dart:23, 205-212` | `UI-1`, `UI-7` | major | Bookmark colours are raw hex ints (`0xAAFFD354`, `0xAAF36077`, `0xAA00CD00`) turned into `Color(code)` inside a widget; `Color(0x...)` may live only in palette files | Read the colours from the package style (`menuStyle.bookmarkColorCodes`) or add tokens; never hardcode hex in a widget |
+| QUR-PRES-015 | `lib/features/quran/presentation/widgets/quran_help/quran_long_press_illustration.dart:234-238` | `STYLE-NAME` | minor | A public `QuranLongPressIllustrationStateDefaults` class exists only to expose a constant owned by the private state class, giving the file a second public API | Move the constant to a feature constants file (or inline it in the one consumer) |
+| QUR-PRES-016 | `lib/features/quran/presentation/widgets/quran_help/quran_long_press_illustration.dart:132-232` | `UI-WIDGETS` | minor | `_RealAyahMenuPreview` rebuilds the package's ayah menu by hand as a "pixel-accurate replica" with its own divider/inset/padding logic, so the illustration drifts from the real menu whenever the package changes | Drive the illustration from the package widget (or from `AyahMenuStyle` alone) and keep one source of geometry |
+| QUR-PRES-017 | `lib/features/quran/presentation/widgets/quran_help/quran_auto_scroll_illustration.dart:58`, `quran_tasmee_illustration.dart:55`, `quran_long_press_illustration.dart:67` | `STYLE-NAME` | minor | Three quran widgets read `AppConstants.qiblaCheckmarkStartScale`, a token named for another feature's use | Rename it to a neutral token (`scalePressedStart`) and keep the value |
+| QUR-PRES-018 | `lib/features/quran/presentation/widgets/quran_help/quran_auto_scroll_illustration.dart:55-62`, `quran_tasmee_illustration.dart:52-59`, `quran_long_press_illustration.dart:61-65` | `STYLE-ORG` | nit | Animation phase thresholds (`0.25`, `0.1`, `0.3`, `0.42`, `0.78`, `0.9`, `0.15`, `0.85`) are inline literals scattered across three files | Name the phases beside each illustration |
+| QUR-PRES-019 | `lib/features/quran/presentation/widgets/quran_help/quran_help_preview_widgets.dart:31` | `UI-4` | nit | `resolvedFontSize + AppSize.p4` uses a spacing token as a font-size delta | Use an `f*` token for the offset |
+| QUR-PRES-020 | `lib/features/quran/presentation/quran_library_shortcut.dart:17-24` | `STYLE-NAME` | minor | `tabIndexFor` hardcodes the tab indexes `0/1/2` and the `tabCount > 2` switch in the enum body | Name the indexes (an enum-to-index map) so the library's tab order is stated once |
+| QUR-TEST-001 | `test/features/quran/presentation/views/quran_view_test.dart` (whole file) | `TEST-WHAT` | major | Only the loading and error states are tested. Nothing covers `QuranReady` (the reader itself), `_QuranTopBarAction`, `_toggleTasmee`, `_toggleAutoScroll`, the fonts dialog, or `_MicrophonePermissionSheet` - which is the whole feature | Add a reader test with a stubbed library adapter and a sheet test with a fake `MicrophonePermissionService` |
+| QUR-TEST-002 | `test/features/quran/presentation/views/quran_view_test.dart:36-41` | `TEST-8` | minor | The test registers into the global `sl` and unregisters by hand instead of resetting the container | Reset the container in `setUp` and register fakes there |
+| QUR-TEST-003 | `test/features/quran/presentation/views/quran_view_test.dart:109-160` | `TEST-SCROLL` | minor | The no-scroll matrix runs at 320x640 and 400x900 only; the required 800x1200 viewport is missing | Add it to the matrix |
+| QUR-TEST-004 | `test/features/quran/presentation/widgets/quran_reading_section_test.dart:107-113` | `TEST-1` | minor | `findsNWidgets(4)` asserts the structural count of pressables rather than the four actions | Assert the four actions by label, then check the tap floor |
+| QUR-TEST-005 | `test/features/quran/domain/use_cases/initialize_quran_use_case_test.dart:24-38` | `TEST-3` | nit | The concurrency case orders the two calls with a real 10 ms delay | Gate the init with a `Completer` instead |
+| QUR-TEST-006 | `lib/features/quran/presentation/quran_library_shortcut.dart:9` and `test/features/quran/presentation/quran_library_shortcut_test.dart:13-14` | `STYLE-ORG` | minor | `QuranLibraryShortcut.quranSearch` is never used from `lib/`: no home action requests search, so the variant is reachable only from tests | Remove the variant, or add the search action the spec's proposed journey assumes |
+| QUR-DOC-001 | `docs/modules/features/quran/README.md:54` | `DOC-PRINC` | doc | "uses a wider fixed item (`AppSize.w88`)" for «ابدأ قراءة»; the code uses `AppSize.w72` (`quran_reading_section.dart:38`) | Correct the width in the text |
+| QUR-DOC-002 | `docs/modules/features/quran/README.md:11-17` | `DOC-README` | doc | Sources of Truth lists 7 files; the standard asks for 3 to 6 | Trim to the 6 that carry the boundary |
+| QUR-DOC-003 | `docs/modules/features/quran/spec.md:44` | `DOC-SPEC-5` | doc | `[x] A full integration test suite covers the complete feature flows` is ticked while the note directly under it says `integration_test/` is not in the repository, so the claim was never verified | Untick and keep the proposed journeys |
+| QUR-DOC-004 | `docs/modules/features/quran/spec.md:54` | `DOC-SPEC-1` | doc | The proposed journey names a «البحث» shortcut, but the Home screen offers only start, index, bookmarks and help - no search action exists to test | Drop «البحث» or add the action |
+| QUR-DOC-005 | `docs/modules/features/quran/spec.md:3` | `DOC-LIFE` | doc | Spec status reads `Stable`, which is not one of the lifecycle values (`Draft` / `In progress` / `Done, awaiting production confirmation` / `Production (confirmed DATE)`) | Use the documented status value |
+| QUR-DOC-006 | `docs/modules/features/quran/README.md:58-63` (D-001) | `DOC-DEC` | doc | D-001 (no app-owned loading UI) deviates from `ui.md`'s "every view handles all states, skeletons from the real tree" and is recorded only in the feature README | Log the deviation in `docs/decisions.md` (or remove the deviation, see QUR-PRES-009) |
+| QUR-DOC-007 | `docs/modules/features/quran/README.md:42` | `DOC-PRINC` | doc | "The sheet has a header titled «التسميع» with a close action, matching the Azkar permission sheets" - the header matches, but the body is a hand-rolled `Flexible` + `SingleChildScrollView` instead of the shared `AppSheetBody` the Azkar sheets use, so the claim overstates the match | Fix the sheet first (QUR-PRES-007) or narrow the sentence |
+| QUR-DOC-008 | `docs/modules/features/quran/local_library_maintenance.md:13-24` | `DOC-PRINC` | doc | The guide describes the local patches by their `lib/src/...` paths; the app never imports `lib/src` (it uses the barrel), so a reader can mistake those paths for app imports | Add one line stating that the app only uses the package barrel and those paths are package-internal |
 
 ## Dismissed (checked, not a violation)
 
 | Location | Rule | Why not a violation |
 |---|---|---|
-| | | |
+| `lib/features/quran/**` | `STYLE-IMPORT` | No file imports `package:quran_library/src/...`; every import goes through `quran_library.dart`, so the "never import another package's `lib/src`" rule holds |
+| `lib/features/quran/presentation/views/quran_view.dart:7` | `STYLE-NAME-REST` | The `QuranState` collision with the package type is handled with `hide QuranState`, which is the prescribed way |
+| `lib/features/quran/presentation/views/quran_view.dart:152-292` | `PROJ-OVR-1` | All copy comes from `AppStrings`; no raw user-facing string appears (the only literals are the package font identifiers, flagged separately) |
+| `lib/features/quran/presentation/views/quran_view.dart:62-74` | `UI-LAYOUT` | The error state is a `CustomScrollView` + `SliverSafeArea` + `SliverFillRemaining(hasScrollBody: false)` with no nested scrollable, which is the prescribed shape |
+| `lib/features/quran/presentation/views/quran_view.dart:59-77, 87-91` | `PROJ-OVR-4` | No `ListView`/`GridView` is used; the error state scrolls through slivers |
+| `lib/features/quran/presentation/views/quran_view.dart:294-324, 519-536` | `STYLE-ASYNC` | `_isTogglingTasmee` and `_isRequesting` guard the double fire, and every `await` is followed by a `mounted` check |
+| `lib/features/quran/presentation/widgets/quran_help/*` | `UI-ANIM` | Every controller is created outside `build`, disposed, and respects `context.shouldReduceMotion`; durations come from `AppDurations` |
+| `lib/features/quran/presentation/views/quran_view.dart:120-132` | `PERF-9` | The library controllers that outlive the route are stopped in `dispose`, and `QuranMenuController` is disposed |
+| `test/features/quran/presentation/widgets/quran_reading_section_test.dart:102-114` | `UI-A11Y` | The 48 px tap floor assertion matches `PROJ-GOT-2` (`max(AppSize.h48, AppConstants.minTapTarget)`) and is the right thing to pin |
+| `test/features/quran/presentation/views/quran_view_test.dart:141-160` | `TEST-SCROLL` | The short-viewport positive case is the required "legitimate scrolling stays" test |
+| `docs/modules/features/quran/README.md:73-119` | `DOC-SHOTS` | All 22 state pairs referenced by the gallery exist under `screenshots/quran/` (44 files) |
+| `packages/quran_library/**` | - | Out of scope per the README; only the app-side boundary was judged |
 
 ## Notes for the next auditor
 
-- 
+- `lib/core/di/app_initializer.dart:42` awaits `sl<InitializeQuranUseCase>()()` during startup, before the first frame, so the reader's `QuranLoading` state is effectively unreachable in the running app. That is a `core/di` finding (core-foundation), but it is the reason QUR-PRES-009 has no visible cost today.
+- `lib/features/quran/presentation/views/quran_view.dart` uses `get` (`Get.find`, `Obx`). The dependency itself is allowed (`project.md` lists `get`), so only the container/state-system overlap is flagged, not the package.
+- `lib/core/router/views/home_view.dart` mounts `QuranReadingSection` through `app_router.dart:78`; the home view's own layout rules belong to `core/router_di.md` and `ui-consistency/`.
+- `test/core/router/views/home_view_test.dart:87-88` only asserts that the Quran section is present; section behaviour is covered in the quran tests.
+- The reader itself (pages, index, search, bookmarks, audio, tasmee) is package UI. Its visual fidelity cannot be reviewed here; the app-side style mapping in `quran_view.dart` is the only part in scope.
