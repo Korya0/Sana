@@ -12,14 +12,12 @@ import 'package:sana/core/widgets/app_pressable.dart';
 class SalawatRepeatCounterStepper extends StatelessWidget {
   const SalawatRepeatCounterStepper({
     required this.value,
-    required this.label,
     this.onIncrement,
     this.onDecrement,
     super.key,
   });
 
   final int value;
-  final String label;
   final VoidCallback? onIncrement;
   final VoidCallback? onDecrement;
 
@@ -58,7 +56,7 @@ class SalawatRepeatCounterStepper extends StatelessWidget {
                   value: AppStrings.salawatRepeatIntervalValue(value),
                   excludeSemantics: true,
                   child: Text(
-                    '$value $label',
+                    AppStrings.salawatRepeatIntervalValue(value),
                     maxLines: AppConstants.maxOneLine,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,

@@ -132,6 +132,7 @@ class AppSize {
   static double get w72 => _scaled(72);
   static double get w88 => _scaled(88);
   static double get w140 => _scaled(140);
+  static double get w150 => _scaled(150);
   static double get w170 => _scaled(170);
   static double get w260 => _scaled(260);
   static double get w640 => _scaled(640);

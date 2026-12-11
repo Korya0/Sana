@@ -30,7 +30,7 @@ class SalawatRepeatHomeCard extends StatelessWidget {
         children: [
           // Mark
           Container(
-            width: AppSize.h40,
+            width: AppSize.w40,
             height: AppSize.h40,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
