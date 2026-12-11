@@ -311,14 +311,19 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
                           runSpacing: AppSize.p4,
                           children: [
                             for (final day in _orderedWeekdays)
-                              SizedBox(
-                                width: chipWidth,
-                                child: _WeekdayChip(
-                                  label: WeekdayUtils.label(day),
-                                  isSelected: _weekdays.contains(day),
-                                  onTap: () => _toggleDay(day),
+                              // _orderedWeekdays only holds 1-7, so the
+                              // label is never null here; the pattern keeps
+                              // a bad value from rendering a fake Monday.
+                              if (WeekdayUtils.label(day)
+                                  case final dayLabel?)
+                                SizedBox(
+                                  width: chipWidth,
+                                  child: _WeekdayChip(
+                                    label: dayLabel,
+                                    isSelected: _weekdays.contains(day),
+                                    onTap: () => _toggleDay(day),
+                                  ),
                                 ),
-                              ),
                           ],
                         );
                       },

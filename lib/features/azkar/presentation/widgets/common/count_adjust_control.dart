@@ -29,9 +29,7 @@ class CountAdjustControl extends StatelessWidget {
         icon: AppIcons.minusCircle,
         size: AppSize.icon24,
         tooltip: AppStrings.decrementOne,
-        color: canAdjust
-            ? context.color.iconNeutral
-            : context.color.iconDisabled,
+        color: context.color.iconNeutral,
         onPressed: canAdjust ? onDecrement : null,
       ),
 
@@ -40,31 +38,27 @@ class CountAdjustControl extends StatelessWidget {
         key: const ValueKey('count_reset_button'),
         semanticLabel: AppStrings.resetCounter,
         onPressed: canAdjust ? onReset : null,
-        child: Opacity(
-          opacity: canAdjust
-              ? AppConstants.opacityFull
-              : AppConstants.opacityDisabled,
-          child: SizedBox(
-            width: AppSize.w48,
-            height: AppSize.h48,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  AppIcons.refresh,
-                  size: AppSize.icon24,
-                  color: context.color.iconNeutral,
+        disabledOpacity: AppConstants.opacityDisabled,
+        child: SizedBox(
+          width: AppSize.w48,
+          height: AppSize.h48,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                AppIcons.refresh,
+                size: AppSize.icon24,
+                color: context.color.iconNeutral,
+              ),
+              PositionedDirectional(
+                end: AppSize.p8,
+                bottom: AppSize.p8,
+                child: Text(
+                  '0',
+                  style: AppTextStyles.font11W700Primary(context),
                 ),
-                PositionedDirectional(
-                  end: AppSize.p8,
-                  bottom: AppSize.p8,
-                  child: Text(
-                    '0',
-                    style: AppTextStyles.font11W700Primary(context),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

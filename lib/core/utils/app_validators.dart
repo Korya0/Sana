@@ -101,12 +101,20 @@ abstract final class AppValidators {
     int? max,
     String? maxError,
   }) {
-    assert(max == null || maxError != null);
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) return emptyError;
     final count = parseCount(trimmed);
     if (count == null || count <= 0) return greaterThanZeroError;
-    if (max != null && count > max) return maxError ?? greaterThanZeroError;
+    if (max != null && count > max) {
+      // A contract check, not a debug-only assert: showing the
+      // greater-than-zero message for an over-max value would be a wrong
+      // message with no error anywhere. Callers must pass [maxError].
+      final message = maxError;
+      if (message == null) {
+        throw ArgumentError('maxError is required when max is passed');
+      }
+      return message;
+    }
     return null;
   }
 }

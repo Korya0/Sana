@@ -25,20 +25,20 @@ class AppColorsLight {
   // Default icons in chrome; matches main text (app bars, sheets, options)
   static const Color iconNeutral = Color(0xFF000000);
   // Brand-forward icons
-  static const Color iconPrimary = Color(0xFF2E7D32);
+  static const Color iconPrimary = primary;
   // Supporting icons
   static const Color iconSecondary = Color(0xFF667085);
   // Disabled icons
   static const Color iconDisabled = Color(0xFFBBBEC3);
 
   // Brand-colored text
-  static const Color textBrand = Color(0xFF2E7D32);
+  static const Color textBrand = primary;
 
   // Brand-colored icons
-  static const Color iconBrand = Color(0xFF2E7D32);
+  static const Color iconBrand = primary;
 
   // Brand backgrounds
-  static const Color surfaceBrand = Color(0xFF2E7D32);
+  static const Color surfaceBrand = primary;
   // Secondary brand backgrounds
   static const Color surfaceBrandSecondary = Color(0xFF246B3B);
 
@@ -48,14 +48,14 @@ class AppColorsLight {
   static const Color surfaceDisabled = Color(0xFFF0F1F3);
 
   // Brand border
-  static const Color borderBrand = Color(0xFF2E7D32);
+  static const Color borderBrand = primary;
   // Neutral divider
   static const Color dividerColor = Color(0xFFE5E7EB);
   // Empty progress track
   static const Color trackColor = dividerColor;
 
   // Primary action background
-  static const Color actionPrimary = Color(0xFF2E7D32);
+  static const Color actionPrimary = primary;
 
   // Text on primary actions
   static const Color textOnPrimary = Color(0xFFFFFFFF);

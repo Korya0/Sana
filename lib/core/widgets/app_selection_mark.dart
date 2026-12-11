@@ -13,12 +13,12 @@ class AppSelectionMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Both states occupy the same icon20 box, so toggling a selection
+    // never changes the mark's footprint or shifts the label beside it.
     if (isSelected) {
-      // A small circle with the fixed dark check inside it, 18 dp across with
-      // an AppSize.icon12 tick, the size the approved render draws
       return Container(
-        width: AppSize.icon20 - AppSize.p2,
-        height: AppSize.icon20 - AppSize.p2,
+        width: AppSize.icon20,
+        height: AppSize.icon20,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,

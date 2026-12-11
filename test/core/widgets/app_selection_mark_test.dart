@@ -19,8 +19,8 @@ void main() {
       );
 
       final size = tester.getSize(find.byType(AppSelectionMark));
-      expect(size.width, closeTo(AppSize.icon20 - AppSize.p2, 0.01));
-      expect(size.height, closeTo(AppSize.icon20 - AppSize.p2, 0.01));
+      expect(size.width, closeTo(AppSize.icon20, 0.01));
+      expect(size.height, closeTo(AppSize.icon20, 0.01));
     });
 
     testWidgets('an unchosen row shows no check icon', (tester) async {
