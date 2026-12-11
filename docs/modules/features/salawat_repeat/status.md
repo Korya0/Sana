@@ -19,12 +19,14 @@
 - Constants audit fixes: dead tokens and duplicate strings removed across the core constants files, feature DI and routers moved to the `core/di/features/` and `core/router/features/` wiring folders called from the injector, and role-named size tokens replaced by value tokens (`w640`, `w260`, `icon34`, ...).
 - Theme/widgets cleanup per developer decisions: `surfaceBrandMuted` removed (chosen rows fill with `primary`), dead `AppPermissionCard`, dead text styles and dead palette fields removed, `AppSelectionMark` reduced to its tinted form, icon names unified (`add`/`addCircle`/`minus`/`minusCircle`, `house` removed), `AppSectionHeader` accent bar always shown with a unified title style, and `AppStateView` split into per-widget files in `core/widgets/states/`.
 - Domain/cubit cleanup per developer decisions: the test-only `SalawatRepeatSchedule` mirror and the unused `nextFireAt` state plumbing removed, interval and custom-default bounds moved onto the settings entity (data constants and validation delegate to it), the dead `labelForMoment` time helper removed, and the cubit's permission actions extracted into the `SalawatRepeatPermissions` mixin.
+- Docs refreshed to match the code (2026-12-11): the feature README's purpose, state/UI, edge cases and tap flow now describe the shipped screen; D-010/D-011/D-015 marked superseded and D-017 marked superseded in part, with new D-018 (permission sheet gates enabling), D-019 (primary fill), D-020 (always-on accent header) and D-021 (fourth sound default) recording the later decisions; `spec.md` realigned without any `[x]`; project `decisions.md` D-002 updated to the current token constructions.
 
 ## In progress
 - Nothing open on the code side.
 - Open for the developer: nothing on the code side. The open custom window and a permission card both fit one screen at 400x900 now that the slot card is gone.
 
 ## Open question for the developer
+- The spec conflicts below were resolved by the 2026-12-11 docs refresh: `spec.md` was realigned with the shipped code (four sounds, draft-then-save, tiles, permission sheet) without marking any `[x]`; the notes under this heading are kept as the record of what disagreed.
 - `spec.md` lines 15, 43 and 45 say a setting is saved as soon as it changes, and line 34 names the range line «الحفظ تلقائي». The screen now saves only on «حفظ» (D-013) and the line no longer says it. `spec.md` is his file and was not edited.
 - `spec.md:38` says the preview button switches to a pause icon, and the row copy carries a duration. The tiles have neither a preview button nor a duration (D-016). `spec.md` was not edited.
 - `spec.md:34` also names the question line «كل كم دقيقة يصلك التذكير» and the range line with «الحفظ تلقائي»; the approved render replaced them with the card title «تكرار التنبيه (بالدقائق)» and the range paragraph (D-017).

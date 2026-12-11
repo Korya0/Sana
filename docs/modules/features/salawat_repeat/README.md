@@ -1,11 +1,11 @@
 # Salawat repeat
 
-> **Last reviewed:** 2026-12-09
+> **Last reviewed:** 2026-12-11
 > **Status:** In development
 
 ## Purpose & Scope
 
-- **Goal:** a repeating «الصلاة على النبي» reminder that fires with the app closed, in one of three bundled sounds, on an interval the user picks from 15 to 120 minutes.
+- **Goal:** a repeating «الصلاة على النبي» reminder that fires with the app closed, in one of four bundled sounds, on an interval the user picks from 15 to 120 minutes.
 - **Out of scope:** the other adhkar, the adhan, iOS, custom sounds, any server or account. See `spec.md`.
 
 ## Sources of Truth
@@ -29,6 +29,7 @@ flowchart LR
   A --> R2[SalawatRepeatReceiver]
   R2 -->|shows| N[Notification channel per sound]
   R2 -->|schedules next| A
+  R2 -->|tap opens the screen over Home| V
   B[SalawatRepeatBootReceiver] --> A
   C --> P[NotificationService permissions]
 ```
@@ -37,13 +38,13 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 
 ## State & UI
 
-- One page, no bottom sheet: switch card, sound rows, interval card, window rows, and a compact permission card when something is missing. Nothing about the notification budget is shown (D-012).
-- The page fits one phone screen without scrolling; the interval and window rows are the parts that grow.
+- One page with three sections: «التذكير» (the switch and the interval stepper grouped in one card), «الصوت» (four sound tiles in one strip), and «فترة التفعيل» (all-day and custom choices, with the custom range's from/to rows inside its card). Every control edits a draft; nothing is stored until «حفظ» (D-013). There is no permission card on the page: turning the switch on with a permission still missing opens a bottom sheet listing every missing permission, and the switch only turns on once they are granted (D-018). Nothing about the notification budget is shown (D-012).
+- The page scrolls only when its content is taller than the viewport; widget tests assert that across phone sizes and text scales.
 - Dark and light come from the theme tokens; nothing branches on brightness in a widget. The screen carries no brand override, so light shows the app's green primary and dark shows the app's gold (D-009).
 
 ## Data & Storage
 
-- Settings live in one key-value entry (`salawat_repeat_settings`) as `{version, enabled, sound, interval_minutes, window, custom_start_minute, custom_end_minute}` (`SalawatRepeatConstants.key*`); the two window ends are minutes since midnight, so a window can cross midnight.
+- Settings live in one key-value entry (`salawat_repeat_settings`) as `{version, enabled, sound, interval_minutes, window, custom_start_minute, custom_end_minute}` (the `salawatRepeat*Key` constants); the two window ends are minutes since midnight, so a window can cross midnight.
 - Kotlin keeps its own copy in `SharedPreferences` so a firing alarm never depends on Flutter being alive.
 - The chain is one alarm per firing: each alarm schedules the next one before it shows the notification.
 
@@ -53,11 +54,11 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 - Window end equal to window start is treated as all day.
 - The reminder never shows or checks the app-wide budget: it is one reminder on one slot, and the azkar reminders use at most five in seven days, so the ceiling is out of reach in practice (D-012). The core `NotificationBudget` guard is untouched for the features that share it.
 - The save confirmation is an immediate notification on the sound's own channel (`SalawatRepeatScheduler.confirm`, id 4102). It takes no scheduled slot: it is not an alarm and never enters the app-wide budget.
-- One page fits one screen from 360x800 up, and from a 600x1024 tablet window (at 600 wide every size token scales by 1.3, so a 900 tall window of that width scrolls too). The open custom window and a permission card also fit at 400x900 now that the slot card is gone (widget tests); nothing is clipped.
+- Scrolling is asserted by widget tests: each state scrolls only when its content is taller than the viewport, across phone sizes and text scales; nothing is clipped.
 - A custom window crossing midnight is computed from the window start, not from the calendar day.
-- Without the exact-alarm permission the alarm is inexact and the screen shows the delay warning.
+- Without the exact-alarm permission the native alarm degrades to inexact; the permission sheet shows the exact-alarm card when the user tries to turn the reminder on.
 - A failed load fills only the space under the app bar, so its retry button is visible without scrolling at 400x900.
-- The preview plays inside the screen and stops when the page closes; its progress line follows the sound's known duration rather than the playback position. A missing sound file fails the preview with a notice instead of pretending to play.
+- The preview plays inside the screen and stops when the page closes; its progress ring follows the sound's known duration rather than the playback position. A missing sound file fails the preview with a notice instead of pretending to play.
 
 ## Decisions
 
@@ -134,7 +135,7 @@ The Flutter side owns the settings and the permission flow; the Kotlin side owns
 
 ## Tech Debt
 
-- The three sound files ship as mp3; if the design later asks for ogg, the channel version must be bumped so the new file is picked up.
+- The four sound files ship as mp3; if the design later asks for ogg, the channel version must be bumped so the new file is picked up.
 
 ## Screenshots
 
@@ -146,7 +147,7 @@ The developer captures them under `screenshots/salawat_repeat/` once the screen 
 - **Rejected alternatives:** Keeping the `inline` state view (does not match the board and costs height); a feature-local row (the duplication D-007 rejected).
 - **Where:** `SalawatRepeatPermissionSection` maps the four missing-permission states onto it; the button label is `salawatRepeatOpen` («فتح») and the reason lines are `salawatRepeatPermission*`.
 - **Date:** 2026-12-09
-- **Status:** Active
+- **Status:** Superseded by D-018
 
 ### D-011: The screen follows the approved board layout
 - **Decision:** The screen and its Home entry follow the approved board frame by frame: a centred Home card with the repeat mark, the app bar info button, section titles with the app's accent bar, outlined preview buttons that invert on the selected row, the chosen custom range inside its own row, the interval stepper with a plain plus and minus, and the approved motion (200 ms page lift, 400 ms ring, 220 ms custom rows, 160 ms number and press, 200 ms limit notice).
@@ -156,7 +157,7 @@ The developer captures them under `screenshots/salawat_repeat/` once the screen 
 - **Limit copy:** the notice keeps the board's short stack and still says why the ceiling exists («خمسة أماكن محفوظة للأذان»), because dropping the reason left the number unexplained.
 - **Not changed, and why:** the limit card kept the card surface with a red border instead of the board's red tint, because the theme has no error surface token and this branch does not invent one. (Both the meter and the limit card are gone since D-012.)
 - **Date:** 2026-12-09
-- **Status:** Active
+- **Status:** Superseded by D-017 (layout clauses)
 
 ### D-012: The user never sees how many slots are used
 - **Decision:** The screen shows no slot meter and no ceiling notice, and the feature does not check the notification budget at all: the switch is always live. `SalawatRepeatSlotsCard`, `SalawatRepeatLimitCard`, the ready state's `usedSlots`/`totalSlots`/`canEnable`, `SalawatRepeatConstants.ownerSlotLimit` and their copy are removed.
@@ -190,7 +191,7 @@ The developer captures them under `screenshots/salawat_repeat/` once the screen 
 - **Rejected alternatives:** Blocking the switch until both permissions are granted (he said declining does not block); a plain dialog with two buttons (the sheet is the app's reminder pattern).
 - **Where:** `SalawatRepeatPermissionSheet` over `AppBottomSheet`, opened from `_SalawatRepeatBody._onToggle`.
 - **Date:** 2026-12-09
-- **Status:** Active
+- **Status:** Superseded by D-018
 
 ### D-016: A sound is one tile and one tap, with no durations
 - **Decision:** the three sounds sit side by side as tiles: a disc, the sound's name, and nothing else. One tap picks the sound and plays it; a second tap on the playing tile stops it. The playing tile fills its disc and draws a progress ring around it; the chosen tile keeps the brand border and tint. No duration appears anywhere.
@@ -208,4 +209,36 @@ The developer captures them under `screenshots/salawat_repeat/` once the screen 
 - **Where:** `SalawatRepeatIntervalCard`, `SalawatRepeatStatusCard`, `SalawatRepeatWindowSection`, `SalawatRepeatSettingsSection`, `SalawatRepeatSoundSection`, `AppSectionHeader.showAccent`/`titleStyle`, `AppSelectionMark.tinted`, `AppSize.icon12`, `AppColors.surfaceBrandMuted`.
 - **Supersedes:** the layout clauses of D-011, and `spec.md` line 34 (the question line and the «الحفظ تلقائي» range line).
 - **Date:** 2026-12-09
+- **Status:** Superseded in part by D-019 and D-020 (muted fill and header clauses)
+
+### D-018: The permission sheet gates enabling, with no way past it
+- **Decision:** turning the switch on while any permission is still missing opens `SalawatRepeatPermissionBottomSheet`, listing every missing permission (notifications, battery optimisation, exact alarms) as an inline `AppStateView` card with its action. The sheet has no continue button: the switch turns on only once every shown permission is granted, and dismissing the sheet leaves it off. The screen itself shows no permission cards.
+- **Reason:** Developer decision (2026-12-10): the reminder must actually work with the app closed, so enabling waits for the grants instead of silently arming a broken chain.
+- **Rejected alternatives:** D-015's continue-anyway sheet (it armed a reminder that could never fire); blocking the switch with a plain dialog (the sheet is the app's reminder pattern).
+- **Where:** `SalawatRepeatPermissionBottomSheet` over `AppBottomSheet`, opened from the body toggle handler; the sheet pops with `true` only when the last gap closes, and the toggle proceeds only on `true`.
+- **Supersedes:** D-010 and D-015.
+- **Date:** 2026-12-10
+- **Status:** Active
+
+### D-019: The chosen row fills with the primary colour
+- **Decision:** `surfaceBrandMuted` is removed from both palettes and the extension. The chosen window row fills with the theme `primary`, and its label uses `textOnPrimary` (white in light, black on the dark gold), keeping the 4.5:1 floor in both themes.
+- **Reason:** Developer decision on 2026-12-11: one brand fill token instead of a feature-specific muted derivative of the render colour.
+- **Rejected alternatives:** Keeping the muted derivative (a second brand fill to maintain); white fixed text on the dark gold primary (2.10:1, below the floor).
+- **Supersedes:** the muted-fill clauses of D-017 and of project-wide D-002.
+- **Date:** 2026-12-11
+- **Status:** Active
+
+### D-020: Section headers always show the accent bar with one title style
+- **Decision:** `AppSectionHeader`'s `showAccent` and `titleStyle` parameters are removed. The accent bar is always shown and every section title uses `font16W700Primary`, in this feature and everywhere else.
+- **Reason:** Developer decision on 2026-12-11: section headers must look identical across the app; per-screen header variants were the drift the shared widget exists to prevent.
+- **Rejected alternatives:** Keeping the opt-outs for the approved render (the render's header treatment is superseded by the unified app header).
+- **Supersedes:** the header clauses of D-017.
+- **Date:** 2026-12-11
+- **Status:** Active
+
+### D-021: A fourth recitation, and it is the default
+- **Decision:** four bundled sounds ship (`salawat_nabi_1`…`salawat_nabi_4`); `salawat_nabi_4` is `SalawatRepeatSound.defaultSound`.
+- **Reason:** Developer decision (2026-12-10): the fourth recitation was added to the strip and made the default pick.
+- **Rejected alternatives:** Appending it as a non-default extra (the developer picked it as the default).
+- **Date:** 2026-12-10
 - **Status:** Active
