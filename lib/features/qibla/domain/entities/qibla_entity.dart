@@ -1,6 +1,6 @@
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/utils/angle_utils.dart';
 import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
+import 'package:sana/features/qibla/domain/constants/qibla_tolerances.dart';
 
 class QiblaEntity {
   const QiblaEntity({
@@ -40,14 +40,14 @@ class QiblaEntity {
   int get remainingDegrees => angleDifference.abs().round();
 
   // Not flat
-  bool get isNotFlat => tilt > AppConstants.qiblaTiltTolerance;
+  bool get isNotFlat => tilt > QiblaTolerances.tiltDegrees;
 
   // Facing state
   bool get isFacing =>
       phoneHeading != null &&
       !isNotFlat &&
       !isLowAccuracy &&
-      angleDifference.abs() <= AppConstants.qiblaFacingTolerance;
+      angleDifference.abs() <= QiblaTolerances.facingDegrees;
 
   // Sentinel so copyWith can tell "not passed" from an explicit null.
   static const Object _unset = Object();

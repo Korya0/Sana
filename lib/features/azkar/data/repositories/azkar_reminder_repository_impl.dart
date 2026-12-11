@@ -22,6 +22,7 @@ class AzkarReminderRepositoryImpl implements AzkarReminderRepository {
         'AzkarReminderRepository: load failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.azkarReminderLoadError),
@@ -44,6 +45,7 @@ class AzkarReminderRepositoryImpl implements AzkarReminderRepository {
         'AzkarReminderRepository: save failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.azkarReminderSaveError),
@@ -66,6 +68,7 @@ class AzkarReminderRepositoryImpl implements AzkarReminderRepository {
         'AzkarReminderRepository: delete failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.azkarReminderDeleteError),
@@ -88,6 +91,7 @@ class AzkarReminderRepositoryImpl implements AzkarReminderRepository {
         'AzkarReminderRepository: deleteByCategory failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.azkarReminderCategoryDeleteError),

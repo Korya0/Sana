@@ -5,27 +5,28 @@ import 'package:sana/core/services/notifications/notification_constants.dart';
 typedef NotificationTargetHandler =
     void Function(String target, GoRouter? router);
 
-abstract final class NotificationNavigation {
-  NotificationNavigation._();
+/// Routes notification taps to the feature that owns the tapped target.
+///
+/// Registered once in the injector as a lazy singleton; feature DI setup
+/// functions register their handler on the resolved instance, so the
+/// handler map lives beside the container instead of in static state.
+final class NotificationNavigation {
+  NotificationNavigation();
 
-  static String? pendingPayload;
-
-  static final Map<String, NotificationTargetHandler> _handlers =
+  final Map<String, NotificationTargetHandler> _handlers =
       <String, NotificationTargetHandler>{};
 
+  String? pendingPayload;
+
   // Register a handler for a feature owner
-  static void register(String owner, NotificationTargetHandler handler) =>
+  void register(String owner, NotificationTargetHandler handler) =>
       _handlers[owner] = handler;
 
   // Clears handlers — used in tests
-  static void clearHandlers() => _handlers.clear();
+  void clearHandlers() => _handlers.clear();
 
   // Handles a notification tap
-  static void handle(
-    String? payload, {
-    GoRouter? router,
-    bool navigate = true,
-  }) {
+  void handle(String? payload, {GoRouter? router, bool navigate = true}) {
     final parsed = _parse(payload);
     if (parsed == null) return;
 
@@ -37,7 +38,7 @@ abstract final class NotificationNavigation {
   }
 
   // Consumes a tap that happened while the app was not running
-  static void consumePending({GoRouter? router}) {
+  void consumePending({GoRouter? router}) {
     final payload = pendingPayload;
     if (payload == null) return;
 
@@ -49,7 +50,7 @@ abstract final class NotificationNavigation {
   }
 
   // Parses owner:target
-  static (String, String)? _parse(String? payload) {
+  (String, String)? _parse(String? payload) {
     if (payload == null) return null;
 
     final index = payload.indexOf(NotificationConstants.payloadSeparator);
@@ -63,7 +64,7 @@ abstract final class NotificationNavigation {
   }
 
   // Dispatches to the feature handler after the first frame
-  static void _dispatch(String owner, String target, GoRouter? router) {
+  void _dispatch(String owner, String target, GoRouter? router) {
     final handler = _handlers[owner];
     if (handler == null) return;
 

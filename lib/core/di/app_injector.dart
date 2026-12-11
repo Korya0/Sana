@@ -5,6 +5,7 @@ import 'package:sana/core/di/features/azkar_di.dart';
 import 'package:sana/core/di/features/qibla_di.dart';
 import 'package:sana/core/di/features/quran_di.dart';
 import 'package:sana/core/di/features/salawat_repeat_di.dart';
+import 'package:sana/core/router/app_route_observer.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
 import 'package:sana/core/services/app_icon/app_icon_service_impl.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
@@ -17,6 +18,7 @@ import 'package:sana/core/services/microphone/microphone_permission_service.dart
 import 'package:sana/core/services/microphone/permission_handler_microphone_permission_service.dart';
 import 'package:sana/core/services/notifications/key_value_notification_store.dart';
 import 'package:sana/core/services/notifications/local_notification_platform.dart';
+import 'package:sana/core/services/notifications/notification_navigation.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
@@ -39,8 +41,14 @@ Future<void> setupCoreDependencies(GetIt sl) async {
 
   // Notifications
   sl
+    ..registerLazySingleton<NotificationNavigation>(
+      () => NotificationNavigation(),
+    )
     ..registerLazySingleton<NotificationPlatform>(
-      () => LocalNotificationPlatform(FlutterLocalNotificationsPlugin()),
+      () => LocalNotificationPlatform(
+        FlutterLocalNotificationsPlugin(),
+        navigation: sl<NotificationNavigation>(),
+      ),
     )
     ..registerLazySingleton<NotificationStore>(
       () => KeyValueNotificationStore(
@@ -87,6 +95,9 @@ Future<void> setupCoreDependencies(GetIt sl) async {
         logger: sl<AppLogger>(),
       ),
     );
+
+  // Routing
+  sl.registerLazySingleton<AppRouteObserver>(() => AppRouteObserver());
 
   // Cubits
   sl.registerLazySingleton<ThemeCubit>(

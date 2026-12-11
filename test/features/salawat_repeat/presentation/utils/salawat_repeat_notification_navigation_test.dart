@@ -9,12 +9,11 @@ import 'package:sana/features/salawat_repeat/presentation/utils/salawat_repeat_n
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {
-    NotificationNavigation.pendingPayload = null;
-    NotificationNavigation.clearHandlers();
-  });
+  late NotificationNavigation navigation;
 
-  tearDown(NotificationNavigation.clearHandlers);
+  setUp(() {
+    navigation = NotificationNavigation();
+  });
 
   testWidgets('opens the repeat screen over home so back returns home', (
     tester,
@@ -38,10 +37,13 @@ void main() {
       ],
     );
 
-    SalawatRepeatNotificationNavigation.register();
+    navigation.register(
+      SalawatRepeatConstants.owner,
+      SalawatRepeatNotificationNavigation.open,
+    );
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
 
-    NotificationNavigation.handle(
+    navigation.handle(
       SalawatRepeatConstants.notificationPayload,
       router: router,
     );

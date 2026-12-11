@@ -4,7 +4,6 @@ import 'package:sana/core/utils/app_logger.dart';
 final class AppRouteObserver extends RouteObserver<ModalRoute<void>> {
   AppRouteObserver();
 
-  static final AppRouteObserver instance = AppRouteObserver();
   static const AppLogger _logger = AppLogger();
 
   String _nameOf(Route<dynamic>? route) {

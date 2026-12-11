@@ -1,9 +1,9 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
+import 'package:sana/core/services/location/location_constants.dart';
 import 'package:sana/core/services/location/location_fix.dart';
 import 'package:sana/core/services/location/location_platform.dart';
 
@@ -44,7 +44,7 @@ class GeolocatorLocationPlatform implements LocationPlatform {
   Stream<LocationFix> watchPosition() => Geolocator.getPositionStream(
     locationSettings: const LocationSettings(
       accuracy: LocationAccuracy.high,
-      distanceFilter: AppConstants.locationDistanceFilter10m,
+      distanceFilter: LocationConstants.distanceFilter10m,
     ),
   ).map(_toResult);
 

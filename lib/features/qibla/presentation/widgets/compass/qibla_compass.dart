@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -94,12 +95,12 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
         child: TweenAnimationBuilder<double>(
           tween: Tween<double>(end: targetApproach),
           duration: duration,
-          curve: Curves.easeOutCubic,
+          curve: AppCurves.easeOutCubic,
           builder: (context, approachFactor, _) =>
               TweenAnimationBuilder<double>(
                 tween: Tween<double>(end: targetHeading),
                 duration: duration,
-                curve: Curves.easeOutCubic,
+                curve: AppCurves.easeOutCubic,
                 builder: (context, animatedVal, _) {
                   // Normalized heading
                   final normalizedHeading = AngleUtils.normalize(animatedVal);

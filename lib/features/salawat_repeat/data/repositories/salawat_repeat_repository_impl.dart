@@ -29,6 +29,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
         'SalawatRepeatRepository: load failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         UnknownFailure(message: AppStrings.salawatRepeatLoadError),
@@ -64,6 +65,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
         'SalawatRepeatRepository: preview failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         UnknownFailure(message: AppStrings.salawatRepeatPreviewError),
@@ -81,6 +83,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
         'SalawatRepeatRepository: stopPreview failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
     }
   }
@@ -105,6 +108,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
         'SalawatRepeatRepository: confirm failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         UnknownFailure(message: AppStrings.salawatRepeatConfirmError),
@@ -144,6 +148,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
             'SalawatRepeatRepository: save rollback failed',
             error: error,
             stackTrace: stackTrace,
+            report: false,
           );
         }
         rethrow;
@@ -153,6 +158,7 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
         'SalawatRepeatRepository: save failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         UnknownFailure(message: AppStrings.azkarReminderSaveError),

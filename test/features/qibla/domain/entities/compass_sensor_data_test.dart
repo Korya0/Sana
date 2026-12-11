@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/features/qibla/domain/constants/qibla_tolerances.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 
 void main() {
@@ -14,11 +14,11 @@ void main() {
   test('isNotFlat uses tilt tolerance', () {
     const flat = CompassSensorData(
       heading: 0,
-      tilt: AppConstants.qiblaTiltTolerance,
+      tilt: QiblaTolerances.tiltDegrees,
     );
     const tilted = CompassSensorData(
       heading: 0,
-      tilt: AppConstants.qiblaTiltTolerance + 0.1,
+      tilt: QiblaTolerances.tiltDegrees + 0.1,
     );
 
     expect(flat.isNotFlat, isFalse);

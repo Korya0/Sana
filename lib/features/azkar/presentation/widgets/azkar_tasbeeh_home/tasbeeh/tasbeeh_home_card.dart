@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/router/app_routes.dart';
+import 'package:sana/core/widgets/layout/app_content_width.dart';
 import 'package:sana/core/widgets/states/app_state_strip.dart';
 import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
@@ -20,8 +20,7 @@ class TasbeehHomeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: AppSize.w640),
+    child: AppContentWidth(
       child: BlocProvider<TasbeehCubit>(
         create: (context) {
           final cubit = sl<TasbeehCubit>();

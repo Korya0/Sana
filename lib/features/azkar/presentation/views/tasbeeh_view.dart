@@ -8,6 +8,7 @@ import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
+import 'package:sana/core/widgets/layout/app_content_width.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
@@ -160,10 +161,7 @@ class TasbeehView extends StatelessWidget {
                                 top: AppSize.p8,
                               ),
                               child: Center(
-                                child: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: AppSize.w640,
-                                  ),
+                                child: AppContentWidth(
                                   child: TasbeehCard(
                                     presets: TasbeehCard.initialPresets,
                                     onCreateTasbeeh: () =>

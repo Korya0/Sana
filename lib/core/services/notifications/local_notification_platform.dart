@@ -17,12 +17,15 @@ import 'package:timezone/timezone.dart' as tz;
 class LocalNotificationPlatform implements NotificationPlatform {
   LocalNotificationPlatform(
     this._plugin, {
+    required NotificationNavigation navigation,
     Brightness Function()? deviceBrightness,
-  }) : _deviceBrightness =
+  }) : _navigation = navigation,
+       _deviceBrightness =
            deviceBrightness ??
            (() => PlatformDispatcher.instance.platformBrightness);
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final NotificationNavigation _navigation;
   final Brightness Function() _deviceBrightness;
 
   // Initialize
@@ -36,13 +39,13 @@ class LocalNotificationPlatform implements NotificationPlatform {
         android: AndroidInitializationSettings(NotificationConstants.smallIcon),
       ),
       onDidReceiveNotificationResponse: (response) =>
-          NotificationNavigation.handle(response.payload),
+          _navigation.handle(response.payload),
     );
 
     // A tap that launched a terminated app is not delivered to the callback.
     final launchDetails = await _plugin.getNotificationAppLaunchDetails();
     if (launchDetails?.didNotificationLaunchApp ?? false) {
-      NotificationNavigation.handle(
+      _navigation.handle(
         launchDetails?.notificationResponse?.payload,
         navigate: false,
       );

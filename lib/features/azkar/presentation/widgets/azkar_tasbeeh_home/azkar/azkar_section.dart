@@ -11,6 +11,7 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_section_card.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
+import 'package:sana/core/widgets/layout/app_content_width.dart';
 import 'package:sana/core/widgets/states/app_state_strip.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
@@ -91,10 +92,7 @@ class AzkarSection extends StatelessWidget {
               AzkarCategoriesEmpty() => KeyedSubtree(
                 key: const ValueKey('empty'),
                 child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: AppSize.w640,
-                    ),
+                  child: AppContentWidth(
                     child: AppSectionCard(
                       // The inline variant carries its own 16 padding.
                       padding: EdgeInsets.zero,
@@ -113,10 +111,7 @@ class AzkarSection extends StatelessWidget {
               AzkarCategoriesError(:final message) => KeyedSubtree(
                 key: const ValueKey('error'),
                 child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: AppSize.w640,
-                    ),
+                  child: AppContentWidth(
                     child: AppSectionCard(
                       padding: EdgeInsets.zero,
                       child: AppStateView(

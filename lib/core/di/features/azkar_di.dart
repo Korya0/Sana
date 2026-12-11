@@ -1,4 +1,6 @@
 import 'package:get_it/get_it.dart';
+import 'package:sana/core/services/notifications/notification_navigation.dart';
+import 'package:sana/features/azkar/data/constants/azkar_reminder_constants.dart';
 import 'package:sana/features/azkar/data/data_sources/azkar_local_data_source.dart';
 import 'package:sana/features/azkar/data/data_sources/azkar_local_data_source_impl.dart';
 import 'package:sana/features/azkar/data/data_sources/azkar_reminder_local_data_source.dart';
@@ -38,7 +40,10 @@ import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.da
 import 'package:sana/features/azkar/presentation/utils/azkar_notification_navigation.dart';
 
 void setupAzkarDependencies(GetIt sl) {
-  AzkarNotificationNavigation.register();
+  sl<NotificationNavigation>().register(
+    AzkarReminderConstants.owner,
+    AzkarNotificationNavigation.openCategory,
+  );
 
   sl
     // Data sources

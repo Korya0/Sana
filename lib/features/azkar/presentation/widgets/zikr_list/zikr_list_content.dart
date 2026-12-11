@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -174,7 +175,7 @@ class _ZikrProgressHeader extends StatelessWidget {
               duration: context.shouldReduceMotion
                   ? Duration.zero
                   : AppDurations.ms400,
-              curve: Curves.easeOutCubic,
+              curve: AppCurves.easeOutCubic,
               builder: (context, value, _) {
                 final litDots = value * tasbeehDotCount;
                 return Row(

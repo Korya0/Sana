@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -89,7 +90,9 @@ class _TasbeehCounterIllustrationState extends State<TasbeehCounterIllustration>
                 for (final tapCenter in const [0.23, 0.46, 0.69]) {
                   final dist = (t - tapCenter).abs();
                   if (dist < 0.06) {
-                    touchPress = Curves.easeInOut.transform(1 - (dist / 0.06));
+                    touchPress = AppCurves.easeInOut.transform(
+                      1 - (dist / 0.06),
+                    );
                   }
                 }
               }

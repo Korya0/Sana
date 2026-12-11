@@ -55,7 +55,7 @@ class _QuranAutoScrollIllustrationState
           final isAutoScrollActive = reduceMotion || t >= 0.25;
           final showTap = !reduceMotion && t >= 0.1 && t <= 0.3;
           final tapScale = t < 0.2
-              ? AppConstants.qiblaCheckmarkStartScale
+              ? AppConstants.helpCheckmarkStartScale
               : AppConstants.scaleNormal;
           final scrollProgress = reduceMotion
               ? 0.0

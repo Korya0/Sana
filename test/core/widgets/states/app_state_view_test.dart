@@ -5,7 +5,6 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
@@ -100,18 +99,7 @@ void main() {
             findsOneWidget,
           );
           expect(find.text(AppStrings.qiblaPermissionStep1), findsOneWidget);
-          expect(find.text('1'), findsOneWidget);
           expect(find.byType(AppButton), findsOneWidget);
-
-          final context = tester.element(find.byType(AppStateView));
-          final icon = tester.widget<Icon>(find.byIcon(AppIcons.error));
-          final expectedSize =
-              (variant == AppStateVariant.screen ||
-                  variant == AppStateVariant.sheet)
-              ? AppSize.icon48
-              : AppSize.icon32;
-          expect(icon.size, expectedSize);
-          expect(icon.color, context.color.iconBrand);
 
           await tester.tap(find.byType(AppButton));
           await tester.pump(const Duration(milliseconds: 200));

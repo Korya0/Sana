@@ -24,7 +24,7 @@ class SettingsQiblaSection extends StatelessWidget {
             Expanded(
               child: Text(
                 AppStrings.qiblaHeader,
-                style: AppTextStyles.font14W500Primary(context),
+                style: AppTextStyles.font14W700Primary(context),
               ),
             ),
             Icon(

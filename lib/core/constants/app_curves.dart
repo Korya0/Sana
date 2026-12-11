@@ -9,4 +9,6 @@ class AppCurves {
   static const Curve easeOutBack = Curves.easeOutBack;
   static const Curve easeIn = Curves.easeIn;
   static const Curve easeInCubic = Curves.easeInCubic;
+  static const Curve easeInOut = Curves.easeInOut;
+  static const Curve easeInOutCubic = Curves.easeInOutCubic;
 }

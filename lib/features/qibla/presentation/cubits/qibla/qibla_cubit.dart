@@ -207,6 +207,7 @@ class QiblaCubit extends Cubit<QiblaState>
           'QiblaCubit: compass stream failed',
           error: error,
           stackTrace: stackTrace,
+          report: false,
         );
       },
     );
@@ -249,6 +250,7 @@ class QiblaCubit extends Cubit<QiblaState>
           'QiblaCubit: location stream failed',
           error: error,
           stackTrace: stackTrace,
+          report: false,
         );
       },
     );

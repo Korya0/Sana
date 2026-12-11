@@ -52,8 +52,12 @@ class _VolumeCounterBindingState extends State<VolumeCounterBinding>
 
     final route = ModalRoute.of(context);
     if (route != null && _routeObserver == null) {
-      _routeObserver = widget.routeObserver ?? AppRouteObserver.instance;
-      _routeObserver!.subscribe(this, route);
+      _routeObserver =
+          widget.routeObserver ??
+          (sl.isRegistered<AppRouteObserver>() ? sl<AppRouteObserver>() : null);
+      if (_routeObserver != null) {
+        _routeObserver!.subscribe(this, route);
+      }
     }
 
     _sync();

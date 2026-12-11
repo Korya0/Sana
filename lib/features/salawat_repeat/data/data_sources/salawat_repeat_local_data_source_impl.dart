@@ -33,6 +33,7 @@ class SalawatRepeatLocalDataSourceImpl implements SalawatRepeatLocalDataSource {
         'SalawatRepeatLocalDataSource: load failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const SalawatRepeatSettingsEntity();
     }

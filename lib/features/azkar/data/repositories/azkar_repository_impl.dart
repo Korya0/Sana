@@ -31,6 +31,7 @@ class AzkarRepositoryImpl implements AzkarRepository {
         'AzkarRepository: getCategories failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.azkarLoadError),
@@ -60,6 +61,7 @@ class AzkarRepositoryImpl implements AzkarRepository {
         'AzkarRepository: getZikrsByCategory failed for $categoryKey',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.azkarLoadError),

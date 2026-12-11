@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -139,7 +140,7 @@ class _FlatPhoneIllustrationState extends State<_FlatPhoneIllustration>
     );
     _progress = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutCubic,
+      curve: AppCurves.easeOutCubic,
     );
     unawaited(_controller.forward());
   }
@@ -453,7 +454,7 @@ class _FacingPhoneIllustrationState extends State<_FacingPhoneIllustration>
     );
     _swing = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutCubic,
+      curve: AppCurves.easeOutCubic,
     );
     unawaited(_controller.forward());
   }
@@ -563,10 +564,10 @@ class _FacingBadgeWidgetState extends State<_FacingBadge>
     child: ScaleTransition(
       scale:
           Tween<double>(
-            begin: AppConstants.qiblaCheckmarkStartScale,
+            begin: AppConstants.helpCheckmarkStartScale,
             end: AppConstants.scaleNormal,
           ).animate(
-            CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+            CurvedAnimation(parent: _controller, curve: AppCurves.easeOutBack),
           ),
       child: Container(
         padding: EdgeInsets.all(AppSize.p4),

@@ -45,6 +45,7 @@ class AzkarTasbeehSettingsRepositoryImpl
         'AzkarTasbeehSettings: read failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.loadSettingsError),
@@ -76,6 +77,7 @@ class AzkarTasbeehSettingsRepositoryImpl
         'AzkarTasbeehSettings: write failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.saveSettingsError),

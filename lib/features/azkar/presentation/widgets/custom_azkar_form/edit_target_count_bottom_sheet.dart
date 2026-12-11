@@ -85,7 +85,9 @@ class _EditTargetCountBottomSheetState extends State<EditTargetCountBottomSheet>
         autovalidateMode: AutovalidateMode.onUserInteraction,
         isRequired: true,
         keyboardType: TextInputType.number,
-        inputFormatters: AppValidators.digitsOnlyInputFormatters,
+        inputFormatters: AppValidators.digitsOnlyInputFormatters(
+          tasbeehTargetCountMaxDigits,
+        ),
         validator: (v) => AppValidators.targetCount(
           v,
           emptyError: AppStrings.targetCountRequired,

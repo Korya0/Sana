@@ -5,6 +5,7 @@ import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
+import 'package:sana/core/widgets/layout/app_content_width.dart';
 import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 import 'package:toastification/toastification.dart';
 
@@ -82,8 +83,7 @@ class _ToastCard extends StatelessWidget {
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: AppSize.w640),
+        child: AppContentWidth(
           child: AppInsetCard(
             width: double.infinity,
             padding: EdgeInsets.zero,

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
+import 'package:sana/features/qibla/domain/constants/qibla_tolerances.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 
 void main() {
@@ -47,7 +47,7 @@ void main() {
     expect(entity(phoneHeading: 93).isFacing, isFalse);
     expect(entity(phoneHeading: 107).isFacing, isFalse);
     expect(
-      AppConstants.qiblaFacingTolerance,
+      QiblaTolerances.facingDegrees,
       6,
     );
   });
@@ -55,16 +55,16 @@ void main() {
   test('isFacing rejects low accuracy, tilt and null heading', () {
     expect(entity(isLowAccuracy: true).isFacing, isFalse);
     expect(
-      entity(tilt: AppConstants.qiblaTiltTolerance + 1).isFacing,
+      entity(tilt: QiblaTolerances.tiltDegrees + 1).isFacing,
       isFalse,
     );
     expect(entity(phoneHeading: null).isFacing, isFalse);
   });
 
   test('isNotFlat uses tilt tolerance', () {
-    expect(entity(tilt: AppConstants.qiblaTiltTolerance).isNotFlat, isFalse);
+    expect(entity(tilt: QiblaTolerances.tiltDegrees).isNotFlat, isFalse);
     expect(
-      entity(tilt: AppConstants.qiblaTiltTolerance + 0.1).isNotFlat,
+      entity(tilt: QiblaTolerances.tiltDegrees + 0.1).isNotFlat,
       isTrue,
     );
   });

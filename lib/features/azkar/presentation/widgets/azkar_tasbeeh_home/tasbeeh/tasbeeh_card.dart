@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -172,7 +173,7 @@ class _InitialBody extends StatelessWidget {
     return AnimatedBuilder(
       animation: entry!,
       builder: (context, child) {
-        final t = Curves.easeOutCubic.transform(entry!.value);
+        final t = AppCurves.easeOutCubic.transform(entry!.value);
         return Transform.translate(
           offset: Offset(0, (1 - t) * tasbeehEnterRise),
           child: child,
@@ -244,8 +245,8 @@ class _ZikrName extends StatelessWidget {
     duration: context.shouldReduceMotion
         ? AppDurations.ms120
         : AppDurations.ms220,
-    switchInCurve: Curves.easeOutCubic,
-    switchOutCurve: Curves.easeIn,
+    switchInCurve: AppCurves.easeOutCubic,
+    switchOutCurve: AppCurves.easeIn,
     transitionBuilder: (child, animation) => FadeTransition(
       opacity: animation,
       child: context.shouldReduceMotion
@@ -353,7 +354,7 @@ class _StateSwitcherState extends State<_StateSwitcher>
         final arriving = widget.showSecond
             ? _controller.value
             : 1 - _controller.value;
-        final t = _switching ? Curves.easeOutCubic.transform(arriving) : 1.0;
+        final t = _switching ? AppCurves.easeOutCubic.transform(arriving) : 1.0;
         final leaving = 1 - t;
         return Stack(
           alignment: Alignment.topCenter,

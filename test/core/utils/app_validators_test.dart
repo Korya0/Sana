@@ -137,46 +137,46 @@ void main() {
   group('digitsOnlyInputFormatters', () {
     test('strips leading Western zeros', () {
       expect(
-        _format('0042', AppValidators.digitsOnlyInputFormatters).text,
+        _format('0042', AppValidators.digitsOnlyInputFormatters(4)).text,
         '42',
       );
     });
 
     test('strips leading Arabic-Indic zeros', () {
       expect(
-        _format('٠٠٤٢', AppValidators.digitsOnlyInputFormatters).text,
+        _format('٠٠٤٢', AppValidators.digitsOnlyInputFormatters(4)).text,
         '٤٢',
       );
     });
 
     test('keeps a lone zero so validation can report it', () {
       expect(
-        _format('0', AppValidators.digitsOnlyInputFormatters).text,
+        _format('0', AppValidators.digitsOnlyInputFormatters(4)).text,
         '0',
       );
       expect(
-        _format('٠', AppValidators.digitsOnlyInputFormatters).text,
+        _format('٠', AppValidators.digitsOnlyInputFormatters(4)).text,
         '٠',
       );
     });
 
     test('keeps an all-zero value instead of emptying the field', () {
       expect(
-        _format('000', AppValidators.digitsOnlyInputFormatters).text,
+        _format('000', AppValidators.digitsOnlyInputFormatters(4)).text,
         '000',
       );
     });
 
     test('limits the value to four digits', () {
       expect(
-        _format('12345', AppValidators.digitsOnlyInputFormatters).text,
+        _format('12345', AppValidators.digitsOnlyInputFormatters(4)).text,
         '1234',
       );
     });
 
     test('filters non-digit characters', () {
       expect(
-        _format('1a2ب3', AppValidators.digitsOnlyInputFormatters).text,
+        _format('1a2ب3', AppValidators.digitsOnlyInputFormatters(4)).text,
         '123',
       );
     });

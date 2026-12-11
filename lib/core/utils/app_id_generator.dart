@@ -39,6 +39,5 @@ class AppIdGenerator {
 
   // Integer ids keep the same guarantees as [next] for zikr items stored as
   // numbers: increasing values and no collision with an id already in the list.
-  int nextInt({Set<int> existingIds = const {}}) =>
-      _uniqueMicros(existingIds);
+  int nextInt({Set<int> existingIds = const {}}) => _uniqueMicros(existingIds);
 }

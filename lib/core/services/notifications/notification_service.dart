@@ -36,6 +36,7 @@ class NotificationService {
         'NotificationService: initialize failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
     }
   }
@@ -49,6 +50,7 @@ class NotificationService {
         'NotificationService: hasNotificationPermission failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return false;
     }
@@ -63,6 +65,7 @@ class NotificationService {
         'NotificationService: requestNotificationPermission failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         PermissionFailure(message: AppStrings.notificationPermissionError),
@@ -79,6 +82,7 @@ class NotificationService {
         'NotificationService: canScheduleExact failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return false;
     }
@@ -93,6 +97,7 @@ class NotificationService {
         'NotificationService: requestExactAlarms failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
     }
   }
@@ -106,6 +111,7 @@ class NotificationService {
         'NotificationService: openNotificationSettings failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
     }
   }
@@ -121,6 +127,7 @@ class NotificationService {
         'NotificationService: isIgnoringBatteryOptimizations failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         PermissionFailure(
@@ -148,6 +155,7 @@ class NotificationService {
         'NotificationService: requestIgnoreBatteryOptimizations failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         PermissionFailure(
@@ -177,6 +185,7 @@ class NotificationService {
         'NotificationService: schedule failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         GeneralFailure(message: AppStrings.notificationScheduleError),
@@ -193,6 +202,7 @@ class NotificationService {
         'NotificationService: cancel failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
     }
     // Reconcile the store even when the platform cancel failed.
@@ -209,6 +219,7 @@ class NotificationService {
         'NotificationService: reschedule failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return;
     }
@@ -221,6 +232,7 @@ class NotificationService {
           'NotificationService: reschedule failed',
           error: error,
           stackTrace: stackTrace,
+          report: false,
         );
       }
     }
@@ -236,6 +248,7 @@ class NotificationService {
         'NotificationService: refreshAfterPermissionChange failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return false;
     }
@@ -262,6 +275,7 @@ class NotificationService {
           'NotificationService: schedule failed',
           error: cancelError,
           stackTrace: cancelStackTrace,
+          report: false,
         );
       }
       Error.throwWithStackTrace(error, stackTrace);
@@ -278,6 +292,7 @@ class NotificationService {
         'NotificationService: cancel failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
     }
   }

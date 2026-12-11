@@ -9,6 +9,7 @@ import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
+import 'package:sana/core/widgets/layout/app_content_width.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
@@ -95,10 +96,12 @@ class CustomAzkarListView extends StatelessWidget {
                   ),
                   CustomAzkarLoaded(:final categories) => SliverLayoutBuilder(
                     builder: (context, constraints) {
-                      // Center and cap the list at w640 on tablets,
-                      // keeping the sliver structure intact.
+                      // Center and cap the list at the content width on
+                      // tablets, keeping the sliver structure intact.
                       final extra =
-                          (constraints.crossAxisExtent - AppSize.w640) / 2;
+                          (constraints.crossAxisExtent -
+                              AppContentWidth.maxContentWidth) /
+                          2;
                       final horizontal = extra > 0 ? extra : 0.0;
                       return SliverPadding(
                         padding: EdgeInsets.symmetric(horizontal: horizontal),

@@ -64,7 +64,7 @@ class _QuranLongPressIllustrationState extends State<QuranLongPressIllustration>
             ? AppConstants.opacityFull
             : _overlayOpacity(t);
         final touchScale = isPressed && t < 0.35
-            ? AppConstants.qiblaCheckmarkStartScale
+            ? AppConstants.helpCheckmarkStartScale
             : AppConstants.scaleNormal;
 
         return Padding(

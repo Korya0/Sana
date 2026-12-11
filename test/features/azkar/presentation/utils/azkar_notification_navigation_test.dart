@@ -9,12 +9,11 @@ import 'package:sana/features/azkar/presentation/utils/azkar_notification_naviga
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {
-    NotificationNavigation.pendingPayload = null;
-    NotificationNavigation.clearHandlers();
-  });
+  late NotificationNavigation navigation;
 
-  tearDown(NotificationNavigation.clearHandlers);
+  setUp(() {
+    navigation = NotificationNavigation();
+  });
 
   testWidgets('registers the azkar owner and opens the category reader', (
     tester,
@@ -40,10 +39,13 @@ void main() {
       ],
     );
 
-    AzkarNotificationNavigation.register();
+    navigation.register(
+      AzkarReminderConstants.owner,
+      AzkarNotificationNavigation.openCategory,
+    );
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
 
-    NotificationNavigation.handle(
+    navigation.handle(
       '${AzkarReminderConstants.owner}:morning',
       router: router,
     );

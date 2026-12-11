@@ -84,7 +84,7 @@ class AppTextStyles {
   static TextStyle font12W700PrimaryLabel(BuildContext context) =>
       _app.copyWith(
         fontSize: AppSize.f12,
-        height: AppConstants.azkarCategoryLabelLineHeight,
+        height: AppConstants.lineHeightLabel,
         fontWeight: CairoFontWeight.w700.weight,
         color: context.color.textPrimary,
       );

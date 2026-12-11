@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -42,7 +43,7 @@ class AzkarCategoriesGrid extends StatelessWidget {
 
   static double _labelBoxHeight(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(AppSize.f12) *
-      AppConstants.azkarCategoryLabelLineHeight *
+      AppConstants.lineHeightLabel *
       AppConstants.maxTwoLines;
 
   static double _cellHeight(BuildContext context) =>
@@ -62,7 +63,7 @@ class AzkarCategoriesGrid extends StatelessWidget {
         end: AppConstants.progressComplete,
       ),
       duration: context.shouldReduceMotion ? Duration.zero : AppDurations.ms200,
-      curve: Curves.easeOut,
+      curve: AppCurves.easeOut,
       builder: (context, value, child) => Opacity(
         opacity: value,
         child: child,

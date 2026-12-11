@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -137,7 +138,7 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
       builder: (context, _) {
         final raw = _countUpDone
             ? widget.count
-            : (widget.count * Curves.easeOutCubic.transform(_countUp.value))
+            : (widget.count * AppCurves.easeOutCubic.transform(_countUp.value))
                   .round();
         final display = widget.target == null ? tasbeehFreeModeCount(raw) : raw;
         final filled = tasbeehFilledDots(count: display, target: widget.target);
@@ -146,7 +147,7 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
             ? math.sin(math.pi * _pulse.value)
             : 0.0;
         final popT = _pop.isAnimating
-            ? Curves.easeOutBack.transform(_pop.value)
+            ? AppCurves.easeOutBack.transform(_pop.value)
             : 1.0;
         final popScale = _pop.isAnimating
             ? tasbeehDotPopStart +

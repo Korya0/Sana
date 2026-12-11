@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -54,7 +55,7 @@ class _CustomAzkarOpenIllustrationState
     if (t < start || t >= end) return 0;
     final mid = (start + end) / 2;
     final half = (end - start) / 2;
-    return Curves.easeInOut.transform(1 - ((t - mid).abs() / half));
+    return AppCurves.easeInOut.transform(1 - ((t - mid).abs() / half));
   }
 
   @override

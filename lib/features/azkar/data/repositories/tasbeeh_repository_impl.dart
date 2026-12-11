@@ -25,6 +25,7 @@ class TasbeehRepositoryImpl implements TasbeehRepository {
         'TasbeehRepository: getTasbeehItems failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.tasbeehLoadError),
@@ -43,6 +44,7 @@ class TasbeehRepositoryImpl implements TasbeehRepository {
         'TasbeehRepository: saveTasbeehItem failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.tasbeehSaveError),
@@ -61,6 +63,7 @@ class TasbeehRepositoryImpl implements TasbeehRepository {
         'TasbeehRepository: deleteTasbeehItem failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.tasbeehDeleteError),

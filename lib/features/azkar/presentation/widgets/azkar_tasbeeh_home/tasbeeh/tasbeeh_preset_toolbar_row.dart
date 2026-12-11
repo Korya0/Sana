@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -113,7 +114,7 @@ class _PresetChip extends StatelessWidget {
     return AnimatedBuilder(
       animation: animation,
       builder: (context, child) => Opacity(
-        opacity: Curves.easeOut.transform(animation.value),
+        opacity: AppCurves.easeOut.transform(animation.value),
         child: Transform.translate(
           offset: Offset(
             0,

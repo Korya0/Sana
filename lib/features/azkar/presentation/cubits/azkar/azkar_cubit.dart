@@ -39,7 +39,14 @@ class AzkarCubit extends Cubit<AzkarState> {
     switch (result) {
       case Success(data: final azkar):
         if (azkar.isEmpty) {
-          emit(AzkarEmpty());
+          // An unknown key (a mistyped or stale deep link) must land on
+          // the not-found state, not on the empty-category state: the
+          // category itself has to exist for "empty" to be true.
+          final exists = await _categoryExists(categoryKey);
+          if (isClosed) return;
+          emit(
+            exists ? AzkarEmpty() : const AzkarError(AppStrings.pageNotFound),
+          );
           return;
         }
         final isCustom = categoryKey.isCustomCategoryId;
@@ -222,6 +229,22 @@ class AzkarCubit extends Cubit<AzkarState> {
     final normalized = current.normalizedSelection();
     if (identical(normalized, current)) return;
     emit(normalized);
+  }
+
+  // Whether [categoryKey] names a real category. A failed lookup is not
+  // proof of absence, so it counts as existing (the empty state).
+  Future<bool> _categoryExists(String categoryKey) async {
+    if (categoryKey.isCustomCategoryId) {
+      final custom = await _customCategoryRepository.getCustomCategoryById(
+        categoryKey,
+      );
+      return custom is FailureResult ||
+          (custom is Success<CustomCategoryEntity?> && custom.data != null);
+    }
+
+    final categories = await _getCategoriesUseCase();
+    if (categories is! Success<List<AzkarCategoryEntity>>) return true;
+    return categories.data.any((category) => category.key == categoryKey);
   }
 
   // Resolves title

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -71,7 +72,7 @@ class _CustomAzkarReorderIllustrationState
                   : t < 0.38
                   ? 0.0
                   : t < 0.72
-                  ? Curves.easeInOutCubic.transform((t - 0.38) / 0.34)
+                  ? AppCurves.easeInOutCubic.transform((t - 0.38) / 0.34)
                   : 1.0;
 
               final isHolding = !reduceMotion && t >= 0.20 && t < 0.76;

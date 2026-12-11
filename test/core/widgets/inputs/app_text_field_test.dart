@@ -61,6 +61,24 @@ void main() {
       expect(find.text(AppStrings.optionalFieldMark), findsOneWidget);
     });
 
+    testWidgets('required wins when both marks are requested', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+
+      await _pump(
+        tester,
+        child: AppTextField(
+          controller: controller,
+          label: AppStrings.zikrText,
+          isRequired: true,
+          isOptional: true,
+        ),
+      );
+
+      expect(find.text(AppStrings.requiredFieldMark), findsOneWidget);
+      expect(find.text(AppStrings.optionalFieldMark), findsNothing);
+    });
+
     testWidgets('announces the required mark to screen readers', (
       tester,
     ) async {

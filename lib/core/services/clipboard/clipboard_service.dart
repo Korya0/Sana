@@ -17,6 +17,7 @@ class ClipboardService {
         AppStrings.clipboardCopyError,
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         UnknownFailure(message: AppStrings.clipboardCopyError),

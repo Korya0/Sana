@@ -119,6 +119,7 @@ abstract class VersionedListStore<T> {
         '$logScope: unreadable storage',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return null;
     }
@@ -137,7 +138,7 @@ abstract class VersionedListStore<T> {
       parsed = null;
     }
     if (parsed == null) {
-      _logger.error('$logScope: unexpected storage shape');
+      _logger.error('$logScope: unexpected storage shape', report: false);
       return null;
     }
 
@@ -145,6 +146,7 @@ abstract class VersionedListStore<T> {
     if (version > schemaVersion) {
       _logger.warning(
         '$logScope: newer schema $version, reading best effort',
+        report: false,
       );
     }
 
@@ -153,7 +155,10 @@ abstract class VersionedListStore<T> {
     for (final item in items) {
       if (item is! Map<String, dynamic>) {
         hadCorruption = true;
-        _logger.warning('$logScope: skipped a non-object $itemLabel');
+        _logger.warning(
+          '$logScope: skipped a non-object $itemLabel',
+          report: false,
+        );
         continue;
       }
       try {
@@ -164,6 +169,7 @@ abstract class VersionedListStore<T> {
           '$logScope: skipped a corrupt $itemLabel',
           error: error,
           stackTrace: stackTrace,
+          report: false,
         );
       }
     }
@@ -192,6 +198,7 @@ abstract class VersionedListStore<T> {
         '$logScope: failed to back up unreadable storage',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
     }
   }

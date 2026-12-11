@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source_impl.dart';
+import 'package:sana/features/qibla/domain/constants/qibla_tolerances.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
@@ -161,7 +161,7 @@ void main() {
 
     final data = await emission;
     expect(data, isA<CompassSensorData>());
-    expect(data.tilt, lessThan(AppConstants.qiblaTiltTolerance));
+    expect(data.tilt, lessThan(QiblaTolerances.tiltDegrees));
   });
 }
 

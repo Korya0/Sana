@@ -25,6 +25,7 @@ class CustomCategoryRepositoryImpl implements CustomCategoryRepository {
         'CustomCategoryRepository: getCustomCategories failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.azkarLoadError),
@@ -44,6 +45,7 @@ class CustomCategoryRepositoryImpl implements CustomCategoryRepository {
         'CustomCategoryRepository: saveCustomCategory failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.azkarSaveError),
@@ -62,6 +64,7 @@ class CustomCategoryRepositoryImpl implements CustomCategoryRepository {
         'CustomCategoryRepository: deleteCustomCategory failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.azkarDeleteError),
@@ -80,6 +83,7 @@ class CustomCategoryRepositoryImpl implements CustomCategoryRepository {
         'CustomCategoryRepository: getCustomCategoryById failed for $id',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         CacheFailure(message: AppStrings.azkarLoadError),

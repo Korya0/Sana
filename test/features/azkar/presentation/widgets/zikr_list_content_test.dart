@@ -236,7 +236,13 @@ class _FakeAzkarRepository implements AzkarRepository {
 
   @override
   Future<Result<List<AzkarCategoryEntity>>> getCategories() async =>
-      const Result.success([]);
+      const Result.success([
+        AzkarCategoryEntity(
+          key: 'morning',
+          title: 'أذكار الصباح',
+          cardTitle: 'الصباح',
+        ),
+      ]);
 
   @override
   Future<Result<List<ZikrEntity>>> getZikrsByCategory(

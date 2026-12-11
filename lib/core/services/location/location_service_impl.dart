@@ -29,6 +29,7 @@ class LocationServiceImpl implements LocationService {
         'LocationService: checkPermission failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         PermissionFailure(message: AppStrings.locationPermissionDeniedTitle),
@@ -48,6 +49,7 @@ class LocationServiceImpl implements LocationService {
         'LocationService: requestPermission failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         PermissionFailure(message: AppStrings.locationPermissionDeniedTitle),
@@ -67,6 +69,7 @@ class LocationServiceImpl implements LocationService {
         'LocationService: getCurrentLocation failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         LocationFailure(message: AppStrings.locationUnavailableTitle),
@@ -88,6 +91,7 @@ class LocationServiceImpl implements LocationService {
           'LocationService: watchLocation failed',
           error: error,
           stackTrace: stackTrace,
+          report: false,
         );
         sink.addError(
           const LocationFailure(
@@ -117,6 +121,7 @@ class LocationServiceImpl implements LocationService {
         'LocationService: openAppSettings failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         GeneralFailure(message: AppStrings.locationPermissionDeniedTitle),
@@ -142,6 +147,7 @@ class LocationServiceImpl implements LocationService {
         'LocationService: openLocationSettings failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         GeneralFailure(message: AppStrings.locationUnavailableTitle),

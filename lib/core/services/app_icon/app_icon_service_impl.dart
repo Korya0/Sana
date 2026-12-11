@@ -69,6 +69,7 @@ class AppIconServiceImpl implements AppIconService {
           'AppIconService: native bridge unavailable',
           error: error,
           stackTrace: stackTrace,
+          report: false,
         );
         return const Success<void>(null);
       }
@@ -76,6 +77,7 @@ class AppIconServiceImpl implements AppIconService {
         'AppIconService: switch variant failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return FailureResult<void>(
         error is PlatformException

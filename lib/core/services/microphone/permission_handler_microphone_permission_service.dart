@@ -20,6 +20,7 @@ class PermissionHandlerMicrophonePermissionService
         'MicrophonePermissionService: checkPermission failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         UnknownFailure(message: AppStrings.microphonePermissionError),
@@ -38,6 +39,7 @@ class PermissionHandlerMicrophonePermissionService
         'MicrophonePermissionService: requestPermission failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         UnknownFailure(message: AppStrings.microphonePermissionError),
@@ -58,6 +60,7 @@ class PermissionHandlerMicrophonePermissionService
         'MicrophonePermissionService: openAppSettings failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         PermissionFailure(message: AppStrings.microphoneSettingsError),

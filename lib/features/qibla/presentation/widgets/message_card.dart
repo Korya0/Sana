@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -222,7 +223,7 @@ class _FillingBarWidgetState extends State<_FillingBar>
       painter: _BarPainter(
         from: _from,
         to: widget.color,
-        progress: Curves.easeOutCubic.transform(_controller.value),
+        progress: AppCurves.easeOutCubic.transform(_controller.value),
       ),
     ),
   );
@@ -353,10 +354,13 @@ class _FacingCheckmarkWidgetState extends State<_FacingCheckmark>
 
   @override
   Widget build(BuildContext context) => ScaleTransition(
-    scale: Tween<double>(
-      begin: AppConstants.qiblaCheckmarkStartScale,
-      end: AppConstants.scaleNormal,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack)),
+    scale:
+        Tween<double>(
+          begin: AppConstants.helpCheckmarkStartScale,
+          end: AppConstants.scaleNormal,
+        ).animate(
+          CurvedAnimation(parent: _controller, curve: AppCurves.easeOutBack),
+        ),
     child: Icon(
       AppIcons.checkCircle,
       size: AppSize.icon40,

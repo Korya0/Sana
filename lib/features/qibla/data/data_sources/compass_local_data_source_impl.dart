@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
+import 'package:sana/features/qibla/domain/constants/qibla_tolerances.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
@@ -35,6 +35,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
         'CompassLocalDataSource: hasCompassSensor failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return false;
     }
@@ -69,7 +70,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
           magStrength > qiblaMagStrengthMax95uT;
 
       double rawHeading;
-      if (tilt < AppConstants.qiblaTiltTolerance) {
+      if (tilt < QiblaTolerances.tiltDegrees) {
         // Flat orientation azimuth
         // In Android coordinates, y is towards top of phone, x is towards right
         final angle = math.atan2(-mag.x, mag.y) * 180 / math.pi;

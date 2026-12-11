@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 
 class RollingNumberText extends StatefulWidget {
@@ -98,7 +99,7 @@ class _RollingNumberTextState extends State<RollingNumberText>
                   : incoming.length);
         final offset = outgoing == null
             ? null
-            : Curves.easeOutCubic.transform(_controller.value);
+            : AppCurves.easeOutCubic.transform(_controller.value);
 
         return Row(
           mainAxisSize: MainAxisSize.min,

@@ -14,7 +14,7 @@ class AzkarCategoriesSkeleton extends StatelessWidget {
 
   static double _labelBoxHeight(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(AppSize.f12) *
-      AppConstants.azkarCategoryLabelLineHeight *
+      AppConstants.lineHeightLabel *
       AppConstants.maxTwoLines;
 
   static double _cellHeight(BuildContext context) =>

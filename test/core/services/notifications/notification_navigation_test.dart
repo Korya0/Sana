@@ -7,9 +7,10 @@ import 'package:sana/core/services/notifications/notification_navigation.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late NotificationNavigation navigation;
+
   setUp(() {
-    NotificationNavigation.pendingPayload = null;
-    NotificationNavigation.clearHandlers();
+    navigation = NotificationNavigation();
   });
 
   testWidgets('handle dispatches to the registered owner', (tester) async {
@@ -17,16 +18,16 @@ void main() {
       const MaterialApp(home: Scaffold(body: SizedBox())),
     );
     final targets = <String>[];
-    NotificationNavigation.register(
+    navigation.register(
       'azkar',
       (target, _) => targets.add(target),
     );
 
-    NotificationNavigation.handle('azkar:morning');
+    navigation.handle('azkar:morning');
     await tester.pump();
 
     expect(targets, ['morning']);
-    expect(NotificationNavigation.pendingPayload, isNull);
+    expect(navigation.pendingPayload, isNull);
   });
 
   testWidgets('a warm dispatch is not re-dispatched by consumePending', (
@@ -36,14 +37,14 @@ void main() {
       const MaterialApp(home: Scaffold(body: SizedBox())),
     );
     final targets = <String>[];
-    NotificationNavigation.register(
+    navigation.register(
       'azkar',
       (target, _) => targets.add(target),
     );
 
-    NotificationNavigation.handle('azkar:morning');
+    navigation.handle('azkar:morning');
     await tester.pump();
-    NotificationNavigation.consumePending();
+    navigation.consumePending();
     await tester.pump();
 
     expect(targets, ['morning']);
@@ -54,12 +55,12 @@ void main() {
       const MaterialApp(home: Scaffold(body: SizedBox())),
     );
     final targets = <String>[];
-    NotificationNavigation.register(
+    navigation.register(
       'quran',
       (target, _) => targets.add(target),
     );
 
-    NotificationNavigation.handle('quran:review');
+    navigation.handle('quran:review');
     await tester.pump();
 
     expect(targets, ['review']);
@@ -67,21 +68,21 @@ void main() {
 
   test('handle can only store the payload for a cold start', () {
     final targets = <String>[];
-    NotificationNavigation.register(
+    navigation.register(
       'azkar',
       (target, _) => targets.add(target),
     );
 
-    NotificationNavigation.handle('azkar:sleep', navigate: false);
+    navigation.handle('azkar:sleep', navigate: false);
 
     expect(targets, isEmpty);
-    expect(NotificationNavigation.pendingPayload, 'azkar:sleep');
+    expect(navigation.pendingPayload, 'azkar:sleep');
   });
 
   test('handle ignores payloads without an owner', () {
-    NotificationNavigation.handle('morning');
+    navigation.handle('morning');
 
-    expect(NotificationNavigation.pendingPayload, isNull);
+    expect(navigation.pendingPayload, isNull);
   });
 
   testWidgets('consumePending dispatches the stored payload once', (
@@ -91,19 +92,19 @@ void main() {
       const MaterialApp(home: Scaffold(body: SizedBox())),
     );
     final targets = <String>[];
-    NotificationNavigation.register(
+    navigation.register(
       'azkar',
       (target, _) => targets.add(target),
     );
 
-    NotificationNavigation.handle('azkar:sleep', navigate: false);
-    NotificationNavigation.consumePending();
+    navigation.handle('azkar:sleep', navigate: false);
+    navigation.consumePending();
     await tester.pump();
-    NotificationNavigation.consumePending();
+    navigation.consumePending();
     await tester.pump();
 
     expect(targets, ['sleep']);
-    expect(NotificationNavigation.pendingPayload, isNull);
+    expect(navigation.pendingPayload, isNull);
   });
 
   testWidgets('a registered handler keeps a route to go back to', (
@@ -129,7 +130,7 @@ void main() {
       ],
     );
 
-    NotificationNavigation.register('azkar', (target, activeRouter) {
+    navigation.register('azkar', (target, activeRouter) {
       final navigation = activeRouter ?? router;
       navigation.go(AppRoutes.azkarTasbeehHomeView);
       navigation.pushNamed(
@@ -139,7 +140,7 @@ void main() {
     });
 
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    NotificationNavigation.handle('azkar:morning', router: router);
+    navigation.handle('azkar:morning', router: router);
     await tester.pumpAndSettle();
 
     expect(router.state.matchedLocation, '/azkar/morning');

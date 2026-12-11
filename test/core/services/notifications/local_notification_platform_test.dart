@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
 import 'package:sana/core/services/notifications/local_notification_platform.dart';
 import 'package:sana/core/services/notifications/notification_constants.dart';
+import 'package:sana/core/services/notifications/notification_navigation.dart';
 import 'package:sana/core/theme/colors/colors_dark.dart';
 import 'package:sana/core/theme/colors/colors_light.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -66,6 +67,7 @@ void main() {
         final plugin = _FakePlugin();
         final platform = LocalNotificationPlatform(
           plugin,
+          navigation: NotificationNavigation(),
           deviceBrightness: () => Brightness.light,
         );
 
@@ -86,6 +88,7 @@ void main() {
       final plugin = _FakePlugin();
       final platform = LocalNotificationPlatform(
         plugin,
+        navigation: NotificationNavigation(),
         deviceBrightness: () => Brightness.dark,
       );
 
@@ -101,7 +104,10 @@ void main() {
   group('recurrence', () {
     test('repeats daily when every weekday is selected', () async {
       final plugin = _FakePlugin();
-      final platform = LocalNotificationPlatform(plugin);
+      final platform = LocalNotificationPlatform(
+        plugin,
+        navigation: NotificationNavigation(),
+      );
 
       await platform.zonedSchedule(
         _notification(weekdays: {1, 2, 3, 4, 5, 6, 7}),
@@ -114,7 +120,10 @@ void main() {
 
     test('repeats weekly for a single weekday', () async {
       final plugin = _FakePlugin();
-      final platform = LocalNotificationPlatform(plugin);
+      final platform = LocalNotificationPlatform(
+        plugin,
+        navigation: NotificationNavigation(),
+      );
 
       await platform.zonedSchedule(
         _notification(weekdays: {3}),
@@ -127,7 +136,10 @@ void main() {
 
     test('stays one-shot for several weekdays', () async {
       final plugin = _FakePlugin();
-      final platform = LocalNotificationPlatform(plugin);
+      final platform = LocalNotificationPlatform(
+        plugin,
+        navigation: NotificationNavigation(),
+      );
 
       await platform.zonedSchedule(
         _notification(weekdays: {1, 3}),
@@ -140,7 +152,10 @@ void main() {
 
     test('stays one-shot without weekdays', () async {
       final plugin = _FakePlugin();
-      final platform = LocalNotificationPlatform(plugin);
+      final platform = LocalNotificationPlatform(
+        plugin,
+        navigation: NotificationNavigation(),
+      );
 
       await platform.zonedSchedule(_notification(), DateTime(2030), true);
 
@@ -151,7 +166,10 @@ void main() {
   group('cancel', () {
     test('cancels the platform id of the notification', () async {
       final plugin = _FakePlugin();
-      final platform = LocalNotificationPlatform(plugin);
+      final platform = LocalNotificationPlatform(
+        plugin,
+        navigation: NotificationNavigation(),
+      );
 
       await platform.cancel('n1');
 
@@ -161,7 +179,10 @@ void main() {
 
   group('exact alarms', () {
     test('reports no exact alarms without an Android implementation', () async {
-      final platform = LocalNotificationPlatform(_FakePlugin());
+      final platform = LocalNotificationPlatform(
+        _FakePlugin(),
+        navigation: NotificationNavigation(),
+      );
 
       expect(await platform.canScheduleExactNotifications(), isFalse);
       await platform.requestExactAlarmsPermission();

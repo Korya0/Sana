@@ -13,6 +13,7 @@ const int currentTasbeehSchemaVersion = 1;
 
 // Counter limits
 const int tasbeehMaxCount = 9999;
+const int tasbeehTargetCountMaxDigits = 4;
 const int tasbeehTextMaxLength = 500;
 const int tasbeehFreeModeCeiling = 999;
 const int tasbeehFreeModeReset = 1000;

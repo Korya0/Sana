@@ -314,8 +314,7 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
                               // _orderedWeekdays only holds 1-7, so the
                               // label is never null here; the pattern keeps
                               // a bad value from rendering a fake Monday.
-                              if (WeekdayUtils.label(day)
-                                  case final dayLabel?)
+                              if (WeekdayUtils.label(day) case final dayLabel?)
                                 SizedBox(
                                   width: chipWidth,
                                   child: _WeekdayChip(

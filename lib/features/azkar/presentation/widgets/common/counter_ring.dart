@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -106,7 +107,10 @@ class _CounterRingState extends State<CounterRing>
 
   Animation<double> _animate(double begin, double end) {
     _curve?.dispose();
-    _curve = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
+    _curve = CurvedAnimation(
+      parent: _controller,
+      curve: AppCurves.easeOutCubic,
+    );
     return Tween<double>(begin: begin, end: end).animate(_curve!);
   }
 
@@ -161,8 +165,8 @@ class _CounterRingState extends State<CounterRing>
               fit: BoxFit.scaleDown,
               child: AnimatedSwitcher(
                 duration: isAnimated ? AppDurations.ms200 : Duration.zero,
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeOutCubic,
+                switchInCurve: AppCurves.easeOutCubic,
+                switchOutCurve: AppCurves.easeOutCubic,
                 transitionBuilder: (child, animation) =>
                     FadeTransition(opacity: animation, child: child),
                 child: isCompleted

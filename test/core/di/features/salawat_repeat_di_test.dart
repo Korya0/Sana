@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sana/core/di/features/salawat_repeat_di.dart';
+import 'package:sana/core/services/notifications/notification_navigation.dart';
 import 'package:sana/features/salawat_repeat/data/data_sources/salawat_repeat_local_data_source.dart';
 import 'package:sana/features/salawat_repeat/data/data_sources/salawat_repeat_scheduler_data_source.dart';
 import 'package:sana/features/salawat_repeat/domain/repositories/salawat_repeat_repository.dart';
@@ -10,7 +11,10 @@ void main() {
   late GetIt container;
 
   setUp(() {
-    container = GetIt.asNewInstance();
+    container = GetIt.asNewInstance()
+      ..registerLazySingleton<NotificationNavigation>(
+        () => NotificationNavigation(),
+      );
   });
 
   tearDown(() async {

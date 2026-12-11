@@ -171,7 +171,9 @@ class _TasbeehItemFormBottomSheetState extends State<TasbeehItemFormBottomSheet>
         autovalidateMode: AutovalidateMode.onUserInteraction,
         isOptional: true,
         keyboardType: TextInputType.number,
-        inputFormatters: AppValidators.digitsOnlyInputFormatters,
+        inputFormatters: AppValidators.digitsOnlyInputFormatters(
+          tasbeehTargetCountMaxDigits,
+        ),
         validator: (v) => (v == null || v.trim().isEmpty)
             ? null
             : AppValidators.targetCount(

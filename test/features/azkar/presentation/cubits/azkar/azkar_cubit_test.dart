@@ -132,13 +132,36 @@ void main() {
 
     test('loadAzkar is empty when the category has no azkar', () async {
       final cubit = _createCubit(
-        _FakeAzkarRepository(azkar: const []),
+        _FakeAzkarRepository(
+          azkar: const [],
+          categories: const [
+            AzkarCategoryEntity(
+              key: 'morning',
+              title: 'أذكار الصباح',
+              cardTitle: 'الصباح',
+            ),
+          ],
+        ),
         _FakeCustomCategoryRepository(),
       );
 
       await cubit.loadAzkar('morning', categoryTitle: 'أذكار الصباح');
 
       expect(cubit.state, isA<AzkarEmpty>());
+    });
+
+    test('loadAzkar reports not found for an unknown category key', () async {
+      final cubit = _createCubit(
+        _FakeAzkarRepository(azkar: const []),
+        _FakeCustomCategoryRepository(),
+      );
+
+      await cubit.loadAzkar('no-such-category', categoryTitle: 'أذكار الصباح');
+
+      expect(
+        (cubit.state as AzkarError).message,
+        AppStrings.pageNotFound,
+      );
     });
 
     test(

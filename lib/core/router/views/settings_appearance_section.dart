@@ -20,18 +20,27 @@ class SettingsAppearanceSection extends StatelessWidget {
       titleTextStyle: AppTextStyles.font14W700Primary(context),
       trailing: AppDropdownButton<ThemeMode>(
         value: mode,
-        items: const <DropdownMenuItem<ThemeMode>>[
+        items: <DropdownMenuItem<ThemeMode>>[
           DropdownMenuItem<ThemeMode>(
             value: ThemeMode.system,
-            child: Text(AppStrings.themeSystem),
+            child: Text(
+              AppStrings.themeSystem,
+              style: AppTextStyles.font14W500Primary(context),
+            ),
           ),
           DropdownMenuItem<ThemeMode>(
             value: ThemeMode.light,
-            child: Text(AppStrings.themeLight),
+            child: Text(
+              AppStrings.themeLight,
+              style: AppTextStyles.font14W500Primary(context),
+            ),
           ),
           DropdownMenuItem<ThemeMode>(
             value: ThemeMode.dark,
-            child: Text(AppStrings.themeDark),
+            child: Text(
+              AppStrings.themeDark,
+              style: AppTextStyles.font14W500Primary(context),
+            ),
           ),
         ],
         onChanged: (ThemeMode? newMode) {

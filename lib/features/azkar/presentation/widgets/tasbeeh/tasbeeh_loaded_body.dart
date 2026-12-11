@@ -5,6 +5,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
+import 'package:sana/core/widgets/layout/app_content_width.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
 import 'package:sana/features/azkar/presentation/widgets/tasbeeh/tasbeeh_item_card.dart';
 
@@ -27,8 +28,7 @@ class TasbeehLoadedBody extends StatelessWidget {
     child: SizedBox(
       height: fillHeight,
       child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: AppSize.w640),
+        child: AppContentWidth(
           child: Padding(
             padding: AppSize.shp.copyWith(top: AppSize.p8),
             child: Column(

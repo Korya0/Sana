@@ -343,7 +343,6 @@ class _StateScreenBody extends StatelessWidget {
               children: [
                 AppStateReveal(
                   animation: headerAnimation,
-                  slide: AppSize.p8,
                   child: AppStateHeader(
                     icon: icon,
                     iconSize: AppSize.icon48,

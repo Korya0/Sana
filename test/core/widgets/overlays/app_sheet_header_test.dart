@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
@@ -121,6 +122,14 @@ void main() {
       );
 
       expect(deleteButton(tester).onPressed, isNotNull);
+
+      // The delete action carries the error-role style, not a plain label.
+      final context = tester.element(find.byType(AppSheetHeader));
+      expect(
+        deleteButton(tester).textStyle,
+        AppTextStyles.font14W700Error(context),
+      );
+
       await tester.tap(find.text(AppStrings.delete));
       await tester.pump(const Duration(milliseconds: 200));
       expect(deleted, isTrue);

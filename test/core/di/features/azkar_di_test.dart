@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sana/core/di/features/azkar_di.dart';
+import 'package:sana/core/services/notifications/notification_navigation.dart';
 import 'package:sana/features/azkar/data/data_sources/azkar_local_data_source.dart';
 import 'package:sana/features/azkar/data/data_sources/azkar_reminder_local_data_source.dart';
 import 'package:sana/features/azkar/data/data_sources/custom_category_local_data_source.dart';
@@ -32,7 +33,10 @@ void main() {
   late GetIt container;
 
   setUp(() {
-    container = GetIt.asNewInstance();
+    container = GetIt.asNewInstance()
+      ..registerLazySingleton<NotificationNavigation>(
+        () => NotificationNavigation(),
+      );
   });
 
   tearDown(() async {

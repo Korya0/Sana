@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -12,6 +11,10 @@ class AppStateSteps extends StatelessWidget {
   final List<String> steps;
   final List<Animation<double>>? animations;
 
+  // The one place step numbers are formatted: every badge goes through
+  // here so a future locale-aware numbering change has a single home.
+  static String _stepNumberLabel(int index) => '${index + 1}';
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -19,7 +22,6 @@ class AppStateSteps extends StatelessWidget {
       for (var i = 0; i < steps.length; i++)
         AppStateReveal(
           animation: animations?[i] ?? kAlwaysCompleteAnimation,
-          slide: AppSize.p6,
           child: Padding(
             padding: EdgeInsets.only(
               bottom: i == steps.length - 1 ? 0 : AppSize.p12,
@@ -36,11 +38,11 @@ class AppStateSteps extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: context.color.iconBrand,
-                      width: AppSize.borderWidth * AppConstants.boxBorderSides,
+                      width: AppSize.badgeBorderWidth,
                     ),
                   ),
                   child: Text(
-                    '${i + 1}',
+                    _stepNumberLabel(i),
                     style: AppTextStyles.font12W700Brand(context),
                   ),
                 ),

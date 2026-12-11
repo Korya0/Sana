@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/layout/app_content_width.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 import 'package:sana/features/qibla/presentation/widgets/message_card.dart';
@@ -22,23 +23,14 @@ class QiblaCompassContent extends StatelessWidget {
         // Message card
         Padding(
           padding: AppSize.shp,
-          child: Align(
-            alignment: AlignmentDirectional.topCenter,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: AppSize.w640,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                child: QiblaMessageCard(
-                  title: state.guidanceTitle,
-                  subtitle: state.guidanceSubtitle,
-                  tone: state.guidanceTone,
-                  remainingDegrees: qibla.phoneHeading == null
-                      ? null
-                      : qibla.remainingDegrees,
-                ),
-              ),
+          child: AppContentWidth(
+            child: QiblaMessageCard(
+              title: state.guidanceTitle,
+              subtitle: state.guidanceSubtitle,
+              tone: state.guidanceTone,
+              remainingDegrees: qibla.phoneHeading == null
+                  ? null
+                  : qibla.remainingDegrees,
             ),
           ),
         ),

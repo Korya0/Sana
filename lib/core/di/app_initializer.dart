@@ -40,7 +40,7 @@ abstract final class AppInitializer {
     await sl<InitializeQuranUseCase>()();
 
     // Notification opened while the app was not running
-    NotificationNavigation.consumePending();
+    sl<NotificationNavigation>().consumePending();
 
     _logger.app('Ready');
   }

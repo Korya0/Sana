@@ -27,6 +27,7 @@ class KeyValueNotificationStore implements NotificationStore {
         'KeyValueNotificationStore: load failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const [];
     }
@@ -46,6 +47,7 @@ class KeyValueNotificationStore implements NotificationStore {
         'KeyValueNotificationStore: unreadable storage',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       _backupUnreadable(stored);
       return const [];
@@ -128,6 +130,7 @@ class KeyValueNotificationStore implements NotificationStore {
         'KeyValueNotificationStore: backup failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
     }
   }

@@ -52,7 +52,7 @@ class _QuranTasmeeIllustrationState extends State<QuranTasmeeIllustration>
         final isTasmeeActive = reduceMotion || (t >= 0.28 && t <= 0.88);
         final showTap = !reduceMotion && t >= 0.14 && t <= 0.34;
         final tapScale = t < 0.24
-            ? AppConstants.qiblaCheckmarkStartScale
+            ? AppConstants.helpCheckmarkStartScale
             : AppConstants.scaleNormal;
         final wordOpacity = reduceMotion
             ? AppConstants.opacityTransparent

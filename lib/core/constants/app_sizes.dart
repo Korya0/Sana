@@ -119,6 +119,7 @@ class AppSize {
 
   // Borders
   static double get borderWidth => _scaled(1);
+  static double get badgeBorderWidth => _scaled(2);
   static double get dividerThickness => _scaled(1);
   static double get progressStrokeWidth => _scaled(4);
 

@@ -1,4 +1,4 @@
-import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/features/qibla/domain/constants/qibla_tolerances.dart';
 
 class CompassSensorData {
   const CompassSensorData({
@@ -17,5 +17,5 @@ class CompassSensorData {
   final bool isLowAccuracy;
 
   // Not flat
-  bool get isNotFlat => tilt > AppConstants.qiblaTiltTolerance;
+  bool get isNotFlat => tilt > QiblaTolerances.tiltDegrees;
 }

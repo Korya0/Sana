@@ -62,6 +62,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
         'QiblaRepository: calculateQiblaDirection failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         LocationFailure(message: AppStrings.locationUnavailableTitle),
@@ -82,6 +83,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
         'QiblaRepository: hasCompassSensor failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
       return const Result.failure(
         SensorFailure(message: AppStrings.qiblaUnsupportedMessage),
@@ -186,7 +188,12 @@ class QiblaRepositoryImpl implements QiblaRepository {
         sink.add(Result.failure(error));
         return;
       }
-      _logger.error(logMessage, error: error, stackTrace: stackTrace);
+      _logger.error(
+        logMessage,
+        error: error,
+        stackTrace: stackTrace,
+        report: false,
+      );
       sink.add(Result.failure(failure));
     },
   );

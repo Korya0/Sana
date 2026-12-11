@@ -24,8 +24,10 @@ abstract final class AppValidators {
     LengthLimitingTextInputFormatter(AppConstants.nameMaxLength),
   ];
 
-  static List<TextInputFormatter> get digitsOnlyInputFormatters =>
-      _digitsOnlyFormatters(AppConstants.targetCountMaxDigits);
+  // The digit limit belongs to the calling feature (a count input's
+  // domain rule), so it is a parameter rather than a core default.
+  static List<TextInputFormatter> digitsOnlyInputFormatters(int maxDigits) =>
+      _digitsOnlyFormatters(maxDigits);
 
   static List<TextInputFormatter> _digitsOnlyFormatters(int maxDigits) => [
     FilteringTextInputFormatter.allow(_digitsOnlyInputRegex),

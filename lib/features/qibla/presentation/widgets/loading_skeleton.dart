@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -7,6 +8,7 @@ import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
+import 'package:sana/core/widgets/layout/app_content_width.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/widgets/message_card.dart';
 
@@ -68,18 +70,7 @@ class _QiblaLoadingSkeletonState extends State<QiblaLoadingSkeleton>
           // Message card
           Padding(
             padding: AppSize.shp,
-            child: Align(
-              alignment: AlignmentDirectional.topCenter,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: AppSize.w640,
-                ),
-                child: const SizedBox(
-                  width: double.infinity,
-                  child: _CardSkeleton(),
-                ),
-              ),
-            ),
+            child: const AppContentWidth(child: _CardSkeleton()),
           ),
           AppGap.h(AppSize.p24),
 
@@ -106,7 +97,7 @@ class _QiblaLoadingSkeletonState extends State<QiblaLoadingSkeleton>
 
   // Band position, with a short rest after each sweep
   Shader _bandShader(Rect bounds, bool isRtl) {
-    final sweep = Curves.easeInOut.transform(
+    final sweep = AppCurves.easeInOut.transform(
       (_controller.value / _sweepEnd).clamp(
         AppConstants.progressStart,
         AppConstants.progressComplete,

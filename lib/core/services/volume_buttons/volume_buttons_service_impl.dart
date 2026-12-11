@@ -49,12 +49,14 @@ class VolumeButtonsServiceImpl implements VolumeButtonsService {
         'VolumeButtons: native bridge unavailable',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
     } on PlatformException catch (error, stackTrace) {
       _logger.error(
         'VolumeButtons: setEnabled failed',
         error: error,
         stackTrace: stackTrace,
+        report: false,
       );
     }
   }

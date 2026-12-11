@@ -227,7 +227,9 @@ class _ZikrFormViewState extends State<ZikrFormView>
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       isRequired: true,
                       keyboardType: TextInputType.number,
-                      inputFormatters: AppValidators.digitsOnlyInputFormatters,
+                      inputFormatters: AppValidators.digitsOnlyInputFormatters(
+                        tasbeehTargetCountMaxDigits,
+                      ),
                       validator: (value) => AppValidators.targetCount(
                         value,
                         emptyError: AppStrings.targetCountRequired,

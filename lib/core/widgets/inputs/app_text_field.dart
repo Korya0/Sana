@@ -12,7 +12,6 @@ import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/inputs/field_label.dart';
 
 class AppTextField extends StatefulWidget {
   const AppTextField({
@@ -129,7 +128,7 @@ class _AppTextFieldState extends State<AppTextField> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.label != null) ...[
-          FieldLabel(
+          _FieldLabel(
             label: widget.label!,
             isRequired: widget.isRequired,
             isOptional: widget.isOptional,
@@ -146,68 +145,31 @@ class _AppTextFieldState extends State<AppTextField> {
           builder: (field) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ListenableBuilder(
-                listenable: _focusNode,
-                builder: (context, _) {
-                  final borderColor = field.hasError
-                      ? AppColorsCommon.errorColor
-                      : _focusNode.hasFocus
-                      ? context.color.borderBrand
-                      : context.color.dividerColor;
-
-                  // The border sits between the container edge and the field,
-                  // so the field itself keeps 48 px inside it. Height is the
-                  // single constraint source on the box, clamped so even an
-                  // explicit minHeight never drops below the tap target.
-                  final tapTargetHeight =
-                      AppConstants.minTapTarget +
-                      AppSize.borderWidth * AppConstants.boxBorderSides;
-                  final singleLineHeight = math.max(
-                    AppSize.h48,
-                    tapTargetHeight,
-                  );
-                  final requestedHeight =
-                      widget.minHeight ??
-                      (widget.canExpand
-                          ? AppSize.h75
-                          : (widget.maxLines == AppConstants.maxOneLine
-                                ? singleLineHeight
-                                : null));
-                  final fieldHeight = requestedHeight == null
-                      ? null
-                      : math.max(requestedHeight, tapTargetHeight);
-
-                  return _BorderedFieldShell(
-                    borderColor: borderColor,
-                    fillColor: fillColor,
-                    height: fieldHeight,
-                    canExpand: widget.canExpand,
-                    leading: widget.leading,
-                    trailing: widget.trailing,
-                    child: _CaretField(
-                      controller: widget.controller,
-                      focusNode: _focusNode,
-                      hasLeading: widget.leading != null,
-                      isLocked: widget.isLocked,
-                      obscureText: widget.obscureText,
-                      autofocus: widget.autofocus,
-                      maxLines: widget.maxLines,
-                      canExpand: widget.canExpand,
-                      maxLength: widget.maxLength,
-                      enabled: !widget.isDisabled,
-                      readOnly: widget.readOnly || widget.isLocked,
-                      onTap: widget.onTap,
-                      textStyle: textStyle,
-                      hintText: widget.hint,
-                      hintStyle: hintStyle,
-                      inputFormatters: widget.inputFormatters,
-                      keyboardType: widget.keyboardType,
-                      onChanged: (value) {
-                        field.didChange(value);
-                        widget.onChanged?.call(value);
-                      },
-                    ),
-                  );
+              _FocusedFieldShell(
+                focusNode: _focusNode,
+                hasError: field.hasError,
+                fillColor: fillColor,
+                minHeight: widget.minHeight,
+                canExpand: widget.canExpand,
+                maxLines: widget.maxLines,
+                leading: widget.leading,
+                trailing: widget.trailing,
+                controller: widget.controller,
+                isLocked: widget.isLocked,
+                obscureText: widget.obscureText,
+                autofocus: widget.autofocus,
+                maxLength: widget.maxLength,
+                enabled: !widget.isDisabled,
+                readOnly: widget.readOnly || widget.isLocked,
+                onTap: widget.onTap,
+                textStyle: textStyle,
+                hintText: widget.hint,
+                hintStyle: hintStyle,
+                inputFormatters: widget.inputFormatters,
+                keyboardType: widget.keyboardType,
+                onChanged: (value) {
+                  field.didChange(value);
+                  widget.onChanged?.call(value);
                 },
               ),
               if (field.hasError && !showsCounter) ...[
@@ -232,6 +194,118 @@ class _AppTextFieldState extends State<AppTextField> {
       ],
     );
   }
+}
+
+// Rebuilds only the bordered shell (border colour + height) when focus or
+// error state changes, instead of rebuilding the whole field.
+class _FocusedFieldShell extends StatelessWidget {
+  const _FocusedFieldShell({
+    required this.focusNode,
+    required this.hasError,
+    required this.fillColor,
+    required this.minHeight,
+    required this.canExpand,
+    required this.maxLines,
+    required this.leading,
+    required this.trailing,
+    required this.controller,
+    required this.isLocked,
+    required this.obscureText,
+    required this.autofocus,
+    required this.maxLength,
+    required this.enabled,
+    required this.readOnly,
+    required this.onTap,
+    required this.textStyle,
+    required this.hintText,
+    required this.hintStyle,
+    required this.inputFormatters,
+    required this.keyboardType,
+    required this.onChanged,
+  });
+
+  final FocusNode focusNode;
+  final bool hasError;
+  final Color fillColor;
+  final double? minHeight;
+  final bool canExpand;
+  final int? maxLines;
+  final Widget? leading;
+  final Widget? trailing;
+  final TextEditingController? controller;
+  final bool isLocked;
+  final bool obscureText;
+  final bool autofocus;
+  final int? maxLength;
+  final bool enabled;
+  final bool readOnly;
+  final VoidCallback? onTap;
+  final TextStyle textStyle;
+  final String? hintText;
+  final TextStyle hintStyle;
+  final List<TextInputFormatter>? inputFormatters;
+  final TextInputType? keyboardType;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: focusNode,
+    builder: (context, _) {
+      final borderColor = hasError
+          ? AppColorsCommon.errorColor
+          : focusNode.hasFocus
+          ? context.color.borderBrand
+          : context.color.dividerColor;
+
+      // The border sits between the container edge and the field, so the
+      // field itself keeps 48 px inside it. Height is the single
+      // constraint source on the box, clamped so even an explicit
+      // minHeight never drops below the tap target.
+      final tapTargetHeight =
+          AppConstants.minTapTarget +
+          AppSize.borderWidth * AppConstants.boxBorderSides;
+      final singleLineHeight = math.max(AppSize.h48, tapTargetHeight);
+      final requestedHeight =
+          minHeight ??
+          (canExpand
+              ? AppSize.h75
+              : (maxLines == AppConstants.maxOneLine
+                    ? singleLineHeight
+                    : null));
+      final fieldHeight = requestedHeight == null
+          ? null
+          : math.max(requestedHeight, tapTargetHeight);
+
+      return _BorderedFieldShell(
+        borderColor: borderColor,
+        fillColor: fillColor,
+        height: fieldHeight,
+        canExpand: canExpand,
+        leading: leading,
+        trailing: trailing,
+        child: _CaretField(
+          controller: controller,
+          focusNode: focusNode,
+          hasLeading: leading != null,
+          isLocked: isLocked,
+          obscureText: obscureText,
+          autofocus: autofocus,
+          maxLines: maxLines,
+          canExpand: canExpand,
+          maxLength: maxLength,
+          enabled: enabled,
+          readOnly: readOnly,
+          onTap: onTap,
+          textStyle: textStyle,
+          hintText: hintText,
+          hintStyle: hintStyle,
+          inputFormatters: inputFormatters,
+          keyboardType: keyboardType,
+          onChanged: onChanged,
+        ),
+      );
+    },
+  );
 }
 
 class _BorderedFieldShell extends StatelessWidget {
@@ -482,5 +556,57 @@ class _FieldErrorText extends StatelessWidget {
           duration: AppDurations.ms200,
           curve: AppCurves.easeOut,
         );
+  }
+}
+
+// The field's label row: label text plus at most one mark. Required wins
+// when both flags are set; the two marks are never shown together.
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel({
+    required this.label,
+    this.isRequired = false,
+    this.isOptional = false,
+  });
+
+  final String label;
+  final bool isRequired;
+  final bool isOptional;
+
+  @override
+  Widget build(BuildContext context) {
+    final showOptional = isOptional && !isRequired;
+
+    return Row(
+      children: [
+        // Label
+        Flexible(
+          child: Text(
+            label,
+            maxLines: AppConstants.maxOneLine,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.font14W700Primary(context),
+          ),
+        ),
+        if (isRequired) ...[
+          AppGap.w(AppSize.p4),
+          // Required mark
+          Text(
+            AppStrings.requiredFieldMark,
+            semanticsLabel: AppStrings.requiredField,
+            maxLines: AppConstants.maxOneLine,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.font14W700Error(context),
+          ),
+        ],
+        if (showOptional) ...[
+          AppGap.w(AppSize.p4),
+          // Optional hint
+          Text(
+            AppStrings.optionalFieldMark,
+            style: AppTextStyles.font12W500Secondary(context),
+          ),
+        ],
+      ],
+    );
   }
 }

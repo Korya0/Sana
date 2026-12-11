@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
@@ -74,7 +75,7 @@ class _TasbeehCreateIllustrationState extends State<TasbeehCreateIllustration>
                   ? (0.36 - t) / 0.06
                   : 1.0;
               final touchPress = t >= 0.22 && t < 0.32
-                  ? Curves.easeInOut.transform(
+                  ? AppCurves.easeInOut.transform(
                       1 - ((t - 0.27).abs() / 0.05).clamp(0.0, 1.0),
                     )
                   : 0.0;
@@ -83,9 +84,9 @@ class _TasbeehCreateIllustrationState extends State<TasbeehCreateIllustration>
               final sheetProgress = t < 0.36
                   ? 0.0
                   : t < 0.46
-                  ? Curves.easeOutCubic.transform((t - 0.36) / 0.10)
+                  ? AppCurves.easeOutCubic.transform((t - 0.36) / 0.10)
                   : t > 0.94
-                  ? Curves.easeInCubic.transform((1.0 - t) / 0.06)
+                  ? AppCurves.easeInCubic.transform((1.0 - t) / 0.06)
                   : 1.0;
 
               // Text typing from t = 0.48..0.70; target count typing from 0.70..0.82.
