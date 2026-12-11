@@ -73,7 +73,8 @@ void main() {
 
         expect(find.text('zikr-list:morning'), findsOneWidget);
         expect(h.pushedKey, 'morning');
-        expect(h.pushedExtra, 'أذكار الصباح');
+        // The title no longer travels as extra; the reader resolves it.
+        expect(h.pushedExtra, isNull);
         // The reload happens once the pushed route returns.
         expect(h.categoriesCubit.loadCount, 0);
 
@@ -106,15 +107,12 @@ void main() {
     });
 
     testWidgets(
-      'edit loads the category azkar, opens the form and reloads on save',
+      'edit opens the form with only the category id and reloads on save',
       (
         tester,
       ) async {
         final h = await _pumpGrid(
           tester,
-          editAzkarResult: const Result.success([
-            ZikrEntity(id: 7, text: 'سبحان الله', count: 33),
-          ]),
           formResult: const CustomCategoryEntity(
             id: 'morning',
             name: 'أذكار الصباح',
@@ -135,10 +133,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('form-page'), findsOneWidget);
-        expect(h.azkarRepo.zikrsCalls, 1);
-        expect(h.formInitial?.id, 'morning');
-        expect(h.formInitial?.name, 'أذكار الصباح');
-        expect(h.formInitial?.azkar.single.text, 'سبحان الله');
+        // The grid passes only the id; the form loads the category itself.
+        expect(h.azkarRepo.zikrsCalls, 0);
+        expect(h.formCategoryId, 'morning');
 
         await tester.tap(find.text('return-from-form'));
         await tester.pumpAndSettle();
@@ -169,33 +166,36 @@ void main() {
       expect(h.categoriesCubit.loadCount, 0);
     });
 
-    testWidgets('edit shows a toast and skips the form when loading fails', (
-      tester,
-    ) async {
-      final h = await _pumpGrid(
+    testWidgets(
+      'edit opens the form even when the category cannot be loaded here',
+      (
         tester,
-        editAzkarResult: const Result.failure(
-          CacheFailure(message: 'تعذّر تحميل الأذكار'),
-        ),
-      );
+      ) async {
+        // Loading failures now surface inside the form, not in the grid.
+        final h = await _pumpGrid(
+          tester,
+          editAzkarResult: const Result.failure(
+            CacheFailure(message: 'تعذّر تحميل الأذكار'),
+          ),
+        );
 
-      await tester.longPress(
-        find
-            .descendant(
-              of: find.byType(AzkarCategoriesGrid),
-              matching: find.byType(AppPressable),
-            )
-            .at(0),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(AppStrings.editZikr));
-      await tester.pumpAndSettle();
+        await tester.longPress(
+          find
+              .descendant(
+                of: find.byType(AzkarCategoriesGrid),
+                matching: find.byType(AppPressable),
+              )
+              .at(0),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(AppStrings.editZikr));
+        await tester.pumpAndSettle();
 
-      expect(h.azkarRepo.zikrsCalls, 1);
-      expect(find.text('form-page'), findsNothing);
-      expect(find.text('تعذّر تحميل الأذكار'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 3));
-    });
+        expect(h.azkarRepo.zikrsCalls, 0);
+        expect(find.text('form-page'), findsOneWidget);
+        expect(h.formCategoryId, 'morning');
+      },
+    );
 
     testWidgets('restore removes the override and reloads on success', (
       tester,
@@ -353,7 +353,7 @@ class _Harness {
   final _FakeCustomCategoryRepository customRepo;
   final _FakeAzkarRepository azkarRepo;
 
-  CustomCategoryEntity? formInitial;
+  String? formCategoryId;
   String? pushedKey;
   Object? pushedExtra;
 }
@@ -441,7 +441,9 @@ Future<_Harness> _pumpGrid(
         path: AppRoutes.customAzkarFormView,
         name: AppRoutes.customAzkarFormView,
         builder: (context, state) {
-          h.formInitial = state.extra as CustomCategoryEntity?;
+          h.formCategoryId = state
+              .uri
+              .queryParameters[AppRoutes.customAzkarFormCategoryIdParam];
           return Scaffold(
             body: Center(
               child: Column(

@@ -8,12 +8,14 @@ class OpenCustomAzkarForm {
 
   static Future<void> andReload(
     BuildContext context, {
-    CustomCategoryEntity? category,
+    String? categoryId,
     required Future<void> Function() reload,
   }) async {
     final saved = await context.pushNamed<CustomCategoryEntity>(
       AppRoutes.customAzkarFormView,
-      extra: category,
+      queryParameters: categoryId == null
+          ? const {}
+          : {AppRoutes.customAzkarFormCategoryIdParam: categoryId},
     );
     if (saved == null || !context.mounted) return;
     await reload();

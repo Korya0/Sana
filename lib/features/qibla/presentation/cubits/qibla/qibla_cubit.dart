@@ -6,6 +6,7 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/core/utils/high_frequency_bloc.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/use_cases/calculate_qibla_direction_use_case.dart';
@@ -18,7 +19,9 @@ import 'package:sana/features/qibla/domain/use_cases/open_location_settings_use_
 import 'package:sana/features/qibla/domain/use_cases/request_location_permission_use_case.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 
-class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
+class QiblaCubit extends Cubit<QiblaState>
+    with WidgetsBindingObserver
+    implements HighFrequencyBloc {
   QiblaCubit({
     required CheckCompassSensorUseCase checkCompassSensor,
     required CheckLocationPermissionUseCase checkLocationPermission,
@@ -95,7 +98,8 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
       unawaited(recheckOnResume());
       return;
     }
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
       // Stop sensor work in the background; resumed restarts it via recheck.
       unawaited(_cancelSubscriptions());
     }

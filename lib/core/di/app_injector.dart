@@ -90,7 +90,7 @@ Future<void> setupCoreDependencies(GetIt sl) async {
 
   // Cubits
   sl.registerLazySingleton<ThemeCubit>(
-    () => ThemeCubit(sl<HiveKeyValueStore>())..loadSavedTheme(),
+    () => ThemeCubit(sl<AppKeyValueStore>())..loadSavedTheme(),
   );
 
   // Features

@@ -145,7 +145,10 @@ void main() {
     await cubit.requestPermission();
     await states;
 
-    expect((cubit.state as QiblaDenied).message, AppStrings.locationPermissionDeniedTitle);
+    expect(
+      (cubit.state as QiblaDenied).message,
+      AppStrings.locationPermissionDeniedTitle,
+    );
     expect(repository.requestPermissionCalls, 1);
   });
 
@@ -323,7 +326,9 @@ void main() {
   });
 
   test('recheckOnResume starts tracking when permission is granted', () async {
-    cubit.setTestState(const QiblaDenied(AppStrings.locationPermissionDeniedTitle));
+    cubit.setTestState(
+      const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
+    );
     repository.permissionGranted = true;
 
     await cubit.recheckOnResume();
@@ -339,7 +344,10 @@ void main() {
     await cubit.recheckOnResume();
 
     expect(cubit.state, isA<QiblaDenied>());
-    expect((cubit.state as QiblaDenied).message, AppStrings.locationPermissionDeniedTitle);
+    expect(
+      (cubit.state as QiblaDenied).message,
+      AppStrings.locationPermissionDeniedTitle,
+    );
   });
 
   test('recheckOnResume does not re-emit an existing denied state', () async {
@@ -584,7 +592,12 @@ class _RecordingLogger extends AppLogger {
   int errorCount = 0;
 
   @override
-  void error(String message, {Object? error, StackTrace? stackTrace}) {
+  void error(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {
     errorCount++;
   }
 }

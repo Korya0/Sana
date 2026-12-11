@@ -6,8 +6,8 @@ import 'package:sana/features/quran/presentation/views/quran_view.dart';
 // Reader route
 final List<RouteBase> quranRoutes = [
   GoRoute(
-    path: AppRoutes.quranReaderView,
-    name: AppRoutes.quranReaderView,
+    path: AppRoutes.quranView,
+    name: AppRoutes.quranView,
     builder: (context, state) {
       final shortcut = state.extra;
       return QuranView(

@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source_impl.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sensors_plus/sensors_plus.dart';
-import 'package:sana/core/constants/app_durations.dart';
 
 void main() {
   late StreamController<MagnetometerEvent> magnetometerController;
@@ -123,18 +123,20 @@ void main() {
     await error;
   });
 
-  test('onCompassChanged forwards accelerometer errors without logging',
-      () async {
-    final stream = dataSource.onCompassChanged();
-    final error = expectLater(stream, emitsError(isA<StateError>()));
-    await Future<void>.delayed(Duration.zero);
+  test(
+    'onCompassChanged forwards accelerometer errors without logging',
+    () async {
+      final stream = dataSource.onCompassChanged();
+      final error = expectLater(stream, emitsError(isA<StateError>()));
+      await Future<void>.delayed(Duration.zero);
 
-    accelerometerController.addError(StateError('acc read failed'));
+      accelerometerController.addError(StateError('acc read failed'));
 
-    await error;
-    // The repository converts the raw error and logs it once.
-    expect(logger.errorCount, 0);
-  });
+      await error;
+      // The repository converts the raw error and logs it once.
+      expect(logger.errorCount, 0);
+    },
+  );
 
   test('onCompassChanged cancels both subscriptions', () async {
     final subscription = dataSource.onCompassChanged().listen((_) {});
@@ -167,7 +169,12 @@ class _RecordingLogger extends AppLogger {
   int errorCount = 0;
 
   @override
-  void error(String message, {Object? error, StackTrace? stackTrace}) {
+  void error(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {
     errorCount++;
   }
 }

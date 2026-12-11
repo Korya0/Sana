@@ -9,6 +9,7 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_help/azkar_help_preview_widgets.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/counter_ring.dart';
 
@@ -111,7 +112,8 @@ class _AzkarHapticVolumeIllustrationState
                 if (p > volumePressProgress) volumePressProgress = p;
               }
             }
-            final isVibrating = !reduceMotion && hapticOn && volumePressProgress > 0.1;
+            final isVibrating =
+                !reduceMotion && hapticOn && volumePressProgress > 0.1;
 
             return Row(
               mainAxisSize: MainAxisSize.min,
@@ -178,7 +180,7 @@ class _AzkarHapticVolumeIllustrationState
                       AppGap.h(AppSize.p6),
                       CounterRing(
                         currentCount: count,
-                        targetCount: AppConstants.tasbeehDotCount,
+                        targetCount: tasbeehDotCount,
                         dimension: AppSize.w40,
                       ),
                     ],

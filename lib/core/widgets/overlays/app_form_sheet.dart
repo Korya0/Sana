@@ -26,7 +26,6 @@ class AppFormSheet extends StatelessWidget {
   final bool canSave;
   final bool isSubmitting;
 
-  // Builds sheet
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -57,14 +56,8 @@ class AppFormSheet extends StatelessWidget {
           Flexible(
             fit: FlexFit.loose,
             child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: AppSize.p16,
-                end: AppSize.p16,
-                top: AppSize.p16,
-                bottom: AppSize.p16,
-              ),
+              padding: EdgeInsetsDirectional.all(AppSize.p16),
               child: AppSheetBody(
-                maxHeight: AppSize.maxSheetBodyHeight(context),
                 children: [
                   Form(
                     key: formKey,

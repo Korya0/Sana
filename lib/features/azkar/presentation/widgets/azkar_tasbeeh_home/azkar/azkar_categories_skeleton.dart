@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/app_action_toolbar.dart';
+import 'package:sana/core/widgets/app_action_toolbar_container.dart';
+import 'package:sana/core/widgets/app_action_toolbar_divider.dart';
+import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class AzkarCategoriesSkeleton extends StatelessWidget {
@@ -22,9 +24,7 @@ class AzkarCategoriesSkeleton extends StatelessWidget {
       _labelBoxHeight(context);
 
   static int get _rowCount =>
-      (AppConstants.azkarCategorySkeletonCount /
-              AppConstants.azkarCategoriesColumnCount)
-          .ceil();
+      (azkarCategorySkeletonCount / azkarCategoriesColumnCount).ceil();
 
   @override
   Widget build(BuildContext context) => Skeletonizer(
@@ -50,11 +50,7 @@ class AzkarCategoriesSkeleton extends StatelessWidget {
     final rows = <Widget>[];
     for (var row = 0; row < _rowCount; row++) {
       final cells = <Widget>[];
-      for (
-        var column = 0;
-        column < AppConstants.azkarCategoriesColumnCount;
-        column++
-      ) {
+      for (var column = 0; column < azkarCategoriesColumnCount; column++) {
         if (column > 0) {
           cells.add(
             const AppActionToolbarDivider(direction: Axis.horizontal),
@@ -104,7 +100,7 @@ class _SkeletonCell extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               FractionallySizedBox(
-                widthFactor: AppConstants.azkarSkeletonBarWidthPrimary,
+                widthFactor: azkarSkeletonBarWidthPrimary,
                 child: Bone(
                   width: double.infinity,
                   height: AppSize.h10,
@@ -113,7 +109,7 @@ class _SkeletonCell extends StatelessWidget {
               ),
               AppGap.h(AppSize.p4),
               FractionallySizedBox(
-                widthFactor: AppConstants.azkarSkeletonBarWidthSecondary,
+                widthFactor: azkarSkeletonBarWidthSecondary,
                 child: Bone(
                   width: double.infinity,
                   height: AppSize.h10,

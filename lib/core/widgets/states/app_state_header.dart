@@ -25,9 +25,9 @@ class AppStateHeader extends StatelessWidget {
   final TextStyle titleStyle;
   final Animation<double> iconAnimation;
 
-  // Builds header
   @override
   Widget build(BuildContext context) {
+    final message = this.message;
     // Icon pops in from a smaller size
     final iconWidget = AnimatedBuilder(
       animation: iconAnimation,
@@ -46,20 +46,13 @@ class AppStateHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         // Title
-        Text(
-          title,
-          maxLines: AppConstants.maxTwoLines,
-          overflow: TextOverflow.ellipsis,
-          style: titleStyle,
-        ),
+        Text(title, style: titleStyle),
         if (message != null) ...[
           AppGap.h(AppSize.p8),
 
           // Message
           Text(
-            message!,
-            maxLines: AppConstants.maxTwoLines,
-            overflow: TextOverflow.ellipsis,
+            message,
             style: AppTextStyles.font14W500Secondary(context),
           ),
         ],

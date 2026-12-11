@@ -38,9 +38,11 @@ void main() {
     weekdays: {1, 3, 5},
   );
 
-  List<dynamic> storedJson() => jsonDecode(
-        store.values[AppStorageKeys.azkarReminders] as String,
-      ) as List<dynamic>;
+  List<dynamic> storedJson() =>
+      jsonDecode(
+            store.values[AppStorageKeys.azkarReminders] as String,
+          )
+          as List<dynamic>;
 
   test('returns an empty list when nothing is stored', () {
     expect(dataSource.load(), isEmpty);

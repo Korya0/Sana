@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/app_section_card.dart';
@@ -142,7 +143,14 @@ class AzkarSection extends StatelessWidget {
             },
           );
 
-          final paddedContent = Padding(padding: AppSize.shp, child: content);
+          // Bottom clearance (sbp + gesture inset) lives inside the padded
+          // content so fill-viewport states fit without scrolling.
+          final paddedContent = Padding(
+            padding: AppSize.shp.copyWith(
+              bottom: AppSize.sbp + context.bottomPadding,
+            ),
+            child: content,
+          );
 
           return fillsViewport
               ? SliverFillRemaining(

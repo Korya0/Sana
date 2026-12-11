@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/tasbeeh_item_form_bottom_sheet.dart';
 
@@ -39,23 +39,23 @@ void main() {
         )
         .first;
     final field = tester.widget<TextField>(textField);
-    expect(field.maxLength, AppConstants.tasbeehTextMaxLength);
+    expect(field.maxLength, tasbeehTextMaxLength);
 
     await tester.enterText(
       textField,
-      'ا' * (AppConstants.tasbeehTextMaxLength + 1),
+      'ا' * (tasbeehTextMaxLength + 1),
     );
     await tester.pump();
 
     expect(
       tester.widget<TextField>(textField).controller!.text.length,
-      AppConstants.tasbeehTextMaxLength,
+      tasbeehTextMaxLength,
     );
     expect(
       find.text(
         AppStrings.charCounter(
-          AppConstants.tasbeehTextMaxLength,
-          AppConstants.tasbeehTextMaxLength,
+          tasbeehTextMaxLength,
+          tasbeehTextMaxLength,
         ),
       ),
       findsOneWidget,
@@ -97,11 +97,11 @@ void main() {
     await tester.pump();
 
     var value = tester.widget<TextField>(textField).controller?.text ?? '';
-    expect(value.length, AppConstants.tasbeehTextMaxLength);
+    expect(value.length, tasbeehTextMaxLength);
     expect(value.characters.length, 250);
     expect(
       find.text(
-        AppStrings.charCounter(250, AppConstants.tasbeehTextMaxLength),
+        AppStrings.charCounter(250, tasbeehTextMaxLength),
       ),
       findsOneWidget,
     );
@@ -112,12 +112,12 @@ void main() {
     await tester.pump();
 
     value = tester.widget<TextField>(textField).controller?.text ?? '';
-    expect(value.characters.length, AppConstants.tasbeehTextMaxLength);
+    expect(value.characters.length, tasbeehTextMaxLength);
     expect(
       find.text(
         AppStrings.charCounter(
-          AppConstants.tasbeehTextMaxLength,
-          AppConstants.tasbeehTextMaxLength,
+          tasbeehTextMaxLength,
+          tasbeehTextMaxLength,
         ),
       ),
       findsOneWidget,

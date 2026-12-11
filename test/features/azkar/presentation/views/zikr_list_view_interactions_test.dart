@@ -478,9 +478,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('form-page'), findsOneWidget);
-      expect(h.formExtra?.id, 'morning');
-      expect(h.formExtra?.name, 'أذكار الصباح');
-      expect(h.formExtra?.azkar.length, 2);
+      expect(h.formCategoryId, 'morning');
 
       await tester.tap(find.text('return-from-form'));
       await tester.pumpAndSettle();
@@ -661,7 +659,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(h.customRepo.deletedIds, isEmpty);
-      expect(h.formExtra, isNull);
+      expect(h.formCategoryId, isNull);
     });
   });
 
@@ -747,7 +745,7 @@ class _Harness {
   final _FakeCustomCategoryRepository customRepo;
   final _SpyAzkarCubit cubit;
 
-  CustomCategoryEntity? formExtra;
+  String? formCategoryId;
 }
 
 Future<_Harness> _pumpView(
@@ -821,7 +819,9 @@ Future<_Harness> _pumpView(
         path: AppRoutes.customAzkarFormView,
         name: AppRoutes.customAzkarFormView,
         builder: (context, state) {
-          h.formExtra = state.extra as CustomCategoryEntity?;
+          h.formCategoryId = state
+              .uri
+              .queryParameters[AppRoutes.customAzkarFormCategoryIdParam];
           return Scaffold(
             body: Center(
               child: Column(

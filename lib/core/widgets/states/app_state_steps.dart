@@ -12,7 +12,6 @@ class AppStateSteps extends StatelessWidget {
   final List<String> steps;
   final List<Animation<double>>? animations;
 
-  // Builds numbered steps
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -23,9 +22,7 @@ class AppStateSteps extends StatelessWidget {
           slide: AppSize.p6,
           child: Padding(
             padding: EdgeInsets.only(
-              bottom: i == steps.length - 1
-                  ? AppConstants.progressStart
-                  : AppSize.p12,
+              bottom: i == steps.length - 1 ? 0 : AppSize.p12,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,7 +30,7 @@ class AppStateSteps extends StatelessWidget {
                 // Number badge
                 Container(
                   width: AppSize.w24,
-                  height: AppSize.w24,
+                  height: AppSize.h24,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,

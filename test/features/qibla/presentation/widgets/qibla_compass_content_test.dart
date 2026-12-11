@@ -19,13 +19,17 @@ QiblaEntity _entity({double? phoneHeading, double direction = 135.0}) =>
       phoneHeading: phoneHeading,
     );
 
-CompassDialPainter _painter(WidgetTester tester) => tester
-    .widget<CustomPaint>(
-      find.byWidgetPredicate(
-        (widget) => widget is CustomPaint && widget.painter is CompassDialPainter,
-      ),
-    )
-    .painter! as CompassDialPainter;
+CompassDialPainter _painter(WidgetTester tester) =>
+    tester
+            .widget<CustomPaint>(
+              find.byWidgetPredicate(
+                (widget) =>
+                    widget is CustomPaint &&
+                    widget.painter is CompassDialPainter,
+              ),
+            )
+            .painter!
+        as CompassDialPainter;
 
 void main() {
   testWidgets('forwards entity values to card and painter', (tester) async {

@@ -15,6 +15,7 @@ import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_state.dart';
@@ -87,8 +88,7 @@ class TasbeehItemCard extends StatelessWidget {
         builder: (context, settingsState) {
           final fontSize = settingsState.settingsOrDefault.fontSize;
           final canCount =
-              item.targetCount != null ||
-              item.currentCount < AppConstants.tasbeehMaxCount;
+              item.targetCount != null || item.currentCount < tasbeehMaxCount;
           final canReset = item.currentCount > 0;
           final isCompleted = item.isCompleted;
 

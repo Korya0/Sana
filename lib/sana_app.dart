@@ -8,13 +8,16 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/router/app_router.dart';
+import 'package:sana/core/services/app_icon/app_icon_service.dart';
 import 'package:sana/core/theme/app_scroll_behavior.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/widgets/app_icon_binding.dart';
 import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/widgets/app_icon_binding.dart';
 
 class SanaApp extends StatelessWidget {
-  const SanaApp({super.key});
+  const SanaApp({required this.iconService, super.key});
+
+  final AppIconService iconService;
 
   // Builds app
   @override
@@ -24,6 +27,7 @@ class SanaApp extends StatelessWidget {
     // App shell (theme state)
     child: BlocBuilder<ThemeCubit, ThemeState>(
       builder: (context, state) => AppIconBinding(
+        service: iconService,
         child: MaterialApp.router(
           title: AppStrings.appName,
           debugShowCheckedModeBanner: false,
@@ -31,10 +35,7 @@ class SanaApp extends StatelessWidget {
           // Theme
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
-          themeMode: switch (state) {
-            ThemeInitial() => ThemeMode.system,
-            ThemeChanged(:final mode) => mode,
-          },
+          themeMode: state.mode,
 
           // Locale
           locale: const Locale(AppConstants.arLocaleCode),

@@ -11,7 +11,8 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/animations/app_fade_through_switcher.dart';
-import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
+import 'package:sana/core/constants/app_sizes.dart';
+import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
@@ -100,7 +101,11 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
               // The app bar consumes the top of the viewport. Pass the remaining
               // sliver extent to the state views so they centre inside it instead
               // of forcing a full-screen height that inflates the outer scroll.
-              final fillHeight = sliverConstraints.remainingPaintExtent;
+              // Subtract the bottom clearance (sbp + gesture inset) so
+              // fitting states never scroll under the gesture bar.
+              final fillHeight =
+                  sliverConstraints.remainingPaintExtent -
+                  (AppSize.sbp + context.bottomPadding);
               return SliverFillRemaining(
                 hasScrollBody: false,
                 child: BlocBuilder<QiblaCubit, QiblaState>(
@@ -170,7 +175,6 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
           ),
         ],
       ),
-      bottomNavigationBar: const AppScreenBottomInset(),
     ),
   );
 }

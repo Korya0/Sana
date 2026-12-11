@@ -9,6 +9,7 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
+import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_tasbeeh_settings_entity.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_state.dart';
@@ -74,7 +75,7 @@ class _FontSizeSectionState extends State<FontSizeSection> {
                   child: Text(
                     AppStrings.tasbeehPresetSubhanAllah,
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.fontZikrW700Primary(
+                    style: AppTextStyles.fontReadingW700Primary(
                       context,
                       currentSize,
                     ),
@@ -99,7 +100,7 @@ class _FontSizeSectionState extends State<FontSizeSection> {
                   value: currentSize.clamp(minSize, maxSize),
                   min: minSize,
                   max: maxSize,
-                  divisions: AppConstants.fontSizeSliderDivisions,
+                  divisions: fontSizeSliderDivisions,
                   activeColor: context.color.iconNeutral,
                   inactiveColor: context.color.surfaceDisabled,
                   onChanged: (value) =>

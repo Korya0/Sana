@@ -137,14 +137,24 @@ class _SilentLogger extends AppLogger {
   const _SilentLogger();
 
   @override
-  void error(String message, {Object? error, StackTrace? stackTrace}) {}
+  void error(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {}
 }
 
 class _RecordingLogger extends AppLogger {
   final List<String> warnings = [];
 
   @override
-  void warning(String message, {Object? error, StackTrace? stackTrace}) {
+  void warning(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {
     warnings.add(message);
   }
 }

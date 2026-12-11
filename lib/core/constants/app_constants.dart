@@ -12,42 +12,14 @@ class AppConstants {
   // UI limits
   static const int maxOneLine = 1;
   static const int maxTwoLines = 2;
-  static const int zikrTextMaxLength = 500;
-  static const int zikrVirtueMaxLength = 250;
   static const int targetCountMaxDigits = 4;
 
   // Touch
   // Unscaled on purpose: this is the accessibility floor, not a design size.
   static const double minTapTarget = 48;
 
-  // Azkar
-  static const int azkarCategorySkeletonCount = 24;
-  static const int azkarCategoriesColumnCount = 3;
+  // Azkar category label line height (read by core theme text styles)
   static const double azkarCategoryLabelLineHeight = 1.3;
-  static const double azkarSkeletonBarWidthPrimary = 0.72;
-  static const double azkarSkeletonBarWidthSecondary = 0.5;
-  static const int azkarListSkeletonCount = 2;
-  static const int skeletonZikrRepetitions = 3;
-  static const int fontSizeSliderDivisions = 6;
-
-  // Tasbeeh
-  static const int tasbeehMaxCount = 9999;
-  static const int tasbeehTextMaxLength = 500;
-  static const int tasbeehDotCount = 33;
-  static const double tasbeehDotGapFactor = 1.55;
-  static const int tasbeehFreeModeCeiling = 999;
-  static const int tasbeehFreeModeReset = 1000;
-  static const double tasbeehMaxDotSize = 9;
-  static const double tasbeehMinDotSize = 2;
-  static const double tasbeehEnterRise = 8;
-  static const double tasbeehChipRise = 6;
-  static const double tasbeehStateSlide = 12;
-  static const double tasbeehDotPopStart = 0.35;
-  static const double tasbeehDotPopPeak = 1.25;
-  static const double tasbeehRingPulse = 1.04;
-  static const double tasbeehNumberPulse = 1.08;
-  static const double tasbeehPulseGlow = 0.10;
-  static const double tasbeehChipIntervalSpan = 0.62;
 
   // Text line heights
   static const double lineHeightCompact = 1;
@@ -89,9 +61,6 @@ class AppConstants {
   static const double progressStart = 0;
   static const double progressComplete = 1;
 
-  // Azkar behaviour
-  static const int counterCompactLimit = 99;
-
   // Elevation
   static const double elevationNone = 0;
 
@@ -102,17 +71,10 @@ class AppConstants {
   // Location
   static const int locationDistanceFilter10m = 10;
 
-  // Qibla
+  // Qibla checkmark scale (also read by the quran feature)
+  static const double qiblaCheckmarkStartScale = 0.8;
+
+  // Qibla facing/tilt tuning (read by domain entities, so it lives in core)
   static const int qiblaFacingTolerance = 6;
   static const double qiblaTiltTolerance = 25.0;
-  static const int qiblaCompassTicks = 72;
-  static const double qiblaKaabaLatitude = 21.4225;
-  static const double qiblaKaabaLongitude = 39.8262;
-  static const double earthRadiusKm = 6371.0;
-  static const double qiblaMagStrengthMin15uT = 15.0;
-  static const double qiblaMagStrengthMax95uT = 95.0;
-  static const double qiblaHeadingSmoothing025 = 0.25;
-  static const double qiblaCheckmarkStartScale = 0.8;
-  static const double qiblaHelpPhoneStartScale = 1.08;
-  static const int qiblaHelpRotateCycles = 2;
 }

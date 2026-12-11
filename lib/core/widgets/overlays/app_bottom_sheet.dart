@@ -26,12 +26,12 @@ class AppBottomSheet {
       // an open sheet would keep the old theme after a live theme switch.
       backgroundColor: AppColorsCommon.transparent,
       builder: (context) {
-        final keyboardHeight = AppSize.keyboardHeight(context);
+        final keyboardHeight = context.keyboardHeight;
         return Padding(
           padding: EdgeInsets.only(bottom: keyboardHeight),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: AppSize.maxSheetHeight(context),
+              maxHeight: context.maxSheetHeight,
             ),
             child: Material(
               color: context.color.secondaryScaffoldBackgroundColor,
@@ -55,7 +55,7 @@ class AppBottomSheet {
                           padding: EdgeInsets.only(top: AppSize.p8),
                           child: Container(
                             width: AppSize.w48,
-                            height: AppSize.p4,
+                            height: AppSize.h4,
                             decoration: BoxDecoration(
                               color: context.color.dividerColor,
                               borderRadius: BorderRadius.circular(

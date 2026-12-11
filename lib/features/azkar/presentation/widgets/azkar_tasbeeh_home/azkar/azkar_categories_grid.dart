@@ -7,7 +7,6 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
-import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
@@ -15,10 +14,10 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
-import 'package:sana/core/widgets/overlays/app_toast.dart';
-import 'package:sana/core/widgets/app_action_toolbar.dart';
+import 'package:sana/core/widgets/app_action_toolbar_container.dart';
+import 'package:sana/core/widgets/app_action_toolbar_divider.dart';
+import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
-import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 import 'package:sana/features/azkar/domain/enums/azkar_category_type.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
@@ -87,7 +86,7 @@ class AzkarCategoriesGrid extends StatelessWidget {
 
   List<Widget> _rows(BuildContext context) {
     final rows = <Widget>[];
-    const columnCount = AppConstants.azkarCategoriesColumnCount;
+    const columnCount = azkarCategoriesColumnCount;
     for (var start = 0; start < categories.length; start += columnCount) {
       final rowCategories = categories
           .skip(start)
@@ -141,7 +140,6 @@ class AzkarCategoriesGrid extends StatelessWidget {
     await context.pushNamed(
       AppRoutes.zikrListView,
       pathParameters: {AppRoutes.categoryParam: category.key},
-      extra: category.title,
     );
     if (context.mounted) {
       unawaited(context.read<AzkarCategoriesCubit>().loadCategories());
@@ -205,29 +203,13 @@ class AzkarCategoriesGrid extends StatelessWidget {
   Future<void> _editCategory(
     BuildContext context,
     AzkarCategoryEntity category,
-  ) async {
-    final result = await context
-        .read<AzkarCategoriesCubit>()
-        .getAzkarForCategory(category.key);
-    if (!context.mounted) return;
-
-    switch (result) {
-      case Success(data: final azkar):
-        await OpenCustomAzkarForm.andReload(
-          context,
-          category: CustomCategoryEntity(
-            id: category.key,
-            name: category.title,
-            azkar: azkar,
-          ),
-          reload: () async {
-            await context.read<AzkarCategoriesCubit>().loadCategories();
-          },
-        );
-      case FailureResult(:final failure):
-        AppToast.show(context, failure.message, type: AppToastType.error);
-    }
-  }
+  ) => OpenCustomAzkarForm.andReload(
+    context,
+    categoryId: category.key,
+    reload: () async {
+      await context.read<AzkarCategoriesCubit>().loadCategories();
+    },
+  );
 
   Future<void> _deleteCategory(
     BuildContext context,
@@ -321,7 +303,7 @@ class _AzkarCategoryCell extends StatelessWidget {
               maxLines: AppConstants.maxTwoLines,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.font12W700PrimaryCategory(context),
+              style: AppTextStyles.font12W700PrimaryLabel(context),
             ),
           ),
         ],

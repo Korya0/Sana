@@ -22,13 +22,14 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/overlays/custom_confirmation_dialog.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
-import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
+import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
 import 'package:sana/features/azkar/domain/extensions/custom_category_id_extension.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_azkar_categories_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_custom_categories_use_case.dart';
+import 'package:sana/features/azkar/domain/use_cases/get_zikrs_by_category_use_case.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
@@ -40,9 +41,14 @@ import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/custo
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/edit_target_count_bottom_sheet.dart';
 
 class CustomAzkarFormView extends StatefulWidget {
-  const CustomAzkarFormView({super.key, this.initialCategory});
+  const CustomAzkarFormView({
+    super.key,
+    this.initialCategory,
+    this.initialCategoryId,
+  });
 
   final CustomCategoryEntity? initialCategory;
+  final String? initialCategoryId;
 
   @override
   State<CustomAzkarFormView> createState() => _CustomAzkarFormViewState();
@@ -59,11 +65,17 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
   late List<ZikrEntity> _initialItems;
   late String _initialName;
   Set<String> _existingNames = const <String>{};
+  CustomCategoryEntity? _loadedCategory;
+  late bool _isLoadingInitial;
+  String? _loadErrorMessage;
 
-  bool get _isEditing => widget.initialCategory != null;
+  // The directly passed category wins; the id-loaded one fills in otherwise.
+  CustomCategoryEntity? get _effectiveCategory =>
+      widget.initialCategory ?? _loadedCategory;
+
+  bool get _isEditing => _effectiveCategory != null;
   bool get _isBuiltIn =>
-      widget.initialCategory != null &&
-      !widget.initialCategory!.id.isCustomCategoryId;
+      _effectiveCategory != null && !_effectiveCategory!.id.isCustomCategoryId;
 
   @override
   bool get isDirty =>
@@ -101,7 +113,93 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
     _initialItems = List.of(_items);
     _initialName = _nameController.text.trim();
     _saveButtonListenable = Listenable.merge([_nameController, _isSaving]);
-    unawaited(_loadExistingNames());
+    _isLoadingInitial =
+        widget.initialCategory == null &&
+        (widget.initialCategoryId?.isNotEmpty ?? false);
+    if (_isLoadingInitial) {
+      unawaited(_loadInitialCategory());
+    } else {
+      unawaited(_loadExistingNames());
+    }
+  }
+
+  // Loads the category named by the route id (custom or built-in)
+  Future<void> _loadInitialCategory() async {
+    final categoryId = widget.initialCategoryId;
+    if (categoryId == null || categoryId.isEmpty) return;
+
+    CustomCategoryEntity? loaded;
+    String? errorMessage;
+
+    if (categoryId.isCustomCategoryId) {
+      final result = await sl<GetCustomCategoriesUseCase>()();
+      if (!mounted) return;
+      switch (result) {
+        case Success(data: final categories):
+          loaded = categories
+              .where((category) => category.id == categoryId)
+              .firstOrNull;
+        case FailureResult(:final failure):
+          errorMessage = failure.message;
+      }
+    } else {
+      final categoriesResult = await sl<GetAzkarCategoriesUseCase>()();
+      if (!mounted) return;
+      String? title;
+      switch (categoriesResult) {
+        case Success(data: final categories):
+          title = categories
+              .where((category) => category.key == categoryId)
+              .firstOrNull
+              ?.title;
+        case FailureResult(:final failure):
+          errorMessage = failure.message;
+      }
+      if (title != null) {
+        final zikrsResult = await sl<GetZikrsByCategoryUseCase>()(categoryId);
+        if (!mounted) return;
+        switch (zikrsResult) {
+          case Success(data: final azkar):
+            loaded = CustomCategoryEntity(
+              id: categoryId,
+              name: title,
+              azkar: azkar,
+            );
+          case FailureResult(:final failure):
+            errorMessage = failure.message;
+        }
+      }
+    }
+
+    if (!mounted) return;
+    if (loaded == null) {
+      setState(() {
+        _isLoadingInitial = false;
+        _loadErrorMessage = errorMessage ?? AppStrings.pageNotFound;
+      });
+      return;
+    }
+
+    final category = loaded;
+    setState(() {
+      _loadedCategory = category;
+      _isLoadingInitial = false;
+      _loadErrorMessage = null;
+      _nameController.text = category.name;
+      _items = List.of(category.azkar);
+      _initialItems = List.of(_items);
+      _initialName = category.name.trim();
+    });
+    await _loadExistingNames();
+  }
+
+  // Retries loading the category named by the route id
+  void _retryLoadInitialCategory() {
+    setState(() {
+      _isLoadingInitial = true;
+      _loadErrorMessage = null;
+    });
+    unawaited(_loadInitialCategory());
   }
 
   Future<void> _loadExistingNames() async {
@@ -226,7 +324,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
     if (!_formKey.currentState!.validate()) return;
 
     final id =
-        widget.initialCategory?.id ??
+        _effectiveCategory?.id ??
         _idGenerator.next(prefix: customCategoryIdPrefix);
     final name = _nameController.text.trim();
 
@@ -234,7 +332,7 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
       id: id,
       name: name,
       azkar: List.of(_items),
-      createdAt: widget.initialCategory?.createdAt ?? DateTime.now(),
+      createdAt: _effectiveCategory?.createdAt ?? DateTime.now(),
     );
 
     _isSaving.value = true;
@@ -277,14 +375,13 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
               unawaited(closeWithGuard());
             },
             child: Scaffold(
-              bottomNavigationBar: const AppScreenBottomInset(),
               body: Form(
                 key: _formKey,
                 child: CustomScrollView(
                   slivers: [
                     // Header
                     CommonSliverAppBar(
-                      title: _isEditing
+                      title: _isEditing || _isLoadingInitial
                           ? AppStrings.editAzkar
                           : AppStrings.addCustomAzkar,
                       isPinned: true,
@@ -312,75 +409,118 @@ class _CustomAzkarFormViewState extends State<CustomAzkarFormView>
                       ],
                     ),
                     // Body
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: AppSize.shp.copyWith(top: AppSize.stp),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  fit: FlexFit.loose,
-                                  child: AppTextButton(
-                                    icon: AppIcons.addCircle,
-                                    label: AppStrings.addZikr,
-                                    onPressed: () => unawaited(_openZikrForm()),
+                    _isLoadingInitial
+                        ? SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Center(
+                              child: Text(
+                                AppStrings.loading,
+                                style: AppTextStyles.font14W500Secondary(
+                                  context,
+                                ),
+                              ),
+                            ),
+                          )
+                        : _loadErrorMessage != null
+                        ? SliverLayoutBuilder(
+                            builder: (context, constraints) =>
+                                SliverFillRemaining(
+                                  hasScrollBody: false,
+                                  child: AppStateView.error(
+                                    message: _loadErrorMessage!,
+                                    onRetry: _retryLoadInitialCategory,
+                                    // Subtract the bottom clearance (sbp +
+                                    // gesture inset) so it never scrolls.
+                                    fillHeight:
+                                        constraints.remainingPaintExtent -
+                                        (AppSize.sbp + context.bottomPadding),
                                   ),
                                 ),
-                                AppGap.w(AppSize.p8),
-                                Expanded(
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
+                          )
+                        : SliverMainAxisGroup(
+                            slivers: [
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: AppSize.shp.copyWith(
+                                    top: AppSize.stp,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
-                                      Icon(
-                                        AppIcons.info,
-                                        size: AppSize.icon16,
-                                        color: context.color.iconSecondary,
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            fit: FlexFit.loose,
+                                            child: AppTextButton(
+                                              icon: AppIcons.addCircle,
+                                              label: AppStrings.addZikr,
+                                              onPressed: () =>
+                                                  unawaited(_openZikrForm()),
+                                            ),
+                                          ),
+                                          AppGap.w(AppSize.p8),
+                                          Expanded(
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.end,
+                                              children: [
+                                                Icon(
+                                                  AppIcons.info,
+                                                  size: AppSize.icon16,
+                                                  color: context
+                                                      .color
+                                                      .iconSecondary,
+                                                ),
+                                                AppGap.w(AppSize.p4),
+                                                Flexible(
+                                                  child: Text(
+                                                    AppStrings.reorderZikrHint,
+                                                    textAlign: TextAlign.start,
+                                                    style:
+                                                        AppTextStyles.font12W500Secondary(
+                                                          context,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      AppGap.w(AppSize.p4),
-                                      Flexible(
-                                        child: Text(
-                                          AppStrings.reorderZikrHint,
-                                          textAlign: TextAlign.start,
-                                          style:
-                                              AppTextStyles.font12W500Secondary(
-                                                context,
-                                              ),
-                                        ),
-                                      ),
+                                      AppGap.h(AppSize.p8),
+                                      const AppDivider(),
+                                      AppGap.h(AppSize.p16),
                                     ],
                                   ),
                                 ),
-                              ],
-                            ),
-                            AppGap.h(AppSize.p8),
-                            const AppDivider(),
-                            AppGap.h(AppSize.p16),
-                          ],
-                        ),
-                      ),
-                    ),
-                    CustomAzkarFormNameSection(
-                      controller: _nameController,
-                      isLocked: _isBuiltIn,
-                      validator: _validateName,
-                    ),
-                    CustomAzkarFormItemsSection(
-                      items: _items,
-                      isBuiltIn: _isBuiltIn,
-                      topInset: AppSize.appBarInset(context),
-                      onEdit: _editItem,
-                      onDelete: (index) => unawaited(_deleteItem(index)),
-                      onReorder: _reorderItems,
-                    ),
-                    // Bottom gap that also clears the keyboard inset.
-                    SliverPadding(
-                      padding: EdgeInsetsDirectional.only(
-                        bottom: AppSize.keyboardHeight(context),
-                      ),
-                    ),
+                              ),
+                              CustomAzkarFormNameSection(
+                                controller: _nameController,
+                                isLocked: _isBuiltIn,
+                                validator: _validateName,
+                              ),
+                              CustomAzkarFormItemsSection(
+                                items: _items,
+                                isBuiltIn: _isBuiltIn,
+                                topInset: context.appBarInset,
+                                onEdit: _editItem,
+                                onDelete: (index) =>
+                                    unawaited(_deleteItem(index)),
+                                onReorder: _reorderItems,
+                              ),
+                              // Bottom clearance: sbp + keyboard + gesture inset.
+                              SliverPadding(
+                                padding: EdgeInsetsDirectional.only(
+                                  bottom:
+                                      AppSize.sbp +
+                                      context.keyboardHeight +
+                                      context.bottomPadding,
+                                ),
+                              ),
+                            ],
+                          ),
                   ],
                 ),
               ),

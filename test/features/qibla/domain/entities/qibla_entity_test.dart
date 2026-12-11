@@ -117,7 +117,10 @@ void main() {
     expect(location.copyWith(longitude: 2).longitude, 2);
     expect(location.copyWith(), location);
     expect(location.toMap()[qiblaLatitudeKey], 30.0444);
-    expect(location == const QiblaLocation(latitude: 30.0444, longitude: 31.2357), isTrue);
+    expect(
+      location == const QiblaLocation(latitude: 30.0444, longitude: 31.2357),
+      isTrue,
+    );
     expect(location == const QiblaLocation(latitude: 0, longitude: 0), isFalse);
   });
 }

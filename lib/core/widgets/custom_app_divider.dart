@@ -16,7 +16,7 @@ class CustomAppDivider extends StatelessWidget {
         const Expanded(child: _DividerLine(isFirst: true)),
         Icon(
           AppIcons.sparkle,
-          size: AppSize.p8,
+          size: AppSize.icon8,
           color: context.color.iconBrand.withValues(
             alpha: AppConstants.opacityFaint,
           ),
@@ -35,14 +35,14 @@ class CustomAppDivider extends StatelessWidget {
           ),
           child: Icon(
             AppIcons.sparkle,
-            size: AppSize.p12,
+            size: AppSize.icon12,
             color: context.color.iconBrand,
           ),
         ),
         AppGap.w(AppSize.p4),
         Icon(
           AppIcons.sparkle,
-          size: AppSize.p8,
+          size: AppSize.icon8,
           color: context.color.iconBrand.withValues(
             alpha: AppConstants.opacityFaint,
           ),

@@ -1,9 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:sana/core/constants/app_constants.dart';
 
-class AppValidators {
-  AppValidators._();
-
+abstract final class AppValidators {
   // Input formatters — characters allowed as typed/pasted
   static final RegExp _arabicInputRegex = RegExp(
     r'[\u0600-\u065F\u066A-\u06EF\u06FA-\u06FF\s.,!?:;«»"()\u0027\-—_،؟؛]',
@@ -27,9 +25,6 @@ class AppValidators {
   ];
 
   static List<TextInputFormatter> get digitsOnlyInputFormatters =>
-      _digitsOnlyFormatters(AppConstants.targetCountMaxDigits);
-
-  static List<TextInputFormatter> get tasbeehCountInputFormatters =>
       _digitsOnlyFormatters(AppConstants.targetCountMaxDigits);
 
   static List<TextInputFormatter> _digitsOnlyFormatters(int maxDigits) => [
@@ -106,6 +101,7 @@ class AppValidators {
     int? max,
     String? maxError,
   }) {
+    assert(max == null || maxError != null);
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) return emptyError;
     final count = parseCount(trimmed);

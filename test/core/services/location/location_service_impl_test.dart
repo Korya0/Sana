@@ -76,7 +76,12 @@ class _RecordingLogger extends AppLogger {
   final List<_LogEntry> entries = [];
 
   @override
-  void error(String message, {Object? error, StackTrace? stackTrace}) {
+  void error(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {
     entries.add(_LogEntry(message, error, stackTrace));
   }
 }
@@ -242,12 +247,15 @@ void main() {
       },
     );
 
-    test('openAppSettings returns success after opening the settings', () async {
-      final result = await service.openAppSettings();
+    test(
+      'openAppSettings returns success after opening the settings',
+      () async {
+        final result = await service.openAppSettings();
 
-      expect(result, isA<Success<void>>());
-      expect(platform.openAppSettingsCalls, 1);
-    });
+        expect(result, isA<Success<void>>());
+        expect(platform.openAppSettingsCalls, 1);
+      },
+    );
 
     test(
       'openAppSettings returns GeneralFailure when the settings cannot be opened',

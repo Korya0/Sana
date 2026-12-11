@@ -117,7 +117,7 @@ void main() {
           builder: (context, state) => const Scaffold(body: Text('home')),
         ),
         GoRoute(
-          path: AppRoutes.azkarView,
+          path: AppRoutes.azkarTasbeehHomeView,
           builder: (context, state) => const Scaffold(body: Text('azkar')),
         ),
         GoRoute(
@@ -131,7 +131,7 @@ void main() {
 
     NotificationNavigation.register('azkar', (target, activeRouter) {
       final navigation = activeRouter ?? router;
-      navigation.go(AppRoutes.azkarView);
+      navigation.go(AppRoutes.azkarTasbeehHomeView);
       navigation.pushNamed(
         AppRoutes.zikrListView,
         pathParameters: {AppRoutes.categoryParam: target},

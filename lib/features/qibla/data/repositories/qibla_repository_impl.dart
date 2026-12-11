@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
 import 'package:sana/features/qibla/data/data_sources/location_local_data_source.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
@@ -34,14 +34,14 @@ class QiblaRepositoryImpl implements QiblaRepository {
       final direction = _calculateBearing(
         location.latitude,
         location.longitude,
-        AppConstants.qiblaKaabaLatitude,
-        AppConstants.qiblaKaabaLongitude,
+        qiblaKaabaLatitude,
+        qiblaKaabaLongitude,
       );
       final distanceKm = _calculateDistanceKm(
         location.latitude,
         location.longitude,
-        AppConstants.qiblaKaabaLatitude,
-        AppConstants.qiblaKaabaLongitude,
+        qiblaKaabaLatitude,
+        qiblaKaabaLongitude,
       );
 
       return Result.success(
@@ -103,25 +103,25 @@ class QiblaRepositoryImpl implements QiblaRepository {
   @override
   Stream<Result<CompassSensorData>> getCompassStream() =>
       _compassDataSource.onCompassChanged().transform(
-            _toResult(
-              failure: const SensorFailure(
-                message: AppStrings.qiblaUnsupportedMessage,
-              ),
-              logMessage: 'QiblaRepository: compass stream failed',
-            ),
-          );
+        _toResult(
+          failure: const SensorFailure(
+            message: AppStrings.qiblaUnsupportedMessage,
+          ),
+          logMessage: 'QiblaRepository: compass stream failed',
+        ),
+      );
 
   // Location stream
   @override
   Stream<Result<QiblaLocation>> getLocationStream() =>
       _locationDataSource.onLocationChanged().transform(
-            _toResult(
-              failure: const LocationFailure(
-                message: AppStrings.locationUnavailableTitle,
-              ),
-              logMessage: 'QiblaRepository: location stream failed',
-            ),
-          );
+        _toResult(
+          failure: const LocationFailure(
+            message: AppStrings.locationUnavailableTitle,
+          ),
+          logMessage: 'QiblaRepository: location stream failed',
+        ),
+      );
 
   // App settings
   @override
@@ -172,7 +172,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
             math.sin(deltaLonRad / 2);
     final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
 
-    return AppConstants.earthRadiusKm * c;
+    return earthRadiusKm * c;
   }
 
   // Converts stream errors to failures

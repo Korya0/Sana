@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/widgets/buttons/app_primary_button.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_counting_skeleton.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_initial_skeleton.dart';
@@ -39,7 +39,7 @@ void main() {
       expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
       expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
       expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
-      expect(find.text('${AppConstants.tasbeehDotCount}'), findsNWidgets(3));
+      expect(find.text('$tasbeehDotCount'), findsNWidgets(3));
 
       await tester.tap(find.text(AppStrings.tasbeehPresetIstighfar));
       await tester.pumpAndSettle();

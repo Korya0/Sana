@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/constants/app_constants.dart';
 
 class AppSize {
   AppSize._();
@@ -8,41 +7,6 @@ class AppSize {
 
   static void init(BuildContext context) {
     _shortestSide = MediaQuery.sizeOf(context).shortestSide;
-  }
-
-  // Keyboard
-  static double keyboardHeight(BuildContext context) =>
-      MediaQuery.viewInsetsOf(context).bottom;
-
-  // App bar
-  static double appBarInset(BuildContext context) =>
-      kToolbarHeight + MediaQuery.paddingOf(context).top;
-
-  // Viewport ceilings for overlays and their scrollable bodies
-  static double maxSheetHeight(BuildContext context) =>
-      (MediaQuery.sizeOf(context).height -
-              appBarInset(context) -
-              keyboardHeight(context))
-          .clamp(0.0, double.infinity)
-          .toDouble();
-
-  static double maxSheetBodyHeight(BuildContext context) =>
-      (maxSheetHeight(context) - h150).clamp(0.0, double.infinity).toDouble();
-
-  // Text block
-  // Grows with the text scaler so scaled lines still fit; the caller's
-  // ConstrainedBox lets the surface exceed the floor instead of clipping text.
-  static double textBlockMinHeight(
-    BuildContext context,
-    TextStyle style, {
-    int lines = AppConstants.maxTwoLines,
-  }) {
-    final scaled = MediaQuery.textScalerOf(context).scale(style.fontSize ?? 0);
-    final lineHeight =
-        scaled * (style.height ?? AppConstants.lineHeightCompact);
-    return (lineHeight * lines) +
-        p16 +
-        (borderWidth * AppConstants.boxBorderSides);
   }
 
   // Breakpoints
@@ -62,6 +26,7 @@ class AppSize {
 
   // Icons
   static double get icon7 => _scaled(7);
+  static double get icon8 => _scaled(8);
   static double get icon10 => _scaled(10);
   static double get icon12 => _scaled(12);
   static double get icon16 => _scaled(16);
@@ -99,13 +64,15 @@ class AppSize {
   static double get f16 => _scaled(16);
   static double get f20 => _scaled(20);
   static double get f24 => _scaled(24);
-  static double get f32 => _scaled(32);
   static double get f48 => _scaled(48);
 
   // Heights
+  static double get h4 => _scaled(4);
+  static double get h8 => _scaled(8);
   static double get h10 => _scaled(10);
   static double get h12 => _scaled(12);
   static double get h18 => _scaled(18);
+  static double get h24 => _scaled(24);
   static double get h30 => _scaled(30);
   static double get h40 => _scaled(40);
   static double get h44 => _scaled(44);
@@ -158,4 +125,6 @@ class AppSize {
   // Overlay
   // Used before AppSize.init.
   static const double tooltipRadius = 8;
+  // Used before AppSize.init (tooltip theme is built before init).
+  static const double tooltipFontSize = 14;
 }

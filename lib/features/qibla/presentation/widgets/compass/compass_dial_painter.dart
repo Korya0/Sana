@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/utils/angle_utils.dart';
+import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 
 class CompassDialPainter extends CustomPainter {
   CompassDialPainter({
@@ -36,7 +37,8 @@ class CompassDialPainter extends CustomPainter {
   final double heading; // phone heading in degrees
   final double qiblaDirection; // Qibla bearing in degrees
   final bool isFacing;
-  final double approachFactor; // 1.0 when approaching Qibla, 0.0 when turning away
+  final double
+  approachFactor; // 1.0 when approaching Qibla, 0.0 when turning away
   final Color activeColor;
   final Color neutralColor;
   final Color backgroundColor;
@@ -85,11 +87,9 @@ class CompassDialPainter extends CustomPainter {
       ..strokeWidth = AppSize.borderWidth
       ..style = PaintingStyle.stroke;
 
-    for (var i = 0; i < AppConstants.qiblaCompassTicks; i++) {
+    for (var i = 0; i < qiblaCompassTicks; i++) {
       // Signed step from the top: -35..36
-      final step = i <= AppConstants.qiblaCompassTicks ~/ 2
-          ? i
-          : i - AppConstants.qiblaCompassTicks;
+      final step = i <= qiblaCompassTicks ~/ 2 ? i : i - qiblaCompassTicks;
       final distance = step.abs();
       if (distance < _kaabaClearanceSteps) continue;
 

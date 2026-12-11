@@ -1,16 +1,17 @@
 abstract final class AppRoutes {
   // Main tabs
   static const String homeView = '/home';
-  static const String azkarView = '/azkar';
-  static const String quranReaderView = '/quran/reader';
+  static const String azkarTasbeehHomeView = '/azkar';
+  static const String quranView = '/quran/reader';
   static const String settingsView = '/settings';
 
   // Azkar tasbeeh
-  static const String zikrListView = '/azkar/:categoryKey';
+  static const String categoryParam = 'categoryKey';
+  static const String customAzkarFormCategoryIdParam = 'categoryId';
+  static const String zikrListView = '/azkar/:$categoryParam';
   static const String zikrFormView = '/zikr-form';
   static const String customAzkarFormView = '/custom-zikr-form';
-  static const String customAzkarView = '/custom-azkar-list';
-  static const String categoryParam = 'categoryKey';
+  static const String customAzkarListView = '/custom-azkar-list';
   static const String tasbeehView = '/tasbeeh';
 
   // Qibla

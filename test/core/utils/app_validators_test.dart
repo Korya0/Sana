@@ -174,44 +174,10 @@ void main() {
       );
     });
 
-    test('uses the same digit limit as tasbeeh targets', () {
-      final azkarValue = _format(
-        '123456',
-        AppValidators.digitsOnlyInputFormatters,
-      ).text;
-      final tasbeehValue = _format(
-        '123456',
-        AppValidators.tasbeehCountInputFormatters,
-      ).text;
-
-      expect(azkarValue, tasbeehValue);
-      expect(azkarValue, '1234');
-    });
-
     test('filters non-digit characters', () {
       expect(
         _format('1a2ب3', AppValidators.digitsOnlyInputFormatters).text,
         '123',
-      );
-    });
-  });
-
-  group('tasbeehCountInputFormatters', () {
-    test('allows four digits and strips leading zeros', () {
-      expect(
-        _format('00042', AppValidators.tasbeehCountInputFormatters).text,
-        '42',
-      );
-      expect(
-        _format('12345', AppValidators.tasbeehCountInputFormatters).text,
-        '1234',
-      );
-    });
-
-    test('keeps a lone zero', () {
-      expect(
-        _format('0', AppValidators.tasbeehCountInputFormatters).text,
-        '0',
       );
     });
   });

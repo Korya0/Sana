@@ -302,10 +302,10 @@ Future<void> _pumpWithRouter(WidgetTester tester) async {
   addTearDown(tester.view.reset);
 
   final router = GoRouter(
-    initialLocation: AppRoutes.customAzkarView,
+    initialLocation: AppRoutes.customAzkarListView,
     routes: [
       GoRoute(
-        path: AppRoutes.customAzkarView,
+        path: AppRoutes.customAzkarListView,
         builder: (context, state) => const CustomAzkarListView(),
       ),
       GoRoute(

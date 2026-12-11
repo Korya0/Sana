@@ -148,7 +148,8 @@ class _RealAyahMenuPreview extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: menuStyle.backgroundColor ?? color.secondaryScaffoldBackgroundColor,
+        color:
+            menuStyle.backgroundColor ?? color.secondaryScaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(
           menuStyle.outerBorderRadius ?? AppSize.r8,
         ),
@@ -234,7 +235,8 @@ class _RealAyahMenuPreview extends StatelessWidget {
 class QuranLongPressIllustrationStateDefaults {
   const QuranLongPressIllustrationStateDefaults._();
 
-  static const bookmarkColors = _QuranLongPressIllustrationState._defaultBookmarkColors;
+  static const bookmarkColors =
+      _QuranLongPressIllustrationState._defaultBookmarkColors;
 }
 
 class _MenuActionItem extends StatelessWidget {

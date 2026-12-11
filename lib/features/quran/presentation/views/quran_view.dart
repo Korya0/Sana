@@ -21,8 +21,7 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
-import 'package:sana/core/widgets/app_action_toolbar.dart';
-import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
+import 'package:sana/core/widgets/app_action_toolbar_divider.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
@@ -72,7 +71,6 @@ class _QuranViewContent extends StatelessWidget {
             ),
           ],
         ),
-        bottomNavigationBar: const AppScreenBottomInset(),
       ),
     },
   );
@@ -84,10 +82,7 @@ class _QuranLoadingState extends StatelessWidget {
   // No app-owned loading UI: the library provides its own indicator once the
   // reader renders (developer decision D-001 in the feature README).
   @override
-  Widget build(BuildContext context) => const Scaffold(
-    body: SizedBox.shrink(),
-    bottomNavigationBar: AppScreenBottomInset(),
-  );
+  Widget build(BuildContext context) => const Scaffold(body: SizedBox.shrink());
 }
 
 class _QuranLibraryReader extends StatefulWidget {

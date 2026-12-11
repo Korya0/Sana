@@ -20,13 +20,13 @@ class _FakeKeyValueStore implements AppKeyValueStore {
 }
 
 AzkarReminderEntity reminder(String categoryId) => AzkarReminderEntity(
-      categoryId: categoryId,
-      categoryName: 'category $categoryId',
-      notificationId: 'reminder-$categoryId',
-      hour: 8,
-      minute: 30,
-      weekdays: const {1, 3, 5},
-    );
+  categoryId: categoryId,
+  categoryName: 'category $categoryId',
+  notificationId: 'reminder-$categoryId',
+  hour: 8,
+  minute: 30,
+  weekdays: const {1, 3, 5},
+);
 
 void main() {
   late _FakeKeyValueStore store;
@@ -43,7 +43,8 @@ void main() {
   test('save and load preserve every field', () async {
     await repository.save(reminder('morning'));
 
-    final loaded = (repository.load() as Success<List<AzkarReminderEntity>>).data;
+    final loaded =
+        (repository.load() as Success<List<AzkarReminderEntity>>).data;
 
     expect(loaded, hasLength(1));
     expect(loaded.first.categoryId, 'morning');
@@ -60,7 +61,8 @@ void main() {
       reminder('morning').copyWith(hour: 9),
     );
 
-    final loaded = (repository.load() as Success<List<AzkarReminderEntity>>).data;
+    final loaded =
+        (repository.load() as Success<List<AzkarReminderEntity>>).data;
     expect(loaded, hasLength(1));
     expect(loaded.first.hour, 9);
   });
@@ -71,7 +73,8 @@ void main() {
 
     await repository.deleteByCategory('morning');
 
-    final loaded = (repository.load() as Success<List<AzkarReminderEntity>>).data;
+    final loaded =
+        (repository.load() as Success<List<AzkarReminderEntity>>).data;
     expect(loaded, hasLength(1));
     expect(loaded.first.categoryId, 'sleep');
   });

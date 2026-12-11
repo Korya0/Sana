@@ -1,20 +1,36 @@
 import 'package:flutter/foundation.dart';
 
-abstract interface class AppLoggerSink {
+enum AppLogLevel {
+  debug('DEBUG'),
+  info('INFO'),
+  success('SUCCESS'),
+  app('APP'),
+  nav('NAV'),
+  cubit('CUBIT'),
+  button('BTN'),
+  warning('WARNING'),
+  error('ERROR');
+
+  const AppLogLevel(this.label);
+
+  final String label;
+}
+
+abstract interface class ErrorReporter {
   void send(
-    String level,
+    AppLogLevel level,
     String message, {
     Object? error,
     StackTrace? stackTrace,
   });
 }
 
-final class NoopAppLoggerSink implements AppLoggerSink {
-  const NoopAppLoggerSink();
+final class NoopErrorReporter implements ErrorReporter {
+  const NoopErrorReporter();
 
   @override
   void send(
-    String level,
+    AppLogLevel level,
     String message, {
     Object? error,
     StackTrace? stackTrace,
@@ -22,74 +38,84 @@ final class NoopAppLoggerSink implements AppLoggerSink {
 }
 
 class AppLogger {
-  const AppLogger({AppLoggerSink sink = const NoopAppLoggerSink()})
-    : _sink = sink;
+  const AppLogger({ErrorReporter reporter = const NoopErrorReporter()})
+    : _reporter = reporter;
 
-  final AppLoggerSink _sink;
+  final ErrorReporter _reporter;
 
   void debug(String message) {
-    _log('DEBUG', message);
+    _log(AppLogLevel.debug, message);
   }
 
   void info(String message) {
-    _log('INFO', message);
+    _log(AppLogLevel.info, message);
   }
 
   void success(String message) {
-    _log('SUCCESS', message);
+    _log(AppLogLevel.success, message);
   }
 
   void app(String message) {
-    _log('APP', message);
+    _log(AppLogLevel.app, message);
   }
 
   void nav(String message) {
-    _log('NAV', message);
+    _log(AppLogLevel.nav, message);
   }
 
   void cubit(String message) {
-    _log('CUBIT', message);
+    _log(AppLogLevel.cubit, message);
   }
 
   void button(String message) {
-    _log('BTN', message);
+    _log(AppLogLevel.button, message);
   }
 
-  void warning(String message, {Object? error, StackTrace? stackTrace}) {
+  void warning(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {
     _log(
-      'WARNING',
+      AppLogLevel.warning,
       message,
       error: error,
       stackTrace: stackTrace,
-      report: true,
+      report: report,
     );
   }
 
-  void error(String message, {Object? error, StackTrace? stackTrace}) {
+  void error(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {
     _log(
-      'ERROR',
+      AppLogLevel.error,
       message,
       error: error,
       stackTrace: stackTrace,
-      report: true,
+      report: report,
     );
   }
 
   void _log(
-    String level,
+    AppLogLevel level,
     String message, {
     Object? error,
     StackTrace? stackTrace,
     bool report = false,
   }) {
     if (kDebugMode) {
-      debugPrint('[$level] $message');
+      debugPrint('[${level.label}] $message');
 
       if (error != null) debugPrint('Error: $error');
       if (stackTrace != null) debugPrint('StackTrace: $stackTrace');
     }
 
     if (!report) return;
-    _sink.send(level, message, error: error, stackTrace: stackTrace);
+    _reporter.send(level, message, error: error, stackTrace: stackTrace);
   }
 }

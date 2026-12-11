@@ -66,7 +66,12 @@ class _RecordingLogger extends AppLogger {
   int errorCount = 0;
 
   @override
-  void error(String message, {Object? error, StackTrace? stackTrace}) {
+  void error(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {
     errorCount++;
   }
 }

@@ -1,6 +1,6 @@
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/utils/app_validators.dart';
 import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 
 class ZikrModel extends ZikrEntity {
@@ -31,9 +31,7 @@ class ZikrModel extends ZikrEntity {
         _ => -1 - index,
       },
       text: rawText is String ? AppValidators.collapseWhitespace(rawText) : '',
-      count: rawCount is int
-          ? rawCount.clamp(1, AppConstants.tasbeehMaxCount).toInt()
-          : 1,
+      count: rawCount is int ? rawCount.clamp(1, tasbeehMaxCount).toInt() : 1,
       description: description.isEmpty ? null : description,
       isUserAdded: json[azkarIsUserAddedKey] as bool? ?? false,
     );

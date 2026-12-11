@@ -9,9 +9,15 @@ import 'package:sana/features/azkar/presentation/utils/open_custom_azkar_form.da
 
 void main() {
   group('OpenCustomAzkarForm', () {
-    testWidgets('reloads when the form returns a saved category', (tester) async {
+    testWidgets('reloads when the form returns a saved category', (
+      tester,
+    ) async {
       var reloads = 0;
-      const saved = CustomCategoryEntity(id: 'custom_1', name: 'ورد', azkar: []);
+      const saved = CustomCategoryEntity(
+        id: 'custom_1',
+        name: 'ورد',
+        azkar: [],
+      );
 
       await _pumpApp(
         tester,
@@ -53,17 +59,16 @@ void main() {
       expect(reloads, 0);
     });
 
-    testWidgets('passes the initial category to the form route', (tester) async {
-      CustomCategoryEntity? receivedExtra;
-      const initial = CustomCategoryEntity(id: 'custom_2', name: 'مساء', azkar: []);
+    testWidgets('passes the category id to the form route', (tester) async {
+      String? receivedCategoryId;
 
       await _pumpApp(
         tester,
         formResult: null,
-        onFormBuild: (extra) => receivedExtra = extra,
+        onFormBuild: (categoryId) => receivedCategoryId = categoryId,
         onOpen: (context) => OpenCustomAzkarForm.andReload(
           context,
-          category: initial,
+          categoryId: 'custom_2',
           reload: () async {},
         ),
       );
@@ -71,22 +76,16 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(receivedExtra, same(initial));
+      expect(receivedCategoryId, 'custom_2');
     });
 
-    testWidgets('passes null when no initial category is provided', (
-      tester,
-    ) async {
-      CustomCategoryEntity? receivedExtra = const CustomCategoryEntity(
-        id: 'sentinel',
-        name: 'x',
-        azkar: [],
-      );
+    testWidgets('passes no category id when none is provided', (tester) async {
+      String? receivedCategoryId = 'sentinel';
 
       await _pumpApp(
         tester,
         formResult: null,
-        onFormBuild: (extra) => receivedExtra = extra,
+        onFormBuild: (categoryId) => receivedCategoryId = categoryId,
         onOpen: (context) => OpenCustomAzkarForm.andReload(
           context,
           reload: () async {},
@@ -96,7 +95,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(receivedExtra, isNull);
+      expect(receivedCategoryId, isNull);
     });
   });
 }
@@ -105,7 +104,7 @@ Future<void> _pumpApp(
   WidgetTester tester, {
   required CustomCategoryEntity? formResult,
   required Future<void> Function(BuildContext context) onOpen,
-  void Function(CustomCategoryEntity? extra)? onFormBuild,
+  void Function(String? categoryId)? onFormBuild,
 }) async {
   final router = GoRouter(
     routes: [
@@ -124,7 +123,9 @@ Future<void> _pumpApp(
         path: AppRoutes.customAzkarFormView,
         name: AppRoutes.customAzkarFormView,
         builder: (context, state) {
-          onFormBuild?.call(state.extra as CustomCategoryEntity?);
+          onFormBuild?.call(
+            state.uri.queryParameters[AppRoutes.customAzkarFormCategoryIdParam],
+          );
           return Scaffold(
             body: Center(
               child: TextButton(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_help_dialog.dart';
+import 'package:sana/core/widgets/overlays/app_help_page.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_help/azkar_haptic_volume_illustration.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_help/custom_azkar_form_illustration.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_help/custom_azkar_open_illustration.dart';

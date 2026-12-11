@@ -6,7 +6,7 @@ class AppStateReveal extends StatelessWidget {
     required this.animation,
     required this.child,
     super.key,
-    this.slide = AppConstants.progressStart,
+    this.slide = 0,
   });
 
   final Animation<double> animation;
@@ -14,21 +14,21 @@ class AppStateReveal extends StatelessWidget {
   final double slide;
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: animation,
-    child: child,
-    builder: (context, child) {
-      final value = animation.value.clamp(
-        AppConstants.progressStart,
-        AppConstants.progressComplete,
-      );
-      return Opacity(
-        opacity: value,
-        child: Transform.translate(
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: animation,
+    child: AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) {
+        final value = animation.value.clamp(
+          AppConstants.progressStart,
+          AppConstants.progressComplete,
+        );
+        return Transform.translate(
           offset: Offset(AppConstants.progressStart, (1 - value) * slide),
           child: child,
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 }

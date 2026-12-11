@@ -70,26 +70,30 @@ class _FakeStore implements NotificationStore {
 }
 
 Widget _pump(Widget child, TextScaler textScaler) => MaterialApp(
-      theme: AppTheme.light,
-      home: Builder(
-        builder: (context) {
-          AppSize.init(context);
-          return Directionality(
-            textDirection: TextDirection.rtl,
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-              child: child,
-            ),
-          );
-        },
-      ),
-    );
+  theme: AppTheme.light,
+  home: Builder(
+    builder: (context) {
+      AppSize.init(context);
+      return Directionality(
+        textDirection: TextDirection.rtl,
+        child: MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          child: child,
+        ),
+      );
+    },
+  ),
+);
 
 Future<void> _expectNoScroll(WidgetTester tester) async {
   await tester.pumpAndSettle();
-  for (final position in find.byType(Scrollable).evaluate().map(
-        (element) => (element.widget as Scrollable).controller?.position,
-      )) {
+  for (final position
+      in find
+          .byType(Scrollable)
+          .evaluate()
+          .map(
+            (element) => (element.widget as Scrollable).controller?.position,
+          )) {
     if (position != null) {
       expect(
         position.extentAfter,

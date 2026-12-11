@@ -9,9 +9,7 @@ import 'package:sana/core/utils/app_bloc_observer.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/quran/domain/use_cases/initialize_quran_use_case.dart';
 
-final class AppInitializer {
-  AppInitializer._();
-
+abstract final class AppInitializer {
   static const AppLogger _logger = AppLogger();
 
   /// Initializes the app.
@@ -27,7 +25,7 @@ final class AppInitializer {
     _logger.app('Initializing...');
 
     // System bar color
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
     // Portrait only
     await SystemChrome.setPreferredOrientations([

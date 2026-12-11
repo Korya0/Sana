@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/utils/app_validators.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/inputs/app_text_field.dart';
 import 'package:sana/core/widgets/overlays/app_form_sheet.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/presentation/utils/unsaved_changes_guard.dart';
 
 class EditTargetCountBottomSheet extends StatefulWidget {
@@ -82,6 +82,7 @@ class _EditTargetCountBottomSheetState extends State<EditTargetCountBottomSheet>
         controller: _countController,
         label: AppStrings.targetCount,
         hint: AppStrings.targetCountHint,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         isRequired: true,
         keyboardType: TextInputType.number,
         inputFormatters: AppValidators.digitsOnlyInputFormatters,
@@ -89,9 +90,9 @@ class _EditTargetCountBottomSheetState extends State<EditTargetCountBottomSheet>
           v,
           emptyError: AppStrings.targetCountRequired,
           greaterThanZeroError: AppStrings.targetCountGreaterThanZero,
-          max: AppConstants.tasbeehMaxCount,
+          max: tasbeehMaxCount,
           maxError: AppStrings.tasbeehTargetMaxError(
-            AppConstants.tasbeehMaxCount,
+            tasbeehMaxCount,
           ),
         ),
       ),

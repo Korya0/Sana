@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
+import 'package:sana/core/theme/colors/colors_dark.dart';
+import 'package:sana/core/theme/colors/colors_light.dart';
 import 'package:sana/core/theme/fonts/app_fonts_family.dart';
 import 'package:sana/core/utils/context_extension.dart';
 
@@ -14,6 +16,20 @@ class AppTextStyles {
   );
   // Cairo ships as one variable font (wght 200–900)
   static const TextStyle _app = TextStyle(fontFamily: AppFontsFamily.cairo);
+
+  // Tooltip text on the primary tooltip surface. Unscaled 14: the theme is
+  // built before AppSize.init, so a scaled size cannot be used here.
+  static const TextStyle tooltipLight = TextStyle(
+    fontFamily: AppFontsFamily.cairo,
+    fontSize: AppSize.tooltipFontSize,
+    color: AppColorsLight.textOnPrimary,
+  );
+
+  static const TextStyle tooltipDark = TextStyle(
+    fontFamily: AppFontsFamily.cairo,
+    fontSize: AppSize.tooltipFontSize,
+    color: AppColorsDark.textOnPrimary,
+  );
 
   static TextStyle font12W500Secondary(BuildContext context) => _app.copyWith(
     fontSize: AppSize.f12,
@@ -65,7 +81,7 @@ class AppTextStyles {
     color: context.color.textPrimary,
   );
 
-  static TextStyle font12W700PrimaryCategory(BuildContext context) =>
+  static TextStyle font12W700PrimaryLabel(BuildContext context) =>
       _app.copyWith(
         fontSize: AppSize.f12,
         height: AppConstants.azkarCategoryLabelLineHeight,
@@ -212,7 +228,7 @@ class AppTextStyles {
       );
 
   // Zikr reading text — size follows the reading settings
-  static TextStyle fontZikrW700Primary(BuildContext context, double size) =>
+  static TextStyle fontReadingW700Primary(BuildContext context, double size) =>
       _app.copyWith(
         fontSize: size,
         height: AppConstants.lineHeightZikr,

@@ -31,6 +31,7 @@ class CustomAzkarFormNameSection extends StatelessWidget {
             controller: controller,
             label: AppStrings.azkarName,
             hint: AppStrings.azkarNameHint,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             isLocked: isLocked,
             isRequired: true,
             trailing: isLocked

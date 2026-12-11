@@ -12,37 +12,41 @@ class AppSectionHeader extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      // Accent bar
-      Container(
-        width: AppSize.w4,
-        height: AppSize.h18,
-        decoration: BoxDecoration(
-          color: context.color.primary,
-          borderRadius: BorderRadius.circular(AppSize.r4),
-        ),
-      ),
-      AppGap.w(AppSize.p8),
+  Widget build(BuildContext context) {
+    final trailingWidget = trailing;
 
-      // Title
-      Expanded(
-        child: Text(
-          title,
-          maxLines: AppConstants.maxOneLine,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.font16W700Primary(context),
+    return Row(
+      children: [
+        // Accent bar
+        Container(
+          width: AppSize.w4,
+          height: AppSize.h18,
+          decoration: BoxDecoration(
+            color: context.color.primary,
+            borderRadius: BorderRadius.circular(AppSize.r4),
+          ),
         ),
-      ),
-
-      // Optional trailing action on the opposite side.
-      if (trailing != null) ...[
         AppGap.w(AppSize.p8),
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: AppSize.w48),
-          child: trailing!,
+
+        // Title
+        Expanded(
+          child: Text(
+            title,
+            maxLines: AppConstants.maxOneLine,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.font16W700Primary(context),
+          ),
         ),
+
+        // Optional trailing action on the opposite side.
+        if (trailingWidget != null) ...[
+          AppGap.w(AppSize.p8),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: AppSize.w48),
+            child: trailingWidget,
+          ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }

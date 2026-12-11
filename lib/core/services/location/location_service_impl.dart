@@ -77,27 +77,27 @@ class LocationServiceImpl implements LocationService {
   // Location stream
   @override
   Stream<LocationFix> watchLocation() => platform.watchPosition().transform(
-        StreamTransformer<LocationFix, LocationFix>.fromHandlers(
-          handleData: (fix, sink) => sink.add(fix),
-          handleError: (error, stackTrace, sink) {
-            if (error is Failure) {
-              sink.addError(error, stackTrace);
-              return;
-            }
-            logger.error(
-              'LocationService: watchLocation failed',
-              error: error,
-              stackTrace: stackTrace,
-            );
-            sink.addError(
-              const LocationFailure(
-                message: AppStrings.locationUnavailableTitle,
-              ),
-              stackTrace,
-            );
-          },
-        ),
-      );
+    StreamTransformer<LocationFix, LocationFix>.fromHandlers(
+      handleData: (fix, sink) => sink.add(fix),
+      handleError: (error, stackTrace, sink) {
+        if (error is Failure) {
+          sink.addError(error, stackTrace);
+          return;
+        }
+        logger.error(
+          'LocationService: watchLocation failed',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        sink.addError(
+          const LocationFailure(
+            message: AppStrings.locationUnavailableTitle,
+          ),
+          stackTrace,
+        );
+      },
+    ),
+  );
 
   // App settings
   @override

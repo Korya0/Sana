@@ -75,31 +75,30 @@ class LocalNotificationPlatform implements NotificationPlatform {
     AppNotification notification,
     DateTime scheduledAt,
     bool exact,
-  ) =>
-      _plugin.zonedSchedule(
-        id: notification.platformId,
-        title: notification.title,
-        body: notification.body,
-        scheduledDate: tz.TZDateTime.from(scheduledAt, tz.local),
-        notificationDetails: NotificationDetails(
-          android: AndroidNotificationDetails(
-            NotificationConstants.channelId,
-            AppStrings.notificationChannelName,
-            channelDescription: AppStrings.notificationChannelDescription,
-            importance: Importance.defaultImportance,
-            priority: Priority.defaultPriority,
-            color: _accent,
-            largeIcon: const DrawableResourceAndroidBitmap(
-              NotificationConstants.largeIcon,
-            ),
-          ),
+  ) => _plugin.zonedSchedule(
+    id: notification.platformId,
+    title: notification.title,
+    body: notification.body,
+    scheduledDate: tz.TZDateTime.from(scheduledAt, tz.local),
+    notificationDetails: NotificationDetails(
+      android: AndroidNotificationDetails(
+        NotificationConstants.channelId,
+        AppStrings.notificationChannelName,
+        channelDescription: AppStrings.notificationChannelDescription,
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+        color: _accent,
+        largeIcon: const DrawableResourceAndroidBitmap(
+          NotificationConstants.largeIcon,
         ),
-        androidScheduleMode: exact
-            ? AndroidScheduleMode.exactAllowWhileIdle
-            : AndroidScheduleMode.inexactAllowWhileIdle,
-        matchDateTimeComponents: _repeatFor(notification),
-        payload: notification.payload ?? notification.owner,
-      );
+      ),
+    ),
+    androidScheduleMode: exact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle,
+    matchDateTimeComponents: _repeatFor(notification),
+    payload: notification.payload ?? notification.owner,
+  );
 
   // Repeats daily for a full week and weekly for one weekday; otherwise one-shot
   DateTimeComponents? _repeatFor(AppNotification notification) {
@@ -127,7 +126,8 @@ class LocalNotificationPlatform implements NotificationPlatform {
       : AppColorsLight.primary;
 
   // Android plugin (null on platforms without it)
-  AndroidFlutterLocalNotificationsPlugin? get _android =>
-      _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
 }

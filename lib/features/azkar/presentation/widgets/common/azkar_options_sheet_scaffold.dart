@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
+import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_body.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
@@ -22,7 +23,7 @@ class AzkarOptionsSheetScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     // Leave room for the header/divider/padding inside the viewport so the
     // sheet body always gets a bounded height and can scroll instead of clip.
-    final maxBodyHeight = AppSize.maxSheetBodyHeight(context);
+    final maxBodyHeight = context.maxSheetBodyHeight;
 
     return Column(
       mainAxisSize: MainAxisSize.min,

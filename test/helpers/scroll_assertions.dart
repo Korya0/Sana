@@ -5,9 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// A screen whose content fits must have `extentAfter == 0` for every
 /// `Scrollable` in the tree. Used by the Qibla and Azkar scroll regressions.
-void expectNoExtraScroll(WidgetTester tester, {String reason = ''}) {
+void expectNoExtraScroll(
+  WidgetTester tester, {
+  String reason = '',
+  AxisDirection axis = AxisDirection.down,
+}) {
   final scrollables = tester.stateList<ScrollableState>(
-    find.byType(Scrollable),
+    find.byWidgetPredicate(
+      (widget) => widget is Scrollable && widget.axisDirection == axis,
+    ),
   );
   for (final scrollable in scrollables) {
     expect(

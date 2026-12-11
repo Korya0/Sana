@@ -109,8 +109,7 @@ void main() {
 
     test('tone distinguishes success, error and normal', () {
       expect(
-        QiblaCompass(entity: _entity(direction: 0, heading: 0))
-            .guidanceTone,
+        QiblaCompass(entity: _entity(direction: 0, heading: 0)).guidanceTone,
         QiblaGuidanceTone.success,
       );
       expect(
@@ -126,8 +125,7 @@ void main() {
         QiblaGuidanceTone.error,
       );
       expect(
-        QiblaCompass(entity: _entity(direction: 90, heading: 0))
-            .guidanceTone,
+        QiblaCompass(entity: _entity(direction: 90, heading: 0)).guidanceTone,
         QiblaGuidanceTone.normal,
       );
     });

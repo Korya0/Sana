@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
@@ -11,20 +13,19 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/inputs/field_label.dart';
-import 'package:sana/core/constants/app_durations.dart';
 
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
     this.label,
     this.hint,
-    this.hintText,
     this.controller,
     this.focusNode,
     this.obscureText = false,
     this.autofocus = false,
     this.onChanged,
     this.validator,
+    this.autovalidateMode = AutovalidateMode.disabled,
     this.inputFormatters,
     this.keyboardType,
     this.leading,
@@ -33,8 +34,6 @@ class AppTextField extends StatefulWidget {
     this.readOnly = false,
     this.isLocked = false,
     this.onTap,
-    this.hasError = false,
-    this.highlightOnFocus = true,
     this.maxLines = AppConstants.maxOneLine,
     this.isRequired = false,
     this.isOptional = false,
@@ -46,13 +45,13 @@ class AppTextField extends StatefulWidget {
 
   final String? label;
   final String? hint;
-  final String? hintText;
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final bool obscureText;
   final bool autofocus;
   final ValueChanged<String>? onChanged;
   final FormFieldValidator<String>? validator;
+  final AutovalidateMode autovalidateMode;
   final List<TextInputFormatter>? inputFormatters;
   final TextInputType? keyboardType;
   final Widget? leading;
@@ -61,8 +60,6 @@ class AppTextField extends StatefulWidget {
   final bool readOnly;
   final bool isLocked;
   final VoidCallback? onTap;
-  final bool hasError;
-  final bool highlightOnFocus;
   final int? maxLines;
   final bool isRequired;
   final bool isOptional;
@@ -78,7 +75,13 @@ class AppTextField extends StatefulWidget {
 class _AppTextFieldState extends State<AppTextField> {
   FocusNode? _internalFocusNode;
 
-  FocusNode get _focusNode => widget.focusNode ?? _internalFocusNode!;
+  // Non-null whenever no external node is given: created in initState and
+  // recreated in didUpdateWidget when the external node is removed.
+  FocusNode get _focusNode {
+    final external = widget.focusNode;
+    if (external != null) return external;
+    return _internalFocusNode!;
+  }
 
   @override
   void initState() {
@@ -116,7 +119,10 @@ class _AppTextFieldState extends State<AppTextField> {
 
     final hintStyle = AppTextStyles.font14W500Secondary(context);
     final errorStyle = AppTextStyles.font12W500Error(context);
-    final effectiveHint = widget.hint ?? widget.hintText;
+    final showsCounter =
+        widget.showCharacterCount &&
+        widget.maxLength != null &&
+        widget.controller != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,25 +142,29 @@ class _AppTextFieldState extends State<AppTextField> {
             final current = widget.controller?.text ?? value;
             return widget.validator?.call(current);
           },
-          autovalidateMode: AutovalidateMode.onUserInteraction,
+          autovalidateMode: widget.autovalidateMode,
           builder: (field) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ListenableBuilder(
                 listenable: _focusNode,
                 builder: (context, _) {
-                  final borderColor = widget.hasError || field.hasError
+                  final borderColor = field.hasError
                       ? AppColorsCommon.errorColor
-                      : _focusNode.hasFocus && widget.highlightOnFocus
+                      : _focusNode.hasFocus
                       ? context.color.borderBrand
                       : context.color.dividerColor;
 
                   // The border sits between the container edge and the field,
-                  // so the field itself keeps 48 px inside it.
+                  // so the field itself keeps 48 px inside it. Height is the
+                  // single constraint source on the box, clamped so even an
+                  // explicit minHeight never drops below the tap target.
+                  final tapTargetHeight =
+                      AppConstants.minTapTarget +
+                      AppSize.borderWidth * AppConstants.boxBorderSides;
                   final singleLineHeight = math.max(
                     AppSize.h48,
-                    AppConstants.minTapTarget +
-                        AppSize.borderWidth * AppConstants.boxBorderSides,
+                    tapTargetHeight,
                   );
                   final requestedHeight =
                       widget.minHeight ??
@@ -163,205 +173,57 @@ class _AppTextFieldState extends State<AppTextField> {
                           : (widget.maxLines == AppConstants.maxOneLine
                                 ? singleLineHeight
                                 : null));
-                  // Even an explicit minHeight never drops the tap target
-                  // below the Android guideline.
                   final fieldHeight = requestedHeight == null
                       ? null
-                      : math.max(
-                          requestedHeight,
-                          AppConstants.minTapTarget +
-                              AppSize.borderWidth * AppConstants.boxBorderSides,
-                        );
+                      : math.max(requestedHeight, tapTargetHeight);
 
-                  return Container(
+                  return _BorderedFieldShell(
+                    borderColor: borderColor,
+                    fillColor: fillColor,
                     height: fieldHeight,
-                    constraints: widget.minHeight != null
-                        ? BoxConstraints(minHeight: widget.minHeight!)
-                        : (widget.canExpand
-                              ? BoxConstraints(minHeight: AppSize.h75)
-                              : null),
-                    decoration: BoxDecoration(
-                      color: fillColor,
-                      borderRadius: BorderRadius.circular(AppSize.r12),
-                      border: Border.all(
-                        color: borderColor,
-                        width: AppSize.borderWidth,
-                      ),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: widget.canExpand
-                          ? CrossAxisAlignment.start
-                          : CrossAxisAlignment.center,
-                      children: [
-                        if (widget.leading != null) ...[
-                          widget.leading!,
-                          AppGap.w(AppSize.p8),
-                        ],
-                        Expanded(
-                          child: Actions(
-                            actions: {
-                              ExtendSelectionVerticallyToAdjacentPageIntent:
-                                  CallbackAction<
-                                    ExtendSelectionVerticallyToAdjacentPageIntent
-                                  >(
-                                    onInvoke: (intent) {
-                                      final controller = widget.controller;
-                                      if (controller != null) {
-                                        final text = controller.text;
-                                        final newOffset = intent.forward
-                                            ? text.length
-                                            : 0;
-                                        controller.selection =
-                                            TextSelection.collapsed(
-                                              offset: newOffset,
-                                            );
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                            },
-                            child: Focus(
-                              canRequestFocus: !widget.isLocked,
-                              onKeyEvent: (node, event) {
-                                if (event is KeyDownEvent &&
-                                    (event.logicalKey ==
-                                            LogicalKeyboardKey.pageDown ||
-                                        event.logicalKey ==
-                                            LogicalKeyboardKey.pageUp)) {
-                                  final controller = widget.controller;
-                                  if (controller != null) {
-                                    final text = controller.text;
-                                    final newOffset =
-                                        event.logicalKey ==
-                                            LogicalKeyboardKey.pageDown
-                                        ? text.length
-                                        : 0;
-                                    controller.selection =
-                                        TextSelection.collapsed(
-                                          offset: newOffset,
-                                        );
-                                  }
-                                  return KeyEventResult.handled;
-                                }
-                                return KeyEventResult.ignored;
-                              },
-                              // The field must itself be at least a 48 px tap
-                              // target; the surrounding container is not the
-                              // semantics node that accessibility checks.
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  minHeight: AppConstants.minTapTarget,
-                                ),
-                                child: TextField(
-                                  controller: widget.controller,
-                                  focusNode: _focusNode,
-                                  obscureText: widget.obscureText,
-                                  autofocus: widget.autofocus,
-                                  maxLines: widget.maxLines,
-                                  expands: widget.canExpand,
-                                  maxLength: widget.maxLength,
-                                  maxLengthEnforcement: widget.maxLength != null
-                                      ? MaxLengthEnforcement.enforced
-                                      : MaxLengthEnforcement.none,
-                                  buildCounter:
-                                      (
-                                        context, {
-                                        required currentLength,
-                                        required isFocused,
-                                        required maxLength,
-                                      }) => null,
-                                  textDirection: TextDirection.rtl,
-                                  textAlign: TextAlign.start,
-                                  // Keeps the focused field visible above the
-                                  // keyboard inside a bottom sheet's scroll view.
-                                  scrollPadding: EdgeInsets.only(
-                                    bottom:
-                                        AppSize.keyboardHeight(context) +
-                                        AppSize.p24,
-                                  ),
-                                  onChanged: (value) {
-                                    field.didChange(value);
-                                    widget.onChanged?.call(value);
-                                  },
-                                  inputFormatters: widget.inputFormatters,
-                                  keyboardType: widget.keyboardType,
-                                  enabled: !widget.isDisabled,
-                                  readOnly: widget.readOnly || widget.isLocked,
-                                  canRequestFocus: !widget.isLocked,
-                                  onTap: widget.onTap,
-                                  style: textStyle,
-                                  decoration: InputDecoration(
-                                    hintText: effectiveHint,
-                                    hintStyle: hintStyle,
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    isDense: true,
-                                    contentPadding: EdgeInsets.symmetric(
-                                      horizontal: widget.leading == null
-                                          ? (widget.canExpand
-                                                ? AppSize.p12
-                                                : AppSize.p16)
-                                          : 0,
-                                      vertical: AppSize.p12,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (widget.trailing != null) ...[
-                          AppGap.w(AppSize.p8),
-                          widget.trailing!,
-                          AppGap.w(AppSize.p12),
-                        ],
-                      ],
+                    canExpand: widget.canExpand,
+                    leading: widget.leading,
+                    trailing: widget.trailing,
+                    child: _CaretField(
+                      controller: widget.controller,
+                      focusNode: _focusNode,
+                      hasLeading: widget.leading != null,
+                      isLocked: widget.isLocked,
+                      obscureText: widget.obscureText,
+                      autofocus: widget.autofocus,
+                      maxLines: widget.maxLines,
+                      canExpand: widget.canExpand,
+                      maxLength: widget.maxLength,
+                      enabled: !widget.isDisabled,
+                      readOnly: widget.readOnly || widget.isLocked,
+                      onTap: widget.onTap,
+                      textStyle: textStyle,
+                      hintText: widget.hint,
+                      hintStyle: hintStyle,
+                      inputFormatters: widget.inputFormatters,
+                      keyboardType: widget.keyboardType,
+                      onChanged: (value) {
+                        field.didChange(value);
+                        widget.onChanged?.call(value);
+                      },
                     ),
                   );
                 },
               ),
-              if (field.hasError &&
-                  !(widget.showCharacterCount &&
-                      widget.maxLength != null &&
-                      widget.controller != null)) ...[
+              if (field.hasError && !showsCounter) ...[
                 AppGap.h(AppSize.p4),
                 _FieldErrorText(
                   errorText: field.errorText!,
                   style: errorStyle,
                 ),
               ],
-              if (widget.showCharacterCount &&
-                  widget.maxLength != null &&
-                  widget.controller != null) ...[
+              if (showsCounter) ...[
                 AppGap.h(AppSize.p8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: field.hasError
-                          ? _FieldErrorText(
-                              errorText: field.errorText!,
-                              style: errorStyle,
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                    AppGap.w(AppSize.p8),
-                    Flexible(
-                      child: ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: widget.controller!,
-                        builder: (context, value, _) => Text(
-                          AppStrings.charCounter(
-                            value.text.characters.length,
-                            widget.maxLength!,
-                          ),
-                          maxLines: AppConstants.maxOneLine,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.font12W500Secondary(context),
-                        ),
-                      ),
-                    ),
-                  ],
+                _CounterRow(
+                  errorText: field.hasError ? field.errorText : null,
+                  errorStyle: errorStyle,
+                  controller: widget.controller!,
+                  maxLength: widget.maxLength!,
                 ),
               ],
             ],
@@ -370,6 +232,235 @@ class _AppTextFieldState extends State<AppTextField> {
       ],
     );
   }
+}
+
+class _BorderedFieldShell extends StatelessWidget {
+  const _BorderedFieldShell({
+    required this.borderColor,
+    required this.fillColor,
+    required this.height,
+    required this.canExpand,
+    required this.leading,
+    required this.trailing,
+    required this.child,
+  });
+
+  final Color borderColor;
+  final Color fillColor;
+  final double? height;
+  final bool canExpand;
+  final Widget? leading;
+  final Widget? trailing;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final leadingWidget = leading;
+    final trailingWidget = trailing;
+
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: fillColor,
+        borderRadius: BorderRadius.circular(AppSize.r12),
+        border: Border.all(color: borderColor, width: AppSize.borderWidth),
+      ),
+      child: Row(
+        crossAxisAlignment: canExpand
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
+        children: [
+          if (leadingWidget != null) ...[
+            leadingWidget,
+            AppGap.w(AppSize.p8),
+          ],
+          Expanded(child: child),
+          if (trailingWidget != null) ...[
+            AppGap.w(AppSize.p8),
+            trailingWidget,
+            AppGap.w(AppSize.p12),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CaretField extends StatelessWidget {
+  const _CaretField({
+    required this.controller,
+    required this.focusNode,
+    required this.hasLeading,
+    required this.isLocked,
+    required this.obscureText,
+    required this.autofocus,
+    required this.maxLines,
+    required this.canExpand,
+    required this.maxLength,
+    required this.enabled,
+    required this.readOnly,
+    required this.onTap,
+    required this.textStyle,
+    required this.hintText,
+    required this.hintStyle,
+    required this.inputFormatters,
+    required this.keyboardType,
+    required this.onChanged,
+  });
+
+  final TextEditingController? controller;
+  final FocusNode focusNode;
+  final bool hasLeading;
+  final bool isLocked;
+  final bool obscureText;
+  final bool autofocus;
+  final int? maxLines;
+  final bool canExpand;
+  final int? maxLength;
+  final bool enabled;
+  final bool readOnly;
+  final VoidCallback? onTap;
+  final TextStyle textStyle;
+  final String? hintText;
+  final TextStyle hintStyle;
+  final List<TextInputFormatter>? inputFormatters;
+  final TextInputType? keyboardType;
+  final ValueChanged<String> onChanged;
+
+  // PageUp/PageDown would otherwise scroll the enclosing sheet or page
+  // instead of the field, so intercept them and jump the caret to the
+  // start/end of the text. Both key paths reach this one handler.
+  void _moveCaretToEdge({required bool forward}) {
+    final current = controller;
+    if (current == null) return;
+    final text = current.text;
+    current.selection = TextSelection.collapsed(
+      offset: forward ? text.length : 0,
+    );
+  }
+
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent &&
+        (event.logicalKey == LogicalKeyboardKey.pageDown ||
+            event.logicalKey == LogicalKeyboardKey.pageUp)) {
+      _moveCaretToEdge(
+        forward: event.logicalKey == LogicalKeyboardKey.pageDown,
+      );
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) => Actions(
+    actions: {
+      ExtendSelectionVerticallyToAdjacentPageIntent:
+          CallbackAction<ExtendSelectionVerticallyToAdjacentPageIntent>(
+            onInvoke: (intent) {
+              _moveCaretToEdge(forward: intent.forward);
+              return null;
+            },
+          ),
+    },
+    child: Focus(
+      canRequestFocus: !isLocked,
+      onKeyEvent: _handleKeyEvent,
+      // The field must itself be at least a 48 px tap target; the
+      // surrounding container is not the semantics node that accessibility
+      // checks.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: AppConstants.minTapTarget,
+        ),
+        child: TextField(
+          controller: controller,
+          focusNode: focusNode,
+          obscureText: obscureText,
+          autofocus: autofocus,
+          maxLines: maxLines,
+          expands: canExpand,
+          maxLength: maxLength,
+          maxLengthEnforcement: maxLength != null
+              ? MaxLengthEnforcement.enforced
+              : MaxLengthEnforcement.none,
+          buildCounter:
+              (
+                context, {
+                required currentLength,
+                required isFocused,
+                required maxLength,
+              }) => null,
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.start,
+          // Keeps the focused field visible above the keyboard inside a
+          // bottom sheet's scroll view.
+          scrollPadding: EdgeInsets.only(
+            bottom: context.keyboardHeight + AppSize.p24,
+          ),
+          onChanged: onChanged,
+          inputFormatters: inputFormatters,
+          keyboardType: keyboardType,
+          enabled: enabled,
+          readOnly: readOnly,
+          canRequestFocus: !isLocked,
+          onTap: onTap,
+          style: textStyle,
+          decoration: InputDecoration(
+            hintText: hintText,
+            hintStyle: hintStyle,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            isDense: true,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: hasLeading
+                  ? 0
+                  : (canExpand ? AppSize.p12 : AppSize.p16),
+              vertical: AppSize.p12,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _CounterRow extends StatelessWidget {
+  const _CounterRow({
+    required this.errorText,
+    required this.errorStyle,
+    required this.controller,
+    required this.maxLength,
+  });
+
+  final String? errorText;
+  final TextStyle errorStyle;
+  final TextEditingController controller;
+  final int maxLength;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Expanded(
+        child: errorText != null
+            ? _FieldErrorText(errorText: errorText!, style: errorStyle)
+            : const SizedBox.shrink(),
+      ),
+      AppGap.w(AppSize.p8),
+      Flexible(
+        child: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) => Text(
+            AppStrings.charCounter(value.text.characters.length, maxLength),
+            maxLines: AppConstants.maxOneLine,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.font12W500Secondary(context),
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 class _FieldErrorText extends StatelessWidget {
@@ -383,15 +474,13 @@ class _FieldErrorText extends StatelessWidget {
     if (context.shouldReduceMotion) return Text(errorText, style: style);
     return Text(errorText, style: style)
         .animate(key: ValueKey(errorText))
-        .fadeIn(
-          duration: AppDurations.ms200,
-          curve: Curves.easeOut,
-        )
+        .fadeIn(duration: AppDurations.ms200, curve: AppCurves.easeOut)
         .slideY(
           begin: 0.2,
+          // Animation fraction: the error text settles back to rest (0).
           end: AppConstants.progressStart,
           duration: AppDurations.ms200,
-          curve: Curves.easeOut,
+          curve: AppCurves.easeOut,
         );
   }
 }

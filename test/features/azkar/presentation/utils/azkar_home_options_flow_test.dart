@@ -156,8 +156,8 @@ Future<void> _pumpApp(
       ),
       if (withCustomAzkarRoute)
         GoRoute(
-          path: AppRoutes.customAzkarView,
-          name: AppRoutes.customAzkarView,
+          path: AppRoutes.customAzkarListView,
+          name: AppRoutes.customAzkarListView,
           builder: (context, state) => Scaffold(
             body: Center(
               child: Column(

@@ -6,6 +6,7 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/progress_ring.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/rolling_number_text.dart';
 import 'package:sana/core/constants/app_durations.dart';
@@ -159,9 +160,7 @@ class _CounterRingState extends State<CounterRing>
             FittedBox(
               fit: BoxFit.scaleDown,
               child: AnimatedSwitcher(
-                duration: isAnimated
-                    ? AppDurations.ms200
-                    : Duration.zero,
+                duration: isAnimated ? AppDurations.ms200 : Duration.zero,
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeOutCubic,
                 transitionBuilder: (child, animation) =>
@@ -178,7 +177,7 @@ class _CounterRingState extends State<CounterRing>
                         value: '$display',
                         style:
                             widget.numberStyle ??
-                            (display > AppConstants.counterCompactLimit
+                            (display > counterCompactLimit
                                 ? AppTextStyles.font20W700Brand(context)
                                 : AppTextStyles.font24W700Brand(context)),
                         isAnimated: isAnimated,

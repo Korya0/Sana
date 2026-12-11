@@ -26,6 +26,10 @@ class AppStateView extends StatelessWidget {
        assert(
          (secondaryButtonLabel == null) == (onSecondaryPressed == null),
          'secondaryButtonLabel and onSecondaryPressed go together',
+       ),
+       assert(
+         secondaryButtonLabel == null || variant == AppStateVariant.inline,
+         'secondaryButtonLabel/onSecondaryPressed require variant == inline',
        );
 
   // Empty state
@@ -183,7 +187,6 @@ class AppStateView extends StatelessWidget {
   /// remaining sliver extent so fitting content never scrolls.
   final double? fillHeight;
 
-  // Builds state
   @override
   Widget build(BuildContext context) {
     final content = AppAnimatedState(

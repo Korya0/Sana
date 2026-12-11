@@ -33,12 +33,12 @@ void main() {
       expect(existing, isNot(contains(id)));
     });
 
-    test('nextInt returns an id above the user-added threshold', () {
+    test('nextInt returns the frozen clock microseconds', () {
       final generator = AppIdGenerator(
         clock: () => DateTime.fromMicrosecondsSinceEpoch(1700000000000000),
       );
 
-      expect(generator.nextInt(), greaterThan(100000));
+      expect(generator.nextInt(), 1700000000000000);
     });
 
     test('nextInt never repeats when the clock is frozen', () {

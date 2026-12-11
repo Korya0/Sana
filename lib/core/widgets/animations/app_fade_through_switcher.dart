@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/utils/context_extension.dart';
 
 class AppFadeThroughSwitcher extends StatelessWidget {
   const AppFadeThroughSwitcher({
@@ -19,12 +20,12 @@ class AppFadeThroughSwitcher extends StatelessWidget {
     switchInCurve: const Interval(
       AppConstants.fadeThroughHalfInterval,
       AppConstants.progressComplete,
-      curve: Curves.easeOut,
+      curve: AppCurves.easeOut,
     ),
     switchOutCurve: const Interval(
       AppConstants.fadeThroughHalfInterval,
       AppConstants.progressComplete,
-      curve: Curves.easeIn,
+      curve: AppCurves.easeIn,
     ),
     layoutBuilder: (current, previous) => Stack(
       fit: StackFit.passthrough,

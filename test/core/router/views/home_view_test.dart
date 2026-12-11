@@ -9,6 +9,8 @@ import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/core/router/views/home_view.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_reading_section.dart';
 
+import '../../../helpers/scroll_assertions.dart';
+
 GoRouter _router() => GoRouter(
   initialLocation: '/',
   routes: [
@@ -18,8 +20,8 @@ GoRouter _router() => GoRouter(
           const HomeView(readingSection: QuranReadingSection()),
     ),
     GoRoute(
-      path: AppRoutes.quranReaderView,
-      name: AppRoutes.quranReaderView,
+      path: AppRoutes.quranView,
+      name: AppRoutes.quranView,
       builder: (context, state) => const Text('reader'),
     ),
     GoRoute(
@@ -64,22 +66,6 @@ Future<void> _pumpHome(
   await tester.pump();
 }
 
-void _expectRouteNoScroll(WidgetTester tester) {
-  final routeScrollables = find.descendant(
-    of: find.byType(CustomScrollView),
-    matching: find.byWidgetPredicate(
-      (widget) =>
-          widget is Scrollable && widget.axisDirection == AxisDirection.down,
-    ),
-  );
-  expect(routeScrollables, findsOneWidget);
-  final position = (routeScrollables.evaluate().single.widget as Scrollable)
-      .controller
-      ?.position;
-  expect(position, isNotNull);
-  expect(position!.extentAfter, 0.0, reason: 'home content fits');
-}
-
 void main() {
   testWidgets('home renders the reading section', (tester) async {
     await _pumpHome(tester, size: const Size(400, 900), topInset: 0);
@@ -88,13 +74,21 @@ void main() {
     expect(find.text(AppStrings.quranReadingTitle), findsOneWidget);
   });
 
-  for (final size in [const Size(320, 640), const Size(400, 900)]) {
+  for (final size in [
+    const Size(320, 640),
+    const Size(400, 900),
+    const Size(800, 1200),
+  ]) {
     for (final inset in [0.0, 47.0]) {
       testWidgets(
         'home does not scroll at ${size.width.toInt()} with $inset top inset',
         (tester) async {
           await _pumpHome(tester, size: size, topInset: inset);
-          _expectRouteNoScroll(tester);
+          expectNoExtraScroll(
+            tester,
+            reason: 'home content fits',
+            axis: AxisDirection.down,
+          );
         },
       );
     }
@@ -107,7 +101,11 @@ void main() {
       topInset: 47,
       textScaler: const TextScaler.linear(1.5),
     );
-    _expectRouteNoScroll(tester);
+    expectNoExtraScroll(
+      tester,
+      reason: 'home content fits',
+      axis: AxisDirection.down,
+    );
   });
 
   testWidgets('the scroll assertion catches a genuinely tall screen', (

@@ -73,7 +73,8 @@ class _FakeRepository implements QiblaRepository {
   Future<Result<void>> openAppSettings() async => const Result.success(null);
 
   @override
-  Future<Result<void>> openLocationSettings() async => const Result.success(null);
+  Future<Result<void>> openLocationSettings() async =>
+      const Result.success(null);
 
   @override
   Future<Result<bool>> checkLocationPermission() async =>

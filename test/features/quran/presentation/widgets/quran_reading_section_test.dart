@@ -42,8 +42,8 @@ GoRouter _router(List<Object?> readerExtras) => GoRouter(
       builder: (context, state) => const Scaffold(body: QuranReadingSection()),
     ),
     GoRoute(
-      path: AppRoutes.quranReaderView,
-      name: AppRoutes.quranReaderView,
+      path: AppRoutes.quranView,
+      name: AppRoutes.quranView,
       builder: (context, state) {
         readerExtras.add(state.extra);
         return const Scaffold(body: Text('reader'));

@@ -117,7 +117,12 @@ class _RecordingLogger extends AppLogger {
   final List<StackTrace?> stackTraces = <StackTrace?>[];
 
   @override
-  void error(String message, {Object? error, StackTrace? stackTrace}) {
+  void error(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {
     messages.add(message);
     errors.add(error);
     stackTraces.add(stackTrace);

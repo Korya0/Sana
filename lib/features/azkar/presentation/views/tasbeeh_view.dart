@@ -5,11 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
+import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
-import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
@@ -137,7 +137,11 @@ class TasbeehView extends StatelessWidget {
                   builder: (context, sliverConstraints) {
                     // Use the real space below the pinned app bar so the error
                     // state cannot inflate the outer scroll extent.
-                    final fillHeight = sliverConstraints.remainingPaintExtent;
+                    // Subtract the bottom clearance (p32 + gesture inset) so
+                    // fitting states never scroll under the gesture bar.
+                    final fillHeight =
+                        sliverConstraints.remainingPaintExtent -
+                        (AppSize.p32 + context.bottomPadding);
                     return BlocBuilder<TasbeehCubit, TasbeehState>(
                       builder: (context, state) => switch (state) {
                         TasbeehLoaded(:final items, :final selectedItem)
@@ -187,7 +191,9 @@ class TasbeehView extends StatelessWidget {
                         // Loading
                         TasbeehInitial() ||
                         TasbeehLoading() => SliverToBoxAdapter(
-                          child: TasbeehReaderSkeleton(fillHeight: fillHeight),
+                          child: TasbeehReaderSkeleton(
+                            fillHeight: fillHeight,
+                          ),
                         ),
                       },
                     );
@@ -195,7 +201,6 @@ class TasbeehView extends StatelessWidget {
                 ),
               ],
             ),
-            bottomNavigationBar: AppScreenBottomInset(height: AppSize.p32),
           ),
         ),
       ),

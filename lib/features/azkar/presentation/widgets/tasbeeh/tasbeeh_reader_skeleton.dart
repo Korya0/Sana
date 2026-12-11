@@ -9,6 +9,7 @@ import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/count_adjust_control.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/counter_ring.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/reading_item_card.dart';
@@ -110,7 +111,7 @@ class TasbeehReaderSkeleton extends StatelessWidget {
                               onPressed: _noop,
                               child: CounterRing(
                                 currentCount: 0,
-                                targetCount: AppConstants.tasbeehDotCount,
+                                targetCount: tasbeehDotCount,
                               ),
                             ),
                             AppGap.w(AppSize.p4),

@@ -6,9 +6,10 @@ import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
-import 'package:sana/core/widgets/app_action_toolbar.dart';
+import 'package:sana/core/widgets/app_action_toolbar_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 
 class TasbeehPresetToolbarRow extends StatelessWidget {
   const TasbeehPresetToolbarRow({
@@ -88,7 +89,7 @@ class _PresetChip extends StatelessWidget {
               ),
               AppGap.h(AppSize.p2),
               Text(
-                '${AppConstants.tasbeehDotCount}',
+                '$tasbeehDotCount',
                 style: AppTextStyles.font11W700Primary(context),
               ),
             ],
@@ -104,7 +105,7 @@ class _PresetChip extends StatelessWidget {
         AppDurations.ms260.inMilliseconds;
     final interval = Interval(
       start,
-      math.min(start + AppConstants.tasbeehChipIntervalSpan, 1.0),
+      math.min(start + tasbeehChipIntervalSpan, 1.0),
     );
     final animation = CurvedAnimation(parent: entry!, curve: interval);
     // Staggered fade is fine for the chips; the hint above slides only so
@@ -116,7 +117,7 @@ class _PresetChip extends StatelessWidget {
         child: Transform.translate(
           offset: Offset(
             0,
-            (1 - animation.value) * AppConstants.tasbeehChipRise,
+            (1 - animation.value) * tasbeehChipRise,
           ),
           child: child,
         ),

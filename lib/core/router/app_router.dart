@@ -7,7 +7,6 @@ import 'package:sana/core/router/features/azkar_tasbeeh_router.dart';
 import 'package:sana/core/router/features/quran_router.dart';
 import 'package:sana/core/router/views/home_view.dart';
 import 'package:sana/core/router/views/settings_view.dart';
-import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
 import 'package:sana/core/widgets/navigation/main_view.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
@@ -21,25 +20,12 @@ abstract final class AppRouter {
 
     // Not found
     errorBuilder: (context, state) => Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverSafeArea(
-            bottom: false,
-            sliver: SliverLayoutBuilder(
-              builder: (context, constraints) => SliverFillRemaining(
-                hasScrollBody: false,
-                child: AppStateView.error(
-                  message: AppStrings.pageNotFound,
-                  onRetry: () => context.go(AppRoutes.homeView),
-                  // The sliver's real extent keeps a fitting state from scrolling.
-                  fillHeight: constraints.remainingPaintExtent,
-                ),
-              ),
-            ),
-          ),
-        ],
+      body: SafeArea(
+        child: AppStateView.error(
+          message: AppStrings.pageNotFound,
+          onRetry: () => context.go(AppRoutes.homeView),
+        ),
       ),
-      bottomNavigationBar: const AppScreenBottomInset(),
     ),
     routes: [
       // Azkar tasbeeh feature

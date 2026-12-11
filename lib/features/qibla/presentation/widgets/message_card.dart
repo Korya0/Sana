@@ -290,24 +290,25 @@ class _LeadingSlot extends StatelessWidget {
               size: AppSize.icon40,
               color: context.color.errorText,
             ),
-            QiblaGuidanceTone.normal => remainingDegrees == null
-                ? Icon(
-                    AppIcons.compass,
-                    key: childKey,
-                    size: AppSize.icon40,
-                    color: context.color.iconDisabled,
-                  )
-                : Directionality(
-                    key: childKey,
-                    textDirection: TextDirection.ltr,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        AppStrings.qiblaDegreesLabel(remainingDegrees!),
-                        style: AppTextStyles.font48W800Primary(context),
+            QiblaGuidanceTone.normal =>
+              remainingDegrees == null
+                  ? Icon(
+                      AppIcons.compass,
+                      key: childKey,
+                      size: AppSize.icon40,
+                      color: context.color.iconDisabled,
+                    )
+                  : Directionality(
+                      key: childKey,
+                      textDirection: TextDirection.ltr,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          AppStrings.qiblaDegreesLabel(remainingDegrees!),
+                          style: AppTextStyles.font48W800Primary(context),
+                        ),
                       ),
                     ),
-                  ),
           },
         ),
       ),

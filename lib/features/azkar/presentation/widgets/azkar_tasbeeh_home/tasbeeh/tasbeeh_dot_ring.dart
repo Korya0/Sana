@@ -6,22 +6,21 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/rolling_number_text.dart';
 import 'package:sana/core/constants/app_durations.dart';
 
 /// How many of the 33 dots are filled for [count] and optional [target].
 int tasbeehFilledDots({required int count, int? target}) {
   if (count <= 0) return 0;
-  final span = (target != null && target > 0)
-      ? target
-      : AppConstants.tasbeehFreeModeCeiling;
-  final filled = (AppConstants.tasbeehDotCount * count / span).round();
-  return filled.clamp(0, AppConstants.tasbeehDotCount);
+  final span = (target != null && target > 0) ? target : tasbeehFreeModeCeiling;
+  final filled = (tasbeehDotCount * count / span).round();
+  return filled.clamp(0, tasbeehDotCount);
 }
 
-/// Free mode resets back to zero at [AppConstants.tasbeehFreeModeReset].
+/// Free mode resets back to zero at [tasbeehFreeModeReset].
 int tasbeehFreeModeCount(int count) =>
-    count >= AppConstants.tasbeehFreeModeReset ? 0 : count;
+    count >= tasbeehFreeModeReset ? 0 : count;
 
 class TasbeehDotRing extends StatefulWidget {
   const TasbeehDotRing({
@@ -140,9 +139,7 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
             ? widget.count
             : (widget.count * Curves.easeOutCubic.transform(_countUp.value))
                   .round();
-        final display = widget.target == null
-            ? tasbeehFreeModeCount(raw)
-            : raw;
+        final display = widget.target == null ? tasbeehFreeModeCount(raw) : raw;
         final filled = tasbeehFilledDots(count: display, target: widget.target);
 
         final pulse = _pulse.isAnimating
@@ -152,11 +149,9 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
             ? Curves.easeOutBack.transform(_pop.value)
             : 1.0;
         final popScale = _pop.isAnimating
-            ? AppConstants.tasbeehDotPopStart +
-                  (AppConstants.tasbeehDotPopPeak -
-                          AppConstants.tasbeehDotPopStart) *
-                      popT -
-                  (AppConstants.tasbeehDotPopPeak - 1) * popT * popT
+            ? tasbeehDotPopStart +
+                  (tasbeehDotPopPeak - tasbeehDotPopStart) * popT -
+                  (tasbeehDotPopPeak - 1) * popT * popT
             : 1.0;
 
         return SizedBox(
@@ -166,7 +161,7 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
             alignment: Alignment.center,
             children: [
               Transform.scale(
-                scale: 1 + (AppConstants.tasbeehRingPulse - 1) * pulse,
+                scale: 1 + (tasbeehRingPulse - 1) * pulse,
                 child: CustomPaint(
                   size: Size(size, size),
                   painter: TasbeehDotRingPainter(
@@ -175,12 +170,12 @@ class _TasbeehDotRingState extends State<TasbeehDotRing>
                     popScale: popScale,
                     filledColor: context.color.primary,
                     trackColor: context.color.trackColor,
-                    glow: AppConstants.tasbeehPulseGlow * pulse,
+                    glow: tasbeehPulseGlow * pulse,
                   ),
                 ),
               ),
               Transform.scale(
-                scale: 1 + (AppConstants.tasbeehNumberPulse - 1) * pulse,
+                scale: 1 + (tasbeehNumberPulse - 1) * pulse,
                 child: RollingNumberText(
                   value: '$display',
                   style: AppTextStyles.font20W700Brand(context),
@@ -215,13 +210,8 @@ class TasbeehDotRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final radius = size.width / 2;
-    final dot =
-        (2 *
-                math.pi *
-                radius /
-                (AppConstants.tasbeehDotCount *
-                    AppConstants.tasbeehDotGapFactor))
-            .clamp(AppConstants.tasbeehMinDotSize, AppConstants.tasbeehMaxDotSize);
+    final dot = (2 * math.pi * radius / (tasbeehDotCount * tasbeehDotGapFactor))
+        .clamp(tasbeehMinDotSize, tasbeehMaxDotSize);
     final ringRadius = radius - dot / 2;
     final paint = Paint()..style = PaintingStyle.fill;
 
@@ -233,8 +223,8 @@ class TasbeehDotRingPainter extends CustomPainter {
       canvas.drawCircle(Offset(radius, radius), ringRadius, glowPaint);
     }
 
-    for (var i = 0; i < AppConstants.tasbeehDotCount; i++) {
-      final angle = -math.pi / 2 + i * 2 * math.pi / AppConstants.tasbeehDotCount;
+    for (var i = 0; i < tasbeehDotCount; i++) {
+      final angle = -math.pi / 2 + i * 2 * math.pi / tasbeehDotCount;
       final center = Offset(
         radius + math.cos(angle) * ringRadius,
         radius + math.sin(angle) * ringRadius,

@@ -39,7 +39,7 @@ class QuranReadingSection extends StatelessWidget {
               icon: AppIcons.play,
               label: AppStrings.quranStartReading,
               iconColor: iconColor,
-              onPressed: () => context.push(AppRoutes.quranReaderView),
+              onPressed: () => context.push(AppRoutes.quranView),
             ),
             _QuickActionItem(
               width: AppSize.w52,
@@ -79,7 +79,7 @@ class QuranReadingSection extends StatelessWidget {
   }
 
   void _openReader(BuildContext context, QuranLibraryShortcut shortcut) {
-    context.push(AppRoutes.quranReaderView, extra: shortcut);
+    context.push(AppRoutes.quranView, extra: shortcut);
   }
 }
 

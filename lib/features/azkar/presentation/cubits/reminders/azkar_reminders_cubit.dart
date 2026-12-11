@@ -10,13 +10,11 @@ import 'package:sana/core/services/notifications/notification_constants.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/features/azkar/data/constants/azkar_reminder_constants.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
-import 'package:sana/features/azkar/domain/repositories/azkar_reminder_cleaner.dart';
 import 'package:sana/features/azkar/domain/repositories/azkar_reminder_repository.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_state.dart';
 
 class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
-    with WidgetsBindingObserver
-    implements AzkarReminderCleaner {
+    with WidgetsBindingObserver {
   AzkarRemindersCubit({
     required this.repository,
     required this.notificationService,
@@ -272,8 +270,11 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
     );
   }
 
-  // Delete by category
-  @override
+  // Delete by category, reminder-sheet path: targets come from state and
+  // the updated list is emitted. The data-level path
+  // (AzkarReminderCleanerImpl, used by CustomAzkarCubit) loads targets from
+  // the repository and cancels notifications itself. Reminders reload when
+  // the sheet opens, before either path runs.
   Future<Result<void>> deleteByCategory(String categoryId) async {
     if (isClosed) return const Result.success(null);
     emit(AzkarRemindersLoading(reminders: state.reminders));

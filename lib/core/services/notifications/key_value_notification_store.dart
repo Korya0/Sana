@@ -55,27 +55,26 @@ class KeyValueNotificationStore implements NotificationStore {
   // Save
   @override
   Future<void> save(List<AppNotification> notifications) => _store.write(
-        NotificationConstants.storageKey,
-        jsonEncode({
-          NotificationConstants.storageVersionKey:
-              NotificationConstants.storageVersion,
-          NotificationConstants.storageItemsKey: notifications
-              .map(
-                (item) => <String, Object>{
-                  NotificationConstants.keyId: item.id,
-                  NotificationConstants.keyOwner: item.owner,
-                  NotificationConstants.keyTitle: item.title,
-                  NotificationConstants.keyBody: item.body,
-                  NotificationConstants.keyHour: item.hour,
-                  NotificationConstants.keyMinute: item.minute,
-                  NotificationConstants.keyWeekdays: item.weekdays.toList()
-                    ..sort(),
-                  NotificationConstants.keyPayload: ?item.payload,
-                },
-              )
-              .toList(),
-        }),
-      );
+    NotificationConstants.storageKey,
+    jsonEncode({
+      NotificationConstants.storageVersionKey:
+          NotificationConstants.storageVersion,
+      NotificationConstants.storageItemsKey: notifications
+          .map(
+            (item) => <String, Object>{
+              NotificationConstants.keyId: item.id,
+              NotificationConstants.keyOwner: item.owner,
+              NotificationConstants.keyTitle: item.title,
+              NotificationConstants.keyBody: item.body,
+              NotificationConstants.keyHour: item.hour,
+              NotificationConstants.keyMinute: item.minute,
+              NotificationConstants.keyWeekdays: item.weekdays.toList()..sort(),
+              NotificationConstants.keyPayload: ?item.payload,
+            },
+          )
+          .toList(),
+    }),
+  );
 
   // Decodes the versioned envelope or the legacy plain list
   List<AppNotification> _decode(String raw) {
@@ -86,8 +85,7 @@ class KeyValueNotificationStore implements NotificationStore {
       items = decoded;
     } else if (decoded is Map<String, dynamic> &&
         decoded[NotificationConstants.storageItemsKey] is List<dynamic>) {
-      items =
-          decoded[NotificationConstants.storageItemsKey] as List<dynamic>;
+      items = decoded[NotificationConstants.storageItemsKey] as List<dynamic>;
     } else {
       throw const FormatException('Unexpected notification storage shape');
     }

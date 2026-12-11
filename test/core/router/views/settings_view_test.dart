@@ -7,11 +7,12 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/router/app_routes.dart';
-import 'package:sana/core/services/local_storage/hive_key_value_store.dart';
 import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/core/router/views/settings_view.dart';
+
+import '../../../helpers/fake_app_key_value_store.dart';
 
 const _destinationKey = Key('qibla-destination');
 
@@ -19,7 +20,7 @@ void main() {
   testWidgets('the qibla shortcut is one pressable that pushes qibla', (
     tester,
   ) async {
-    final cubit = ThemeCubit(_FakeStorage());
+    final cubit = ThemeCubit(FakeAppKeyValueStore());
     addTearDown(cubit.close);
 
     await _pump(tester, cubit: cubit);
@@ -41,8 +42,10 @@ void main() {
     expect(find.byKey(_destinationKey), findsOneWidget);
   });
 
-  testWidgets('the theme dropdown changes the mode and saves it', (tester) async {
-    final storage = _FakeStorage();
+  testWidgets('the theme dropdown changes the mode and saves it', (
+    tester,
+  ) async {
+    final storage = FakeAppKeyValueStore();
     final cubit = ThemeCubit(storage);
     addTearDown(cubit.close);
 
@@ -94,29 +97,4 @@ Future<void> _pump(WidgetTester tester, {required ThemeCubit cubit}) async {
       },
     ),
   );
-}
-
-class _FakeStorage implements HiveKeyValueStore {
-  final Map<String, Object?> _values = {};
-
-  @override
-  Future<void> write<T>(String key, T value) async {
-    _values[key] = value;
-  }
-
-  @override
-  T? read<T>(String key) => _values[key] as T?;
-
-  @override
-  Future<void> delete(String key) async {
-    _values.remove(key);
-  }
-
-  @override
-  bool contains(String key) => _values.containsKey(key);
-
-  @override
-  Future<void> clear() async {
-    _values.clear();
-  }
 }

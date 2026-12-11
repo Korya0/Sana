@@ -9,6 +9,7 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/azkar_state.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_item_card.dart';
@@ -30,7 +31,11 @@ class ZikrListContent extends StatelessWidget {
     builder: (context, sliverConstraints) {
       // Full-screen minHeight inside a SliverFillRemaining double-counts the
       // app bar; pass the real remaining extent to the state views instead.
-      final fillHeight = sliverConstraints.remainingPaintExtent;
+      // Subtract the bottom clearance (p32 + gesture inset) so fitting
+      // states never scroll under the gesture bar.
+      final fillHeight =
+          sliverConstraints.remainingPaintExtent -
+          (AppSize.p32 + context.bottomPadding);
       return BlocBuilder<AzkarCubit, AzkarState>(
         buildWhen: (previous, current) {
           if (previous.runtimeType != current.runtimeType) return true;
@@ -171,14 +176,10 @@ class _ZikrProgressHeader extends StatelessWidget {
                   : AppDurations.ms400,
               curve: Curves.easeOutCubic,
               builder: (context, value, _) {
-                final litDots = value * AppConstants.tasbeehDotCount;
+                final litDots = value * tasbeehDotCount;
                 return Row(
                   children: [
-                    for (
-                      var index = 0;
-                      index < AppConstants.tasbeehDotCount;
-                      index++
-                    )
+                    for (var index = 0; index < tasbeehDotCount; index++)
                       Expanded(
                         child: Center(
                           child: SizedBox.square(

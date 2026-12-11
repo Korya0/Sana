@@ -3,10 +3,9 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/core/widgets/navigation/bottom_nav_tab_config.dart';
-
-import '../app_gap.dart' show AppGap;
-import '../app_pressable.dart';
 
 class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({
@@ -74,25 +73,28 @@ class _NavItem extends StatelessWidget {
         : context.color.iconSecondary;
 
     // Item (icon + label)
-    return AppPressable(
-      onPressed: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Icon
-          Icon(tab.icon, size: AppSize.icon24, color: color),
+    return Semantics(
+      selected: isActive,
+      child: AppPressable(
+        onPressed: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Icon
+            Icon(tab.icon, size: AppSize.icon24, color: color),
 
-          // Label
-          AppGap.h(AppSize.p4),
-          Text(
-            tab.label,
-            maxLines: AppConstants.maxOneLine,
-            overflow: TextOverflow.ellipsis,
-            style: isActive
-                ? AppTextStyles.font12W700Brand(context)
-                : AppTextStyles.font12W500Secondary(context),
-          ),
-        ],
+            // Label
+            AppGap.h(AppSize.p4),
+            Text(
+              tab.label,
+              maxLines: AppConstants.maxOneLine,
+              overflow: TextOverflow.ellipsis,
+              style: isActive
+                  ? AppTextStyles.font12W700Brand(context)
+                  : AppTextStyles.font12W500Secondary(context),
+            ),
+          ],
+        ),
       ),
     );
   }

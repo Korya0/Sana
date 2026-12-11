@@ -8,6 +8,7 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/inputs/app_text_area_field.dart';
 import 'package:sana/core/widgets/inputs/app_text_field.dart';
 import 'package:sana/core/widgets/overlays/app_form_sheet.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
 import 'package:sana/features/azkar/presentation/utils/unsaved_changes_guard.dart';
 
@@ -73,9 +74,7 @@ class _TasbeehItemFormBottomSheetState extends State<TasbeehItemFormBottomSheet>
     if (countText.isEmpty) return true;
 
     final count = AppValidators.parseCount(countText);
-    return count != null &&
-        count > 0 &&
-        count <= AppConstants.tasbeehMaxCount;
+    return count != null && count > 0 && count <= tasbeehMaxCount;
   }
 
   @override
@@ -143,7 +142,8 @@ class _TasbeehItemFormBottomSheetState extends State<TasbeehItemFormBottomSheet>
         controller: _textController,
         label: AppStrings.tasbeehName,
         hint: AppStrings.tasbeehNameHint,
-        maxLength: AppConstants.tasbeehTextMaxLength,
+        maxLength: tasbeehTextMaxLength,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         minHeight: AppSize.h75,
         isRequired: true,
         inputFormatters: AppValidators.arabicInputFormatters,
@@ -168,18 +168,19 @@ class _TasbeehItemFormBottomSheetState extends State<TasbeehItemFormBottomSheet>
         controller: _countController,
         label: AppStrings.targetCount,
         hint: AppStrings.tasbeehTargetHint,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         isOptional: true,
         keyboardType: TextInputType.number,
-        inputFormatters: AppValidators.tasbeehCountInputFormatters,
+        inputFormatters: AppValidators.digitsOnlyInputFormatters,
         validator: (v) => (v == null || v.trim().isEmpty)
             ? null
             : AppValidators.targetCount(
                 v,
                 emptyError: AppStrings.targetCountRequired,
                 greaterThanZeroError: AppStrings.targetCountGreaterThanZero,
-                max: AppConstants.tasbeehMaxCount,
+                max: tasbeehMaxCount,
                 maxError: AppStrings.tasbeehTargetMaxError(
-                  AppConstants.tasbeehMaxCount,
+                  tasbeehMaxCount,
                 ),
               ),
       ),

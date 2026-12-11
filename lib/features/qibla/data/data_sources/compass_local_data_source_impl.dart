@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -64,8 +65,8 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
         mag.x * mag.x + mag.y * mag.y + mag.z * mag.z,
       );
       final isLowAccuracy =
-          magStrength < AppConstants.qiblaMagStrengthMin15uT ||
-          magStrength > AppConstants.qiblaMagStrengthMax95uT;
+          magStrength < qiblaMagStrengthMin15uT ||
+          magStrength > qiblaMagStrengthMax95uT;
 
       double rawHeading;
       if (tilt < AppConstants.qiblaTiltTolerance) {
@@ -95,9 +96,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
       } else {
         final diff = ((rawHeading - smoothedHeading + 540) % 360) - 180;
         smoothedHeading =
-            ((smoothedHeading + diff * AppConstants.qiblaHeadingSmoothing025) %
-                    360 +
-                360) %
+            ((smoothedHeading + diff * qiblaHeadingSmoothing025) % 360 + 360) %
             360;
       }
 

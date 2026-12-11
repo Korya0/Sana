@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_help_dialog.dart';
+import 'package:sana/core/widgets/overlays/app_help_page.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_help/quran_auto_scroll_illustration.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_help/quran_long_press_illustration.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_help/quran_tasmee_illustration.dart';

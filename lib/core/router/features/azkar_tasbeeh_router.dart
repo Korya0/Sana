@@ -1,14 +1,15 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/router/app_route_args.dart';
 import 'package:sana/core/router/app_routes.dart';
-import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
+import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/views/azkar_tasbeeh_home_view.dart';
-import 'package:sana/features/azkar/presentation/views/custom_azkar_list_view.dart';
 import 'package:sana/features/azkar/presentation/views/custom_azkar_form_view.dart';
+import 'package:sana/features/azkar/presentation/views/custom_azkar_list_view.dart';
 import 'package:sana/features/azkar/presentation/views/tasbeeh_view.dart';
-import 'package:sana/features/azkar/presentation/views/zikr_list_view.dart';
 import 'package:sana/features/azkar/presentation/views/zikr_form_view.dart';
+import 'package:sana/features/azkar/presentation/views/zikr_list_view.dart';
 
 // Standalone routes
 final List<RouteBase> azkarTasbeehRoutes = [
@@ -18,12 +19,18 @@ final List<RouteBase> azkarTasbeehRoutes = [
     name: AppRoutes.zikrListView,
     builder: (context, state) {
       final categoryKey = state.pathParameters[AppRoutes.categoryParam] ?? '';
-      final categoryTitle = state.extraOf<String>() ?? AppStrings.azkarTitle;
+      if (categoryKey.isEmpty) {
+        return Scaffold(
+          body: SafeArea(
+            child: AppStateView.error(
+              message: AppStrings.pageNotFound,
+              onRetry: () => context.go(AppRoutes.homeView),
+            ),
+          ),
+        );
+      }
 
-      return ZikrListView(
-        categoryKey: categoryKey,
-        categoryTitle: categoryTitle,
-      );
+      return ZikrListView(categoryKey: categoryKey);
     },
   ),
 
@@ -39,15 +46,22 @@ final List<RouteBase> azkarTasbeehRoutes = [
   GoRoute(
     path: AppRoutes.customAzkarFormView,
     name: AppRoutes.customAzkarFormView,
-    builder: (context, state) => CustomAzkarFormView(
-      initialCategory: state.extraOf<CustomCategoryEntity>(),
-    ),
+    builder: (context, state) {
+      final categoryId =
+          state.uri.queryParameters[AppRoutes.customAzkarFormCategoryIdParam];
+
+      return CustomAzkarFormView(
+        initialCategoryId: categoryId == null || categoryId.isEmpty
+            ? null
+            : categoryId,
+      );
+    },
   ),
 
   // Custom azkar list
   GoRoute(
-    path: AppRoutes.customAzkarView,
-    name: AppRoutes.customAzkarView,
+    path: AppRoutes.customAzkarListView,
+    name: AppRoutes.customAzkarListView,
     builder: (context, state) => const CustomAzkarListView(),
   ),
 
@@ -62,7 +76,7 @@ final List<RouteBase> azkarTasbeehRoutes = [
 
 // Azkar tasbeeh tab
 final RouteBase azkarTasbeehTabRoute = GoRoute(
-  path: AppRoutes.azkarView,
-  name: AppRoutes.azkarView,
+  path: AppRoutes.azkarTasbeehHomeView,
+  name: AppRoutes.azkarTasbeehHomeView,
   builder: (context, state) => const AzkarTasbeehHomeView(),
 );

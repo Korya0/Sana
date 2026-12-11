@@ -7,20 +7,9 @@ import 'package:sana/core/utils/context_extension.dart';
 /// The round mark on a selectable row: a filled check when the row is chosen,
 /// an empty circle when it is not.
 class AppSelectionMark extends StatelessWidget {
-  const AppSelectionMark({
-    required this.isSelected,
-    super.key,
-    this.selectedColor,
-    this.unselectedColor,
-  });
+  const AppSelectionMark({required this.isSelected, super.key});
 
   final bool isSelected;
-
-  /// Colour of the chosen circle. Defaults to the brand colour.
-  final Color? selectedColor;
-
-  /// Colour of the empty circle. Defaults to the secondary icon colour.
-  final Color? unselectedColor;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +22,7 @@ class AppSelectionMark extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: selectedColor ?? context.color.primary,
+          color: context.color.primary,
         ),
         child: Icon(
           AppIcons.check,
@@ -49,7 +38,7 @@ class AppSelectionMark extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(
           width: AppSize.borderWidth,
-          color: unselectedColor ?? context.color.iconSecondary,
+          color: context.color.iconSecondary,
         ),
       ),
     );

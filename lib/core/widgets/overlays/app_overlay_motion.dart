@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/utils/context_extension.dart';
 
 class AppOverlayMotion {
   const AppOverlayMotion._();
 
-  static const Curve enterCurve = Curves.easeOutCubic;
-  static const Curve exitCurve = Curves.easeInCubic;
+  static const Curve enterCurve = AppCurves.easeOutCubic;
+  static const Curve exitCurve = AppCurves.easeInCubic;
 
   static AnimationStyle dialogAnimationStyle(BuildContext context) {
     final duration = _motionDuration(
@@ -82,9 +83,12 @@ class AppOverlayMotion {
         final scale =
             AppConstants.popupStartScale +
             ((1 - AppConstants.popupStartScale) * progress);
-        return Opacity(
-          opacity: progress,
-          child: Transform.scale(scale: scale, child: child),
+        return FadeTransition(
+          opacity: AlwaysStoppedAnimation<double>(progress),
+          child: ScaleTransition(
+            scale: AlwaysStoppedAnimation<double>(scale),
+            child: child,
+          ),
         );
       },
       child: child,

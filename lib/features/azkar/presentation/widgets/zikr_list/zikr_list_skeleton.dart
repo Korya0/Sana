@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_tasbeeh_settings_entity.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/zikr_progress.dart';
@@ -19,13 +20,13 @@ class ZikrListSkeleton extends StatelessWidget {
     id: 1,
     text: AppStrings.loading,
     description: AppStrings.loading,
-    count: AppConstants.skeletonZikrRepetitions,
+    count: skeletonZikrRepetitions,
   );
 
   static const ZikrProgress _dummyProgress = ZikrProgress(
     completedCount: 0,
-    totalCount: AppConstants.skeletonZikrRepetitions,
-    remaining: AppConstants.skeletonZikrRepetitions,
+    totalCount: skeletonZikrRepetitions,
+    remaining: skeletonZikrRepetitions,
     isCompleted: false,
     canReset: false,
   );
@@ -63,7 +64,7 @@ class ZikrListSkeleton extends StatelessWidget {
                           children: [
                             for (
                               var index = 0;
-                              index < AppConstants.tasbeehDotCount;
+                              index < tasbeehDotCount;
                               index++
                             )
                               Expanded(

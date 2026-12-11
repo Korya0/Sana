@@ -37,28 +37,20 @@ class FieldLabel extends StatelessWidget {
         if (showRequired) ...[
           AppGap.w(AppSize.p4),
           // Required mark
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: AppSize.w48),
-            child: Text(
-              AppStrings.requiredFieldMark,
-              semanticsLabel: AppStrings.requiredField,
-              maxLines: AppConstants.maxOneLine,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.font14W700Error(context),
-            ),
+          Text(
+            AppStrings.requiredFieldMark,
+            semanticsLabel: AppStrings.requiredField,
+            maxLines: AppConstants.maxOneLine,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.font14W700Error(context),
           ),
         ],
         if (showOptional) ...[
           AppGap.w(AppSize.p4),
           // Optional hint
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: AppSize.w48),
-            child: Text(
-              AppStrings.optionalFieldMark,
-              maxLines: AppConstants.maxOneLine,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.font12W500Secondary(context),
-            ),
+          Text(
+            AppStrings.optionalFieldMark,
+            style: AppTextStyles.font12W500Secondary(context),
           ),
         ],
       ],

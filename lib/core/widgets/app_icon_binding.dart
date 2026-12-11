@@ -3,19 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/app_cubit/theme/theme_cubit.dart';
-import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
 
 class AppIconBinding extends StatefulWidget {
   const AppIconBinding({
     required this.child,
+    required this.service,
     super.key,
-    this.service,
     this.deviceBrightness,
   });
 
   final Widget child;
-  final AppIconService? service;
+  final AppIconService service;
   final Brightness Function()? deviceBrightness;
 
   @override
@@ -24,18 +23,10 @@ class AppIconBinding extends StatefulWidget {
 
 class _AppIconBindingState extends State<AppIconBinding>
     with WidgetsBindingObserver {
-  AppIconService? _service;
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _service ??= widget.service ?? sl<AppIconService>();
   }
 
   @override
@@ -51,8 +42,8 @@ class _AppIconBindingState extends State<AppIconBinding>
 
   // Applies the variant of the current mode and device theme.
   Future<void> _applyResolvedVariant() async {
-    final service = _service;
-    if (service == null || !service.isSupported || !mounted) return;
+    final service = widget.service;
+    if (!service.isSupported || !mounted) return;
 
     final variant = AppIconVariantResolver.resolve(
       mode: context.read<ThemeCubit>().currentMode,

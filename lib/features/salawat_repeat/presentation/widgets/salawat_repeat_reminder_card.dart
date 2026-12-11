@@ -5,7 +5,7 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
-import 'package:sana/core/widgets/app_action_toolbar.dart';
+import 'package:sana/core/widgets/app_action_toolbar_divider.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/features/salawat_repeat/data/constants/salawat_repeat_constants.dart';
 import 'package:sana/features/salawat_repeat/domain/entities/salawat_repeat_settings_entity.dart';

@@ -15,9 +15,6 @@ class AppColorsCommon {
   // Success feedback surfaces
   static const Color successColor = Color(0xFF2E7D32);
 
-  // Warning feedback surfaces
-  static const Color warningColor = Color(0xFFED9D21);
-
   // Error feedback surfaces
   static const Color errorColor = Color(0xFFD32F2F);
 

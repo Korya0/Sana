@@ -20,6 +20,7 @@ import 'package:sana/features/azkar/domain/repositories/azkar_tasbeeh_settings_r
 import 'package:sana/features/azkar/domain/use_cases/delete_custom_category_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_azkar_categories_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_custom_categories_use_case.dart';
+import 'package:sana/features/azkar/domain/use_cases/get_zikrs_by_category_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_azkar_tasbeeh_settings_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/save_custom_category_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settings_use_case.dart';
@@ -36,24 +37,27 @@ import 'package:toastification/toastification.dart';
 
 import '../../../../helpers/scroll_assertions.dart';
 
-void main() {
-  late _FakeCustomCategoryRepository customRepository;
-  late _FakeAzkarRepository azkarRepository;
+late _FakeCustomCategoryRepository _customRepository;
+late _FakeAzkarRepository _azkarRepository;
 
+void main() {
   setUp(() {
-    customRepository = _FakeCustomCategoryRepository();
-    azkarRepository = _FakeAzkarRepository();
+    _customRepository = _FakeCustomCategoryRepository();
+    _azkarRepository = _FakeAzkarRepository();
     sl.registerFactory<CustomAzkarCubit>(
-      () => _buildCubit(customRepository, azkarRepository),
+      () => _buildCubit(_customRepository, _azkarRepository),
     );
     sl.registerFactory<AzkarTasbeehSettingsCubit>(
       _buildAzkarTasbeehSettingsCubit,
     );
     sl.registerFactory<GetCustomCategoriesUseCase>(
-      () => GetCustomCategoriesUseCase(customRepository),
+      () => GetCustomCategoriesUseCase(_customRepository),
     );
     sl.registerFactory<GetAzkarCategoriesUseCase>(
-      () => GetAzkarCategoriesUseCase(azkarRepository),
+      () => GetAzkarCategoriesUseCase(_azkarRepository),
+    );
+    sl.registerFactory<GetZikrsByCategoryUseCase>(
+      () => GetZikrsByCategoryUseCase(_azkarRepository),
     );
   });
 
@@ -169,10 +173,10 @@ void main() {
 
   testWidgets('names from custom and built-in categories are treated as '
       'duplicates', (tester) async {
-    customRepository.categories = const [
+    _customRepository.categories = const [
       CustomCategoryEntity(id: 'custom_other', name: 'أذكار الصباح', azkar: []),
     ];
-    azkarRepository.categories = const [
+    _azkarRepository.categories = const [
       AzkarCategoryEntity(
         key: 'builtin',
         title: 'أذكار المساء',
@@ -191,7 +195,7 @@ void main() {
 
       expect(find.text(AppStrings.categoryNameDuplicate), findsOneWidget);
     }
-    expect(customRepository.saves, isEmpty);
+    expect(_customRepository.saves, isEmpty);
   });
 
   testWidgets('editing an existing zikr replaces it and marks the form dirty', (
@@ -368,7 +372,7 @@ void main() {
     tester,
   ) async {
     const failureMessage = 'تعذّر الحفظ التجريبي';
-    customRepository
+    _customRepository
       ..failSave = true
       ..failureMessage = failureMessage;
     var didPop = false;
@@ -387,7 +391,7 @@ void main() {
     expect(find.text(failureMessage), findsOneWidget);
     expect(_saveButton(tester).onPressed, isNotNull);
     expect(didPop, isFalse);
-    expect(customRepository.saves, isEmpty);
+    expect(_customRepository.saves, isEmpty);
 
     await tester.pump(const Duration(seconds: 3));
   });
@@ -420,7 +424,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(didPop, isTrue);
-    expect(customRepository.saves, isEmpty);
+    expect(_customRepository.saves, isEmpty);
   });
 
   testWidgets('the back button pops a clean form immediately', (tester) async {
@@ -558,6 +562,77 @@ void main() {
     final outer = tester.state<ScrollableState>(find.byType(Scrollable).first);
     expect(outer.position.extentAfter, greaterThan(0));
   });
+
+  testWidgets('loads a custom category by id', (tester) async {
+    _customRepository.categories = const [
+      CustomCategoryEntity(
+        id: 'custom_9',
+        name: 'قسم محمّل',
+        azkar: [
+          ZikrEntity(id: 3, text: 'ذكر محمّل', count: 7, isUserAdded: true),
+        ],
+      ),
+    ];
+
+    await _pumpForm(
+      tester,
+      const CustomAzkarFormView(initialCategoryId: 'custom_9'),
+    );
+
+    expect(
+      tester.widget<TextField>(_nameField(tester)).controller?.text,
+      'قسم محمّل',
+    );
+    expect(find.text('ذكر محمّل'), findsOneWidget);
+    // Loaded but unchanged, so save stays disabled.
+    expect(_saveButton(tester).onPressed, isNull);
+
+    await tester.enterText(_nameField(tester), 'قسم معدّل');
+    await tester.pump();
+    expect(_saveButton(tester).onPressed, isNotNull);
+  });
+
+  testWidgets('loads a built-in category by id and locks its name', (
+    tester,
+  ) async {
+    _azkarRepository
+      ..categories = const [
+        AzkarCategoryEntity(
+          key: 'morning',
+          title: 'أذكار الصباح',
+          cardTitle: 'أذكار الصباح',
+        ),
+      ]
+      ..zikrs = const {
+        'morning': [ZikrEntity(id: 1, text: 'سبحان الله', count: 33)],
+      };
+
+    await _pumpForm(
+      tester,
+      const CustomAzkarFormView(initialCategoryId: 'morning'),
+    );
+
+    expect(
+      tester.widget<TextField>(_nameField(tester)).controller?.text,
+      'أذكار الصباح',
+    );
+    expect(find.text('سبحان الله'), findsOneWidget);
+    expect(find.byIcon(AppIcons.lock), findsOneWidget);
+    expect(tester.widget<TextField>(_nameField(tester)).readOnly, isTrue);
+    expect(_saveButton(tester).onPressed, isNull);
+  });
+
+  testWidgets('shows an error state for an unknown category id', (
+    tester,
+  ) async {
+    await _pumpForm(
+      tester,
+      const CustomAzkarFormView(initialCategoryId: 'custom_missing'),
+    );
+
+    expect(find.text(AppStrings.pageNotFound), findsOneWidget);
+    expect(find.byTooltip(AppStrings.back), findsOneWidget);
+  });
 }
 
 const _viewports = <({Size size, double topInset})>[
@@ -580,7 +655,24 @@ Future<void> _pumpForm(
   tester.view.padding = FakeViewPadding(top: topInset);
   addTearDown(tester.view.reset);
 
-  final initialCategory = (form as CustomAzkarFormView).initialCategory;
+  final formWidget = form as CustomAzkarFormView;
+  final initialCategory = formWidget.initialCategory;
+  final initialCategoryId = formWidget.initialCategoryId ?? initialCategory?.id;
+  // The real form route now loads by id, so seed the fakes it loads from.
+  if (initialCategory != null) {
+    if (initialCategory.id.startsWith('custom_')) {
+      _customRepository.categories = [initialCategory];
+    } else {
+      _azkarRepository.categories = [
+        AzkarCategoryEntity(
+          key: initialCategory.id,
+          title: initialCategory.name,
+          cardTitle: initialCategory.name,
+        ),
+      ];
+      _azkarRepository.zikrs = {initialCategory.id: initialCategory.azkar};
+    }
+  }
   final router = GoRouter(
     initialLocation: '/test',
     routes: [
@@ -592,7 +684,12 @@ Future<void> _pumpForm(
               onPressed: () async {
                 final result = await context.pushNamed<Object?>(
                   AppRoutes.customAzkarFormView,
-                  extra: initialCategory,
+                  queryParameters: initialCategoryId == null
+                      ? const {}
+                      : {
+                          AppRoutes.customAzkarFormCategoryIdParam:
+                              initialCategoryId,
+                        },
                 );
                 onPopped?.call(result);
               },
@@ -718,6 +815,7 @@ AzkarTasbeehSettingsCubit _buildAzkarTasbeehSettingsCubit() {
 
 class _FakeAzkarRepository implements AzkarRepository {
   List<AzkarCategoryEntity> categories = const [];
+  Map<String, List<ZikrEntity>> zikrs = const {};
 
   @override
   Future<Result<List<AzkarCategoryEntity>>> getCategories() async =>
@@ -726,7 +824,7 @@ class _FakeAzkarRepository implements AzkarRepository {
   @override
   Future<Result<List<ZikrEntity>>> getZikrsByCategory(
     String categoryKey,
-  ) async => const Result.success([]);
+  ) async => Result.success(zikrs[categoryKey] ?? const []);
 }
 
 class _FakeAzkarTasbeehSettingsRepository

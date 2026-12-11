@@ -35,7 +35,9 @@ void main() {
       expect(text.textAlign, TextAlign.start);
     });
 
-    testWidgets('uses a scalable min-height box aligned to the start', (tester) async {
+    testWidgets('uses a scalable min-height box aligned to the start', (
+      tester,
+    ) async {
       await pumpAzkarWidget(
         tester,
         const ZikrReorderCard(

@@ -6,7 +6,6 @@ import 'package:sana/core/utils/context_extension.dart';
 class AppTimePicker {
   const AppTimePicker._();
 
-  // Show themed time picker
   static Future<TimeOfDay?> show(
     BuildContext context, {
     TimeOfDay? initialTime,

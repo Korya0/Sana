@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -7,7 +7,6 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 import 'package:toastification/toastification.dart';
-import 'package:sana/core/constants/app_durations.dart';
 
 enum AppToastType { info, success, error }
 
@@ -60,7 +59,7 @@ class AppToast {
       switch (type) {
         AppToastType.success => AppColorsCommon.successColor,
         AppToastType.error => context.color.errorText,
-        AppToastType.info => context.color.primary,
+        AppToastType.info => AppColorsCommon.infoColor,
       };
 }
 
@@ -102,8 +101,6 @@ class _ToastCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           message,
-                          maxLines: AppConstants.maxTwoLines,
-                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: AppTextStyles.font14W700Primary(context),
                         ),
@@ -112,9 +109,9 @@ class _ToastCard extends StatelessWidget {
                   ),
                 ),
                 PositionedDirectional(
-                  top: AppConstants.progressStart,
-                  bottom: AppConstants.progressStart,
-                  start: AppConstants.progressStart,
+                  top: 0,
+                  bottom: 0,
+                  start: 0,
                   width: AppSize.w8,
                   child: ColoredBox(color: barColor),
                 ),

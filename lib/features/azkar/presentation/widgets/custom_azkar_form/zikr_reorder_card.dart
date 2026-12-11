@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_section_card.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 
@@ -12,8 +13,8 @@ class ZikrReorderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppTextStyles.fontZikrW700Primary(context, AppSize.f14);
-    final minHeight = AppSize.textBlockMinHeight(context, style);
+    final style = AppTextStyles.fontReadingW700Primary(context, AppSize.f14);
+    final minHeight = context.textBlockMinHeight(style);
 
     return Padding(
       padding: EdgeInsets.only(bottom: AppSize.p8),

@@ -14,10 +14,10 @@ class LocationLocalDataSourceImpl implements LocationLocalDataSource {
     final result = await _locationService.getCurrentLocation();
     return switch (result) {
       Success(:final data) => LocationModel(
-          latitude: data.latitude,
-          longitude: data.longitude,
-          heading: data.heading,
-        ),
+        latitude: data.latitude,
+        longitude: data.longitude,
+        heading: data.heading,
+      ),
       FailureResult(:final failure) => throw failure,
     };
   }
@@ -26,10 +26,10 @@ class LocationLocalDataSourceImpl implements LocationLocalDataSource {
   @override
   Stream<LocationModel> onLocationChanged() =>
       _locationService.watchLocation().map(
-            (result) => LocationModel(
-              latitude: result.latitude,
-              longitude: result.longitude,
-              heading: result.heading,
-            ),
-          );
+        (result) => LocationModel(
+          latitude: result.latitude,
+          longitude: result.longitude,
+          heading: result.heading,
+        ),
+      );
 }

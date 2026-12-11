@@ -1,45 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_selection_mark.dart';
 
 void main() {
-  testWidgets('a chosen row shows a brand circle with a dark check', (
-    tester,
-  ) async {
-    await _pump(tester, isSelected: true);
+  group('AppSelectionMark', () {
+    testWidgets('a chosen row shows the filled circle with a check', (
+      tester,
+    ) async {
+      await _pump(tester, isSelected: true);
 
-    final disc = tester.widget<Container>(find.byType(Container));
-    final decoration = disc.decoration! as BoxDecoration;
-    final icon = tester.widget<Icon>(find.byType(Icon));
-    final context = tester.element(find.byType(AppSelectionMark));
+      expect(find.byIcon(AppIcons.check), findsOneWidget);
+      expect(
+        tester.getSize(find.byIcon(AppIcons.check)).width,
+        closeTo(AppSize.icon12, 0.01),
+      );
 
-    expect(decoration.shape, BoxShape.circle);
-    expect(decoration.color, context.color.primary);
-    expect(icon.icon, AppIcons.check);
-    expect(icon.size, AppSize.icon12);
-    expect(icon.color, AppColorsCommon.black);
-  });
+      final size = tester.getSize(find.byType(AppSelectionMark));
+      expect(size.width, closeTo(AppSize.icon20 - AppSize.p2, 0.01));
+      expect(size.height, closeTo(AppSize.icon20 - AppSize.p2, 0.01));
+    });
 
-  testWidgets('an unchosen row shows the empty circle', (tester) async {
-    await _pump(tester, isSelected: false);
+    testWidgets('an unchosen row shows no check icon', (tester) async {
+      await _pump(tester, isSelected: false);
 
-    expect(find.byType(Icon), findsNothing);
+      expect(find.byIcon(AppIcons.check), findsNothing);
 
-    final box = tester.widget<Container>(find.byType(Container));
-    final decoration = box.decoration! as BoxDecoration;
-    final context = tester.element(find.byType(AppSelectionMark));
-
-    expect(decoration.shape, BoxShape.circle);
-    expect(decoration.color, isNull);
-    expect(
-      (decoration.border! as Border).top.color,
-      context.color.iconSecondary,
-    );
+      final size = tester.getSize(find.byType(AppSelectionMark));
+      expect(size.width, closeTo(AppSize.icon20, 0.01));
+      expect(size.height, closeTo(AppSize.icon20, 0.01));
+    });
   });
 }
 

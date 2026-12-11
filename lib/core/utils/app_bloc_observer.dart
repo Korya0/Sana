@@ -1,10 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/core/utils/high_frequency_bloc.dart';
 
 final class AppBlocObserver extends BlocObserver {
-  const AppBlocObserver();
+  const AppBlocObserver({this.logger = const AppLogger()});
 
-  final AppLogger logger = const AppLogger();
+  final AppLogger logger;
 
   @override
   void onCreate(BlocBase<dynamic> bloc) {
@@ -17,8 +18,8 @@ final class AppBlocObserver extends BlocObserver {
     super.onChange(bloc, change);
     final current = change.currentState.runtimeType;
     final next = change.nextState.runtimeType;
-    // QiblaCubit emits on every compass sensor tick; only log state-type transitions.
-    if (current == next && bloc.runtimeType.toString() == 'QiblaCubit') return;
+    // High-frequency blocs emit same-type updates on every tick.
+    if (current == next && bloc is HighFrequencyBloc) return;
 
     if (current == next) {
       logger.cubit('${bloc.runtimeType}: $next (updated)');

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_primary_button.dart';
 import 'package:sana/core/widgets/slivers/app_sliver_list.dart';
+import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_list/custom_azkar_category_list_tile.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -26,7 +26,7 @@ class CustomAzkarListSkeleton extends StatelessWidget {
         sliver: SliverMainAxisGroup(
           slivers: [
             AppSliverList(
-              itemCount: AppConstants.azkarListSkeletonCount,
+              itemCount: azkarListSkeletonCount,
               itemBuilder: (context, index) => Padding(
                 padding: EdgeInsets.only(bottom: AppSize.p12),
                 child: CustomAzkarCategoryListTile(

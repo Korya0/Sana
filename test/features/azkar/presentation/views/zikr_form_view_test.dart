@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
+import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/presentation/views/zikr_form_view.dart';
 
@@ -108,11 +108,11 @@ void main() {
 
     expect(
       tester.widget<TextField>(fields.at(0)).controller!.text.characters.length,
-      AppConstants.zikrTextMaxLength,
+      zikrTextMaxLength,
     );
     expect(
       tester.widget<TextField>(fields.at(1)).controller!.text.characters.length,
-      AppConstants.zikrVirtueMaxLength,
+      zikrVirtueMaxLength,
     );
   });
 

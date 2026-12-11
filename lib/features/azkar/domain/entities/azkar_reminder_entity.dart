@@ -23,13 +23,12 @@ class AzkarReminderEntity {
     int? hour,
     int? minute,
     Set<int>? weekdays,
-  }) =>
-      AzkarReminderEntity(
-        categoryId: categoryId ?? this.categoryId,
-        categoryName: categoryName ?? this.categoryName,
-        notificationId: notificationId ?? this.notificationId,
-        hour: hour ?? this.hour,
-        minute: minute ?? this.minute,
-        weekdays: weekdays ?? this.weekdays,
-      );
+  }) => AzkarReminderEntity(
+    categoryId: categoryId ?? this.categoryId,
+    categoryName: categoryName ?? this.categoryName,
+    notificationId: notificationId ?? this.notificationId,
+    hour: hour ?? this.hour,
+    minute: minute ?? this.minute,
+    weekdays: weekdays ?? this.weekdays,
+  );
 }

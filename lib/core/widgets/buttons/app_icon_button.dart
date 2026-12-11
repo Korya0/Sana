@@ -10,8 +10,8 @@ class AppIconButton extends StatelessWidget {
   const AppIconButton({
     required this.icon,
     required this.onPressed,
+    required this.tooltip,
     super.key,
-    this.tooltip,
     this.onLongPress,
     this.color,
     this.size,
@@ -21,9 +21,9 @@ class AppIconButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final VoidCallback? onLongPress;
 
-  /// Optional: shown on hover (web/desktop) and on long press (mobile).
-  /// When present it is also the screen-reader label.
-  final String? tooltip;
+  /// Shown on hover (web/desktop) and on long press (mobile).
+  /// It is also the screen-reader label.
+  final String tooltip;
 
   final Color? color;
   final double? size;
@@ -56,10 +56,8 @@ class AppIconButton extends StatelessWidget {
       ),
     );
 
-    if (tooltip == null) return button;
-
     return Tooltip(
-      message: tooltip!,
+      message: tooltip,
       // AppPressable already carries the label; without this the reader can
       // announce the same string twice (label + tooltip).
       excludeFromSemantics: true,

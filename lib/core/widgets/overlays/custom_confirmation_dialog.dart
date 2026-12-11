@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/buttons/app_secondary_button.dart';
@@ -41,7 +42,7 @@ class CustomConfirmationDialog {
             children: [
               AppSheetHeader(
                 title: title,
-                onDismiss: () => Navigator.of(dialogContext).pop(false),
+                onDismiss: () => dialogContext.popOnce(false),
               ),
               AppGap.h(AppSize.p16),
 
@@ -62,14 +63,14 @@ class CustomConfirmationDialog {
                       variant: isDestructive
                           ? AppButtonVariant.destructive
                           : AppButtonVariant.primary,
-                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      onPressed: () => dialogContext.popOnce(true),
                     ),
                   ),
                   AppGap.w(AppSize.p12),
                   Expanded(
                     child: AppSecondaryButton(
                       label: cancelText,
-                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      onPressed: () => dialogContext.popOnce(false),
                     ),
                   ),
                 ],

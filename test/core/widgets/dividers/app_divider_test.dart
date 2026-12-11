@@ -6,26 +6,35 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 
 void main() {
-  testWidgets('renders a divider using theme and size tokens', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        builder: (context, child) {
-          AppSize.init(context);
-          return Directionality(
-            textDirection: TextDirection.rtl,
-            child: child!,
-          );
-        },
-        home: const Scaffold(body: AppDivider()),
-      ),
-    );
+  group('AppDivider', () {
+    testWidgets('renders one theme-coloured line spanning the width', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) {
+            AppSize.init(context);
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: child!,
+            );
+          },
+          home: const Scaffold(
+            body: SizedBox(width: 240, child: AppDivider()),
+          ),
+        ),
+      );
 
-    final divider = tester.widget<Divider>(find.byType(Divider));
-    final context = tester.element(find.byType(AppDivider));
+      expect(find.byType(Divider), findsOneWidget);
 
-    expect(divider.height, AppSize.dividerThickness);
-    expect(divider.thickness, AppSize.dividerThickness);
-    expect(divider.color, context.color.dividerColor);
+      final divider = tester.widget<Divider>(find.byType(Divider));
+      final context = tester.element(find.byType(AppDivider));
+      expect(divider.color, context.color.dividerColor);
+
+      final size = tester.getSize(find.byType(Divider));
+      expect(size.width, closeTo(240, 0.5));
+      expect(size.height, closeTo(AppSize.dividerThickness, 0.01));
+    });
   });
 }

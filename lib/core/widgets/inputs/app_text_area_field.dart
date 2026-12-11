@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/widgets/inputs/app_text_field.dart';
 
 class AppTextAreaField extends StatelessWidget {
   const AppTextAreaField({
     required this.controller,
+    required this.maxLength,
     super.key,
     this.label,
     this.hint,
-    this.hintText,
     this.focusNode,
     this.validator,
-    this.maxLength = AppConstants.zikrTextMaxLength,
+    this.autovalidateMode = AutovalidateMode.disabled,
     this.onChanged,
     this.enabled = true,
     this.keyboardType = TextInputType.multiline,
@@ -25,10 +24,10 @@ class AppTextAreaField extends StatelessWidget {
 
   final String? label;
   final String? hint;
-  final String? hintText;
   final TextEditingController controller;
   final FocusNode? focusNode;
   final FormFieldValidator<String>? validator;
+  final AutovalidateMode autovalidateMode;
   final int maxLength;
   final ValueChanged<String>? onChanged;
   final bool enabled;
@@ -44,9 +43,9 @@ class AppTextAreaField extends StatelessWidget {
       controller: controller,
       label: label,
       hint: hint,
-      hintText: hintText,
       focusNode: focusNode,
       validator: validator,
+      autovalidateMode: autovalidateMode,
       maxLength: maxLength,
       onChanged: onChanged,
       isDisabled: !enabled,

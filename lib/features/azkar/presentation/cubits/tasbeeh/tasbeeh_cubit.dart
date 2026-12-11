@@ -4,6 +4,7 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/utils/app_validators.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
 import 'package:sana/features/azkar/domain/extensions/tasbeeh_item_list_extensions.dart';
 import 'package:sana/features/azkar/domain/use_cases/delete_tasbeeh_item_use_case.dart';
@@ -90,13 +91,14 @@ class TasbeehCubit extends Cubit<TasbeehState> {
 
     final requestedTarget = targetCount != null ? targetCount() : null;
     final error =
-        _validateText(text, exceptId: id) ??
-        _validateTarget(requestedTarget);
+        _validateText(text, exceptId: id) ?? _validateTarget(requestedTarget);
     if (error != null) {
       return FailureResult(CacheFailure(message: error));
     }
 
-    final newTarget = targetCount != null ? requestedTarget : existing.targetCount;
+    final newTarget = targetCount != null
+        ? requestedTarget
+        : existing.targetCount;
     var newCount = existing.currentCount;
     if (newTarget != null && newCount > newTarget) {
       newCount = newTarget;
@@ -118,8 +120,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     if (existing == null) return const CounterIgnored();
 
     final targetReached = existing.isCompleted;
-    if (existing.currentCount >= AppConstants.tasbeehMaxCount &&
-        !targetReached) {
+    if (existing.currentCount >= tasbeehMaxCount && !targetReached) {
       return const CounterIgnored();
     }
 
@@ -279,9 +280,9 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     final current = state;
     final existing = current is TasbeehLoaded
         ? current.items
-            .where((item) => item.id != exceptId)
-            .map((item) => item.text)
-            .toSet()
+              .where((item) => item.id != exceptId)
+              .map((item) => item.text)
+              .toSet()
         : <String>{};
 
     return AppValidators.requiredField(
@@ -301,8 +302,8 @@ class TasbeehCubit extends Cubit<TasbeehState> {
   String? _validateTarget(int? target) {
     if (target == null) return null;
     if (target <= 0) return AppStrings.targetCountGreaterThanZero;
-    if (target > AppConstants.tasbeehMaxCount) {
-      return AppStrings.tasbeehTargetMaxError(AppConstants.tasbeehMaxCount);
+    if (target > tasbeehMaxCount) {
+      return AppStrings.tasbeehTargetMaxError(tasbeehMaxCount);
     }
     return null;
   }

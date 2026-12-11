@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/utils/context_extension.dart';
-import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_divider.dart';
+import 'package:sana/core/widgets/app_gap.dart';
 
 class AppSheetBody extends StatelessWidget {
   const AppSheetBody({
     required this.children,
     super.key,
-    this.dividerPadding,
-    this.padding,
     this.maxHeight,
   });
 
   final List<Widget> children;
-  final EdgeInsetsGeometry? dividerPadding;
-  final EdgeInsetsGeometry? padding;
   final double? maxHeight;
 
   @override
@@ -27,10 +23,10 @@ class AppSheetBody extends StatelessWidget {
     );
     // Always give arbitrary content a bounded scroll path. When the caller
     // does not supply a ceiling, derive one from the viewport instead.
-    final effectiveMaxHeight = maxHeight ?? AppSize.maxSheetBodyHeight(context);
+    final effectiveMaxHeight = maxHeight ?? context.maxSheetBodyHeight;
 
     return Container(
-      padding: padding ?? EdgeInsets.all(AppSize.p12),
+      padding: EdgeInsets.all(AppSize.p12),
       decoration: BoxDecoration(
         color: context.color.scaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(AppSize.r16),
@@ -54,8 +50,7 @@ class AppSheetBody extends StatelessWidget {
       if (hasRow) {
         rows.add(
           Padding(
-            padding:
-                dividerPadding ?? EdgeInsets.symmetric(vertical: AppSize.p8),
+            padding: EdgeInsets.symmetric(vertical: AppSize.p8),
             child: const AppDivider(),
           ),
         );

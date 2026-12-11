@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/utils/app_logger.dart';
@@ -22,7 +23,6 @@ class AppPressable extends StatefulWidget {
     this.fadeOpacity = AppConstants.opacityPressed,
     this.fadeIn = AppDurations.ms70,
     this.fadeOut = AppDurations.ms150,
-    this.minVisible = AppDurations.ms100,
     this.tapCooldown = Duration.zero,
   });
 
@@ -40,7 +40,6 @@ class AppPressable extends StatefulWidget {
   final double fadeOpacity;
   final Duration fadeIn;
   final Duration fadeOut;
-  final Duration minVisible;
   final Duration tapCooldown;
 
   @override
@@ -96,7 +95,7 @@ class _AppPressableState extends State<AppPressable> {
     if (!_canTap || _pressStart == null) return;
 
     final elapsed = DateTime.now().difference(_pressStart!);
-    final remaining = widget.minVisible - elapsed;
+    final remaining = AppDurations.ms100 - elapsed;
 
     if (remaining <= Duration.zero) {
       _complete();
@@ -183,7 +182,7 @@ class _AppPressableState extends State<AppPressable> {
     _blockedByCooldown = _isCoolingDown;
     _pressStart = DateTime.now();
     setState(() => _pressed = true);
-    _pendingTimer = Timer(widget.minVisible, _complete);
+    _pendingTimer = Timer(AppDurations.ms100, _complete);
   }
 
   @override
@@ -225,7 +224,7 @@ class _AppPressableState extends State<AppPressable> {
             child: AnimatedOpacity(
               opacity: opacity,
               duration: _pressed ? widget.fadeIn : widget.fadeOut,
-              curve: Curves.easeOut,
+              curve: AppCurves.easeOut,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   minWidth: math.max(AppSize.h48, AppConstants.minTapTarget),

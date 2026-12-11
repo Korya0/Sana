@@ -67,7 +67,7 @@ class CustomAzkarListSection extends StatelessWidget {
                 onEdit: () => unawaited(
                   OpenCustomAzkarForm.andReload(
                     context,
-                    category: category,
+                    categoryId: category.id,
                     reload: () => _reload(context),
                   ),
                 ),

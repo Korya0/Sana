@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -9,9 +10,9 @@ import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 import 'package:sana/core/widgets/states/app_state_header.dart';
-import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/core/widgets/states/app_state_reveal.dart';
 import 'package:sana/core/widgets/states/app_state_steps.dart';
+import 'package:sana/core/widgets/states/app_state_view.dart';
 
 class AppAnimatedState extends StatefulWidget {
   const AppAnimatedState({
@@ -40,17 +41,32 @@ class AppAnimatedState extends StatefulWidget {
   final double? fillHeight;
 
   @override
-  State<AppAnimatedState> createState() => AppAnimatedStateState();
+  State<AppAnimatedState> createState() => _AppAnimatedStateState();
 }
 
-class AppAnimatedStateState extends State<AppAnimatedState>
+class _AppAnimatedStateState extends State<AppAnimatedState>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final int _totalMs;
+  late final Animation<double> _headerAnimation;
+  late final Animation<double> _iconAnimation;
+  late final List<Animation<double>> _stepAnimations;
+  late final Animation<double> _buttonAnimation;
+  late final Animation<double> _inlineAnimation;
+  final List<CurvedAnimation> _ownedAnimations = [];
   bool _started = false;
 
   bool get _isScreen => widget.variant == AppStateVariant.screen;
   bool get _isInline => widget.variant == AppStateVariant.inline;
+
+  Animation<double> _window(int startMs, int endMs, Curve curve) {
+    final animation = CurvedAnimation(
+      parent: _controller,
+      curve: Interval(startMs / _totalMs, endMs / _totalMs, curve: curve),
+    );
+    _ownedAnimations.add(animation);
+    return animation;
+  }
 
   @override
   void initState() {
@@ -70,6 +86,50 @@ class AppAnimatedStateState extends State<AppAnimatedState>
       vsync: this,
       duration: Duration(milliseconds: _totalMs),
     );
+
+    final animated = _isScreen;
+    _headerAnimation = animated
+        ? _window(
+            0,
+            AppDurations.ms300.inMilliseconds,
+            AppOverlayMotion.enterCurve,
+          )
+        : kAlwaysCompleteAnimation;
+    _iconAnimation = animated
+        ? _window(0, AppDurations.ms300.inMilliseconds, AppCurves.easeOutBack)
+        : kAlwaysCompleteAnimation;
+    _stepAnimations = [
+      for (var i = 0; i < count; i++)
+        animated
+            ? _window(
+                AppDurations.ms100.inMilliseconds +
+                    i * AppDurations.ms50.inMilliseconds,
+                AppDurations.ms100.inMilliseconds +
+                    i * AppDurations.ms50.inMilliseconds +
+                    AppDurations.ms200.inMilliseconds,
+                AppOverlayMotion.enterCurve,
+              )
+            : kAlwaysCompleteAnimation,
+    ];
+    final buttonStart = count == 0
+        ? AppDurations.ms300.inMilliseconds
+        : AppDurations.ms100.inMilliseconds +
+              (count - 1) * AppDurations.ms50.inMilliseconds +
+              AppDurations.ms200.inMilliseconds;
+    _buttonAnimation = animated
+        ? _window(
+            buttonStart,
+            buttonStart + AppDurations.ms200.inMilliseconds,
+            AppCurves.easeOut,
+          )
+        : kAlwaysCompleteAnimation;
+    _inlineAnimation = _isInline
+        ? _window(
+            0,
+            AppDurations.ms200.inMilliseconds,
+            AppCurves.easeOut,
+          )
+        : kAlwaysCompleteAnimation;
   }
 
   @override
@@ -88,70 +148,39 @@ class AppAnimatedStateState extends State<AppAnimatedState>
 
   @override
   void dispose() {
+    for (final animation in _ownedAnimations) {
+      animation.dispose();
+    }
     _controller.dispose();
     super.dispose();
   }
 
-  // Animation over a time window of the controller
-  Animation<double> _window(int startMs, int endMs, Curve curve) =>
-      CurvedAnimation(
-        parent: _controller,
-        curve: Interval(startMs / _totalMs, endMs / _totalMs, curve: curve),
-      );
-
-  // Builds state
   @override
   Widget build(BuildContext context) {
-    final steps = widget.steps;
-    final animated = _isScreen;
-
-    final header = animated
-        ? _window(
-            0,
-            AppDurations.ms300.inMilliseconds,
-            AppOverlayMotion.enterCurve,
-          )
-        : kAlwaysCompleteAnimation;
-    final icon = animated
-        ? _window(0, AppDurations.ms300.inMilliseconds, Curves.easeOutBack)
-        : kAlwaysCompleteAnimation;
-    final stepAnims = [
-      for (var i = 0; i < steps.length; i++)
-        animated
-            ? _window(
-                AppDurations.ms100.inMilliseconds +
-                    i * AppDurations.ms50.inMilliseconds,
-                AppDurations.ms100.inMilliseconds +
-                    i * AppDurations.ms50.inMilliseconds +
-                    AppDurations.ms200.inMilliseconds,
-                AppOverlayMotion.enterCurve,
-              )
-            : kAlwaysCompleteAnimation,
-    ];
-    final buttonStart = steps.isEmpty
-        ? AppDurations.ms300.inMilliseconds
-        : AppDurations.ms100.inMilliseconds +
-              (steps.length - 1) * AppDurations.ms50.inMilliseconds +
-              AppDurations.ms200.inMilliseconds;
-    final button = animated
-        ? _window(
-            buttonStart,
-            buttonStart + AppDurations.ms200.inMilliseconds,
-            Curves.easeOut,
-          )
-        : kAlwaysCompleteAnimation;
-
     final body = switch (widget.variant) {
-      AppStateVariant.screen => _screen(
-        context,
-        header,
-        icon,
-        stepAnims,
-        button,
+      AppStateVariant.screen => _StateScreen(
+        icon: widget.icon,
+        title: widget.title,
+        message: widget.message,
+        steps: widget.steps,
+        buttonLabel: widget.buttonLabel,
+        onPressed: widget.onPressed,
+        fillHeight: widget.fillHeight,
+        headerAnimation: _headerAnimation,
+        iconAnimation: _iconAnimation,
+        stepAnimations: _stepAnimations,
+        buttonAnimation: _buttonAnimation,
       ),
-      AppStateVariant.sheet => _compact(
-        context,
-        padding: EdgeInsets.fromLTRB(
+      AppStateVariant.sheet => _StateCompact(
+        icon: widget.icon,
+        title: widget.title,
+        message: widget.message,
+        steps: widget.steps,
+        buttonLabel: widget.buttonLabel,
+        onPressed: widget.onPressed,
+        secondaryButtonLabel: widget.secondaryButtonLabel,
+        onSecondaryPressed: widget.onSecondaryPressed,
+        padding: EdgeInsetsDirectional.fromSTEB(
           AppSize.p24,
           AppSize.p8,
           AppSize.p24,
@@ -161,15 +190,29 @@ class AppAnimatedStateState extends State<AppAnimatedState>
         buttonGap: AppSize.p24,
         expandButton: true,
       ),
-      AppStateVariant.dialog => _compact(
-        context,
+      AppStateVariant.dialog => _StateCompact(
+        icon: widget.icon,
+        title: widget.title,
+        message: widget.message,
+        steps: widget.steps,
+        buttonLabel: widget.buttonLabel,
+        onPressed: widget.onPressed,
+        secondaryButtonLabel: widget.secondaryButtonLabel,
+        onSecondaryPressed: widget.onSecondaryPressed,
         padding: EdgeInsets.all(AppSize.p20),
         iconBeside: true,
         buttonGap: AppSize.p20,
         expandButton: true,
       ),
-      AppStateVariant.inline => _compact(
-        context,
+      AppStateVariant.inline => _StateCompact(
+        icon: widget.icon,
+        title: widget.title,
+        message: widget.message,
+        steps: widget.steps,
+        buttonLabel: widget.buttonLabel,
+        onPressed: widget.onPressed,
+        secondaryButtonLabel: widget.secondaryButtonLabel,
+        onSecondaryPressed: widget.onSecondaryPressed,
         padding: EdgeInsets.all(AppSize.p16),
         iconBeside: true,
         buttonGap: AppSize.p16,
@@ -179,66 +222,150 @@ class AppAnimatedStateState extends State<AppAnimatedState>
 
     // Inline fades as one block
     if (_isInline) {
-      return AppStateReveal(
-        animation: _window(
-          0,
-          AppDurations.ms200.inMilliseconds,
-          Curves.easeOut,
-        ),
-        child: body,
-      );
+      return AppStateReveal(animation: _inlineAnimation, child: body);
     }
     return body;
   }
+}
 
-  // Full screen, button pinned to the bottom
-  Widget _screen(
-    BuildContext context,
-    Animation<double> header,
-    Animation<double> icon,
-    List<Animation<double>> stepAnims,
-    Animation<double> button,
-  ) {
-    final minHeight = widget.fillHeight ?? MediaQuery.sizeOf(context).height;
+class _StateScreen extends StatelessWidget {
+  const _StateScreen({
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.steps,
+    required this.buttonLabel,
+    required this.onPressed,
+    required this.fillHeight,
+    required this.headerAnimation,
+    required this.iconAnimation,
+    required this.stepAnimations,
+    required this.buttonAnimation,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? message;
+  final List<String> steps;
+  final String? buttonLabel;
+  final VoidCallback? onPressed;
+  final double? fillHeight;
+  final Animation<double> headerAnimation;
+  final Animation<double> iconAnimation;
+  final List<Animation<double>> stepAnimations;
+  final Animation<double> buttonAnimation;
+
+  @override
+  Widget build(BuildContext context) {
+    final fillHeight = this.fillHeight;
+    if (fillHeight != null) {
+      return _StateScreenBody(
+        icon: icon,
+        title: title,
+        message: message,
+        steps: steps,
+        buttonLabel: buttonLabel,
+        onPressed: onPressed,
+        minHeight: fillHeight,
+        headerAnimation: headerAnimation,
+        iconAnimation: iconAnimation,
+        stepAnimations: stepAnimations,
+        buttonAnimation: buttonAnimation,
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxHeight = constraints.maxHeight;
+        final minHeight = maxHeight.isFinite
+            ? maxHeight
+            : MediaQuery.sizeOf(context).height;
+        return _StateScreenBody(
+          icon: icon,
+          title: title,
+          message: message,
+          steps: steps,
+          buttonLabel: buttonLabel,
+          onPressed: onPressed,
+          minHeight: minHeight,
+          headerAnimation: headerAnimation,
+          iconAnimation: iconAnimation,
+          stepAnimations: stepAnimations,
+          buttonAnimation: buttonAnimation,
+        );
+      },
+    );
+  }
+}
+
+class _StateScreenBody extends StatelessWidget {
+  const _StateScreenBody({
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.steps,
+    required this.buttonLabel,
+    required this.onPressed,
+    required this.minHeight,
+    required this.headerAnimation,
+    required this.iconAnimation,
+    required this.stepAnimations,
+    required this.buttonAnimation,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? message;
+  final List<String> steps;
+  final String? buttonLabel;
+  final VoidCallback? onPressed;
+  final double minHeight;
+  final Animation<double> headerAnimation;
+  final Animation<double> iconAnimation;
+  final List<Animation<double>> stepAnimations;
+  final Animation<double> buttonAnimation;
+
+  @override
+  Widget build(BuildContext context) {
+    final buttonLabel = this.buttonLabel;
     return SingleChildScrollView(
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: minHeight),
         child: IntrinsicHeight(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSize.p24,
-              AppSize.p48,
-              AppSize.p24,
-              AppSize.p24,
+            padding: EdgeInsetsDirectional.fromSTEB(
+              AppSize.p16,
+              AppSize.stp,
+              AppSize.p16,
+              AppSize.sbp,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppStateReveal(
-                  animation: header,
+                  animation: headerAnimation,
                   slide: AppSize.p8,
                   child: AppStateHeader(
-                    icon: widget.icon,
+                    icon: icon,
                     iconSize: AppSize.icon48,
-                    title: widget.title,
-                    message: widget.message,
+                    title: title,
+                    message: message,
                     iconBeside: false,
                     titleStyle: AppTextStyles.font20W700Primary(context),
-                    iconAnimation: icon,
+                    iconAnimation: iconAnimation,
                   ),
                 ),
-                if (widget.steps.isNotEmpty) ...[
+                if (steps.isNotEmpty) ...[
                   AppGap.h(AppSize.p24),
-                  AppStateSteps(steps: widget.steps, animations: stepAnims),
+                  AppStateSteps(steps: steps, animations: stepAnimations),
                 ],
                 const Spacer(),
-                if (widget.buttonLabel != null) ...[
+                if (buttonLabel != null) ...[
                   AppGap.h(AppSize.p24),
                   AppStateReveal(
-                    animation: button,
+                    animation: buttonAnimation,
                     child: AppButton(
-                      label: widget.buttonLabel!,
-                      onPressed: widget.onPressed,
+                      label: buttonLabel,
+                      onPressed: onPressed,
                       isExpanded: true,
                     ),
                   ),
@@ -250,67 +377,95 @@ class AppAnimatedStateState extends State<AppAnimatedState>
       ),
     );
   }
+}
 
-  // Sheet, dialog and inline: content height only, no scroll
-  Widget _compact(
-    BuildContext context, {
-    required EdgeInsets padding,
-    required bool iconBeside,
-    required double buttonGap,
-    required bool expandButton,
-  }) => Padding(
-    padding: padding,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppStateHeader(
-          icon: widget.icon,
-          iconSize: iconBeside ? AppSize.icon32 : AppSize.icon48,
-          title: widget.title,
-          message: widget.message,
-          iconBeside: iconBeside,
-          titleStyle: AppTextStyles.font16W700Primary(context),
-        ),
-        if (widget.steps.isNotEmpty) ...[
-          AppGap.h(AppSize.p16),
-          AppStateSteps(steps: widget.steps),
-        ],
-        if (widget.buttonLabel != null) ...[
-          AppGap.h(buttonGap),
-          if (expandButton)
-            AppButton(
-              label: widget.buttonLabel!,
-              onPressed: widget.onPressed,
-              isExpanded: true,
-            )
-          else
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Flexible keeps a long label inside a narrow card
-                  Flexible(
-                    child: AppButton(
-                      label: widget.buttonLabel!,
-                      onPressed: widget.onPressed,
-                    ),
-                  ),
-                  if (widget.secondaryButtonLabel != null) ...[
-                    AppGap.w(AppSize.p12),
+class _StateCompact extends StatelessWidget {
+  const _StateCompact({
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.steps,
+    required this.buttonLabel,
+    required this.onPressed,
+    required this.secondaryButtonLabel,
+    required this.onSecondaryPressed,
+    required this.padding,
+    required this.iconBeside,
+    required this.buttonGap,
+    required this.expandButton,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? message;
+  final List<String> steps;
+  final String? buttonLabel;
+  final VoidCallback? onPressed;
+  final String? secondaryButtonLabel;
+  final VoidCallback? onSecondaryPressed;
+  final EdgeInsetsGeometry padding;
+  final bool iconBeside;
+  final double buttonGap;
+  final bool expandButton;
+
+  @override
+  Widget build(BuildContext context) {
+    final buttonLabel = this.buttonLabel;
+    final secondaryButtonLabel = this.secondaryButtonLabel;
+    return Padding(
+      padding: padding,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppStateHeader(
+            icon: icon,
+            iconSize: iconBeside ? AppSize.icon32 : AppSize.icon48,
+            title: title,
+            message: message,
+            iconBeside: iconBeside,
+            titleStyle: AppTextStyles.font16W700Primary(context),
+          ),
+          if (steps.isNotEmpty) ...[
+            AppGap.h(AppSize.p16),
+            AppStateSteps(steps: steps),
+          ],
+          if (buttonLabel != null) ...[
+            AppGap.h(buttonGap),
+            if (expandButton)
+              AppButton(
+                label: buttonLabel,
+                onPressed: onPressed,
+                isExpanded: true,
+              )
+            else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Flexible keeps a long label inside a narrow card
                     Flexible(
-                      child: AppTextButton(
-                        label: widget.secondaryButtonLabel!,
-                        onPressed: widget.onSecondaryPressed,
+                      child: AppButton(
+                        label: buttonLabel,
+                        onPressed: onPressed,
                       ),
                     ),
+                    if (secondaryButtonLabel != null) ...[
+                      AppGap.w(AppSize.p12),
+                      Flexible(
+                        child: AppTextButton(
+                          label: secondaryButtonLabel,
+                          onPressed: onSecondaryPressed,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

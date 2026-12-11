@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/utils/context_extension.dart';
+import 'package:sana/core/widgets/app_gap.dart';
 
-class AppMarqueeText extends StatelessWidget {
+class AppMarqueeText extends StatefulWidget {
   const AppMarqueeText({
     required this.text,
     required this.style,
@@ -19,47 +20,105 @@ class AppMarqueeText extends StatelessWidget {
   final TextAlign textAlign;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final textWidth = _measureWidth(context);
-      final scrolls =
-          constraints.hasBoundedWidth &&
-          constraints.maxWidth > 0 &&
-          textWidth > constraints.maxWidth;
+  State<AppMarqueeText> createState() => _AppMarqueeTextState();
+}
 
-      if (!scrolls) {
-        return Text(
-          text,
-          textAlign: textAlign,
-          maxLines: AppConstants.maxOneLine,
-          overflow: TextOverflow.ellipsis,
-          style: style,
-        );
-      }
+class _AppMarqueeTextState extends State<AppMarqueeText> {
+  double? _textWidth;
+  String? _cachedText;
+  TextStyle? _cachedStyle;
+  TextDirection? _cachedDirection;
+  TextScaler? _cachedScaler;
 
-      return _MarqueeScroller(
-        text: text,
-        style: style,
-        contentWidth: textWidth,
-        viewportWidth: constraints.maxWidth,
-      );
-    },
-  );
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _measureIfStale();
+  }
+
+  @override
+  void didUpdateWidget(covariant AppMarqueeText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text || oldWidget.style != widget.style) {
+      _measureIfStale();
+    }
+  }
+
+  bool _isStale(BuildContext context) {
+    if (_textWidth == null) return true;
+    final mergedStyle = DefaultTextStyle.of(context).style.merge(widget.style);
+    return _cachedText != widget.text ||
+        _cachedStyle != mergedStyle ||
+        _cachedDirection != Directionality.of(context) ||
+        _cachedScaler != MediaQuery.textScalerOf(context);
+  }
+
+  void _measureIfStale() {
+    if (!_isStale(context)) return;
+    _measure(context);
+  }
 
   // Width of one unbroken line, shaped and scaled like the rendered text.
-  double _measureWidth(BuildContext context) {
+  void _measure(BuildContext context) {
+    final mergedStyle = DefaultTextStyle.of(context).style.merge(widget.style);
+    final direction = Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
     final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: DefaultTextStyle.of(context).style.merge(style),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
+      text: TextSpan(text: widget.text, style: mergedStyle),
+      textDirection: direction,
+      textScaler: textScaler,
       maxLines: AppConstants.maxOneLine,
     )..layout();
     final width = painter.width;
     painter.dispose();
-    return width;
+
+    _cachedText = widget.text;
+    _cachedStyle = mergedStyle;
+    _cachedDirection = direction;
+    _cachedScaler = textScaler;
+    _textWidth = width;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.shouldReduceMotion) {
+      return Text(
+        widget.text,
+        textAlign: widget.textAlign,
+        maxLines: AppConstants.maxOneLine,
+        overflow: TextOverflow.ellipsis,
+        style: widget.style,
+      );
+    }
+
+    if (_textWidth == null) _measure(context);
+    final textWidth = _textWidth ?? 0;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scrolls =
+            constraints.hasBoundedWidth &&
+            constraints.maxWidth > 0 &&
+            textWidth > constraints.maxWidth;
+
+        if (!scrolls) {
+          return Text(
+            widget.text,
+            textAlign: widget.textAlign,
+            maxLines: AppConstants.maxOneLine,
+            overflow: TextOverflow.ellipsis,
+            style: widget.style,
+          );
+        }
+
+        return _MarqueeScroller(
+          text: widget.text,
+          style: widget.style,
+          contentWidth: textWidth,
+          viewportWidth: constraints.maxWidth,
+        );
+      },
+    );
   }
 }
 

@@ -12,7 +12,8 @@ class GeolocatorLocationPlatform implements LocationPlatform {
 
   // Permission status
   @override
-  Future<bool> hasPermission() async => (await ph.Permission.location.status).isGranted;
+  Future<bool> hasPermission() async =>
+      (await ph.Permission.location.status).isGranted;
 
   // Requests permission
   @override
@@ -41,11 +42,11 @@ class GeolocatorLocationPlatform implements LocationPlatform {
   // Position stream
   @override
   Stream<LocationFix> watchPosition() => Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: AppConstants.locationDistanceFilter10m,
-        ),
-      ).map(_toResult);
+    locationSettings: const LocationSettings(
+      accuracy: LocationAccuracy.high,
+      distanceFilter: AppConstants.locationDistanceFilter10m,
+    ),
+  ).map(_toResult);
 
   // App settings
   @override
@@ -57,9 +58,9 @@ class GeolocatorLocationPlatform implements LocationPlatform {
 
   // Mapping
   LocationFix _toResult(Position position) => LocationFix(
-        latitude: position.latitude,
-        longitude: position.longitude,
-        heading: position.hasHeading ? position.heading : null,
-        takenAt: position.timestamp,
-      );
+    latitude: position.latitude,
+    longitude: position.longitude,
+    heading: position.hasHeading ? position.heading : null,
+    takenAt: position.timestamp,
+  );
 }

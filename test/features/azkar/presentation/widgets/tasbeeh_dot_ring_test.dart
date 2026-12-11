@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_dot_ring.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/rolling_number_text.dart';
 
@@ -83,7 +83,7 @@ void main() {
     ) async {
       await pumpAzkarWidget(
         tester,
-        const TasbeehDotRing(count: AppConstants.tasbeehFreeModeReset),
+        const TasbeehDotRing(count: tasbeehFreeModeReset),
       );
 
       expect(find.text('0'), findsOneWidget);

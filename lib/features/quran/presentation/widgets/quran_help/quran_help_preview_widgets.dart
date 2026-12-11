@@ -99,7 +99,9 @@ class QuranHelpTopBarPreview extends StatelessWidget {
         vertical: AppSize.p4,
       ),
       decoration: BoxDecoration(
-        color: topBarDefaults.backgroundColor ?? color.secondaryScaffoldBackgroundColor,
+        color:
+            topBarDefaults.backgroundColor ??
+            color.secondaryScaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(AppSize.r12),
         border: Border.all(
           color: color.dividerColor,
@@ -107,7 +109,8 @@ class QuranHelpTopBarPreview extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: topBarDefaults.shadowColor ??
+            color:
+                topBarDefaults.shadowColor ??
                 color.textPrimary.withValues(alpha: AppConstants.opacityGhost),
             blurRadius: AppSize.p4,
             offset: Offset(0, AppSize.p2),
@@ -215,7 +218,10 @@ class _TopBarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = context.color;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSize.p4, vertical: AppSize.p2),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSize.p4,
+        vertical: AppSize.p2,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -107,17 +107,19 @@ void main() {
     expect(logger.errorCount, 1);
   });
 
-  test('calculateQiblaDirection passes an existing Failure without logging',
-      () async {
-    locationDataSource.error = const LocationFailure(message: 'from below');
+  test(
+    'calculateQiblaDirection passes an existing Failure without logging',
+    () async {
+      locationDataSource.error = const LocationFailure(message: 'from below');
 
-    final result = await repository.calculateQiblaDirection();
+      final result = await repository.calculateQiblaDirection();
 
-    final failure = result as FailureResult<QiblaEntity>;
-    expect(failure.failure, isA<LocationFailure>());
-    expect(failure.failure.message, 'from below');
-    expect(logger.errorCount, 0);
-  });
+      final failure = result as FailureResult<QiblaEntity>;
+      expect(failure.failure, isA<LocationFailure>());
+      expect(failure.failure.message, 'from below');
+      expect(logger.errorCount, 0);
+    },
+  );
 
   test('hasCompassSensor returns the data source value', () async {
     final result = await repository.hasCompassSensor();
@@ -201,8 +203,7 @@ void main() {
     expect(logger.errorCount, 1);
   });
 
-  test('getCompassStream passes an existing Failure without logging',
-      () async {
+  test('getCompassStream passes an existing Failure without logging', () async {
     compassDataSource.stream = Stream.error(
       const SensorFailure(message: 'from below'),
     );
@@ -223,30 +224,34 @@ void main() {
     expect(locationDataSource.streamCalls, 1);
   });
 
-  test('getLocationStream converts errors to LocationFailure and logs',
-      () async {
-    locationDataSource.stream = Stream.error(StateError('gps stream failed'));
+  test(
+    'getLocationStream converts errors to LocationFailure and logs',
+    () async {
+      locationDataSource.stream = Stream.error(StateError('gps stream failed'));
 
-    final result = await repository.getLocationStream().first;
+      final result = await repository.getLocationStream().first;
 
-    final failure = result as FailureResult<QiblaLocation>;
-    expect(failure.failure, isA<LocationFailure>());
-    expect(failure.failure.message, AppStrings.locationUnavailableTitle);
-    expect(logger.errorCount, 1);
-  });
+      final failure = result as FailureResult<QiblaLocation>;
+      expect(failure.failure, isA<LocationFailure>());
+      expect(failure.failure.message, AppStrings.locationUnavailableTitle);
+      expect(logger.errorCount, 1);
+    },
+  );
 
-  test('getLocationStream passes an existing Failure without logging',
-      () async {
-    locationDataSource.stream = Stream<LocationModel>.error(
-      const LocationFailure(message: 'from below'),
-    );
+  test(
+    'getLocationStream passes an existing Failure without logging',
+    () async {
+      locationDataSource.stream = Stream<LocationModel>.error(
+        const LocationFailure(message: 'from below'),
+      );
 
-    final result = await repository.getLocationStream().first;
+      final result = await repository.getLocationStream().first;
 
-    final failure = result as FailureResult<QiblaLocation>;
-    expect(failure.failure.message, 'from below');
-    expect(logger.errorCount, 0);
-  });
+      final failure = result as FailureResult<QiblaLocation>;
+      expect(failure.failure.message, 'from below');
+      expect(logger.errorCount, 0);
+    },
+  );
 
   test('openAppSettings delegates to the shared service', () async {
     locationService.settingsResult = const Success<void>(null);
@@ -312,7 +317,8 @@ class _FakeLocationService implements LocationService {
   }
 
   @override
-  Future<Result<LocationFix>> getCurrentLocation() async => const Result.failure(
+  Future<Result<LocationFix>> getCurrentLocation() async =>
+      const Result.failure(
         LocationFailure(message: AppStrings.locationUnavailableTitle),
       );
 
@@ -399,7 +405,12 @@ class _RecordingLogger extends AppLogger {
   int errorCount = 0;
 
   @override
-  void error(String message, {Object? error, StackTrace? stackTrace}) {
+  void error(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {
     errorCount++;
   }
 }

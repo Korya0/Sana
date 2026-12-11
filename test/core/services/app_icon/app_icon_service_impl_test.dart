@@ -126,12 +126,22 @@ class _RecordingLogger extends AppLogger {
   final List<String> warnings = [];
 
   @override
-  void error(String message, {Object? error, StackTrace? stackTrace}) {
+  void error(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {
     errors.add(message);
   }
 
   @override
-  void warning(String message, {Object? error, StackTrace? stackTrace}) {
+  void warning(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    bool report = true,
+  }) {
     warnings.add(message);
   }
 }

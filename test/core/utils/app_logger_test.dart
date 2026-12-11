@@ -3,9 +3,9 @@ import 'package:sana/core/utils/app_logger.dart';
 
 void main() {
   group('AppLogger', () {
-    test('forwards errors to the sink with the error and stack trace', () {
-      final sink = _RecordingSink();
-      final logger = AppLogger(sink: sink);
+    test('forwards errors to the reporter with the error and stack trace', () {
+      final reporter = _RecordingErrorReporter();
+      final logger = AppLogger(reporter: reporter);
       final stackTrace = StackTrace.current;
 
       logger.error(
@@ -14,38 +14,62 @@ void main() {
         stackTrace: stackTrace,
       );
 
-      expect(sink.sent, hasLength(1));
-      final entry = sink.sent.single;
-      expect(entry.level, 'ERROR');
+      expect(reporter.sent, hasLength(1));
+      final entry = reporter.sent.single;
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.level.label, 'ERROR');
       expect(entry.message, 'Something failed');
       expect(entry.error, isA<StateError>());
       expect(entry.stackTrace, same(stackTrace));
     });
 
-    test('forwards warnings to the sink', () {
-      final sink = _RecordingSink();
-      final logger = AppLogger(sink: sink);
+    test('forwards warnings to the reporter', () {
+      final reporter = _RecordingErrorReporter();
+      final logger = AppLogger(reporter: reporter);
 
       logger.warning('Something looks off');
 
-      expect(sink.sent, hasLength(1));
-      expect(sink.sent.single.level, 'WARNING');
-      expect(sink.sent.single.message, 'Something looks off');
+      expect(reporter.sent, hasLength(1));
+      expect(reporter.sent.single.level, AppLogLevel.warning);
+      expect(reporter.sent.single.level.label, 'WARNING');
+      expect(reporter.sent.single.message, 'Something looks off');
     });
 
-    test('never forwards debug, info, or success to the sink', () {
-      final sink = _RecordingSink();
-      final logger = AppLogger(sink: sink);
+    test('does not forward a handled error when report is false', () {
+      final reporter = _RecordingErrorReporter();
+      final logger = AppLogger(reporter: reporter);
+
+      logger.error(
+        'Handled failure',
+        error: StateError('boom'),
+        report: false,
+      );
+
+      expect(reporter.sent, isEmpty);
+    });
+
+    test('does not forward a handled warning when report is false', () {
+      final reporter = _RecordingErrorReporter();
+      final logger = AppLogger(reporter: reporter);
+
+      logger.warning('Handled warning', report: false);
+
+      expect(reporter.sent, isEmpty);
+    });
+
+    test('never forwards debug, info, or success to the reporter', () {
+      final reporter = _RecordingErrorReporter();
+      final logger = AppLogger(reporter: reporter);
 
       logger
         ..debug('debug')
         ..info('info')
         ..success('success');
 
-      expect(sink.sent, isEmpty);
+      expect(reporter.sent, isEmpty);
     });
 
-    test('the default no-op sink accepts every call', () {
+    test('the default no-op reporter accepts every call', () {
       const logger = AppLogger();
 
       expect(
@@ -61,15 +85,15 @@ void main() {
   });
 }
 
-class _RecordingSink implements AppLoggerSink {
+class _RecordingErrorReporter implements ErrorReporter {
   final List<
-    ({String level, String message, Object? error, StackTrace? stackTrace})
+    ({AppLogLevel level, String message, Object? error, StackTrace? stackTrace})
   >
   sent = [];
 
   @override
   void send(
-    String level,
+    AppLogLevel level,
     String message, {
     Object? error,
     StackTrace? stackTrace,

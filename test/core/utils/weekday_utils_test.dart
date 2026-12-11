@@ -14,9 +14,9 @@ void main() {
       expect(WeekdayUtils.label(DateTime.sunday), AppStrings.daySunday);
     });
 
-    test('falls back to Monday outside 1-7', () {
-      expect(WeekdayUtils.label(0), AppStrings.dayMonday);
-      expect(WeekdayUtils.label(8), AppStrings.dayMonday);
+    test('asserts outside 1-7 in debug', () {
+      expect(() => WeekdayUtils.label(0), throwsAssertionError);
+      expect(() => WeekdayUtils.label(8), throwsAssertionError);
     });
   });
 }

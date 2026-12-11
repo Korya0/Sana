@@ -38,7 +38,7 @@ class AppStrings {
   static const String quranHelpStepTasmee =
       'فعّل «التسميع» لإخفاء الكلمات تدريجيًا واختبار حفظك أثناء التلاوة.';
   static const String quranHelpStepAutoScroll =
-      'فعّل «التمرير التلقائي» لتحريك الصفحة لأعلى بهدوء أثناء القراءة.';
+      'فعّل «التمرير» لتحريك الصفحة لأعلى بهدوء أثناء القراءة.';
   static const String quranHelpSampleAyahOne = 'قُلْ هُوَ اللَّهُ أَحَدٌ';
   static const String quranHelpSampleAyahTwo = 'اللَّهُ الصَّمَدُ';
   static const String quranHelpSampleAyahThree = 'لَمْ يَلِدْ وَلَمْ يُولَدْ';
@@ -273,6 +273,8 @@ class AppStrings {
   // States
   static const String errorWidgetTitle = 'عذرًا، حدث خطأ';
   static const String tryAgain = 'حاول مرة أخرى';
+  static const String startupFailureMessage =
+      'تعذّر بدء التطبيق. أعد فتح التطبيق ثم حاول مرة أخرى.';
   static const String emptyTitle = 'لا يوجد محتوى';
 
   // Location
@@ -327,8 +329,10 @@ class AppStrings {
   static const String salawatRepeatPreview = 'تجربة الصوت';
   static const String salawatRepeatPreviewStop = 'إيقاف التجربة';
   static const String salawatRepeatMinuteUnit = 'دقيقة';
-  static String salawatRepeatIntervalValue(int minutes) => '$minutes دقيقة';
-  static String salawatRepeatIntervalEvery(int minutes) => 'كل $minutes دقيقة';
+  static String salawatRepeatIntervalValue(int minutes) =>
+      '$minutes $salawatRepeatMinuteUnit';
+  static String salawatRepeatIntervalEvery(int minutes) =>
+      'كل $minutes $salawatRepeatMinuteUnit';
   static const String salawatRepeatIntervalDecrease = 'تقليل الفاصل';
   static const String salawatRepeatIntervalIncrease = 'زيادة الفاصل';
   static const String salawatRepeatIntervalTitle = 'تكرار التنبيه';

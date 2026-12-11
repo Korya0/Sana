@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/utils/context_extension.dart';
-import 'package:sana/core/widgets/app_inset_card.dart';
+import 'package:sana/core/widgets/app_action_toolbar_container.dart';
+import 'package:sana/core/widgets/app_action_toolbar_divider.dart';
 
 class AppActionToolbar extends StatelessWidget {
   const AppActionToolbar({
@@ -9,33 +8,26 @@ class AppActionToolbar extends StatelessWidget {
     super.key,
     this.direction = Axis.horizontal,
     this.shouldSpreadHorizontally = false,
-    this.width,
-    this.height,
   }) : assert(items.length > 0),
-       assert(!shouldSpreadHorizontally || direction == Axis.horizontal),
-       assert(direction != Axis.vertical || height != null);
+       assert(!shouldSpreadHorizontally || direction == Axis.horizontal);
 
   final List<Widget> items;
   final Axis direction;
   final bool shouldSpreadHorizontally;
-  final double? width;
-  final double? height;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final resolvedWidth =
-          width ??
-          (shouldSpreadHorizontally && constraints.hasBoundedWidth
-              ? constraints.maxWidth
-              : null);
+          shouldSpreadHorizontally && constraints.hasBoundedWidth
+          ? constraints.maxWidth
+          : null;
       final shouldSpread =
           shouldSpreadHorizontally &&
           (resolvedWidth != null || constraints.hasBoundedWidth);
 
       return AppActionToolbarContainer(
         width: resolvedWidth,
-        height: height,
         child: _ToolbarItems(
           items: items,
           direction: direction,
@@ -43,30 +35,6 @@ class AppActionToolbar extends StatelessWidget {
         ),
       );
     },
-  );
-}
-
-class AppActionToolbarContainer extends StatelessWidget {
-  const AppActionToolbarContainer({
-    required this.child,
-    super.key,
-    this.width,
-    this.height,
-  });
-
-  final Widget child;
-  final double? width;
-  final double? height;
-
-  @override
-  Widget build(BuildContext context) => AppInsetCard(
-    width: width,
-    height: height,
-    padding: EdgeInsets.symmetric(
-      horizontal: AppSize.p6,
-      vertical: AppSize.p2,
-    ),
-    child: child,
   );
 }
 
@@ -103,27 +71,4 @@ class _ToolbarItems extends StatelessWidget {
       children: children,
     );
   }
-}
-
-class AppActionToolbarDivider extends StatelessWidget {
-  const AppActionToolbarDivider({
-    required this.direction,
-    super.key,
-  });
-
-  final Axis direction;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: direction == Axis.horizontal
-        ? AppSize.dividerThickness
-        : double.infinity,
-    height: direction == Axis.horizontal
-        ? AppSize.h30
-        : AppSize.dividerThickness,
-    margin: direction == Axis.horizontal
-        ? EdgeInsets.symmetric(horizontal: AppSize.p4)
-        : EdgeInsets.symmetric(vertical: AppSize.p4),
-    color: context.color.dividerColor,
-  );
 }

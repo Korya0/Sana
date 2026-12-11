@@ -97,7 +97,10 @@ void main() {
     expect(find.text(AppStrings.azkarHelpStepCustomAzkarForm), findsOneWidget);
 
     await _tapAndSettleFrame(tester, find.text(AppStrings.next));
-    expect(find.text(AppStrings.azkarHelpStepCustomAzkarReorder), findsOneWidget);
+    expect(
+      find.text(AppStrings.azkarHelpStepCustomAzkarReorder),
+      findsOneWidget,
+    );
     expect(find.text(AppStrings.helpGotIt), findsOneWidget);
 
     // Close on Got It
@@ -121,7 +124,10 @@ void main() {
 
     expect(find.text(AppStrings.azkarHelpStepCustomAzkarForm), findsOneWidget);
     await _tapAndSettleFrame(tester, find.text(AppStrings.next));
-    expect(find.text(AppStrings.azkarHelpStepCustomAzkarReorder), findsOneWidget);
+    expect(
+      find.text(AppStrings.azkarHelpStepCustomAzkarReorder),
+      findsOneWidget,
+    );
     expect(find.text(AppStrings.helpGotIt), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -150,27 +156,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('renders cleanly across all pages in dark theme at 1.5x text scale', (
-    tester,
-  ) async {
-    await _openDialog(
+  testWidgets(
+    'renders cleanly across all pages in dark theme at 1.5x text scale',
+    (
       tester,
-      theme: AppTheme.dark,
-      textScaler: const TextScaler.linear(1.5),
-      disableAnimations: true,
-    );
+    ) async {
+      await _openDialog(
+        tester,
+        theme: AppTheme.dark,
+        textScaler: const TextScaler.linear(1.5),
+        disableAnimations: true,
+      );
 
-    expect(find.text(AppStrings.azkarHelpStepCreate), findsOneWidget);
-    for (final step in const [
-      AppStrings.azkarHelpStepCounter,
-      AppStrings.azkarHelpStepHapticAndVolume,
-      AppStrings.azkarHelpStepOpenCustomAzkar,
-      AppStrings.azkarHelpStepCustomAzkarForm,
-      AppStrings.azkarHelpStepCustomAzkarReorder,
-    ]) {
-      await _tapAndSettleFrame(tester, find.text(AppStrings.next));
-      expect(find.text(step), findsOneWidget);
-    }
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text(AppStrings.azkarHelpStepCreate), findsOneWidget);
+      for (final step in const [
+        AppStrings.azkarHelpStepCounter,
+        AppStrings.azkarHelpStepHapticAndVolume,
+        AppStrings.azkarHelpStepOpenCustomAzkar,
+        AppStrings.azkarHelpStepCustomAzkarForm,
+        AppStrings.azkarHelpStepCustomAzkarReorder,
+      ]) {
+        await _tapAndSettleFrame(tester, find.text(AppStrings.next));
+        expect(find.text(step), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

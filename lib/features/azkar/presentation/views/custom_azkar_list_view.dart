@@ -5,10 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
+import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
-import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_state.dart';
@@ -64,7 +64,11 @@ class CustomAzkarListView extends StatelessWidget {
             builder: (context, sliverConstraints) {
               // The error state must fit the space below the app bar instead
               // of forcing a full-screen height into the outer scroll extent.
-              final fillHeight = sliverConstraints.remainingPaintExtent;
+              // Subtract the bottom clearance (sbp + gesture inset) so
+              // fitting states never scroll under the gesture bar.
+              final fillHeight =
+                  sliverConstraints.remainingPaintExtent -
+                  (AppSize.sbp + context.bottomPadding);
               return BlocBuilder<CustomAzkarCubit, CustomAzkarState>(
                 builder: (context, state) => switch (state) {
                   CustomAzkarLoading() || CustomAzkarInitial() =>
@@ -98,7 +102,9 @@ class CustomAzkarListView extends StatelessWidget {
                       final horizontal = extra > 0 ? extra : 0.0;
                       return SliverPadding(
                         padding: EdgeInsets.symmetric(horizontal: horizontal),
-                        sliver: CustomAzkarListSection(categories: categories),
+                        sliver: CustomAzkarListSection(
+                          categories: categories,
+                        ),
                       );
                     },
                   ),
@@ -108,7 +114,6 @@ class CustomAzkarListView extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: const AppScreenBottomInset(),
     ),
   );
 }

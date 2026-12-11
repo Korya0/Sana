@@ -286,8 +286,13 @@ void main() {
       (const Size(400, 900), true),
     ]) {
       final insetLabel = inset ? ' with top inset' : '';
+      // The screen-state gutter is now shp/stp/sbp, so the failed state at
+      // 320x640 (no inset) and both states at 400x900 (with inset) fit.
+      final fits =
+          size == const Size(400, 900) ||
+          (entry.key == 'failed' && size == const Size(320, 640) && !inset);
       testWidgets(
-        '${entry.key} state scrolls at $size$insetLabel and 1.5 text',
+        '${entry.key} state ${fits ? 'does not scroll' : 'scrolls'} at $size$insetLabel and 1.5 text',
         (tester) async {
           if (inset) {
             tester.view.padding = const FakeViewPadding(
@@ -304,11 +309,18 @@ void main() {
             textScaler: const TextScaler.linear(1.5),
           );
 
-          _expectScrollable(
-            tester,
-            'Qibla ${entry.key} keeps its full reading text at 1.5x; the '
-            'overflow must scroll instead of being clipped',
-          );
+          if (fits) {
+            expectNoExtraScroll(
+              tester,
+              reason: 'fitting Qibla ${entry.key} must not scroll at 1.5x',
+            );
+          } else {
+            _expectScrollable(
+              tester,
+              'Qibla ${entry.key} keeps its full reading text at 1.5x; the '
+              'overflow must scroll instead of being clipped',
+            );
+          }
         },
       );
     }

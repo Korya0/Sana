@@ -1,6 +1,4 @@
-class AngleUtils {
-  AngleUtils._();
-
+abstract final class AngleUtils {
   static const double _fullTurn = 360.0;
   static const double _halfTurn = 180.0;
 

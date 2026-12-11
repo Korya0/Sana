@@ -253,8 +253,8 @@ Future<_FakeSalawatRepeatCubit> _pump(
         builder: (context, state) => const SalawatRepeatView(),
       ),
       GoRoute(
-        path: AppRoutes.azkarView,
-        name: AppRoutes.azkarView,
+        path: AppRoutes.azkarTasbeehHomeView,
+        name: AppRoutes.azkarTasbeehHomeView,
         builder: (context, state) => const SizedBox.shrink(),
       ),
     ],

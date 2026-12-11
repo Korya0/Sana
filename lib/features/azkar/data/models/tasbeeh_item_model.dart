@@ -1,4 +1,3 @@
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/utils/app_validators.dart';
 import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
@@ -28,8 +27,7 @@ class TasbeehItemModel extends TasbeehItemEntity {
     };
     final rawTarget = json[tasbeehTargetCountKey];
     final targetCount = switch (rawTarget) {
-      final int value when value > 0 && value <= AppConstants.tasbeehMaxCount =>
-        value,
+      final int value when value > 0 && value <= tasbeehMaxCount => value,
       _ => null,
     };
     final rawCount = json[tasbeehCurrentCountKey];
@@ -39,7 +37,7 @@ class TasbeehItemModel extends TasbeehItemEntity {
       id: (json[tasbeehIdKey] as String?) ?? '',
       text: rawText is String ? AppValidators.collapseWhitespace(rawText) : '',
       currentCount: rawCount is int
-          ? rawCount.clamp(0, AppConstants.tasbeehMaxCount).toInt()
+          ? rawCount.clamp(0, tasbeehMaxCount).toInt()
           : 0,
       targetCount: targetCount,
       lastUsedAt: lastUsedAt,

@@ -12,7 +12,8 @@ import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/inputs/app_text_area_field.dart';
 import 'package:sana/core/widgets/inputs/app_text_field.dart';
 import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
-import 'package:sana/core/widgets/layout/app_screen_bottom_inset.dart';
+import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/presentation/utils/unsaved_changes_guard.dart';
 
@@ -78,7 +79,7 @@ class _ZikrFormViewState extends State<ZikrFormView>
                 null) &&
         count != null &&
         count > 0 &&
-        count <= AppConstants.tasbeehMaxCount;
+        count <= tasbeehMaxCount;
   }
 
   @override
@@ -151,7 +152,6 @@ class _ZikrFormViewState extends State<ZikrFormView>
       unawaited(closeWithGuard());
     },
     child: Scaffold(
-      bottomNavigationBar: const AppScreenBottomInset(),
       body: Form(
         key: _formKey,
         child: CustomScrollView(
@@ -181,6 +181,8 @@ class _ZikrFormViewState extends State<ZikrFormView>
                       controller: _textController,
                       label: AppStrings.zikrText,
                       hint: AppStrings.zikrTextHint,
+                      maxLength: zikrTextMaxLength,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       minHeight: AppSize.h75,
                       isRequired: true,
                       inputFormatters: AppValidators.arabicInputFormatters,
@@ -206,7 +208,8 @@ class _ZikrFormViewState extends State<ZikrFormView>
                       controller: _descriptionController,
                       label: AppStrings.zikrVirtue,
                       hint: AppStrings.zikrVirtueHint,
-                      maxLength: AppConstants.zikrVirtueMaxLength,
+                      maxLength: zikrVirtueMaxLength,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       minHeight: AppSize.h56,
                       isOptional: true,
                       inputFormatters: AppValidators.arabicInputFormatters,
@@ -221,6 +224,7 @@ class _ZikrFormViewState extends State<ZikrFormView>
                       controller: _countController,
                       label: AppStrings.targetCount,
                       hint: AppStrings.targetCountHint,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       isRequired: true,
                       keyboardType: TextInputType.number,
                       inputFormatters: AppValidators.digitsOnlyInputFormatters,
@@ -229,9 +233,9 @@ class _ZikrFormViewState extends State<ZikrFormView>
                         emptyError: AppStrings.targetCountRequired,
                         greaterThanZeroError:
                             AppStrings.targetCountGreaterThanZero,
-                        max: AppConstants.tasbeehMaxCount,
+                        max: tasbeehMaxCount,
                         maxError: AppStrings.tasbeehTargetMaxError(
-                          AppConstants.tasbeehMaxCount,
+                          tasbeehMaxCount,
                         ),
                       ),
                     ),
@@ -240,9 +244,13 @@ class _ZikrFormViewState extends State<ZikrFormView>
                 ),
               ),
             ),
+            // Bottom clearance: sbp + keyboard + gesture inset.
             SliverPadding(
               padding: EdgeInsetsDirectional.only(
-                bottom: AppSize.keyboardHeight(context),
+                bottom:
+                    AppSize.sbp +
+                    context.keyboardHeight +
+                    context.bottomPadding,
               ),
             ),
           ],

@@ -92,7 +92,7 @@ class ReadingItemCard extends StatelessWidget {
                                 Text(
                                   text,
                                   textAlign: TextAlign.center,
-                                  style: AppTextStyles.fontZikrW700Primary(
+                                  style: AppTextStyles.fontReadingW700Primary(
                                     context,
                                     fontSize,
                                   ),

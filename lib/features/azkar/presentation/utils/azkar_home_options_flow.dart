@@ -24,7 +24,7 @@ class AzkarHomeOptionsFlow {
 
     switch (option) {
       case AzkarHomeOption.manageCustomAzkar:
-        await context.pushNamed(AppRoutes.customAzkarView);
+        await context.pushNamed(AppRoutes.customAzkarListView);
         if (context.mounted) {
           unawaited(context.read<AzkarCategoriesCubit>().loadCategories());
         }

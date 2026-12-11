@@ -128,6 +128,11 @@ class AppColors extends ThemeExtension<AppColors> {
     textOnSecondary: textOnSecondary ?? this.textOnSecondary,
   );
 
+  // Color.lerp of two non-null colors is non-null, so the assertion holds
+  // for every call site below.
+  static Color _lerpColor(Color from, Color to, double t) =>
+      Color.lerp(from, to, t)!;
+
   @override
   ThemeExtension<AppColors> lerp(
     covariant ThemeExtension<AppColors>? other,
@@ -135,43 +140,43 @@ class AppColors extends ThemeExtension<AppColors> {
   ) {
     if (other is! AppColors) return this;
     return AppColors(
-      scaffoldBackgroundColor: Color.lerp(
+      scaffoldBackgroundColor: _lerpColor(
         scaffoldBackgroundColor,
         other.scaffoldBackgroundColor,
         t,
-      )!,
-      secondaryScaffoldBackgroundColor: Color.lerp(
+      ),
+      secondaryScaffoldBackgroundColor: _lerpColor(
         secondaryScaffoldBackgroundColor,
         other.secondaryScaffoldBackgroundColor,
         t,
-      )!,
-      primary: Color.lerp(primary, other.primary, t)!,
-      secondary: Color.lerp(secondary, other.secondary, t)!,
-      textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
-      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
-      textDisabled: Color.lerp(textDisabled, other.textDisabled, t)!,
-      errorText: Color.lerp(errorText, other.errorText, t)!,
-      iconNeutral: Color.lerp(iconNeutral, other.iconNeutral, t)!,
-      iconPrimary: Color.lerp(iconPrimary, other.iconPrimary, t)!,
-      iconSecondary: Color.lerp(iconSecondary, other.iconSecondary, t)!,
-      iconDisabled: Color.lerp(iconDisabled, other.iconDisabled, t)!,
-      textBrand: Color.lerp(textBrand, other.textBrand, t)!,
-      iconBrand: Color.lerp(iconBrand, other.iconBrand, t)!,
-      surfaceBrand: Color.lerp(surfaceBrand, other.surfaceBrand, t)!,
-      surfaceBrandSecondary: Color.lerp(
+      ),
+      primary: _lerpColor(primary, other.primary, t),
+      secondary: _lerpColor(secondary, other.secondary, t),
+      textPrimary: _lerpColor(textPrimary, other.textPrimary, t),
+      textSecondary: _lerpColor(textSecondary, other.textSecondary, t),
+      textDisabled: _lerpColor(textDisabled, other.textDisabled, t),
+      errorText: _lerpColor(errorText, other.errorText, t),
+      iconNeutral: _lerpColor(iconNeutral, other.iconNeutral, t),
+      iconPrimary: _lerpColor(iconPrimary, other.iconPrimary, t),
+      iconSecondary: _lerpColor(iconSecondary, other.iconSecondary, t),
+      iconDisabled: _lerpColor(iconDisabled, other.iconDisabled, t),
+      textBrand: _lerpColor(textBrand, other.textBrand, t),
+      iconBrand: _lerpColor(iconBrand, other.iconBrand, t),
+      surfaceBrand: _lerpColor(surfaceBrand, other.surfaceBrand, t),
+      surfaceBrandSecondary: _lerpColor(
         surfaceBrandSecondary,
         other.surfaceBrandSecondary,
         t,
-      )!,
-      surfaceSelected: Color.lerp(surfaceSelected, other.surfaceSelected, t)!,
-      surfaceDisabled: Color.lerp(surfaceDisabled, other.surfaceDisabled, t)!,
-      borderBrand: Color.lerp(borderBrand, other.borderBrand, t)!,
-      dividerColor: Color.lerp(dividerColor, other.dividerColor, t)!,
-      trackColor: Color.lerp(trackColor, other.trackColor, t)!,
-      actionPrimary: Color.lerp(actionPrimary, other.actionPrimary, t)!,
-      textOnPrimary: Color.lerp(textOnPrimary, other.textOnPrimary, t)!,
-      iconOnPrimary: Color.lerp(iconOnPrimary, other.iconOnPrimary, t)!,
-      textOnSecondary: Color.lerp(textOnSecondary, other.textOnSecondary, t)!,
+      ),
+      surfaceSelected: _lerpColor(surfaceSelected, other.surfaceSelected, t),
+      surfaceDisabled: _lerpColor(surfaceDisabled, other.surfaceDisabled, t),
+      borderBrand: _lerpColor(borderBrand, other.borderBrand, t),
+      dividerColor: _lerpColor(dividerColor, other.dividerColor, t),
+      trackColor: _lerpColor(trackColor, other.trackColor, t),
+      actionPrimary: _lerpColor(actionPrimary, other.actionPrimary, t),
+      textOnPrimary: _lerpColor(textOnPrimary, other.textOnPrimary, t),
+      iconOnPrimary: _lerpColor(iconOnPrimary, other.iconOnPrimary, t),
+      textOnSecondary: _lerpColor(textOnSecondary, other.textOnSecondary, t),
     );
   }
 

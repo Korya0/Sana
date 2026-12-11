@@ -25,7 +25,8 @@ void main() {
       100,
     );
     expect(
-      ((await repository.getCompassStream().first) as Success<CompassSensorData>)
+      ((await repository.getCompassStream().first)
+              as Success<CompassSensorData>)
           .data
           .heading,
       10,

@@ -7,13 +7,17 @@ import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.d
 
 import '../widget_test_harness.dart';
 
-CompassDialPainter _painter(WidgetTester tester) => tester
-    .widget<CustomPaint>(
-      find.byWidgetPredicate(
-        (widget) => widget is CustomPaint && widget.painter is CompassDialPainter,
-      ),
-    )
-    .painter! as CompassDialPainter;
+CompassDialPainter _painter(WidgetTester tester) =>
+    tester
+            .widget<CustomPaint>(
+              find.byWidgetPredicate(
+                (widget) =>
+                    widget is CustomPaint &&
+                    widget.painter is CompassDialPainter,
+              ),
+            )
+            .painter!
+        as CompassDialPainter;
 
 void main() {
   testWidgets('painter receives direction and facing values', (tester) async {
@@ -33,35 +37,38 @@ void main() {
     expect(find.byType(CompassKaabaIcon), findsOneWidget);
   });
 
-  testWidgets('changing direction keeps kaaba badge fixed and updates painter', (
-    tester,
-  ) async {
-    await pumpQiblaWidget(
+  testWidgets(
+    'changing direction keeps kaaba badge fixed and updates painter',
+    (
       tester,
-      const QiblaCompassDial(
-        direction: 135.0,
-        phoneHeading: 0.0,
-        isFacing: false,
-      ),
-    );
-    final before = tester.getTopLeft(find.byType(CompassKaabaIcon));
+    ) async {
+      await pumpQiblaWidget(
+        tester,
+        const QiblaCompassDial(
+          direction: 135.0,
+          phoneHeading: 0.0,
+          isFacing: false,
+        ),
+      );
+      final before = tester.getTopLeft(find.byType(CompassKaabaIcon));
 
-    await pumpQiblaWidget(
-      tester,
-      const QiblaCompassDial(
-        direction: 0.0,
-        phoneHeading: 0.0,
-        isFacing: true,
-      ),
-    );
-    final after = tester.getTopLeft(find.byType(CompassKaabaIcon));
-    final painter = _painter(tester);
+      await pumpQiblaWidget(
+        tester,
+        const QiblaCompassDial(
+          direction: 0.0,
+          phoneHeading: 0.0,
+          isFacing: true,
+        ),
+      );
+      final after = tester.getTopLeft(find.byType(CompassKaabaIcon));
+      final painter = _painter(tester);
 
-    expect(painter.qiblaDirection, 0.0);
-    expect(painter.isFacing, isTrue);
-    expect(after.dx, closeTo(before.dx, 0.5));
-    expect(after.dy, closeTo(before.dy, 0.5));
-  });
+      expect(painter.qiblaDirection, 0.0);
+      expect(painter.isFacing, isTrue);
+      expect(after.dx, closeTo(before.dx, 0.5));
+      expect(after.dy, closeTo(before.dy, 0.5));
+    },
+  );
 
   testWidgets('shortest angular turn across zero', (tester) async {
     await pumpQiblaWidget(
@@ -123,27 +130,30 @@ void main() {
     expect(painter.qiblaDirection, 45.0);
   });
 
-  testWidgets('exposes one compass label and keeps the kaaba badge decorative', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await pumpQiblaWidget(
+  testWidgets(
+    'exposes one compass label and keeps the kaaba badge decorative',
+    (
       tester,
-      const QiblaCompassDial(
-        direction: 135.0,
-        phoneHeading: 0.0,
-        isFacing: false,
-      ),
-    );
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpQiblaWidget(
+        tester,
+        const QiblaCompassDial(
+          direction: 135.0,
+          phoneHeading: 0.0,
+          isFacing: false,
+        ),
+      );
 
-    expect(
-      find.bySemanticsLabel(AppStrings.qiblaCompassSemantics),
-      findsOneWidget,
-    );
-    // The badge is decorative: it contributes no label of its own.
-    expect(tester.getSemantics(find.byType(CompassKaabaIcon)).label, isEmpty);
-    handle.dispose();
-  });
+      expect(
+        find.bySemanticsLabel(AppStrings.qiblaCompassSemantics),
+        findsOneWidget,
+      );
+      // The badge is decorative: it contributes no label of its own.
+      expect(tester.getSemantics(find.byType(CompassKaabaIcon)).label, isEmpty);
+      handle.dispose();
+    },
+  );
 
   testWidgets('compass fits a small screen', (tester) async {
     await pumpQiblaWidget(

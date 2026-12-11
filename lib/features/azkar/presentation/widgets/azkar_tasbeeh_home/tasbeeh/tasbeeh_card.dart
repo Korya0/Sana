@@ -10,6 +10,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/buttons/app_primary_button.dart';
+import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_card_surface.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_dot_ring.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_header.dart';
@@ -173,7 +174,7 @@ class _InitialBody extends StatelessWidget {
       builder: (context, child) {
         final t = Curves.easeOutCubic.transform(entry!.value);
         return Transform.translate(
-          offset: Offset(0, (1 - t) * AppConstants.tasbeehEnterRise),
+          offset: Offset(0, (1 - t) * tasbeehEnterRise),
           child: child,
         );
       },
@@ -254,7 +255,7 @@ class _ZikrName extends StatelessWidget {
               builder: (context, c) => Transform.translate(
                 offset: Offset(
                   0,
-                  (1 - animation.value) * AppConstants.tasbeehChipRise,
+                  (1 - animation.value) * tasbeehChipRise,
                 ),
                 child: c,
               ),
@@ -370,7 +371,7 @@ class _StateSwitcherState extends State<_StateSwitcher>
                         : Transform.translate(
                             offset: Offset(
                               0,
-                              -AppConstants.tasbeehStateSlide * t,
+                              -tasbeehStateSlide * t,
                             ),
                             child: outgoing,
                           ),
@@ -384,7 +385,7 @@ class _StateSwitcherState extends State<_StateSwitcher>
                   : Transform.translate(
                       offset: Offset(
                         0,
-                        AppConstants.tasbeehStateSlide * (1 - t),
+                        tasbeehStateSlide * (1 - t),
                       ),
                       child: current,
                     ),

@@ -10,7 +10,9 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_help_dialog.dart';
+import 'package:sana/core/widgets/overlays/app_help_page.dart';
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 
 class QiblaHelpDialog extends StatelessWidget {
@@ -182,10 +184,8 @@ class _FlatPhoneIllustrationState extends State<_FlatPhoneIllustration>
               builder: (context, child) {
                 final t = _progress.value;
                 final scale =
-                    AppConstants.qiblaHelpPhoneStartScale +
-                    (AppConstants.scaleNormal -
-                            AppConstants.qiblaHelpPhoneStartScale) *
-                        t;
+                    qiblaHelpPhoneStartScale +
+                    (AppConstants.scaleNormal - qiblaHelpPhoneStartScale) * t;
 
                 return Transform.scale(
                   scale: scale,
@@ -263,7 +263,7 @@ class _RotatingPhoneIllustrationState extends State<_RotatingPhoneIllustration>
   void _onStatusChanged(AnimationStatus status) {
     if (status != AnimationStatus.completed || !mounted) return;
     _completedCycles++;
-    if (_completedCycles < AppConstants.qiblaHelpRotateCycles &&
+    if (_completedCycles < qiblaHelpRotateCycles &&
         !context.shouldReduceMotion) {
       unawaited(_controller.forward(from: AppConstants.progressStart));
     }
@@ -273,7 +273,7 @@ class _RotatingPhoneIllustrationState extends State<_RotatingPhoneIllustration>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (context.shouldReduceMotion) {
-      _completedCycles = AppConstants.qiblaHelpRotateCycles;
+      _completedCycles = qiblaHelpRotateCycles;
       _controller.value = AppConstants.progressComplete;
     }
   }

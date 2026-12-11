@@ -1,16 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
-import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/app_divider.dart';
+import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_body.dart';
 
-import '../../../features/azkar/presentation/widgets/azkar_widget_test_harness.dart';
+Future<void> _pump(WidgetTester tester, Widget child) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      builder: (context, child) {
+        AppSize.init(context);
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: child!,
+        );
+      },
+      home: Scaffold(body: child),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   group('AppSheetBody', () {
     testWidgets('always provides a bounded scroll path', (tester) async {
-      await pumpAzkarWidget(
+      await _pump(
         tester,
         const AppSheetBody(children: [Text('first'), Text('second')]),
       );
@@ -28,10 +44,14 @@ void main() {
     testWidgets('puts one divider between real rows and skips AppGap', (
       tester,
     ) async {
-      await pumpAzkarWidget(
+      await _pump(
         tester,
         AppSheetBody(
-          children: [const Text('first'), AppGap.h(AppSize.p8), const Text('second')],
+          children: [
+            const Text('first'),
+            AppGap.h(AppSize.p8),
+            const Text('second'),
+          ],
         ),
       );
 
