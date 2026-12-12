@@ -16,13 +16,13 @@ docs/
     README.md     permanent feature doc
     plan.md       task breakdown (working; may be deleted at close)
     status.md     session handoff (working; may be deleted at close)
-    flows.md, decisions.md           only when README would exceed ~300 lines
+    flows.md, decisions.md           only when README would exceed ~300 lines, or when the decision log itself becomes self-contained (longer than the README)
   modules/services/<service>/        same, for shared core services
   decisions.md                       project-wide decisions (packages, deviations)
   backlog.md                         out-of-scope ideas kept for later
 screenshots/<feature>/<screen>_<state>_<light|dark>.png     (repo root)
 ```
-Feature and service folder names are lowercase `snake_case`. Start with a single README; split only past about 300 lines or when a section becomes self-contained. Link any extra file from the README.
+Feature and service folder names are lowercase `snake_case`. Start with a single README; split only past about 300 lines or when a section becomes self-contained, including when the decision log itself becomes self-contained (longer than the README). Link any extra file from the README.
 
 ## Lifecycle
 `spec.md` (Draft -> In progress -> Done, awaiting production confirmation) -> developer confirms production -> essentials move into `README.md` (dropped or deferred requirements go to Tech Debt / Incomplete) -> spec is kept (status `Production (confirmed YYYY-MM-DD)`) or deleted. Never delete a spec whose unique content is not yet merged. While a spec exists, the README status is `In development`. Small features may skip the spec and go straight to a short README.

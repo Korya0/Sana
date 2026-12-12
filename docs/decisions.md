@@ -31,3 +31,17 @@ Format: `D-00X` decisions per `.agents/standards/documentation.md` (date | decis
 - **Rejected alternatives:** setting `height` on every style of a size (changes compact label and button metrics); setting it on none (removes reading and dialog leading, changing every reading surface).
 - **Date:** 2026-12-11
 - **Status:** Active
+
+### D-005: Third-party packages
+- **Decision:** Keep the current `pubspec.yaml` set (versions pinned there), grouped by role: routing `go_router`; state `flutter_bloc`; DI `get_it` + `get`; storage `hive_flutter`; notifications `flutter_local_notifications` + `timezone` + `flutter_timezone`; location/sensors/permissions `geolocator`, `sensors_plus`, `permission_handler`; motion/UI `flutter_animate`, `flutter_svg`, `skeletonizer`, `toastification`; icons `solar_icons_flutter`, `flutter_islamic_icons`, `cupertino_icons`; preview `device_preview`; Quran `quran_library` as the local path package `packages/quran_library`; dev-only `flutter_lints`, `flutter_launcher_icons`, `flutter_native_splash`.
+- **Reason:** Playbook-fixed core (`flutter_bloc`, `get_it`, `go_router` per `project.md`) plus fast local Hive storage; the remaining packages each cover one role above, and the local Quran package lets the app customize the library toolbar without widget-tree inspection (Quran README). Recorded 2026-12-12 from `pubspec.yaml` as-is.
+- **Rejected alternatives:** Hand-rolling routing/state/DI/storage/notifications or platform sensor/location handling; consuming the Quran library only as an unmodified hosted dependency (blocks toolbar customization).
+- **Date:** 2026-12-12
+- **Status:** Active
+
+### D-006: Quran reader has no app-owned loading UI
+- **Decision:** Deviation from `ui.md` (every view handles all states; skeletons built from the real tree): the Quran reader has no app-owned loading UI and shows a blank `Scaffold` while the package-backed `QuranCubit.initialize()` / `QuranLibrary.init` runs; only the library's own indicator shows.
+- **Reason:** Recorded as Quran README D-001 (developer decision 2026-12-07): the library already provides an indicator, so a duplicated app skeleton was rejected; failure still shows an inline error with retry.
+- **Rejected alternatives:** An app-owned skeleton/loading widget duplicating the library indicator (the former custom `QuranLoadingSkeleton`).
+- **Date:** 2026-12-12
+- **Status:** Active

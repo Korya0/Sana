@@ -1,8 +1,8 @@
 # Spec: Notifications
 
-> **Status:** Production (confirmed 2026-11-29)
+> **Status:** In progress
 > **Created:** 2026-11-28
-> **Revised:** 2026-12-07 - removed unverifiable test counts; added the missing quality-assurance items and the proposed integration-test list; documented repeating reminders, the enforced 30-reminder cap, the versioned storage envelope and the battery-optimization API; no requirement status changed.
+> **Revised:** 2026-12-07 - removed unverifiable test counts; added the missing quality-assurance items and the proposed integration-test list; documented repeating reminders, the enforced 30-reminder cap, the versioned storage envelope and the battery-optimization API; no requirement status changed. Status history: Production confirmed 2026-11-29; reopened 2026-12-07 with the README reset.
 > **Note:** This is a shared service, not a user-facing feature. The Quran and Azkar specs must follow the rules in this document instead of redefining their own notification behavior. Approved by the developer on 2026-11-29 after device testing on `SM A226B`.
 
 ## Goal
@@ -42,7 +42,7 @@ Pending: proposed wording, awaiting developer confirmation.
 ## Part 3: Presentation
 
 - [x] Every notification uses the phone's default notification sound.
-- [x] The app does not add or ship a custom notification sound.
+- [x] The app does not add or ship a custom notification sound, except the Salawat repeat reminder's bundled sounds per D-008.
 - [x] Notifications are delivered through a dedicated channel.
 - [x] Notification title and message are written in Modern Simplified Fusha in `AppStrings`.
 - [x] Tapping a notification opens the screen that owns the reminder.
@@ -52,7 +52,7 @@ Pending: proposed wording, awaiting developer confirmation.
 ## Part 4: Quality assurance
 
 - [x] Verify that every notification service file has complete unit and widget test coverage.
-- [x] A full integration test suite covers permission, scheduling, cancellation and rescheduling flows.
+- [ ] A full integration test suite covers permission, scheduling, cancellation and rescheduling flows.
 - [x] Verify behavior on a Samsung device with battery saver on and off.
 - [x] Verify behavior after a device restart and after a permission change in system settings.
 - [x] Verify complete responsiveness of every permission screen and notification-related dialog.
@@ -78,7 +78,7 @@ None at service level: the four notification state views (permission rationale, 
 
 Decided by the developer; not part of this spec for now.
 
-- A custom sound shipped with the app (the phone's default sound is used instead).
+- A custom sound shipped with the app (the phone's default sound is used instead), except the Salawat repeat reminder's bundled sounds per D-008.
 - Remote or push notifications.
 - Notification sounds other than the phone's default.
 - Streak notifications.

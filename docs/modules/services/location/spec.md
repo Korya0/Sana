@@ -1,12 +1,12 @@
 # Spec: Location
 
-> **Status:** Production (confirmed 2026-11-28)
+> **Status:** In progress
 > **Created:** 2026-11-28
-> **Revised:** 2026-12-07 - follow-up review decisions implemented (nullable heading, settings-open failure, typed stream errors, neutral shared constant names). The developer set the README status to `In development` on the same date; no requirement checkbox changed.
+> **Revised:** 2026-12-07 - follow-up review decisions implemented (nullable heading, settings-open failure, typed stream errors, neutral shared constant names). The developer set the README status to `In development` on the same date; no requirement checkbox changed. Status history: Production confirmed 2026-11-28; reopened 2026-12-07 with the README reset.
 > **Note:** This is a shared service, not a user-facing feature. The Qibla feature and future prayer-time features must use this service instead of implementing their own location access. Approved by the developer on 2026-11-28 after testing on a real device (`SM A226B`).
 
 ## Goal
-Pending: proposed wording, awaiting developer confirmation.
+Let every feature get the user's current location, with a clear permission flow, from one shared service - so Qibla and future prayer-time features always work from the same fresh, typed location result.
 
 ---
 
@@ -43,8 +43,8 @@ Pending: proposed wording, awaiting developer confirmation.
 
 ## Part 4: Quality assurance
 
-- [x] Verify that every location service file has complete unit and widget test coverage.
-- [x] A full integration test suite covers permission, success, denial, service-off and no-fix flows.
+- [x] Verify that unit tests cover `LocationServiceImpl` and `GeolocatorLocationPlatform` (including heading mapping); the contract and value-object files (`location_platform.dart`, `location_fix.dart`) have no direct test and are covered indirectly.
+- [ ] A full integration test suite covers permission, success, denial, service-off and no-fix flows.
 - [ ] Verify complete responsiveness across supported screen sizes, orientations, and text scaling for every location-related screen and state, including dialogs and bottom sheets.
 - [ ] Verify complete animation and motion behavior, including transitions and gesture-driven interactions, across every location-related screen and state.
 - [x] Verify the service on a real device after the extraction from Qibla.
@@ -75,7 +75,7 @@ Decided by the developer; not part of this spec for now.
 
 ## Open Questions
 
-The Goal is still `Pending`. Two proposed phrasings for the developer to confirm or replace:
+The Goal was adopted from proposal 1 (2026-12-12, developer instruction). The other proposed phrasing was not adopted:
 
-- **Goal (proposal 1):** Let every feature get the user's current location, with a clear permission flow, from one shared service - so Qibla and future prayer-time features always work from the same fresh, typed location result.
-- **Goal (proposal 2):** Give the app one trusted source of location access: a single permission flow and a single place where location errors are handled, shared by Qibla and future prayer-time features.
+- **Goal (adopted from proposal 1, 2026-12-12, developer instruction):** Let every feature get the user's current location, with a clear permission flow, from one shared service - so Qibla and future prayer-time features always work from the same fresh, typed location result.
+- **Goal (proposal 2, not adopted):** Give the app one trusted source of location access: a single permission flow and a single place where location errors are handled, shared by Qibla and future prayer-time features.

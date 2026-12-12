@@ -1,6 +1,7 @@
 # Salawat repeat — spec
 
 > **Status:** In progress
+> **Created:** unknown (transcribed 2026-12-09)
 > **Note:** Requirements transcribed from the approved design board (`salawat-reminder-ui-final`, page 3) and the developer's messages of 2026-12-09. The Arabic quotes follow the copy register the developer chose on 2026-12-09 (D-006). Requirement text was realigned with the shipped screen on 2026-12-11 (four sounds, draft-then-save, sound tiles, permission sheet) without marking anything `[x]`: the developer verifies in the running app.
 
 ## Goal
@@ -59,6 +60,12 @@ A repeating reminder for «الصلاة على النبي» inside the app that 
 - A permission is requested only after checking that it is not already granted; a granted one is skipped.
 - The check runs every time the screen opens and again when the user tries to activate.
 - Returning to the app re-checks the permissions and the chain, and granting the exact-alarm permission re-arms the chain as exact without another save.
+
+## Open Questions
+
+None open.
+
+---
 
 ## Part 6: Quality assurance
 

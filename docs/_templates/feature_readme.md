@@ -37,6 +37,12 @@ Storage keys, formats, schema version, influential constants.
 - **Date:** YYYY-MM-DD | unknown
 - **Status:** Active | Unconfirmed | Superseded by D-00X
 
+## Testing
+Unit/widget/integration tests covering this feature (name the test files), or state what is not covered.
+
+## Verification
+How the feature was checked (analyze/test gates, device check) with dates/outcome, or state what remains unverified.
+
 ## Tech Debt / Incomplete (optional)
 
 ## Screenshots

@@ -1,6 +1,7 @@
 # Spec: <Feature Name>
 
 > **Status:** Draft | In progress | Done (awaiting production confirmation)
+> **Revised:** YYYY-MM-DD — <short summary of what changed in this revision>.
 > **Created:** YYYY-MM-DD
 > **Note:** (optional) e.g. "All requirements start unchecked and are compared against the code later"; say so when requirements come from old notes or completion is unknown.
 

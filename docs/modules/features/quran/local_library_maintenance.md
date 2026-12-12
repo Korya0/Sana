@@ -6,6 +6,8 @@ instead of the hosted dependency. The package metadata currently tracks
 ([upstream repository](https://github.com/alheekmahlib/quran_library)).
 The app must keep using the local path dependency in the root `pubspec.yaml`.
 
+The app only imports the package barrel (`package:quran_library/quran_library.dart`); the `lib/src/...` paths below are package-internal patch locations, not app imports.
+
 ## Intentional Local Changes
 
 Keep these app-specific changes when merging an upstream release:

@@ -44,24 +44,20 @@ flowchart TB
   C --> NS[NotificationService\ncore/services/notifications]
 ```
 
-`AzkarRepositoryImpl.getZikrsByCategory` resolves content by preferring a stored custom/override record for the key; otherwise it loads bundled asset JSON.
+`AzkarRepositoryImpl.getZikrsByCategory` resolves content by key:
 
-```mermaid
-flowchart LR
-  Req[getZikrsByCategory key] --> Q{custom/override exists?}
-  Q -->|Yes| S[Return stored azkar]
-  Q -->|No| B[Load bundled asset JSON]
-```
+- If a stored custom/override record exists for the key, return it.
+- Otherwise, load bundled asset JSON.
 
 ## State & UI (only if non-obvious)
 - **Categories:** `AzkarCategoriesCubit` merges built-in + custom, marks built-ins `isModified` when an override exists for the same key, and lists custom (`custom_`) first.
 - **Reader completion/exit:** auto-close triggers only when the session becomes fully completed with the same azkar list instance — not when edits make it appear complete. Exit confirms only if progress started and not all items completed.
 - **Volume buttons (Android):** `VolumeCounterBinding` attaches only while the setting is on, a counter is ready, the route is current, and the app is resumed. `MainActivity.dispatchKeyEvent` consumes keys and sends one event per physical press (`repeatCount == 0`). Reader counts the first incomplete zikr; tasbeeh counts the selected item. Volume down stops at zero. Guards and press handling are detailed under Edge Cases.
 - **Home gauge:** display-only — no tap counting, no fingerprint cue. The "متابعة التسبيح" button beside the 33-dot ring opens the counter screen. (D-032)
-- **Tasbeeh cycling:** reaching a target starts a new cycle at one on the next tap; free counting caps at 9999. The home dot gauge displays free counts modulo 1000 (`tasbeehFreeModeCount`) while its fill ceiling is 999.
+- **Tasbeeh cycling:** reaching a target starts a new cycle at one on the next tap; free counting caps at 9999. The home dot gauge displays free counts with a hard reset to zero at 1000 (`tasbeehFreeModeCount`), fill ceiling 999.
 - **Reading settings:** a save failure emits `Error` carrying the persisted settings for untouched fields, so the UI can revert and show a toast. (`azkar_tasbeeh_settings_cubit.dart`, `widgets/common/font_size_section.dart`)
 - **Settings sheets:** the home azkar options sheet, tasbeeh app-bar sheet, and reading-screen options sheet share one inline settings section for haptics, volume-button counting, and font size. The reading screen's three-dot action keeps category actions in the same sheet. Home category long-press actions remain separate and unchanged.
-- **Feedback:** skeleton loading only for full-page loads. Success toasts for one-shot mutations whose result is not otherwise visible (category save/delete/reset, session completion). Every failed user-initiated operation shows an error toast; failed counter increments revert silently. (D-008)
+- **Feedback:** skeleton loading covers full-page loads and the two home blocks (`TasbeehInitialSkeleton`/`TasbeehCountingSkeleton` for the tasbeeh card, `AzkarCategoriesSkeleton` for the categories section); no spinner anywhere. Success toasts for one-shot mutations whose result is not otherwise visible (category save/delete/reset, session completion). Every failed user-initiated operation shows an error toast; failed counter increments revert silently. (D-008)
 - **Counters:** `CounterRing` drives both zikr and tasbeeh counters. Null target = count freely to 9999; non-null target shows remaining and completes on reaching it. The tasbeeh counter writes optimistically and reverts only the affected item when the save fails (`TasbeehCubit`); reader counters are in-memory.
 - **Form fields:** `AppTextAreaField` fixed-height box (`minHeight ?? AppSize.h75`), scrolls internally — never grows with content. Character counters use `text.characters.length` matching the enforced formatter limit. Every target-count field shares `AppConstants.targetCountMaxDigits = 4`.
 - **Routes:** reader `/azkar/:categoryKey`, tasbeeh `/tasbeeh`, custom form `/custom-zikr-form`, zikr form `/zikr-form`, manage list `/custom-azkar-list`, azkar tab in shell. (`app_routes.dart`, `azkar_tasbeeh_router.dart`)
@@ -91,7 +87,7 @@ flowchart LR
 - **Volume-button press handling:** one count per physical press; key auto-repeat and key-up are consumed while interception is active, so holding a button does not add or remove multiple counts. Volume down on a zero count does nothing and plays no haptic. (`MainActivity.kt`, `haptic_feedback.dart`)
 - **Limitation:** counter progress is session-only (not persisted).
 - **No scrolling on fitting state screens:** error/empty states in tasbeeh, custom list and zikr list pass `SliverLayoutBuilder.remainingPaintExtent` as `AppStateView.error`/`AppStateView.empty` `fillHeight`; the home-section states use `AppStateVariant.inline` because they are content-sized inside a card. Previously the full-screen `minHeight` made these screens scroll by 56–352px (`.agents/standards/ui.md`).
-- **Loading skeleton:** `ZikrListSkeleton` is a fixed-height placeholder list; at `320x640` with a 47px top inset it can still scroll 34px. Accepted as a transient placeholder that mirrors the scrollable loaded list, not a state-screen defect.
+- **Loading skeleton:** `ZikrListSkeleton` is `Skeletonizer.sliver` over `SliverFillRemaining(hasScrollBody: false)` holding a dummy header and zikr card; it fills the remaining sliver height rather than using a fixed height.
 
 ## Decisions
 

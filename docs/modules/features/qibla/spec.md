@@ -1,8 +1,8 @@
 # Spec: Qibla
 
-> **Status:** Production (confirmed 2026-11-28)
+> **Status:** In progress
 > **Created:** 2026-11-21
-> **Revised:** 2026-11-28 - location access was extracted into the shared service in `docs/modules/services/location/spec.md`; approved by the developer after testing on a real device (`SM A226B`) with 836 unit/widget tests and 11 integration tests passing. Previously revised 2026-11-23 (implementation verified on device, screenshots captured and referenced from both READMEs), 2026-11-22 (alignment with the final implementation) and 2026-11-21 (after reviewing the interactive UI emulator with the developer).
+> **Revised:** 2026-11-28 - location access was extracted into the shared service in `docs/modules/services/location/spec.md`; approved by the developer after testing on a real device (`SM A226B`) with 836 unit/widget tests and 11 integration tests passing at that time (historical counts at confirmation, not current evidence; the integration suite has since been removed — see Part 3). Confirmed in production on 2026-11-28; reopened 2026-12-07 when the README was reset for the review fixes. Previously revised 2026-11-23 (implementation verified on device, screenshots captured and referenced from both READMEs), 2026-11-22 (alignment with the final implementation) and 2026-11-21 (after reviewing the interactive UI emulator with the developer).
 > **Reviewed:** 2026-12-07 - integration/screenshot checklists added; lifecycle, single-recalculation, neutral-heading and compass-semantics requirements added from the developer-approved review decisions.
 > **Note:** Requirements were agreed section by section with the developer in chat on 2026-11-21, then ordered so that foundations come first (Part 1), then the Qibla screen (Part 2), then Quality assurance (Part 3). The additions the AI proposed to complete agreed behavior (loading state, permission and sensor failure messages, level/flat guidance) were approved by the developer on 2026-11-21. The revision of the same day reshaped the screens after the developer reviewed the emulator. Working fully offline is the top priority of this feature. On 2026-11-23 the developer confirmed the implemented behavior works correctly on a real device and approved closing the feature; it was re-confirmed on 2026-11-28 after the shared location service extraction (see the header).
 
@@ -47,9 +47,9 @@ Let users find the direction of the Qibla from their exact current location with
 - [x] The message card keeps the same surface, background, and border in every state. Both the title and the message are unbounded, so the card height is driven entirely by the text and the guidance is never clipped. Its message content changes to tell me what to do now: which way to turn and how many degrees remain, facing confirmation, low accuracy, or hold-level guidance; its tone color distinguishes success (gold) from warning/error (red).
 
 ### Compass
-- [x] A circular compass turns with the direction my phone is facing, with a fixed pointer at its top edge.
-- [x] In night mode, the compass markings and center details are white in the normal state; on facing confirmation they turn yellow.
-- [x] A Kaaba icon marks the Qibla direction on the compass rim, joined by a line to a very small circle at the center of the compass, instead of a plain arrow. The center shows no number.
+- [x] The compass dial is fixed: the ring and ticks never rotate, and a diamond-headed needle rotates to show the Qibla direction relative to the phone heading (`qiblaDirection` minus heading).
+- [x] In night mode, the compass markings resolve from the brand token (dimmed brand gold) blended toward the neutral token at reduced opacity when inactive; on facing confirmation the ticks near the Kaaba light up in the brand color.
+- [x] The Kaaba badge stays pinned at the top of the ring. The center shows no number.
 - [x] The compass moves smoothly, without distracting jitter.
 
 ### Sensors and accuracy
@@ -72,12 +72,12 @@ Let users find the direction of the Qibla from their exact current location with
 
 ## Part 3: Quality assurance
 - [x] Verify that every Qibla feature file has complete unit and widget test coverage.
-- [x] A full integration test suite covers the complete Qibla feature flows.
+- [ ] A full integration test suite covers the complete Qibla feature flows.
 - [x] Verify the accuracy of the Qibla direction and the distance against trusted reference values for several locations around the world.
 - [x] Verify that the loading skeleton matches the loaded compass screen exactly in layout, sizes, and spacing.
 - [x] Verify complete responsiveness across supported screen sizes, orientations, and text scaling for every Qibla screen and state, including dialogs and bottom sheets.
 - [x] Verify complete animation and motion behavior, including the compass movement, the skeleton, and transitions, across every Qibla screen and state.
-- [x] Capture screenshots for every Qibla screen and state, including dialogs and bottom sheets, covering all possible cases, and store them under `screenshots/qibla/` at the repository root.
+- [ ] Capture screenshots for every Qibla screen and state, including dialogs and bottom sheets, covering all possible cases, and store them under `screenshots/qibla/` at the repository root.
 - [x] Organize and reference the Qibla screenshots in the root `README.md` and `docs/modules/features/qibla/README.md`.
 - [x] Review all related docs and READMEs before closing the feature.
 
@@ -97,41 +97,23 @@ Only the critical journeys; unchecked until they exist and run on a device.
 - [ ] Dark mode: every state follows the app theme.
 
 ### Screenshots (expected)
-App states use `_light` / `_dark`; OS-owned screens have no theme suffix. Existing captures are `.jpg`; the entries below follow the `screenshots/<feature>/<screen>_<state>_<light|dark>.png` convention and replace them when re-taken.
-- [ ] `screenshots/qibla/qibla_loading/loading_light.png`
-- [ ] `screenshots/qibla/qibla_loading/loading_dark.png`
-- [ ] `screenshots/qibla/qibla_permission/permission_light.png`
-- [ ] `screenshots/qibla/qibla_permission/permission_dark.png`
-- [ ] `screenshots/qibla/qibla_permission/permission_sheet_light.png`
-- [ ] `screenshots/qibla/qibla_permission/permission_sheet_dark.png`
-- [ ] `screenshots/qibla/qibla_denied/denied_light.png`
-- [ ] `screenshots/qibla/qibla_denied/denied_dark.png`
-- [ ] `screenshots/qibla/qibla_location_failure/location_failure_light.png`
-- [ ] `screenshots/qibla/qibla_location_failure/location_failure_dark.png`
-- [ ] `screenshots/qibla/qibla_unsupported/unsupported_light.png`
-- [ ] `screenshots/qibla/qibla_unsupported/unsupported_dark.png`
-- [ ] `screenshots/qibla/qibla_compass/facing_light.png`
-- [ ] `screenshots/qibla/qibla_compass/facing_dark.png`
-- [ ] `screenshots/qibla/qibla_compass/turn_right_light.png`
-- [ ] `screenshots/qibla/qibla_compass/turn_right_dark.png`
-- [ ] `screenshots/qibla/qibla_compass/turn_left_light.png`
-- [ ] `screenshots/qibla/qibla_compass/turn_left_dark.png`
-- [ ] `screenshots/qibla/qibla_compass/low_accuracy_light.png`
-- [ ] `screenshots/qibla/qibla_compass/low_accuracy_dark.png`
-- [ ] `screenshots/qibla/qibla_compass/not_flat_light.png`
-- [ ] `screenshots/qibla/qibla_compass/not_flat_dark.png`
-- [ ] `screenshots/qibla/qibla_compass/waiting_heading_light.png`
-- [ ] `screenshots/qibla/qibla_compass/waiting_heading_dark.png`
-- [ ] `screenshots/qibla/qibla_help/help_flat_light.png`
-- [ ] `screenshots/qibla/qibla_help/help_flat_dark.png`
-- [ ] `screenshots/qibla/qibla_help/help_rotate_light.png`
-- [ ] `screenshots/qibla/qibla_help/help_rotate_dark.png`
-- [ ] `screenshots/qibla/qibla_help/help_facing_light.png`
-- [ ] `screenshots/qibla/qibla_help/help_facing_dark.png`
-- [ ] `screenshots/qibla/qibla_system/location_permission_dialog.png`
-- [ ] `screenshots/qibla/qibla_system/location_permission_settings.png`
-- [ ] `screenshots/qibla/qibla_system/app_permissions_settings.png`
-- [ ] `screenshots/qibla/qibla_system/location_service_settings.png`
+Delivered captures are flat `.png` files directly under `screenshots/qibla/`, named `qibla_<state>_<light|dark>.png` (3 pairs delivered: `qibla_compass_facing`, `qibla_compass_waiting_heading`, `qibla_help_dialog`). The entries below are the genuinely missing states from the feature README's not-captured list, with the same flat naming:
+- [ ] `screenshots/qibla/qibla_compass_turn_right_light.png`
+- [ ] `screenshots/qibla/qibla_compass_turn_right_dark.png`
+- [ ] `screenshots/qibla/qibla_compass_turn_left_light.png`
+- [ ] `screenshots/qibla/qibla_compass_turn_left_dark.png`
+- [ ] `screenshots/qibla/qibla_compass_low_accuracy_light.png`
+- [ ] `screenshots/qibla/qibla_compass_low_accuracy_dark.png`
+- [ ] `screenshots/qibla/qibla_compass_not_flat_light.png`
+- [ ] `screenshots/qibla/qibla_compass_not_flat_dark.png`
+- [ ] `screenshots/qibla/qibla_permission_denied_light.png`
+- [ ] `screenshots/qibla/qibla_permission_denied_dark.png`
+- [ ] `screenshots/qibla/qibla_unsupported_light.png`
+- [ ] `screenshots/qibla/qibla_unsupported_dark.png`
+- [ ] `screenshots/qibla/qibla_failed_light.png`
+- [ ] `screenshots/qibla/qibla_failed_dark.png`
+- [ ] `screenshots/qibla/qibla_loading_light.png`
+- [ ] `screenshots/qibla/qibla_loading_dark.png`
 
 ---
 

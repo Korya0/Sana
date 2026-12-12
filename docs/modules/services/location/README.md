@@ -6,7 +6,7 @@
 
 ## Purpose & Scope
 
-- **Goal:** Pending confirmation in `spec.md`.
+- **Goal:** Let every feature get the user's current location, with a clear permission flow, from one shared service - so Qibla and future prayer-time features always work from the same fresh, typed location result.
 - **Out of scope:** Saved or manual locations, continuous background tracking, geocoding and maps.
 
 ## Sources of Truth

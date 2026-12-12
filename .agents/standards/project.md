@@ -9,7 +9,7 @@ Playbook version copied from: `2c613b2e` (2026-12-08)
 - App name / bundle id: Sana (سَـنَـا) / `com.sana.muslim.app`
 - Platforms shipped: [x] Android  [ ] iOS  [x] Web  [ ] Desktop  *(ios/ is configured in pubspec but absent from the repo; web/ exists)*
 - Minimum OS versions: Android `flutter.minSdkVersion` (compileSdk 36); iOS TBD
-- Flutter / Dart version (pinned): Dart `^3.8.1`; Flutter not pinned (no FVM config)
+- Flutter / Dart version (pinned): Dart `^3.9.0`; Flutter not pinned (no FVM config)
 - Shipped languages (default first): [x] ar   RTL: yes
 
 ## Per-project decisions

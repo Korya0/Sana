@@ -7,7 +7,7 @@
 ## Purpose & Scope
 
 - **Goal:** Pending confirmation in `spec.md` (two proposed phrasings wait in its Open Questions).
-- **Out of scope:** Custom notification sounds, remote push notifications and streak notifications. The phone's default sound is used for every notification, except the one reminder covered by D-008 (Salawat repeat ships three bundled sounds).
+- **Out of scope:** Custom notification sounds, remote push notifications and streak notifications. The phone's default sound is used for every notification, except the one reminder covered by D-008 (Salawat repeat ships four bundled sounds, `salawat_nabi_1` to `salawat_nabi_4`, with `salawat_nabi_4` as the default).
 
 ## Sources of Truth
 
@@ -39,7 +39,7 @@ flowchart LR
 - The Quran and Azkar features must follow `spec.md` instead of defining their own notification rules.
 - Ask for notification and exact alarm permissions with the same check → explanation → request → denied-with-settings flow used by the Qibla location permission.
 - Use exact alarms when available and fall back to inexact alarms with a clear explanation.
-- Reminders are capped at 30 by `NotificationService.schedule`; pass your feature's `ownerLimit` when your spec defines a smaller share.
+- Reminders are capped at 25 schedulable out of 30 (5 kept free for the adhan) by `NotificationService.schedule`; there is no per-feature `ownerLimit` parameter — the global schedulable cap is enforced by `NotificationService`, and per-feature sub-caps are enforced by the feature cubits (e.g. Azkar's five).
 - Keep ids unique and stable so edits and deletes cancel the old schedule.
 - Check the battery-optimization exemption with `isIgnoringBatteryOptimizations` and guide the user with `requestIgnoreBatteryOptimizations` (Android-only; other platforms report `true`), with clear steps in the UI.
 - Restore schedules on app start and after `BOOT_COMPLETED`.
@@ -48,7 +48,7 @@ flowchart LR
 
 ## Scheduling
 
-- `NotificationService.schedule` checks the 30-reminder budget, arms one alarm for the next occurrence and saves it. Scheduling the same id again replaces the pending alarm (the platform id is unchanged) and is always allowed, even at the cap.
+- `NotificationService.schedule` checks the budget of 25 schedulable out of 30 (5 kept free for the adhan), arms one alarm for the next occurrence and saves it. Scheduling the same id again replaces the pending alarm (the platform id is unchanged) and is always allowed, even at the cap.
 - **Next occurrence** (`_nextOccurrence`): the first day from today to 7 days ahead whose weekday is selected and whose `hour:minute` is still in the future. With an empty weekday set nothing matches and it falls back to tomorrow at `hour:minute`.
 - **Repeating alarms:** the platform repeat flag follows the weekday model. Exactly one weekday repeats weekly (`DateTimeComponents.dayOfWeekAndTime`), all seven repeat daily (`DateTimeComponents.time`). With no weekday or 2-6 weekdays one alarm cannot express the pattern, so it stays one-shot and `rescheduleAll` re-arms it on app start; the plugin's boot receiver re-registers pending alarms after a restart.
 - Exact alarms (`exactAllowWhileIdle`) are used when `canScheduleExactNotifications()` is true, otherwise inexact alarms (`inexactAllowWhileIdle`). The service does not show the user an explanation when it falls back.
@@ -65,17 +65,16 @@ flowchart LR
 
 - Reminders are stored under `NotificationConstants.storageKey` (`active_notifications`) in the versioned envelope `{version: 1, items: [...]}`. Each item holds `id`, `owner`, `title`, `body`, `hour`, `minute`, `weekdays` and the optional `payload`; weekdays are sorted on save. The legacy plain list is still read.
 - Unreadable data (bad JSON, an unexpected shape, a wrong field type) is logged, backed up once under `active_notifications_unreadable` (the first copy is kept), and treated as an empty list so startup continues.
-- The notification channel id is `azkar_reminders` for every consumer.
+- The shared reminder channel id is `sana_reminders` for Azkar and other consumers; Salawat repeat is the exception and posts on its own per-sound channels (see D-008).
 
 ## Edge Cases & Limitations
 
-- **Budget:** `NotificationBudget.canAdd` rejects a new reminder at 30 stored reminders (or at the passed per-owner limit); `schedule` returns a `Failure` and arms nothing. Replacing an existing id is always allowed.
+- **Budget:** `NotificationBudget.canAdd` compares against `schedulableLimit` and rejects a new reminder at 25 schedulable out of 30 (5 kept free for the adhan); `schedule` returns a `Failure` and arms nothing. Replacing an existing id is always allowed.
 - **Atomic schedule:** the stored reminder is kept when re-registration fails; the platform alarm is replaced by id only after the new registration succeeds.
 - **Cancel:** a failed platform cancel is logged and the store is still reconciled; `cancelByOwner` continues after a failure and saves the remaining list.
 - **Platform errors:** `initialize`, `cancel`, `cancelByOwner`, `openNotificationSettings`, `refreshAfterPermissionChange` and the battery-optimization calls log once and degrade instead of throwing. `hasNotificationPermission`, `canScheduleExact` and `requestExactAlarms` still pass platform errors to the caller.
 - **Restore is best effort:** `rescheduleAll` logs a failed reminder and continues with the rest instead of aborting the loop.
-- **Battery-optimization manifest entry:** requesting the exemption needs `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` in `AndroidManifest.xml`; it is not declared yet, so the system dialog may not open until a shared manifest change is made.
-- **Unwired state views:** `AppStateView.exactAlarm` and `AppStateView.batteryOptimization` exist but no consumer opens them yet; the service now exposes the battery-optimization API for the Azkar flow.
+- **State views:** `AppStateView.exactAlarm` and `AppStateView.batteryOptimization` are opened by the Salawat repeat permission sheet (`salawat_repeat_permission_bottom_sheet.dart`), which is a consumer of both views; the service now exposes the battery-optimization API for the Azkar flow.
 - **Accent color:** the notification color is chosen from the device brightness at scheduling time, not at delivery time.
 - **Android-only scheduling:** initialization configures only `AndroidInitializationSettings`; exact-alarm queries return `false` and battery-optimization queries return `true` when no Android implementation applies.
 
@@ -129,7 +128,7 @@ flowchart LR
 - **Status:** Active
 
 ### D-008: A feature may ship its own notification sounds
-- **Decision:** The Salawat repeat reminder ships three bundled sounds and uses one notification channel per sound, with the channel id carrying a version so a replaced file gets a new channel. Every other reminder keeps the device sound.
+- **Decision:** The Salawat repeat reminder ships four bundled sounds (`salawat_nabi_1` to `salawat_nabi_4`, default `salawat_nabi_4`) and uses one notification channel per sound, with the channel id carrying a version so a replaced file gets a new channel. Every other reminder keeps the device sound.
 - **Reason:** Developer decision on 2026-12-09 for this one reminder; D-002 stays in force for everything else. [Confirmed]
 - **Rejected alternatives:** One shared custom-sound channel (a replaced file would keep the old sound on an existing channel), or changing D-002 for the whole app.
 - **Date:** 2026-12-09
@@ -143,6 +142,6 @@ flowchart LR
 
 ## Notes
 
-- Azkar defines its own budget: five categories with one reminder each per day, enforced by its Cubit (it does not pass an `ownerLimit` to the service). Other consumers define theirs when wired in their own turns.
+- Azkar defines its own budget: five eligible categories in total, one reminder each, no daily reset, enforced by its Cubit (it does not pass an `ownerLimit` to the service). Other consumers define theirs when wired in their own turns.
 - No screenshots were captured for the shared service; screenshot work belongs to the consuming features.
 - Exact alarm permission (`SCHEDULE_EXACT_ALARM`) is declared for Android 12+; the Play Console declaration remains a manual developer step.

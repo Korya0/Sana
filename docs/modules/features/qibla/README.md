@@ -118,13 +118,6 @@ flowchart LR
 - **Date:** 2026-11-23
 - **Status:** Superseded by D-013
 
-### D-013: Custom ShaderMask skeleton matching real card height
-- **Decision:** Replace `Skeletonizer` in `QiblaLoadingSkeleton` with a custom `ShaderMask` shimmer sweep over a `Visibility(visible: false, maintainSize: true)` `QiblaMessageCard` + custom dial painter, and wrap state transitions in `AppFadeThroughSwitcher` (`200ms` cross-fade).
-- **Reason:** Matches the redesigned message card and compass dial geometry cleanly while respecting `context.shouldReduceMotion`. [Confirmed]
-- **Rejected alternatives:** Keeping `Skeletonizer` over the new animated `QiblaMessageCard` and `CustomPaint` dial.
-- **Date:** 2026-12-04
-- **Status:** Active
-
 ### D-007: Message tone colors — warning counts as error
 - **Decision:** Guidance tone drives the message color: success = brand gold, low accuracy / not flat = error red (warnings treated as errors), normal = neutral.
 - **Reason:** Developer decision on 2026-11-23 to distinguish error from success at a glance. [Confirmed]
@@ -140,7 +133,7 @@ flowchart LR
 - **Status:** Active
 
 ### D-009: Text-driven message-card height
-- **Decision:** The card has no fixed height; content is unbounded and padding is `AppSize.p20`.
+- **Decision:** The card has no fixed height; content is unbounded and padding is start `AppSize.p24`, end/top/bottom `AppSize.p16`.
 - **Reason:** Developer decision on 2026-11-23 — the text controls the card so guidance is never clipped, with slightly larger base padding than before. [Confirmed]
 - **Rejected alternatives:** A fixed `minHeight` (tried and reverted), or `maxLines` + ellipsis.
 - **Date:** 2026-11-23
@@ -158,13 +151,20 @@ flowchart LR
 - **Reason:** The real device cannot programmatically grant location permission or produce a GPS fix for every scenario; injection keeps every branch deterministic. [Inferred]
 - **Rejected alternatives:** Mocking the platform channels, or driving only the real happy path.
 - **Date:** 2026-11-23
-- **Status:** Unconfirmed
+- **Status:** Superseded — the integration suite was removed from the repository and `integration_test/qibla_harness.dart` no longer exists (see Tech Debt).
 
 ### D-012: Pass the sliver's remaining extent into state views
 - **Decision:** `QiblaView` reads `remainingPaintExtent` with `SliverLayoutBuilder` and forwards it as `fillHeight` to every `AppStateView` (which replaced `AppPermissionState` and the feature-local `QiblaStateContent`); `AppStateView` keeps the full-screen height as its default for other callers.
 - **Reason:** Developer decision on 2026-11-24 — the full-screen `minHeight` double-counted the app bar inside `SliverFillRemaining`, making static screens scrollable and letting the floating app bar scroll away. [Confirmed]
 - **Rejected alternatives:** `LayoutBuilder` inside the sliver (throws `LayoutBuilder does not support returning intrinsic dimensions`), removing `SingleChildScrollView` entirely (long guidance text would overflow).
 - **Date:** 2026-11-24
+- **Status:** Active
+
+### D-013: Custom ShaderMask skeleton matching real card height
+- **Decision:** Replace `Skeletonizer` in `QiblaLoadingSkeleton` with a custom `ShaderMask` shimmer sweep over a `Visibility(visible: false, maintainSize: true)` `QiblaMessageCard` + custom dial painter, and wrap state transitions in `AppFadeThroughSwitcher` (`200ms` cross-fade).
+- **Reason:** Matches the redesigned message card and compass dial geometry cleanly while respecting `context.shouldReduceMotion`. [Confirmed]
+- **Rejected alternatives:** Keeping `Skeletonizer` over the new animated `QiblaMessageCard` and `CustomPaint` dial.
+- **Date:** 2026-12-04
 - **Status:** Active
 
 ## Tech Debt / Incomplete

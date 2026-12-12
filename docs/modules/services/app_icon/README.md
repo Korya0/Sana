@@ -11,11 +11,10 @@
 
 ## Sources of Truth
 - `assets/native/` (design masters) and `android/app/src/main/res/` (runtime resources)
-- `android/app/src/main/AndroidManifest.xml` (application icon and the two launcher aliases)
-- `lib/core/services/app_icon/app_icon_service.dart` (contract + variant resolver)
-- `lib/core/services/app_icon/app_icon_service_impl.dart` (service + method-channel adapter)
+- `android/app/src/main/AndroidManifest.xml` (application icon and the two launcher aliases) and `android/app/src/main/kotlin/com/sana/muslim/app/AppIconChannel.kt` (alias switch)
+- `lib/core/services/app_icon/app_icon_service.dart` (contract) and `lib/core/utils/app_icon_variant_resolver.dart` (variant resolver)
+- `lib/core/services/app_icon/app_icon_service_impl.dart` (service) and `lib/core/services/app_icon/method_channel_app_icon_platform.dart` (method-channel adapter)
 - `lib/core/widgets/app_icon_binding.dart` (lifecycle trigger)
-- `android/app/src/main/kotlin/com/sana/muslim/app/AppIconChannel.kt` (alias switch)
 - `assets/svgs/logo_light.svg` / `logo_dark.svg` and `pubspec.yaml` (icon and splash tooling)
 
 ## Glossary
@@ -100,96 +99,89 @@ Run this every time a logo, launcher, splash or notification asset changes. `res
 - [ ] Delete the leftovers: `drawable-*/ic_launcher_monochrome.png` (and older `mipmap-*/ic_launcher_background.png`, `mipmap-*/ic_launcher_foreground.png`). Nothing reads them.
 - [ ] Review `git diff android/app/src/main/res/` - every change must be explained.
 - [ ] Update this README if behavior or assets changed.
-- [ ] Take Light and Dark screenshots of every affected surface and update `screenshots/logo/`.
+- [ ] Take Light and Dark screenshots of every affected surface and update `screenshots/app_icon/`.
 
 ## Decisions
 ### D-001: Switch icons with launcher aliases
 - **Decision:** Two `activity-alias` entries (light, dark) point to `MainActivity`; the app enables one and disables the other.
-- **Reason:** Android has no runtime API to change the image of one launcher entry. [Inferred]
+- **Reason:** Android has no runtime API to change one launcher entry's image. [Inferred]
 - **Rejected alternatives:** Pinned shortcuts, one static icon.
 - **Date:** 2026-12-03
 - **Status:** Active
 
 ### D-002: Switch only when the app leaves the screen
 - **Decision:** The switch runs on pause, hide or detach.
-- **Reason:** Switching in the foreground can restart or close the app on some launchers. [Inferred]
 - **Rejected alternatives:** Switch immediately on theme change.
 - **Date:** 2026-12-03
 - **Status:** Active
 
 ### D-003: Splash follows the device theme
 - **Decision:** Light and dark splash follow the system theme at launch.
-- **Reason:** Android draws the splash before app code runs. [Confirmed]
 - **Rejected alternatives:** App-mode splash.
 - **Date:** 2026-12-03
 - **Status:** Active
 
 ### D-004: Notification accent green in light, gold in dark device theme
 - **Decision:** The accent is `#2E7D32` in a light device theme and `#D4AF37` in a dark one. The small icon keeps one fixed white silhouette; only the accent circle color differs. The large icon stays the light or dark logo by device theme.
-- **Reason:** The developer chose it. [Confirmed]
 - **Rejected alternatives:** Green in both themes (faint on a dark shade), black accent in dark.
 - **Date:** 2026-12-04
 - **Status:** Active
 
 ### D-005: Keep `@mipmap/ic_launcher` as the static application icon
 - **Decision:** `android:icon` keeps pointing at `@mipmap/ic_launcher`, which holds the light icon. The aliases get their own `ic_launcher_light` and `ic_launcher_dark` resources.
-- **Reason:** `android:icon` cannot change at runtime, Settings and recents read it, and `audio_service` falls back to `mipmap/ic_launcher` for the playback notification. [Confirmed]
+- **Reason:** `android:icon` cannot change at runtime; Settings/recents read it and `audio_service` falls back to it. [Confirmed]
 - **Rejected alternatives:** Pointing `android:icon` at the light alias icon and deleting `ic_launcher` (breaks the audio notification and leaves Settings with no stable icon).
 - **Date:** 2026-12-04
 - **Status:** Active
 
 ### D-006: Notification and splash icons follow the device theme
 - **Decision:** The large icon and the splash use night-qualified resources, so they follow the device theme and never the app mode.
-- **Reason:** Reminders are scheduled ahead of time and the splash is drawn before app code runs. [Confirmed]
 - **Rejected alternatives:** Building the large icon at post time from the app mode (only helps notifications posted while the app runs).
 - **Date:** 2026-12-04
 - **Status:** Active
 
 ### D-007: Enable the target alias before disabling the other
 - **Decision:** The native handler enables the target alias, then disables the current one, both with `DONT_KILL_APP`.
-- **Reason:** Disabling first leaves the app with no launcher entry for a moment, which some launchers treat as an uninstall. [Inferred]
+- **Reason:** Disabling first leaves no launcher entry momentarily, which some launchers may treat as an uninstall. [Inferred]
 - **Rejected alternatives:** Disable first (cleaner single icon, higher risk of losing the shortcut).
 - **Date:** 2026-12-04
 - **Status:** Active
 
 ### D-008: Split the assets plan from the close-out plan
 - **Decision:** Plan 4 holds only the SVG and PNG exports (A1-A3) and runs first. Screenshots, verification and the feature lock become Plan 5 and run last.
-- **Reason:** Every other plan depends on the exported assets, while the close-out depends on all of them. One commit per plan is kept. [Confirmed]
 - **Rejected alternatives:** One plan with two commits (breaks the one-commit-per-plan rule).
 - **Date:** 2026-12-04
 - **Status:** Active
 
 ### D-009: Pick the notification accent in Dart from the device theme
 - **Decision:** `LocalNotificationPlatform` sets `color` from the device brightness at schedule time (`AppColorsLight.primary` green, `AppColorsDark.primary` gold). The `notification_accent` color resource (`values`, `values-night`) exists but the plugin cannot read it.
-- **Reason:** `AndroidNotificationDetails.color` accepts a `Color` only. [Confirmed]
 - **Rejected alternatives:** A native color resource only (not reachable from the plugin), patching the plugin.
 - **Date:** 2026-12-04
 - **Status:** Active
 
 ### D-010: One foreground drawable per launcher variant
 - **Decision:** `ic_launcher_light` uses `@drawable/ic_launcher_foreground` and `ic_launcher_dark` uses `@drawable/ic_launcher_foreground_dark`, a per-density copy of the dark foreground the generator produced.
-- **Reason:** `flutter_launcher_icons` writes one shared `ic_launcher_foreground` per run, so without the copy both aliases would show the variant of the last run. [Inferred]
+- **Reason:** `flutter_launcher_icons` writes one shared foreground per run, so without the copy both aliases would show the last run's variant. [Inferred]
 - **Rejected alternatives:** Two Gradle flavors (the project has none), hand-writing every density (loses the generator resizing).
 - **Date:** 2026-12-04
 - **Status:** Active
 
 ### D-011: Masters are the design source, `res/` is the runtime source
 - **Decision:** Icon, splash and notification changes start from the `assets/native/` masters, are regenerated into `android/app/src/main/res/`, and follow the Change Checklist in this README. `res/` is the reference for what the app actually shows.
-- **Reason:** `res/` is what ships, but it is generated; treating it as the only truth would orphan the masters and make regeneration impossible. [Confirmed]
 - **Rejected alternatives:** `res/` as the only source of truth (loses reproducibility), masters as the only source (does not match the shipped artifact).
 - **Date:** 2026-12-06
 - **Status:** Active
 
 ## Screenshots
 
-Full gallery: [`screenshots/logo/`](../../../../screenshots/logo/). Each frame is named after the surface and suffixed `_light` or `_dark`.
+Full gallery: [`screenshots/app_icon/`](../../../../screenshots/app_icon/). Each frame is named after the surface and suffixed `_light` or `_dark`.
 
 ### App icon
 
 <table>
   <tr>
-    <td align="center"><b>App icon — light</b><br><img src="../../../../screenshots/logo/app_icon_light.png" width="220"></td>
-    <td align="center"><b>App icon — dark</b><br><img src="../../../../screenshots/logo/app_icon_dark.png" width="220"></td>
+    <td align="center"><b>App icon — light</b><br><img src="../../../../screenshots/app_icon/app_icon_light.png" width="220"></td>
+    <td align="center"><b>App icon — dark</b><br><img src="../../../../screenshots/app_icon/app_icon_dark.png" width="220"></td>
   </tr>
 </table>
 
@@ -197,8 +189,8 @@ Full gallery: [`screenshots/logo/`](../../../../screenshots/logo/). Each frame i
 
 <table>
   <tr>
-    <td align="center"><b>Splash — light</b><br><img src="../../../../screenshots/logo/splash_light.png" width="220"></td>
-    <td align="center"><b>Splash — dark</b><br><img src="../../../../screenshots/logo/splash_dark.png" width="220"></td>
+    <td align="center"><b>Splash — light</b><br><img src="../../../../screenshots/app_icon/splash_light.png" width="220"></td>
+    <td align="center"><b>Splash — dark</b><br><img src="../../../../screenshots/app_icon/splash_dark.png" width="220"></td>
   </tr>
 </table>
 
@@ -206,16 +198,8 @@ Full gallery: [`screenshots/logo/`](../../../../screenshots/logo/). Each frame i
 
 <table>
   <tr>
-    <td align="center"><b>Notification — light</b><br><img src="../../../../screenshots/logo/notification_light.png" width="220"></td>
-    <td align="center"><b>Notification — dark</b><br><img src="../../../../screenshots/logo/notification_dark.png" width="220"></td>
+    <td align="center"><b>Notification — light</b><br><img src="../../../../screenshots/app_icon/notification_light.png" width="220"></td>
+    <td align="center"><b>Notification — dark</b><br><img src="../../../../screenshots/app_icon/notification_dark.png" width="220"></td>
   </tr>
 </table>
 
-### Screenshots (expected)
-Re-take after any asset change; light and dark for every visual surface:
-- [ ] `screenshots/logo/app_icon_light.png`
-- [ ] `screenshots/logo/app_icon_dark.png`
-- [ ] `screenshots/logo/splash_light.png`
-- [ ] `screenshots/logo/splash_dark.png`
-- [ ] `screenshots/logo/notification_light.png`
-- [ ] `screenshots/logo/notification_dark.png`
