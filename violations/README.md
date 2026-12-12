@@ -5,7 +5,7 @@ Three phases, three kinds of finding. This folder holds all of them.
 | Phase | Kind | What it measures | Status |
 |---|---|---|---|
 | 1 | Rules audit | The code against `.agents/standards/*`, `AGENTS.md` and the skills | done (29 files, 732 rows, 2 blockers) |
-| 2 | maktaba2 adoption | `maktaba_feature_adoption_plan.md` — the feature brought into our tree file by file under the current rules, not a branch merge | done (audit + execution plan) |
+| 2 | maktaba adoption | `maktaba_plan.md` — single source of truth (audit rows + execution plan): the feature brought into our tree file by file under the current rules, not a branch merge | done (unified plan; execution awaits developer Gate 1) |
 | 3 | UI consistency | The app against itself: the same job done two different ways | done — 89 rows in `ui-consistency/` (see its README) |
 
 Whole folder: 36 finding files, 855 rows — phase 1 732, phase 2 34, phase 3 89 — with 2 blockers, both in phase 1. Counted from the rows in the files, not carried over.
@@ -113,13 +113,13 @@ Rules for rows:
 | `tests/conventions.md` | tests-docs-config | 13 | 0 | 0 | 11 | 2 | 0 |
 | **total** | | **732** | **2** | **110** | **371** | **206** | **43** |
 
-### Phase 2 — maktaba2 adoption
+### Phase 2 — maktaba adoption
 
-The feature audit for the branch being merged, in the same format. No blocker remains: `MKT-001` was regraded to `major` in the second pass, because the data source does set its send and receive timeouts; what is left of it is an unmanaged `Dio` client beside the shared one the plan adds.
+Unified 2026-12-12 into the single source of truth `features/maktaba_plan.md` (the 34 audit rows live in its appendix, mapped to execution phases). The feature audit for the branch being adopted, in the same format. No blocker remains: `MKT-001` was regraded to `major` in the second pass, because the data source does set its send and receive timeouts; what is left of it is an unmanaged `Dio` client beside the shared one the plan adds.
 
 | File | Owner | Rows | blocker | major | minor | nit | doc |
 |---|---|---|---|---|---|---|---|
-| `features/maktaba2.md` | audit lead (phase 2) | 34 | 0 | 12 | 17 | 3 | 2 |
+| `features/maktaba_plan.md` | audit lead (phase 2) | 34 | 0 | 12 | 17 | 3 | 2 |
 | **total** | | **34** | **0** | **12** | **17** | **3** | **2** |
 
 ### Blockers
