@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/azkar/domain/entities/tasbeeh_item_entity.dart';
 import 'package:sana/features/azkar/domain/extensions/tasbeeh_item_list_extensions.dart';
 
@@ -8,18 +9,18 @@ sealed class TasbeehState {
   const TasbeehState();
 }
 
-class TasbeehInitial extends TasbeehState {}
+final class TasbeehInitial extends TasbeehState {}
 
-class TasbeehLoading extends TasbeehState {}
+final class TasbeehLoading extends TasbeehState {}
 
-class TasbeehError extends TasbeehState {
+final class TasbeehError extends TasbeehState {
   // Creates state
-  const TasbeehError(this.message);
+  const TasbeehError(this.failure);
 
-  final String message;
+  final Failure failure;
 }
 
-class TasbeehLoaded extends TasbeehState {
+final class TasbeehLoaded extends TasbeehState {
   // Creates state
   const TasbeehLoaded({required this.items, this.selectedItemId});
 

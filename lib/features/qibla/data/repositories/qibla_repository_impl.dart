@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_service.dart';
+import 'package:sana/core/utils/angle_utils.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
@@ -65,7 +65,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
         report: false,
       );
       return const Result.failure(
-        LocationFailure(message: AppStrings.locationUnavailableTitle),
+        LocationFailure(message: qiblaLocationUnavailableCode),
       );
     }
   }
@@ -86,7 +86,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
         report: false,
       );
       return const Result.failure(
-        SensorFailure(message: AppStrings.qiblaUnsupportedMessage),
+        SensorFailure(message: qiblaCompassUnsupportedCode),
       );
     }
   }
@@ -106,9 +106,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
   Stream<Result<CompassSensorData>> getCompassStream() =>
       _compassDataSource.onCompassChanged().transform(
         _toResult(
-          failure: const SensorFailure(
-            message: AppStrings.qiblaUnsupportedMessage,
-          ),
+          failure: const SensorFailure(message: qiblaCompassUnsupportedCode),
           logMessage: 'QiblaRepository: compass stream failed',
         ),
       );
@@ -118,9 +116,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
   Stream<Result<QiblaLocation>> getLocationStream() =>
       _locationDataSource.onLocationChanged().transform(
         _toResult(
-          failure: const LocationFailure(
-            message: AppStrings.locationUnavailableTitle,
-          ),
+          failure: const LocationFailure(message: qiblaLocationUnavailableCode),
           logMessage: 'QiblaRepository: location stream failed',
         ),
       );
@@ -151,7 +147,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
         math.sin(lat1Rad) * math.cos(lat2Rad) * math.cos(deltaLonRad);
 
     final bearing = math.atan2(y, x) * 180 / math.pi;
-    return ((bearing % 360) + 360) % 360;
+    return AngleUtils.normalize(bearing);
   }
 
   // Distance in km

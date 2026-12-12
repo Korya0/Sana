@@ -16,7 +16,7 @@ import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_f
 
 class _FakeRepository implements AzkarReminderRepository {
   @override
-  Result<List<AzkarReminderEntity>> load() => const Success([]);
+  Future<Result<List<AzkarReminderEntity>>> load() async => const Success([]);
 
   @override
   Future<Result<void>> save(AzkarReminderEntity reminder) async =>

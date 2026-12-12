@@ -1,3 +1,4 @@
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 
 sealed class AzkarCategoriesState {
@@ -5,32 +6,32 @@ sealed class AzkarCategoriesState {
   const AzkarCategoriesState();
 }
 
-class AzkarCategoriesInitial extends AzkarCategoriesState {}
+final class AzkarCategoriesInitial extends AzkarCategoriesState {}
 
-class AzkarCategoriesLoading extends AzkarCategoriesState {}
+final class AzkarCategoriesLoading extends AzkarCategoriesState {}
 
-class AzkarCategoriesLoaded extends AzkarCategoriesState {
+final class AzkarCategoriesLoaded extends AzkarCategoriesState {
   // Creates state
-  const AzkarCategoriesLoaded(
-    this.categories, {
-    this.isPartial = false,
-    this.message,
-  });
+  const AzkarCategoriesLoaded(this.categories);
+
+  final List<AzkarCategoryEntity> categories;
+}
+
+final class AzkarCategoriesPartial extends AzkarCategoriesState {
+  // Creates state
+  const AzkarCategoriesPartial(this.categories, this.failure);
 
   final List<AzkarCategoryEntity> categories;
 
-  // True when the built-in list failed and only local categories are shown.
-  final bool isPartial;
-
-  // Failure message when the list is partial.
-  final String? message;
+  // Failure when the list is partial.
+  final Failure failure;
 }
 
-class AzkarCategoriesEmpty extends AzkarCategoriesState {}
+final class AzkarCategoriesEmpty extends AzkarCategoriesState {}
 
-class AzkarCategoriesError extends AzkarCategoriesState {
+final class AzkarCategoriesError extends AzkarCategoriesState {
   // Creates state
-  const AzkarCategoriesError(this.message);
+  const AzkarCategoriesError(this.failure);
 
-  final String message;
+  final Failure failure;
 }

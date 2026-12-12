@@ -74,10 +74,10 @@ class CustomAzkarListView extends StatelessWidget {
                 builder: (context, state) => switch (state) {
                   CustomAzkarLoading() || CustomAzkarInitial() =>
                     const _DelayedCustomAzkarListSkeleton(),
-                  CustomAzkarError(:final message) => SliverFillRemaining(
+                  CustomAzkarError(:final failure) => SliverFillRemaining(
                     hasScrollBody: false,
                     child: AppStateView.error(
-                      message: message,
+                      message: failure.message,
                       onRetry: () => unawaited(
                         context.read<CustomAzkarCubit>().loadCustomCategories(),
                       ),

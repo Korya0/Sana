@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_tasbeeh_settings_entity.dart';
 
 @immutable
@@ -10,7 +11,7 @@ sealed class AzkarTasbeehSettingsState {
   AzkarTasbeehSettingsEntity get settingsOrDefault;
 }
 
-class AzkarTasbeehSettingsInitial extends AzkarTasbeehSettingsState {
+final class AzkarTasbeehSettingsInitial extends AzkarTasbeehSettingsState {
   // Creates state
   const AzkarTasbeehSettingsInitial();
 
@@ -18,7 +19,7 @@ class AzkarTasbeehSettingsInitial extends AzkarTasbeehSettingsState {
   AzkarTasbeehSettingsEntity get settingsOrDefault => _defaults;
 }
 
-class AzkarTasbeehSettingsLoaded extends AzkarTasbeehSettingsState {
+final class AzkarTasbeehSettingsLoaded extends AzkarTasbeehSettingsState {
   // Creates state
   const AzkarTasbeehSettingsLoaded(this.settings);
 
@@ -28,11 +29,11 @@ class AzkarTasbeehSettingsLoaded extends AzkarTasbeehSettingsState {
   AzkarTasbeehSettingsEntity get settingsOrDefault => settings;
 }
 
-class AzkarTasbeehSettingsError extends AzkarTasbeehSettingsState {
+final class AzkarTasbeehSettingsError extends AzkarTasbeehSettingsState {
   // Creates state
-  const AzkarTasbeehSettingsError(this.message, {this.settings});
+  const AzkarTasbeehSettingsError(this.failure, {this.settings});
 
-  final String message;
+  final Failure failure;
   final AzkarTasbeehSettingsEntity? settings;
 
   @override

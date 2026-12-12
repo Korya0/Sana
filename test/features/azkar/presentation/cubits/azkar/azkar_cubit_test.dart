@@ -127,7 +127,7 @@ void main() {
 
       await cubit.loadAzkar('morning', categoryTitle: 'أذكار الصباح');
 
-      expect((cubit.state as AzkarError).message, 'تعذّر التحميل');
+      expect((cubit.state as AzkarError).failure.message, 'تعذّر التحميل');
     });
 
     test('loadAzkar is empty when the category has no azkar', () async {
@@ -159,7 +159,7 @@ void main() {
       await cubit.loadAzkar('no-such-category', categoryTitle: 'أذكار الصباح');
 
       expect(
-        (cubit.state as AzkarError).message,
+        (cubit.state as AzkarError).failure.message,
         AppStrings.pageNotFound,
       );
     });
@@ -315,10 +315,7 @@ void main() {
           _FakeCustomCategoryRepository(category: category),
         );
 
-        await cubit.loadAzkar(
-          'custom_1',
-          categoryTitle: AppStrings.azkarTitle,
-        );
+        await cubit.loadAzkar('custom_1');
 
         expect(
           (cubit.state as AzkarLoaded).resolvedTitle,

@@ -6,6 +6,7 @@ import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_fix.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
 import 'package:sana/features/qibla/data/data_sources/location_local_data_source.dart';
 import 'package:sana/features/qibla/data/models/location_model.dart';
@@ -103,7 +104,7 @@ void main() {
 
     final failure = result as FailureResult<QiblaEntity>;
     expect(failure.failure, isA<LocationFailure>());
-    expect(failure.failure.message, AppStrings.locationUnavailableTitle);
+    expect(failure.failure.message, qiblaLocationUnavailableCode);
     expect(logger.errorCount, 1);
   });
 
@@ -136,7 +137,7 @@ void main() {
 
     final failure = result as FailureResult<bool>;
     expect(failure.failure, isA<SensorFailure>());
-    expect(failure.failure.message, AppStrings.qiblaUnsupportedMessage);
+    expect(failure.failure.message, qiblaCompassUnsupportedCode);
     expect(logger.errorCount, 1);
   });
 
@@ -199,7 +200,7 @@ void main() {
 
     final failure = result as FailureResult<CompassSensorData>;
     expect(failure.failure, isA<SensorFailure>());
-    expect(failure.failure.message, AppStrings.qiblaUnsupportedMessage);
+    expect(failure.failure.message, qiblaCompassUnsupportedCode);
     expect(logger.errorCount, 1);
   });
 
@@ -233,7 +234,7 @@ void main() {
 
       final failure = result as FailureResult<QiblaLocation>;
       expect(failure.failure, isA<LocationFailure>());
-      expect(failure.failure.message, AppStrings.locationUnavailableTitle);
+      expect(failure.failure.message, qiblaLocationUnavailableCode);
       expect(logger.errorCount, 1);
     },
   );

@@ -16,9 +16,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/widgets/common/font_size_thumb_shape.dart';
 
 class FontSizeSection extends StatefulWidget {
-  const FontSizeSection({super.key, this.showBackButton = false});
-
-  final bool showBackButton;
+  const FontSizeSection({super.key});
 
   @override
   State<FontSizeSection> createState() => _FontSizeSectionState();
@@ -35,7 +33,11 @@ class _FontSizeSectionState extends State<FontSizeSection> {
     if (state is AzkarTasbeehSettingsError) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          AppToast.show(context, state.message, type: AppToastType.error);
+          AppToast.show(
+            context,
+            state.failure.message,
+            type: AppToastType.error,
+          );
         }
       });
     }

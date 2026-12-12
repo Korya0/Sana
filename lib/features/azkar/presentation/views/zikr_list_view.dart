@@ -30,12 +30,12 @@ import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_con
 class ZikrListView extends StatefulWidget {
   const ZikrListView({
     required this.categoryKey,
-    this.categoryTitle = AppStrings.azkarTitle,
+    this.categoryTitle,
     super.key,
   });
 
   final String categoryKey;
-  final String categoryTitle;
+  final String? categoryTitle;
 
   @override
   State<ZikrListView> createState() => _ZikrListViewState();
@@ -77,7 +77,7 @@ class _ZikrListViewState extends State<ZikrListView> {
     if (!mounted || !context.mounted) return;
     _isExiting = true;
     _completionTimer?.cancel();
-    Navigator.of(context).pop();
+    context.popOnce();
   }
 
   Future<void> _handleEditAzkar(BuildContext context) async {
@@ -201,7 +201,7 @@ class _ZikrListViewState extends State<ZikrListView> {
     // Deep links may not carry a title, so prefer the resolved one.
     final categoryName = state is AzkarLoaded
         ? state.resolvedTitle
-        : widget.categoryTitle;
+        : widget.categoryTitle ?? AppStrings.azkarTitle;
     final goBack = await AppBottomSheet.show<bool>(
       context: context,
       child: BlocProvider<AzkarRemindersCubit>.value(
@@ -329,7 +329,7 @@ class _ZikrListViewState extends State<ZikrListView> {
                       builder: (context, state) {
                         final title = state is AzkarLoaded
                             ? state.resolvedTitle
-                            : widget.categoryTitle;
+                            : widget.categoryTitle ?? AppStrings.azkarTitle;
                         final isLoaded = state is AzkarLoaded;
 
                         return CommonSliverAppBar(

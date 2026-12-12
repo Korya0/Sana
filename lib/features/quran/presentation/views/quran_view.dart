@@ -165,12 +165,11 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
     downloadFontsDialogStyle: _downloadFontsDialogStyle(context),
     bannerStyle:
         BannerStyle.downloadFonts(
-          isDark: false,
+          isDark: context.isDark,
           context: context,
         ).copyWith(
-          bannerSvgWidth: 150,
-          bannerSvgHeight: 40,
-          //   svgBannerColor: context.isDark ? context.color.primary : null,
+          bannerSvgWidth: AppSize.w150,
+          bannerSvgHeight: AppSize.h40,
         ),
 
     topBottomQuranStyle:
@@ -335,19 +334,21 @@ class _QuranLibraryReaderState extends State<_QuranLibraryReader> {
   }
 
   void _showFontsDialog(BuildContext context) {
-    AppDialog.show<void>(
-      context: context,
-      elevation: AppSize.p4,
-      builder: (dialogContext) {
-        final style = _downloadFontsDialogStyle(dialogContext);
-        return FontsDownloadWidget(
-          downloadFontsDialogStyle: style,
-          languageCode: AppConstants.arLocaleCode,
-          isDark: dialogContext.isDark,
-          isFontsLocal: false,
-          ctrl: QuranCtrl.instance,
-        );
-      },
+    unawaited(
+      AppDialog.show<void>(
+        context: context,
+        elevation: AppSize.p4,
+        builder: (dialogContext) {
+          final style = _downloadFontsDialogStyle(dialogContext);
+          return FontsDownloadWidget(
+            downloadFontsDialogStyle: style,
+            languageCode: AppConstants.arLocaleCode,
+            isDark: dialogContext.isDark,
+            isFontsLocal: false,
+            ctrl: QuranCtrl.instance,
+          );
+        },
+      ),
     );
   }
 

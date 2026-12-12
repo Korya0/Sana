@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/domain/extensions/zikr_list_extensions.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar/zikr_progress.dart';
@@ -9,11 +10,11 @@ sealed class AzkarState {
   const AzkarState();
 }
 
-class AzkarInitial extends AzkarState {}
+final class AzkarInitial extends AzkarState {}
 
-class AzkarLoading extends AzkarState {}
+final class AzkarLoading extends AzkarState {}
 
-class AzkarLoaded extends AzkarState {
+final class AzkarLoaded extends AzkarState {
   // Creates state
   const AzkarLoaded({
     required this.azkar,
@@ -42,7 +43,7 @@ class AzkarLoaded extends AzkarState {
       azkar.where((item) => (counters[item.id] ?? 0) >= item.count).length;
 
   // Returns list progress
-  double get listProgress => completedCount / azkar.length;
+  double get listProgress => azkar.isEmpty ? 0 : completedCount / azkar.length;
 
   // Returns the index shown to the user
   int get currentIndex {
@@ -113,11 +114,11 @@ class AzkarLoaded extends AzkarState {
   );
 }
 
-class AzkarEmpty extends AzkarState {}
+final class AzkarEmpty extends AzkarState {}
 
-class AzkarError extends AzkarState {
+final class AzkarError extends AzkarState {
   // Creates state
-  const AzkarError(this.message);
+  const AzkarError(this.failure);
 
-  final String message;
+  final Failure failure;
 }

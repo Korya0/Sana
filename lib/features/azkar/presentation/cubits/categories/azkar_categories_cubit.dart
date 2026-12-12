@@ -34,23 +34,26 @@ class AzkarCategoriesCubit extends Cubit<AzkarCategoriesState> {
     final categoriesResult = await _getCategoriesUseCase();
     if (isClosed) return;
 
-    final List<CustomCategoryEntity> customList = switch (customResult) {
-      Success(data: final list) => list,
-      _ => const [],
+    final customFailure = switch (customResult) {
+      Success() => null,
+      FailureResult(:final failure) => failure,
     };
+    final customList = switch (customResult) {
+      Success(data: final list) => list,
+      FailureResult() => const <CustomCategoryEntity>[],
+    };
+
+    final modifiedBuiltInKeys = customList
+        .where((c) => !c.id.isCustomCategoryId)
+        .map((c) => c.id)
+        .toSet();
+    final customCategories = customList
+        .where((c) => c.id.isCustomCategoryId)
+        .map((c) => c.toCategoryEntity())
+        .toList();
 
     switch (categoriesResult) {
       case Success(data: final standardCategories):
-        final modifiedBuiltInKeys = customList
-            .where((c) => !c.id.isCustomCategoryId)
-            .map((c) => c.id)
-            .toSet();
-
-        final customCategories = customList
-            .where((c) => c.id.isCustomCategoryId)
-            .map((c) => c.toCategoryEntity())
-            .toList();
-
         // Built-in names remain app-owned for overrides.
         final updatedStandardCategories = standardCategories.map((c) {
           if (modifiedBuiltInKeys.contains(c.key)) {
@@ -63,27 +66,19 @@ class AzkarCategoriesCubit extends Cubit<AzkarCategoriesState> {
           ...customCategories,
           ...updatedStandardCategories,
         ];
-        if (allCategories.isEmpty) {
+        if (customFailure != null) {
+          emit(AzkarCategoriesPartial(allCategories, customFailure));
+        } else if (allCategories.isEmpty) {
           emit(AzkarCategoriesEmpty());
         } else {
           emit(AzkarCategoriesLoaded(allCategories));
         }
       case FailureResult(:final failure):
         // The built-in list failed: the user's own categories stay usable.
-        final localCategories = customList
-            .where((c) => c.id.isCustomCategoryId)
-            .map((c) => c.toCategoryEntity())
-            .toList();
-        if (localCategories.isEmpty) {
-          emit(AzkarCategoriesError(failure.message));
+        if (customCategories.isEmpty) {
+          emit(AzkarCategoriesError(failure));
         } else {
-          emit(
-            AzkarCategoriesLoaded(
-              localCategories,
-              isPartial: true,
-              message: failure.message,
-            ),
-          );
+          emit(AzkarCategoriesPartial(customCategories, failure));
         }
     }
   }

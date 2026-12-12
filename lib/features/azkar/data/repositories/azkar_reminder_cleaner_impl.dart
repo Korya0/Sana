@@ -14,7 +14,8 @@ class AzkarReminderCleanerImpl implements AzkarReminderCleaner {
   // Delete by category
   @override
   Future<Result<void>> deleteByCategory(String categoryId) async {
-    final targets = switch (_repository.load()) {
+    final loaded = await _repository.load();
+    final targets = switch (loaded) {
       Success(data: final items) =>
         items.where((item) => item.categoryId == categoryId).toList(),
       FailureResult() => const <AzkarReminderEntity>[],

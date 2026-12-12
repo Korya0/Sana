@@ -3,17 +3,17 @@ sealed class CounterIncrementResult {
   const CounterIncrementResult();
 }
 
-class CounterIncremented extends CounterIncrementResult {
+final class CounterIncremented extends CounterIncrementResult {
   // Creates result
   const CounterIncremented();
 }
 
-class CounterCompleted extends CounterIncrementResult {
+final class CounterCompleted extends CounterIncrementResult {
   // Creates result
   const CounterCompleted();
 }
 
-class CounterIgnored extends CounterIncrementResult {
+final class CounterIgnored extends CounterIncrementResult {
   // Creates result
   const CounterIgnored();
 }

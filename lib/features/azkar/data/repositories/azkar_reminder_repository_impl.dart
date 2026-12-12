@@ -14,9 +14,17 @@ class AzkarReminderRepositoryImpl implements AzkarReminderRepository {
 
   // Load
   @override
-  Result<List<AzkarReminderEntity>> load() {
+  Future<Result<List<AzkarReminderEntity>>> load() async {
     try {
-      return Result.success(_dataSource.load());
+      final items = await _dataSource.load();
+      // A totally unreadable payload is a failure, not an empty list:
+      // the user's reminders look deleted otherwise.
+      if (_dataSource.hasUnreadableData) {
+        return const Result.failure(
+          CacheFailure(message: AppStrings.azkarReminderLoadError),
+        );
+      }
+      return Result.success(items);
     } on Object catch (error, stackTrace) {
       _logger.error(
         'AzkarReminderRepository: load failed',
@@ -34,11 +42,7 @@ class AzkarReminderRepositoryImpl implements AzkarReminderRepository {
   @override
   Future<Result<void>> save(AzkarReminderEntity reminder) async {
     try {
-      final items = _dataSource
-          .load()
-          .where((item) => item.notificationId != reminder.notificationId)
-          .toList();
-      await _dataSource.save([...items, reminder]);
+      await _dataSource.saveReminder(reminder);
       return const Result.success(null);
     } on Object catch (error, stackTrace) {
       _logger.error(
@@ -57,11 +61,7 @@ class AzkarReminderRepositoryImpl implements AzkarReminderRepository {
   @override
   Future<Result<void>> delete(String notificationId) async {
     try {
-      final items = _dataSource
-          .load()
-          .where((item) => item.notificationId != notificationId)
-          .toList();
-      await _dataSource.save(items);
+      await _dataSource.deleteReminder(notificationId);
       return const Result.success(null);
     } on Object catch (error, stackTrace) {
       _logger.error(
@@ -80,11 +80,12 @@ class AzkarReminderRepositoryImpl implements AzkarReminderRepository {
   @override
   Future<Result<void>> deleteByCategory(String categoryId) async {
     try {
-      final items = _dataSource
-          .load()
-          .where((item) => item.categoryId != categoryId)
-          .toList();
-      await _dataSource.save(items);
+      final items = await _dataSource.load();
+      for (final item in items) {
+        if (item.categoryId == categoryId) {
+          await _dataSource.deleteReminder(item.notificationId);
+        }
+      }
       return const Result.success(null);
     } on Object catch (error, stackTrace) {
       _logger.error(

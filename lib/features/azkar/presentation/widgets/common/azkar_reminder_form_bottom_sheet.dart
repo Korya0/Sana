@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -49,7 +50,7 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
   void initState() {
     super.initState();
     final cubit = context.read<AzkarRemindersCubit>();
-    cubit.load();
+    unawaited(cubit.load());
     unawaited(cubit.preparePermission());
     final existing = cubit.state.reminders
         .where((item) => item.categoryId == widget.categoryId)
@@ -147,9 +148,8 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
             ),
           );
         }
-        if (state case AzkarRemindersFailure(
-          message: AppStrings.notificationDeniedTitle,
-        )) {
+        if (state is AzkarRemindersFailure &&
+            state.failure is PermissionFailure) {
           return _StatusSheet(
             showBackButton: widget.showBackButton,
             hasExisting: hasExisting,
@@ -160,13 +160,13 @@ class _AzkarReminderFormSheetState extends State<AzkarReminderFormBottomSheet> {
             ),
           );
         }
-        if (state case AzkarRemindersFailure(:final message)) {
+        if (state case AzkarRemindersFailure(:final failure)) {
           return _StatusSheet(
             showBackButton: widget.showBackButton,
             hasExisting: hasExisting,
             onDelete: () => unawaited(_delete()),
             content: AppStateView.error(
-              message: message,
+              message: failure.message,
               variant: AppStateVariant.sheet,
             ),
           );

@@ -1,22 +1,7 @@
-import 'package:sana/features/azkar/domain/extensions/custom_category_id_extension.dart';
-
 abstract final class AzkarReminderConstants {
   static const String owner = 'azkar';
   static const String notificationIdPrefix = 'azkar_';
-  static const int maxCategoriesWithReminder = 5;
-
-  static const Set<String> eligibleBuiltInCategoryIds = <String>{
-    'morning',
-    'evening',
-    'waking_up',
-    'sleep',
-  };
-
-  // Whether reminders are supported for this category
-  static bool isCategoryEligible(String categoryId) =>
-      categoryId.isNotEmpty &&
-      (categoryId.isCustomCategoryId ||
-          eligibleBuiltInCategoryIds.contains(categoryId));
+  static const int schemaVersion = 1;
 
   // Persisted JSON keys (snake_case).
   static const String keyCategoryId = 'category_id';

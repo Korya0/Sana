@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/domain/constants/qibla_tolerances.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 
@@ -116,7 +115,6 @@ void main() {
     expect(location.copyWith(latitude: 1).latitude, 1);
     expect(location.copyWith(longitude: 2).longitude, 2);
     expect(location.copyWith(), location);
-    expect(location.toMap()[qiblaLatitudeKey], 30.0444);
     expect(
       location == const QiblaLocation(latitude: 30.0444, longitude: 31.2357),
       isTrue,

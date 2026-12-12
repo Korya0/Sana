@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
 
 @immutable
@@ -37,9 +38,9 @@ final class AzkarRemindersReady extends AzkarRemindersState {
 
 final class AzkarRemindersFailure extends AzkarRemindersState {
   // Creates state
-  const AzkarRemindersFailure(this.message, {super.reminders});
+  const AzkarRemindersFailure(this.failure, {super.reminders});
 
-  final String message;
+  final Failure failure;
 }
 
 final class AzkarRemindersPermissionRequired extends AzkarRemindersState {

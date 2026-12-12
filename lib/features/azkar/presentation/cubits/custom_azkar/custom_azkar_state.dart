@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 
 @immutable
@@ -7,31 +8,31 @@ sealed class CustomAzkarState {
   const CustomAzkarState();
 }
 
-class CustomAzkarInitial extends CustomAzkarState {
+final class CustomAzkarInitial extends CustomAzkarState {
   // Creates state
   const CustomAzkarInitial();
 }
 
-class CustomAzkarLoading extends CustomAzkarState {
+final class CustomAzkarLoading extends CustomAzkarState {
   // Creates state
   const CustomAzkarLoading();
 }
 
-class CustomAzkarLoaded extends CustomAzkarState {
+final class CustomAzkarLoaded extends CustomAzkarState {
   // Creates state
   const CustomAzkarLoaded(this.categories);
 
   final List<CustomCategoryEntity> categories;
 }
 
-class CustomAzkarEmpty extends CustomAzkarState {
+final class CustomAzkarEmpty extends CustomAzkarState {
   // Creates state
   const CustomAzkarEmpty();
 }
 
-class CustomAzkarError extends CustomAzkarState {
+final class CustomAzkarError extends CustomAzkarState {
   // Creates state
-  const CustomAzkarError(this.message);
+  const CustomAzkarError(this.failure);
 
-  final String message;
+  final Failure failure;
 }

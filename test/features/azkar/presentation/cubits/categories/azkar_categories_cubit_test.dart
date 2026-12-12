@@ -106,7 +106,10 @@ void main() {
       );
       await cubit.loadCategories();
 
-      expect((cubit.state as AzkarCategoriesError).message, 'تعذّر التحميل');
+      expect(
+        (cubit.state as AzkarCategoriesError).failure.message,
+        'تعذّر التحميل',
+      );
     });
 
     test(
@@ -129,9 +132,8 @@ void main() {
         );
         await cubit.loadCategories();
 
-        final state = cubit.state as AzkarCategoriesLoaded;
-        expect(state.isPartial, isTrue);
-        expect(state.message, 'تعذّر التحميل');
+        final state = cubit.state as AzkarCategoriesPartial;
+        expect(state.failure.message, 'تعذّر التحميل');
         expect(state.categories.single.key, 'custom_1');
       },
     );
@@ -184,7 +186,8 @@ void main() {
       );
       await cubit.loadCategories();
 
-      final state = cubit.state as AzkarCategoriesLoaded;
+      final state = cubit.state as AzkarCategoriesPartial;
+      expect(state.failure.message, 'تعذّر التحميل');
       expect(state.categories.single.key, 'morning');
     });
 

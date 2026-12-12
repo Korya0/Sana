@@ -76,7 +76,8 @@ class _FakeRepository implements AzkarReminderRepository {
   bool deleteByCategoryFailure = false;
 
   @override
-  Result<List<AzkarReminderEntity>> load() => Success(List.unmodifiable(items));
+  Future<Result<List<AzkarReminderEntity>>> load() async =>
+      Success(List.unmodifiable(items));
 
   @override
   Future<Result<void>> save(AzkarReminderEntity reminder) async =>

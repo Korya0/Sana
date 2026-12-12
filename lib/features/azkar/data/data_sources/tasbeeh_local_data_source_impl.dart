@@ -11,8 +11,8 @@ class TasbeehLocalDataSourceImpl extends VersionedListStore<TasbeehItemModel>
     : super(
         storageKey: AppStorageKeys.tasbeehItems,
         unreadableKey: AppStorageKeys.tasbeehItemsUnreadable,
-        versionKey: tasbeehStorageVersionKey,
-        itemsKey: tasbeehStorageItemsKey,
+        versionKey: VersionedListStore.storageVersionKey,
+        itemsKey: VersionedListStore.storageItemsKey,
         schemaVersion: currentTasbeehSchemaVersion,
         logScope: 'TasbeehLocalDataSource',
         itemLabel: 'item',

@@ -1,72 +1,48 @@
-import 'dart:convert';
-
-import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/features/azkar/data/constants/azkar_reminder_constants.dart';
 import 'package:sana/features/azkar/data/data_sources/azkar_reminder_local_data_source.dart';
+import 'package:sana/features/azkar/data/data_sources/versioned_list_store.dart';
+import 'package:sana/features/azkar/data/models/azkar_reminder_model.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
 
-class AzkarReminderLocalDataSourceImpl implements AzkarReminderLocalDataSource {
-  const AzkarReminderLocalDataSourceImpl(this._store);
-
-  final AppKeyValueStore _store;
+class AzkarReminderLocalDataSourceImpl
+    extends VersionedListStore<AzkarReminderModel>
+    implements AzkarReminderLocalDataSource {
+  AzkarReminderLocalDataSourceImpl(super.storage, super.logger)
+    : super(
+        storageKey: AppStorageKeys.azkarReminders,
+        unreadableKey: AppStorageKeys.azkarRemindersUnreadable,
+        versionKey: VersionedListStore.storageVersionKey,
+        itemsKey: VersionedListStore.storageItemsKey,
+        schemaVersion: AzkarReminderConstants.schemaVersion,
+        logScope: 'AzkarReminderLocalDataSource',
+        itemLabel: 'reminder',
+      );
 
   // Load
   @override
-  List<AzkarReminderEntity> load() {
-    final raw = _store.read<String>(AppStorageKeys.azkarReminders);
-    if (raw == null || raw.isEmpty) return const [];
+  Future<List<AzkarReminderEntity>> load() => loadItems();
 
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded.map((item) {
-      final json = item as Map<String, dynamic>;
-      return AzkarReminderEntity(
-        categoryId: _read<String>(
-          json,
-          AzkarReminderConstants.keyCategoryId,
-          AzkarReminderConstants.legacyKeyCategoryId,
-        ),
-        categoryName: _read<String>(
-          json,
-          AzkarReminderConstants.keyCategoryName,
-          AzkarReminderConstants.legacyKeyCategoryName,
-        ),
-        notificationId: _read<String>(
-          json,
-          AzkarReminderConstants.keyNotificationId,
-          AzkarReminderConstants.legacyKeyNotificationId,
-        ),
-        hour: json[AzkarReminderConstants.keyHour] as int,
-        minute: json[AzkarReminderConstants.keyMinute] as int,
-        weekdays: (json[AzkarReminderConstants.keyWeekdays] as List<dynamic>)
-            .map((day) => day as int)
-            .toSet(),
-      );
-    }).toList();
-  }
-
-  // Reads the current key first, falling back to the legacy camelCase key.
-  static T _read<T>(Map<String, dynamic> json, String key, String legacyKey) =>
-      (json[key] ?? json[legacyKey]) as T;
-
-  // Save
+  // Save one reminder
   @override
-  Future<void> save(List<AzkarReminderEntity> reminders) => _store.write(
-    AppStorageKeys.azkarReminders,
-    jsonEncode(
-      reminders
-          .map(
-            (item) => <String, Object>{
-              AzkarReminderConstants.keyCategoryId: item.categoryId,
-              AzkarReminderConstants.keyCategoryName: item.categoryName,
-              AzkarReminderConstants.keyNotificationId: item.notificationId,
-              AzkarReminderConstants.keyHour: item.hour,
-              AzkarReminderConstants.keyMinute: item.minute,
-              AzkarReminderConstants.keyWeekdays: item.weekdays.toList()
-                ..sort(),
-            },
-          )
-          .toList(),
-    ),
-  );
+  Future<void> saveReminder(AzkarReminderEntity reminder) =>
+      saveItem(AzkarReminderModel.fromEntity(reminder));
+
+  // Delete one reminder
+  @override
+  Future<void> deleteReminder(String notificationId) =>
+      deleteItem(notificationId);
+
+  // Maps model
+  @override
+  AzkarReminderModel fromJson(Map<String, dynamic> json) =>
+      AzkarReminderModel.fromJson(json);
+
+  // Encodes model
+  @override
+  Map<String, dynamic> toJson(AzkarReminderModel item) => item.toJson();
+
+  // Returns id
+  @override
+  String idOf(AzkarReminderModel item) => item.notificationId;
 }

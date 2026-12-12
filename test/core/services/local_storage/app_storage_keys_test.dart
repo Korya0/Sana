@@ -21,6 +21,10 @@ void main() {
       expect(AppStorageKeys.tasbeehItemsUnreadable, 'tasbeeh_items_unreadable');
       expect(AppStorageKeys.azkarReminders, 'azkar_reminders');
       expect(
+        AppStorageKeys.azkarRemindersUnreadable,
+        'azkar_reminders_unreadable',
+      );
+      expect(
         AppStorageKeys.salawatRepeatSettings,
         'salawat_repeat_settings',
       );

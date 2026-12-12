@@ -45,7 +45,11 @@ class TasbeehItemCard extends StatelessWidget {
   }
 
   Future<void> _handleReset(BuildContext context) async {
-    await context.read<TasbeehCubit>().resetCounter(item.id);
+    final result = await context.read<TasbeehCubit>().resetCounter(item.id);
+    if (!context.mounted) return;
+    if (result case FailureResult(:final failure)) {
+      AppToast.show(context, failure.message, type: AppToastType.error);
+    }
   }
 
   Future<void> _copyText(BuildContext context) async {

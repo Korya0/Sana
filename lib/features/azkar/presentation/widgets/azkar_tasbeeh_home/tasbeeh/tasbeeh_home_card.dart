@@ -122,8 +122,8 @@ class _TasbeehHomeCardBodyState extends State<_TasbeehHomeCardBody> {
                       ),
               );
             }(),
-            TasbeehError(:final message) => AppStateStrip(
-              message: message,
+            TasbeehError(:final failure) => AppStateStrip(
+              message: failure.message,
               onRetry: () => unawaited(cubit.loadItems()),
             ),
             TasbeehInitial() || TasbeehLoading() =>

@@ -356,9 +356,11 @@ class AppStrings {
   static const String salawatRepeatToggleLabel = 'تشغيل تذكير الصلاة على النبي';
   static const String salawatRepeatPermissionSheetTitle = 'أذونات التذكير';
   static const String salawatRepeatPermissionSheetBody =
-      'ليصلك التذكير والتطبيق مغلق نحتاج الإشعارات والتنبيهات الدقيقة وإيقاف تحسين البطارية. ويمكنك المتابعة بدونها، لكن التذكير قد يتأخر أو يتوقف.';
+      'ليصلك التذكير والتطبيق مغلق نحتاج الإشعارات والتنبيهات الدقيقة وإيقاف تحسين البطارية.';
   static const String salawatRepeatStartTime = 'من';
   static const String salawatRepeatEndTime = 'إلى';
+  static const String salawatRepeatCustomWindowInvalid =
+      'وقت البداية ووقت النهاية يجب أن يكونا مختلفين.';
 
   // Help
   static const String helpGuide = 'الإرشادات';

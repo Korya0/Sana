@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_state.dart';
 
@@ -11,19 +12,21 @@ void main() {
       const state = AzkarCategoriesLoaded(categories);
 
       expect(state.categories, same(categories));
-      expect(state.isPartial, isFalse);
     });
 
-    test('AzkarCategoriesLoaded stores isPartial when set', () {
-      const state = AzkarCategoriesLoaded([], isPartial: true, message: 'boom');
-      expect(state.isPartial, isTrue);
-      expect(state.message, 'boom');
+    test('AzkarCategoriesPartial stores categories and failure', () {
+      const state = AzkarCategoriesPartial(
+        [],
+        CacheFailure(message: 'boom'),
+      );
+      expect(state.categories, isEmpty);
+      expect(state.failure.message, 'boom');
     });
 
-    test('AzkarCategoriesError stores the message', () {
-      const state = AzkarCategoriesError('boom');
+    test('AzkarCategoriesError stores the failure', () {
+      const state = AzkarCategoriesError(CacheFailure(message: 'boom'));
 
-      expect(state.message, 'boom');
+      expect(state.failure.message, 'boom');
     });
   });
 }

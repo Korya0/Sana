@@ -139,7 +139,13 @@ class SalawatRepeatRepositoryImpl implements SalawatRepeatRepository {
           ),
         );
         return const Result.success(null);
-      } catch (_) {
+      } on Object catch (error, stackTrace) {
+        _logger.error(
+          'SalawatRepeatRepository: save sync failed',
+          error: error,
+          stackTrace: stackTrace,
+          report: false,
+        );
         // Restore the previous settings so local and native stay paired.
         try {
           await _local.save(previous);

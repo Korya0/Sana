@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/services/local_storage/app_storage_keys.dart';
+import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/azkar/data/constants/azkar_reminder_constants.dart';
 import 'package:sana/features/azkar/data/data_sources/azkar_reminder_local_data_source_impl.dart';
+import 'package:sana/features/azkar/data/data_sources/versioned_list_store.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
 
 class _FakeKeyValueStore implements AppKeyValueStore {
@@ -26,7 +28,7 @@ void main() {
 
   setUp(() {
     store = _FakeKeyValueStore();
-    dataSource = AzkarReminderLocalDataSourceImpl(store);
+    dataSource = AzkarReminderLocalDataSourceImpl(store, const AppLogger());
   });
 
   const reminder = AzkarReminderEntity(
@@ -38,20 +40,23 @@ void main() {
     weekdays: {1, 3, 5},
   );
 
-  List<dynamic> storedJson() =>
-      jsonDecode(
-            store.values[AppStorageKeys.azkarReminders] as String,
-          )
-          as List<dynamic>;
+  List<dynamic> storedItems() {
+    final decoded =
+        jsonDecode(store.values[AppStorageKeys.azkarReminders] as String)
+            as Map<String, dynamic>;
+    expect(decoded[VersionedListStore.storageVersionKey], 1);
+    return decoded[VersionedListStore.storageItemsKey] as List<dynamic>;
+  }
 
-  test('returns an empty list when nothing is stored', () {
-    expect(dataSource.load(), isEmpty);
+  test('returns an empty list when nothing is stored', () async {
+    expect(await dataSource.load(), isEmpty);
+    expect(dataSource.hasUnreadableData, isFalse);
   });
 
-  test('save writes snake_case JSON keys', () async {
-    await dataSource.save([reminder]);
+  test('save writes a versioned envelope with snake_case keys', () async {
+    await dataSource.saveReminder(reminder);
 
-    final json = storedJson().single as Map<String, dynamic>;
+    final json = storedItems().single as Map<String, dynamic>;
 
     expect(json[AzkarReminderConstants.keyCategoryId], 'morning');
     expect(json[AzkarReminderConstants.keyCategoryName], 'Morning');
@@ -65,9 +70,9 @@ void main() {
   });
 
   test('save and load preserve every field', () async {
-    await dataSource.save([reminder]);
+    await dataSource.saveReminder(reminder);
 
-    final loaded = dataSource.load().single;
+    final loaded = (await dataSource.load()).single;
 
     expect(loaded.categoryId, reminder.categoryId);
     expect(loaded.categoryName, reminder.categoryName);
@@ -77,7 +82,7 @@ void main() {
     expect(loaded.weekdays, reminder.weekdays);
   });
 
-  test('loads a payload written with the legacy camelCase keys', () {
+  test('loads a legacy bare list with camelCase keys', () async {
     store.values[AppStorageKeys.azkarReminders] = jsonEncode([
       <String, Object>{
         'categoryId': 'morning',
@@ -89,7 +94,7 @@ void main() {
       },
     ]);
 
-    final loaded = dataSource.load().single;
+    final loaded = (await dataSource.load()).single;
 
     expect(loaded.categoryId, 'morning');
     expect(loaded.categoryName, 'Morning');
@@ -99,7 +104,7 @@ void main() {
     expect(loaded.weekdays, {1, 3, 5});
   });
 
-  test('prefers the new snake_case keys over the legacy ones', () {
+  test('prefers the new snake_case keys over the legacy ones', () async {
     store.values[AppStorageKeys.azkarReminders] = jsonEncode([
       <String, Object>{
         'category_id': 'new',
@@ -114,14 +119,14 @@ void main() {
       },
     ]);
 
-    final loaded = dataSource.load().single;
+    final loaded = (await dataSource.load()).single;
 
     expect(loaded.categoryId, 'new');
     expect(loaded.categoryName, 'New');
     expect(loaded.notificationId, 'azkar_new');
   });
 
-  test('mixes legacy and current keys field by field', () {
+  test('mixes legacy and current keys field by field', () async {
     store.values[AppStorageKeys.azkarReminders] = jsonEncode([
       <String, Object>{
         'category_id': 'morning',
@@ -133,10 +138,50 @@ void main() {
       },
     ]);
 
-    final loaded = dataSource.load().single;
+    final loaded = (await dataSource.load()).single;
 
     expect(loaded.categoryId, 'morning');
     expect(loaded.categoryName, 'Morning');
     expect(loaded.notificationId, 'azkar_morning');
+  });
+
+  test('skips a corrupt record and keeps the readable ones', () async {
+    store.values[AppStorageKeys.azkarReminders] = jsonEncode({
+      VersionedListStore.storageVersionKey: 1,
+      VersionedListStore.storageItemsKey: [
+        <String, Object>{
+          'category_id': 'morning',
+          'category_name': 'Morning',
+          'notification_id': 'azkar_morning',
+          // Missing hour: this record must be skipped, not fatal.
+          'minute': 30,
+          'weekdays': [1],
+        },
+        <String, Object>{
+          'category_id': 'sleep',
+          'category_name': 'Sleep',
+          'notification_id': 'azkar_sleep',
+          'hour': 22,
+          'minute': 0,
+          'weekdays': [7],
+        },
+      ],
+    });
+
+    final loaded = await dataSource.load();
+
+    expect(loaded, hasLength(1));
+    expect(loaded.single.categoryId, 'sleep');
+  });
+
+  test('flags a totally unreadable payload', () async {
+    store.values[AppStorageKeys.azkarReminders] = 'not json';
+
+    expect(await dataSource.load(), isEmpty);
+    expect(dataSource.hasUnreadableData, isTrue);
+    expect(
+      store.values[AppStorageKeys.azkarRemindersUnreadable],
+      'not json',
+    );
   });
 }

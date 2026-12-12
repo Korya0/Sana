@@ -942,7 +942,7 @@ class _SpyAzkarCubit extends AzkarCubit {
   @override
   Future<void> loadAzkar(
     String categoryKey, {
-    required String categoryTitle,
+    String? categoryTitle,
   }) async {
     loadCalls++;
     await super.loadAzkar(categoryKey, categoryTitle: categoryTitle);
@@ -1009,7 +1009,7 @@ class _FakeCustomCategoryRepository implements CustomCategoryRepository {
 
 class _StubReminderRepository implements AzkarReminderRepository {
   @override
-  Result<List<AzkarReminderEntity>> load() => const Success([]);
+  Future<Result<List<AzkarReminderEntity>>> load() async => const Success([]);
 
   @override
   Future<Result<void>> save(AzkarReminderEntity reminder) async =>

@@ -176,10 +176,10 @@ class TasbeehView extends StatelessWidget {
                             ),
                           ),
                         ),
-                        TasbeehError(:final message) => SliverFillRemaining(
+                        TasbeehError(:final failure) => SliverFillRemaining(
                           hasScrollBody: false,
                           child: AppStateView.error(
-                            message: message,
+                            message: failure.message,
                             onRetry: () => unawaited(
                               context.read<TasbeehCubit>().loadItems(),
                             ),

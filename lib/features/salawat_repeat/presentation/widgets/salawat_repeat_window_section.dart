@@ -6,6 +6,7 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/core/widgets/app_selection_mark.dart';
@@ -17,6 +18,7 @@ class SalawatRepeatWindowSection extends StatelessWidget {
   const SalawatRepeatWindowSection({
     required this.settings,
     required this.onAllDayPressed,
+    required this.onTenToTenPressed,
     required this.onCustomPressed,
     required this.onStartPressed,
     required this.onEndPressed,
@@ -25,6 +27,7 @@ class SalawatRepeatWindowSection extends StatelessWidget {
 
   final SalawatRepeatSettingsEntity settings;
   final VoidCallback onAllDayPressed;
+  final VoidCallback onTenToTenPressed;
   final VoidCallback onCustomPressed;
   final VoidCallback onStartPressed;
   final VoidCallback onEndPressed;
@@ -41,6 +44,14 @@ class SalawatRepeatWindowSection extends StatelessWidget {
         label: AppStrings.salawatRepeatWindowAllDay,
         isSelected: settings.window == SalawatRepeatWindow.allDay,
         onPressed: onAllDayPressed,
+      ),
+      AppGap.h(AppSize.p12),
+
+      // 10:00 to 22:00
+      _WindowChoice(
+        label: AppStrings.salawatRepeatWindowTenToTen,
+        isSelected: settings.window == SalawatRepeatWindow.tenToTen,
+        onPressed: onTenToTenPressed,
       ),
       AppGap.h(AppSize.p12),
 
@@ -71,9 +82,11 @@ class _CustomWindowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCustom = settings.window == SalawatRepeatWindow.custom;
+    final colors = context.color;
 
-    return _ChoiceCardSurface(
-      isSelected: isCustom,
+    return AppInsetCard(
+      color: isCustom ? colors.primary : null,
+      borderColor: isCustom ? colors.borderBrand : null,
       padding: EdgeInsets.symmetric(
         horizontal: AppSize.p12,
         vertical: isCustom ? AppSize.p12 : AppSize.p2,
@@ -122,6 +135,13 @@ class _CustomWindowCard extends StatelessWidget {
               onStartPressed: onStartPressed,
               onEndPressed: onEndPressed,
             ),
+            if (settings.customStartMinute == settings.customEndMinute) ...[
+              AppGap.h(AppSize.p8),
+              Text(
+                AppStrings.salawatRepeatCustomWindowInvalid,
+                style: AppTextStyles.font12W700Error(context),
+              ),
+            ],
           ],
         ],
       ),
@@ -165,39 +185,6 @@ class _TimePair extends StatelessWidget {
   );
 }
 
-class _ChoiceCardSurface extends StatelessWidget {
-  const _ChoiceCardSurface({
-    required this.isSelected,
-    required this.padding,
-    required this.child,
-  });
-
-  final bool isSelected;
-  final EdgeInsetsGeometry padding;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.color;
-
-    return Container(
-      constraints: BoxConstraints(minHeight: AppSize.h56),
-      padding: padding,
-      decoration: BoxDecoration(
-        color: isSelected
-            ? colors.primary
-            : colors.secondaryScaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(AppSize.r16),
-        border: Border.all(
-          width: AppSize.borderWidth,
-          color: isSelected ? colors.borderBrand : colors.dividerColor,
-        ),
-      ),
-      child: child,
-    );
-  }
-}
-
 class _WindowChoice extends StatelessWidget {
   const _WindowChoice({
     required this.label,
@@ -217,8 +204,9 @@ class _WindowChoice extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: label,
       excludeChildSemantics: true,
-      child: _ChoiceCardSurface(
-        isSelected: isSelected,
+      child: AppInsetCard(
+        color: isSelected ? context.color.primary : null,
+        borderColor: isSelected ? context.color.borderBrand : null,
         padding: EdgeInsets.symmetric(
           horizontal: AppSize.p12,
           vertical: AppSize.p2,
@@ -261,17 +249,8 @@ class _TimeRow extends StatelessWidget {
     semanticLabel: label,
     semanticValue: value,
     excludeChildSemantics: true,
-    child: Container(
-      height: AppSize.h48,
+    child: AppInsetCard(
       padding: EdgeInsets.symmetric(horizontal: AppSize.p12),
-      decoration: BoxDecoration(
-        color: context.color.secondaryScaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(AppSize.r16),
-        border: Border.all(
-          width: AppSize.borderWidth,
-          color: context.color.dividerColor,
-        ),
-      ),
       child: Row(
         children: [
           Icon(AppIcons.clock, size: AppSize.icon16),

@@ -4,6 +4,7 @@ import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/features/azkar/data/data_sources/azkar_tasbeeh_settings_local_data_source_impl.dart';
 import 'package:sana/features/azkar/data/repositories/azkar_tasbeeh_settings_repository_impl.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_tasbeeh_settings_entity.dart';
 
@@ -11,7 +12,7 @@ void main() {
   group('AzkarTasbeehSettingsRepositoryImpl', () {
     test('returns the default size when nothing is saved', () async {
       final repository = AzkarTasbeehSettingsRepositoryImpl(
-        _FakeKeyValueStore(),
+        AzkarTasbeehSettingsLocalDataSourceImpl(_FakeKeyValueStore()),
         const _SilentLogger(),
       );
 
@@ -25,7 +26,7 @@ void main() {
       final store = _FakeKeyValueStore();
       store.values[AppStorageKeys.readingFontSize] = 26.0;
       final repository = AzkarTasbeehSettingsRepositoryImpl(
-        store,
+        AzkarTasbeehSettingsLocalDataSourceImpl(store),
         const _SilentLogger(),
       );
 
@@ -38,7 +39,7 @@ void main() {
     test('writes the new size', () async {
       final store = _FakeKeyValueStore();
       final repository = AzkarTasbeehSettingsRepositoryImpl(
-        store,
+        AzkarTasbeehSettingsLocalDataSourceImpl(store),
         const _SilentLogger(),
       );
 
@@ -52,7 +53,9 @@ void main() {
 
     test('reports a save error when writing fails', () async {
       final repository = AzkarTasbeehSettingsRepositoryImpl(
-        _FakeKeyValueStore(failWrites: true),
+        AzkarTasbeehSettingsLocalDataSourceImpl(
+          _FakeKeyValueStore(failWrites: true),
+        ),
         const _SilentLogger(),
       );
 
@@ -65,7 +68,9 @@ void main() {
 
     test('reports a load error when reading fails', () async {
       final repository = AzkarTasbeehSettingsRepositoryImpl(
-        _FakeKeyValueStore(failReads: true),
+        AzkarTasbeehSettingsLocalDataSourceImpl(
+          _FakeKeyValueStore(failReads: true),
+        ),
         const _SilentLogger(),
       );
 
@@ -76,7 +81,7 @@ void main() {
 
     test('enables volume button counting by default', () async {
       final repository = AzkarTasbeehSettingsRepositoryImpl(
-        _FakeKeyValueStore(),
+        AzkarTasbeehSettingsLocalDataSourceImpl(_FakeKeyValueStore()),
         const _SilentLogger(),
       );
 
@@ -90,7 +95,7 @@ void main() {
       final store = _FakeKeyValueStore();
       store.values[AppStorageKeys.readingVolumeButtonCount] = false;
       final repository = AzkarTasbeehSettingsRepositoryImpl(
-        store,
+        AzkarTasbeehSettingsLocalDataSourceImpl(store),
         const _SilentLogger(),
       );
 
@@ -104,7 +109,7 @@ void main() {
       final store = _FakeKeyValueStore();
       store.values[AppStorageKeys.readingVolumeButtonCount] = true;
       final repository = AzkarTasbeehSettingsRepositoryImpl(
-        store,
+        AzkarTasbeehSettingsLocalDataSourceImpl(store),
         const _SilentLogger(),
       );
 
@@ -117,7 +122,7 @@ void main() {
     test('writes the volume button setting', () async {
       final store = _FakeKeyValueStore();
       final repository = AzkarTasbeehSettingsRepositoryImpl(
-        store,
+        AzkarTasbeehSettingsLocalDataSourceImpl(store),
         const _SilentLogger(),
       );
 

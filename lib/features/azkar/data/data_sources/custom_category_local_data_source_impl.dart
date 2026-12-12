@@ -11,8 +11,8 @@ class CustomCategoryLocalDataSourceImpl
     : super(
         storageKey: AppStorageKeys.customAzkar,
         unreadableKey: AppStorageKeys.customAzkarUnreadable,
-        versionKey: azkarStorageVersionKey,
-        itemsKey: azkarStorageItemsKey,
+        versionKey: VersionedListStore.storageVersionKey,
+        itemsKey: VersionedListStore.storageItemsKey,
         schemaVersion: currentCustomAzkarSchemaVersion,
         logScope: 'CustomCategoryLocalDataSource',
         itemLabel: 'category',

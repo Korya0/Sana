@@ -14,11 +14,8 @@ const String azkarCardTitleKey = 'card_title';
 const String azkarNameKey = 'name';
 const String azkarItemsKey = 'azkar';
 const String azkarCreatedAtKey = 'created_at';
-const String customCategoryIdPrefix = 'custom_';
 
-// Storage envelope
-const String azkarStorageVersionKey = 'version';
-const String azkarStorageItemsKey = 'items';
+// Storage envelope schema versions (keys live on VersionedListStore)
 const int currentCustomAzkarSchemaVersion = 1;
 
 // Form limits

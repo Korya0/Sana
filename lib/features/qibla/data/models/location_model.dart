@@ -21,7 +21,6 @@ class LocationModel extends QiblaLocation {
   }
 
   // Converts to map
-  @override
   Map<String, dynamic> toMap() {
     return {
       qiblaLatitudeKey: latitude,

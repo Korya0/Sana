@@ -49,7 +49,10 @@ class _CounterRingState extends State<CounterRing>
       _hasTarget && widget.currentCount >= widget.targetCount!;
 
   int get _displayValue => _hasTarget
-      ? (widget.targetCount! - widget.currentCount).clamp(0, 1 << 30)
+      ? (widget.targetCount! - widget.currentCount).clamp(
+          0,
+          AppConstants.counterCeiling,
+        )
       : widget.currentCount;
 
   double get _progress => _progressOf(widget);
@@ -151,11 +154,13 @@ class _CounterRingState extends State<CounterRing>
 
             // Touch cue — decorative only, never intercepts taps.
             IgnorePointer(
-              child: Icon(
-                AppIcons.fingerprint,
-                size: size,
-                color: context.color.iconNeutral.withValues(
-                  alpha: AppConstants.opacityFaint,
+              child: ExcludeSemantics(
+                child: Icon(
+                  AppIcons.fingerprint,
+                  size: size,
+                  color: context.color.iconNeutral.withValues(
+                    alpha: AppConstants.opacityFaint,
+                  ),
                 ),
               ),
             ),

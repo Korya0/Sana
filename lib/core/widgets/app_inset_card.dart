@@ -10,6 +10,7 @@ class AppInsetCard extends StatelessWidget {
     this.width,
     this.height,
     this.borderColor,
+    this.color,
   });
 
   final Widget child;
@@ -17,6 +18,7 @@ class AppInsetCard extends StatelessWidget {
   final double? width;
   final double? height;
   final Color? borderColor;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +27,7 @@ class AppInsetCard extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: context.color.secondaryScaffoldBackgroundColor,
+        color: color ?? context.color.secondaryScaffoldBackgroundColor,
         borderRadius: radius,
       ),
       child: Container(

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/di/app_injector.dart';
@@ -86,7 +85,7 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
             // app bar stays pinned instead of floating away.
             isPinned: true,
             showBack: true,
-            onBackPressed: () => context.pop(),
+            onBackPressed: () => context.popOnce(),
             actions: [
               AppIconButton(
                 icon: AppIcons.info,
@@ -163,7 +162,7 @@ class _QiblaViewContentState extends State<_QiblaViewContent> {
                           title: AppStrings.qiblaUnsupportedTitle,
                           steps: const [AppStrings.qiblaUnsupportedMessage],
                           buttonLabel: AppStrings.back,
-                          onPressed: () => context.pop(),
+                          onPressed: () => context.popOnce(),
                           fillHeight: fillHeight,
                         ),
                       },

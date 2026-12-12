@@ -54,7 +54,7 @@ class CountAdjustControl extends StatelessWidget {
                 end: AppSize.p8,
                 bottom: AppSize.p8,
                 child: Text(
-                  '0',
+                  AppConstants.resetBadgeLabel,
                   style: AppTextStyles.font11W700Primary(context),
                 ),
               ),

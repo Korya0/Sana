@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
-import 'package:sana/features/azkar/data/constants/azkar_reminder_constants.dart';
+import 'package:sana/features/azkar/domain/constants/azkar_category_constants.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_options_sheet_scaffold.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_tasbeeh_settings_section.dart';
@@ -58,7 +58,7 @@ class AzkarCategoryActionsBottomSheet extends StatelessWidget {
             label: AppStrings.editZikr,
             onPressed: () => context.popOnce(AzkarCategoryAction.edit),
           ),
-          if (AzkarReminderConstants.isCategoryEligible(categoryId))
+          if (AzkarCategoryConstants.isCategoryEligible(categoryId))
             OptionTile(
               icon: AppIcons.reminder,
               label: AppStrings.azkarReminder,

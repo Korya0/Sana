@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -191,7 +192,7 @@ class _OptionsTogglePreviewRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppSize.r8),
             color: enabled
                 ? color.primary.withValues(alpha: AppConstants.opacityGhost)
-                : Colors.transparent,
+                : AppColorsCommon.transparent,
           ),
           child: Row(
             children: [

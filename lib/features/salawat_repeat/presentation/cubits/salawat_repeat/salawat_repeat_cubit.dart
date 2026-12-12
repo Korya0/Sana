@@ -74,8 +74,19 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
         emit(SalawatRepeatFailure(failure.message));
       case Success(:final data):
         if (data.isEnabled) {
-          await repository.resync();
+          final resynced = await repository.resync();
           if (isClosed) return;
+          switch (resynced) {
+            case FailureResult(:final failure):
+              await emitReady(
+                saved: data,
+                draft: data,
+                errorMessage: () => failure.message,
+              );
+              return;
+            case Success():
+              break;
+          }
         }
         await emitReady(saved: data, draft: data);
     }
@@ -233,8 +244,22 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
     final saved = readyState;
     if (saved == null) return;
     if (saved.savedSettings.isEnabled) {
-      await repository.resync();
+      final resynced = await repository.resync();
       if (isClosed) return;
+      switch (resynced) {
+        case FailureResult(:final failure):
+          final ready = readyState;
+          if (ready == null) return;
+          await emitReady(
+            saved: ready.savedSettings,
+            draft: ready.settings,
+            preview: ready.previewSound,
+            errorMessage: () => failure.message,
+          );
+          return;
+        case Success():
+          break;
+      }
     }
     final ready = readyState;
     if (ready == null) return;
@@ -260,6 +285,7 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
     required SalawatRepeatSettingsEntity draft,
     SalawatRepeatSound? preview,
     bool showSavedNotice = false,
+    String? Function()? errorMessage,
   }) async {
     final granted = await notificationService.hasNotificationPermission();
     if (isClosed) return;
@@ -290,6 +316,7 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
         needsBatteryOptimization: needsBatteryOptimization,
         previewSound: preview,
         showSavedNotice: showSavedNotice,
+        errorMessage: errorMessage?.call(),
       ),
     );
   }

@@ -258,12 +258,26 @@ class QiblaCubit extends Cubit<QiblaState>
 
   Future<void> openAppSettings() async {
     if (isClosed) return;
-    await _openAppSettings();
+    final result = await _openAppSettings();
+    if (result case FailureResult(:final failure)) {
+      _logger.error(
+        'QiblaCubit: openAppSettings failed',
+        error: failure.message,
+        report: false,
+      );
+    }
   }
 
   Future<void> openLocationSettings() async {
     if (isClosed) return;
-    await _openLocationSettings();
+    final result = await _openLocationSettings();
+    if (result case FailureResult(:final failure)) {
+      _logger.error(
+        'QiblaCubit: openLocationSettings failed',
+        error: failure.message,
+        report: false,
+      );
+    }
   }
 
   Future<void> _cancelSubscriptions() async {

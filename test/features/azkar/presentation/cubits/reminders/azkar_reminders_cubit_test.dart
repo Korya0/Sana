@@ -25,7 +25,7 @@ class _FakeRepository implements AzkarReminderRepository {
   bool deleteFailure = false;
 
   @override
-  Result<List<AzkarReminderEntity>> load() => loadFailure
+  Future<Result<List<AzkarReminderEntity>>> load() async => loadFailure
       ? const Result.failure(CacheFailure(message: 'load failed'))
       : Success(List.unmodifiable(items));
 
@@ -225,14 +225,14 @@ void main() {
     expect(cubit.state, isA<AzkarRemindersReady>());
   });
 
-  test('load failure emits a failure state with the message', () {
+  test('load failure emits a failure state with the message', () async {
     repository.loadFailure = true;
 
-    cubit.load();
+    await cubit.load();
 
     expect(cubit.state, isA<AzkarRemindersFailure>());
     expect(
-      (cubit.state as AzkarRemindersFailure).message,
+      (cubit.state as AzkarRemindersFailure).failure.message,
       'load failed',
     );
   });
@@ -414,7 +414,7 @@ void main() {
 
     expect(cubit.state, isA<AzkarRemindersFailure>());
     expect(
-      (cubit.state as AzkarRemindersFailure).message,
+      (cubit.state as AzkarRemindersFailure).failure.message,
       isNotEmpty,
     );
   });

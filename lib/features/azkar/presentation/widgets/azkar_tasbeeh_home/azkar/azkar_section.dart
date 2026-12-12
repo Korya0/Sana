@@ -52,31 +52,41 @@ class AzkarSection extends StatelessWidget {
         builder: (context, state) {
           final fillsViewport =
               state is AzkarCategoriesLoaded ||
+              state is AzkarCategoriesPartial ||
               state is AzkarCategoriesInitial ||
               state is AzkarCategoriesLoading;
           final content = AppFadeThroughSwitcher(
             child: switch (state) {
-              AzkarCategoriesLoaded(
-                :final categories,
-                :final isPartial,
-                :final message,
-              ) =>
+              AzkarCategoriesLoaded(:final categories) => KeyedSubtree(
+                key: const ValueKey('grid'),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.topCenter,
+                        child: AzkarCategoriesGrid(
+                          categories: categories,
+                          scrollable: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              AzkarCategoriesPartial(:final categories, :final failure) =>
                 KeyedSubtree(
-                  key: const ValueKey('grid'),
+                  key: const ValueKey('partial'),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (isPartial) ...[
-                        AppStateStrip(
-                          message: message ?? AppStrings.azkarLoadError,
-                          onRetry: () => unawaited(
-                            context
-                                .read<AzkarCategoriesCubit>()
-                                .loadCategories(),
-                          ),
+                      AppStateStrip(
+                        message: failure.message,
+                        onRetry: () => unawaited(
+                          context.read<AzkarCategoriesCubit>().loadCategories(),
                         ),
-                        AppGap.h(AppSize.p8),
-                      ],
+                      ),
+                      AppGap.h(AppSize.p8),
                       Expanded(
                         child: Align(
                           alignment: AlignmentDirectional.topCenter,
@@ -108,7 +118,7 @@ class AzkarSection extends StatelessWidget {
                   ),
                 ),
               ),
-              AzkarCategoriesError(:final message) => KeyedSubtree(
+              AzkarCategoriesError(:final failure) => KeyedSubtree(
                 key: const ValueKey('error'),
                 child: Center(
                   child: AppContentWidth(
@@ -117,7 +127,7 @@ class AzkarSection extends StatelessWidget {
                       child: AppStateView(
                         icon: AppIcons.error,
                         title: AppStrings.azkarLoadError,
-                        message: message,
+                        message: failure.message,
                         buttonLabel: AppStrings.tryAgain,
                         onPressed: () => unawaited(
                           context.read<AzkarCategoriesCubit>().loadCategories(),

@@ -60,7 +60,8 @@ class _EditTargetCountBottomSheetState extends State<EditTargetCountBottomSheet>
 
   void _submit() {
     if (_isSubmitting) return;
-    if (!_formKey.currentState!.validate()) return;
+    final form = _formKey.currentState;
+    if (form == null || !form.validate()) return;
 
     final count = AppValidators.parseCount(_countController.text.trim());
     if (count == null || count <= 0) return;

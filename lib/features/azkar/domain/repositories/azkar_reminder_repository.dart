@@ -3,7 +3,7 @@ import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
 
 abstract interface class AzkarReminderRepository {
   // Load
-  Result<List<AzkarReminderEntity>> load();
+  Future<Result<List<AzkarReminderEntity>>> load();
 
   // Save
   Future<Result<void>> save(AzkarReminderEntity reminder);

@@ -6,6 +6,7 @@ import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/azkar/data/constants/tasbeeh_constants.dart';
 import 'package:sana/features/azkar/data/data_sources/tasbeeh_local_data_source_impl.dart';
+import 'package:sana/features/azkar/data/data_sources/versioned_list_store.dart';
 import 'package:sana/features/azkar/data/models/tasbeeh_item_model.dart';
 
 void main() {
@@ -44,8 +45,11 @@ void main() {
         json.decode(store.raw[AppStorageKeys.tasbeehItems] as String)
             as Map<String, dynamic>;
 
-    expect(decoded[tasbeehStorageVersionKey], currentTasbeehSchemaVersion);
-    expect(decoded[tasbeehStorageItemsKey], isA<List<dynamic>>());
+    expect(
+      decoded[VersionedListStore.storageVersionKey],
+      currentTasbeehSchemaVersion,
+    );
+    expect(decoded[VersionedListStore.storageItemsKey], isA<List<dynamic>>());
   });
 
   test('deletes an item', () async {
@@ -70,7 +74,7 @@ void main() {
 
   test('accepts an envelope without a version', () async {
     store.raw[AppStorageKeys.tasbeehItems] = json.encode({
-      tasbeehStorageItemsKey: [item('v1').toJson()],
+      VersionedListStore.storageItemsKey: [item('v1').toJson()],
     });
 
     expect((await dataSource.getTasbeehItems()).single.id, 'v1');
@@ -95,8 +99,8 @@ void main() {
 
   test('skips corrupt items and keeps valid ones', () async {
     store.raw[AppStorageKeys.tasbeehItems] = json.encode({
-      tasbeehStorageVersionKey: currentTasbeehSchemaVersion,
-      tasbeehStorageItemsKey: ['bad', item('good').toJson()],
+      VersionedListStore.storageVersionKey: currentTasbeehSchemaVersion,
+      VersionedListStore.storageItemsKey: ['bad', item('good').toJson()],
     });
 
     expect((await dataSource.getTasbeehItems()).map((e) => e.id), ['good']);

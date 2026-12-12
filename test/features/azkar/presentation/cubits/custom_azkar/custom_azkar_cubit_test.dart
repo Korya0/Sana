@@ -68,7 +68,10 @@ void main() {
 
       await cubit.loadCustomCategories();
 
-      expect((cubit.state as CustomAzkarError).message, 'تعذّر التحميل');
+      expect(
+        (cubit.state as CustomAzkarError).failure.message,
+        'تعذّر التحميل',
+      );
     });
 
     test('save returns true and reloads the saved categories', () async {
@@ -152,7 +155,7 @@ void main() {
     });
 
     test(
-      'delete returns the reminder cleanup failure after refreshing the list',
+      'delete succeeds even when reminder cleanup fails, after refreshing',
       () async {
         final cleaner = _FakeReminderCleaner()..failure = true;
         final cubit = _createCubit(
@@ -166,11 +169,8 @@ void main() {
 
         final deleted = await cubit.deleteCustomCategory('custom_1');
 
-        expect(deleted, isA<FailureResult<void>>());
-        expect(
-          (deleted as FailureResult<void>).failure.message,
-          'تعذّر حذف التذكير',
-        );
+        expect(deleted, isA<Success<void>>());
+        expect(cleaner.deleted, ['custom_1']);
         expect(cubit.state, isA<CustomAzkarEmpty>());
       },
     );

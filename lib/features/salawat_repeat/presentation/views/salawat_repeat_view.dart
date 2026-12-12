@@ -67,11 +67,23 @@ class _SalawatRepeatPage extends StatelessWidget {
         slivers: [
           const CommonSliverAppBar(
             title: AppStrings.salawatRepeatTitle,
+            isPinned: true,
             actions: [SalawatRepeatSaveAction()],
           ),
           SliverLayoutBuilder(
             builder: (context, sliverConstraints) =>
                 BlocBuilder<SalawatRepeatCubit, SalawatRepeatState>(
+                  buildWhen: (previous, current) {
+                    if (current is! SalawatRepeatReady) return false;
+                    final previousReady = previous is SalawatRepeatReady
+                        ? previous
+                        : null;
+                    return previousReady?.settings != current.settings ||
+                        previousReady?.previewSound != current.previewSound ||
+                        previousReady?.hasPermissionGap !=
+                            current.hasPermissionGap ||
+                        previous.runtimeType != current.runtimeType;
+                  },
                   builder: (context, state) => _SalawatRepeatSliver(
                     state: state,
                     fillHeight: sliverConstraints.remainingPaintExtent,

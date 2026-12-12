@@ -1,14 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
 import 'package:sana/core/services/notifications/notification_constants.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/features/azkar/data/constants/azkar_reminder_constants.dart';
+import 'package:sana/features/azkar/domain/constants/azkar_category_constants.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_reminder_entity.dart';
 import 'package:sana/features/azkar/domain/repositories/azkar_reminder_repository.dart';
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_state.dart';
@@ -26,34 +27,36 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
   final NotificationService notificationService;
   bool _isRequestingPermission = false;
 
-  // Exact alarms only exist on Android; elsewhere the guidance is noise.
-  bool get _isAndroid =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
-
   // Whether a reminder can be created or edited for this category
   bool canOpenReminderFor(String categoryId) {
-    if (!AzkarReminderConstants.isCategoryEligible(categoryId)) return false;
-    if (state.reminders.any((item) => item.categoryId == categoryId)) {
-      return true;
-    }
-    final distinctCategories = state.reminders
-        .map((item) => item.categoryId)
-        .toSet();
-    return distinctCategories.length <
-        AzkarReminderConstants.maxCategoriesWithReminder;
+    if (!AzkarCategoryConstants.isCategoryEligible(categoryId)) return false;
+    return !_hasReachedCategoryCap(state.reminders, categoryId);
+  }
+
+  // The five-category cap: adding a new category is blocked at the cap,
+  // editing an existing one is always allowed.
+  bool _hasReachedCategoryCap(
+    List<AzkarReminderEntity> items,
+    String categoryId,
+  ) {
+    if (items.any((item) => item.categoryId == categoryId)) return false;
+    final distinctCategories = items.map((item) => item.categoryId).toSet();
+    return distinctCategories.length >=
+        AzkarCategoryConstants.maxCategoriesWithReminder;
   }
 
   // Load
-  void load() {
+  Future<void> load() async {
     if (isClosed) return;
     final reminders = state.reminders;
     emit(AzkarRemindersLoading(reminders: reminders));
-    final result = repository.load();
+    final result = await repository.load();
+    if (isClosed) return;
     switch (result) {
       case Success(:final data):
         emit(AzkarRemindersReady(data));
       case FailureResult(:final failure):
-        emit(AzkarRemindersFailure(failure.message, reminders: reminders));
+        emit(AzkarRemindersFailure(failure, reminders: reminders));
     }
   }
 
@@ -78,13 +81,11 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
     if (isClosed) return;
     switch (battery) {
       case FailureResult(:final failure):
-        _fail(failure.message);
+        _fail(failure);
         return;
       case Success(data: final isIgnoring):
         final needsBatteryOptimization = !isIgnoring;
-        final canScheduleExact = _isAndroid
-            ? await notificationService.canScheduleExact()
-            : true;
+        final canScheduleExact = await notificationService.canScheduleExact();
         if (isClosed) return;
         if (needsBatteryOptimization || !canScheduleExact) {
           emit(
@@ -112,7 +113,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
       case Success():
         await _checkGuidance();
       case FailureResult(:final failure):
-        _fail(failure.message);
+        _fail(failure);
     }
   }
 
@@ -138,15 +139,15 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
     required DateTime now,
   }) async {
     if (isClosed) return;
-    if (!AzkarReminderConstants.isCategoryEligible(categoryId)) {
-      _fail(AppStrings.azkarReminderSaveError);
+    if (!AzkarCategoryConstants.isCategoryEligible(categoryId)) {
+      _fail(const GeneralFailure(message: AppStrings.azkarReminderSaveError));
       return;
     }
     emit(AzkarRemindersLoading(reminders: state.reminders));
 
-    final loaded = repository.load();
+    final loaded = await repository.load();
     if (loaded case FailureResult(:final failure)) {
-      _fail(failure.message);
+      _fail(failure);
       return;
     }
     final granted = await notificationService.hasNotificationPermission();
@@ -156,15 +157,12 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
       return;
     }
 
-    final items = (loaded as Success<List<AzkarReminderEntity>>).data;
-    final belongsToExistingCategory = items.any(
-      (item) => item.categoryId == categoryId,
-    );
-    final distinctCategories = items.map((item) => item.categoryId).toSet();
-    if (!belongsToExistingCategory &&
-        distinctCategories.length >=
-            AzkarReminderConstants.maxCategoriesWithReminder) {
-      _fail(AppStrings.azkarReminderLimitReached);
+    if (loaded is! Success<List<AzkarReminderEntity>>) return;
+    final items = loaded.data;
+    if (_hasReachedCategoryCap(items, categoryId)) {
+      _fail(
+        const GeneralFailure(message: AppStrings.azkarReminderLimitReached),
+      );
       return;
     }
 
@@ -181,11 +179,27 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
         .where((item) => item.notificationId == id)
         .firstOrNull;
 
+    await _persistAndSchedule(
+      items: items,
+      reminder: reminder,
+      previous: previous,
+      now: now,
+    );
+  }
+
+  // Persist-then-schedule, reconciling a failed schedule so no orphan
+  // notification or lost previous record remains.
+  Future<void> _persistAndSchedule({
+    required List<AzkarReminderEntity> items,
+    required AzkarReminderEntity reminder,
+    required AzkarReminderEntity? previous,
+    required DateTime now,
+  }) async {
     // Persist first: a schedule without a record is an orphan notification
     // the UI can never cancel.
     final persisted = await repository.save(reminder);
     if (persisted case FailureResult(:final failure)) {
-      _fail(failure.message);
+      _fail(failure);
       return;
     }
 
@@ -199,14 +213,16 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
         reminder: reminder,
         now: now,
       );
-      _fail(failure.message);
+      _fail(failure);
       return;
     }
 
     if (isClosed) return;
     emit(
       AzkarRemindersReady([
-        ...items.where((item) => item.notificationId != id),
+        ...items.where(
+          (item) => item.notificationId != reminder.notificationId,
+        ),
         reminder,
       ]),
     );
@@ -256,7 +272,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
     // Remove the record first: if it fails, the schedule must stay untouched.
     final result = await repository.delete(notificationId);
     if (result case FailureResult(:final failure)) {
-      _fail(failure.message);
+      _fail(failure);
       return;
     }
     await notificationService.cancel(notificationId);
@@ -276,7 +292,9 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
   // the repository and cancels notifications itself. Reminders reload when
   // the sheet opens, before either path runs.
   Future<Result<void>> deleteByCategory(String categoryId) async {
-    if (isClosed) return const Result.success(null);
+    if (isClosed) {
+      return const FailureResult(GeneralFailure(message: 'cubit_closed'));
+    }
     emit(AzkarRemindersLoading(reminders: state.reminders));
 
     final targets = state.reminders
@@ -301,7 +319,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
           ),
         );
       case FailureResult(:final failure):
-        _fail(failure.message);
+        _fail(failure);
     }
     return result;
   }
@@ -320,10 +338,14 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
           if (granted) {
             await _checkGuidance();
           } else {
-            _fail(AppStrings.notificationDeniedTitle);
+            _fail(
+              const PermissionFailure(
+                message: AppStrings.notificationDeniedTitle,
+              ),
+            );
           }
         case FailureResult(:final failure):
-          _fail(failure.message);
+          _fail(failure);
       }
     } finally {
       _isRequestingPermission = false;
@@ -346,7 +368,7 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
     final current = state;
     final wasDenied =
         current is AzkarRemindersFailure &&
-        current.message == AppStrings.notificationDeniedTitle;
+        current.failure is PermissionFailure;
 
     final granted = await notificationService.hasNotificationPermission();
     if (isClosed) return;
@@ -370,8 +392,8 @@ class AzkarRemindersCubit extends Cubit<AzkarRemindersState>
   }
 
   // Fail
-  void _fail(String message) {
+  void _fail(Failure failure) {
     if (isClosed) return;
-    emit(AzkarRemindersFailure(message, reminders: state.reminders));
+    emit(AzkarRemindersFailure(failure, reminders: state.reminders));
   }
 }

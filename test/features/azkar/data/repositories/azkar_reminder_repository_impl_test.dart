@@ -35,7 +35,7 @@ void main() {
   setUp(() {
     store = _FakeKeyValueStore();
     repository = AzkarReminderRepositoryImpl(
-      AzkarReminderLocalDataSourceImpl(store),
+      AzkarReminderLocalDataSourceImpl(store, const AppLogger()),
       const AppLogger(),
     );
   });
@@ -44,7 +44,7 @@ void main() {
     await repository.save(reminder('morning'));
 
     final loaded =
-        (repository.load() as Success<List<AzkarReminderEntity>>).data;
+        ((await repository.load()) as Success<List<AzkarReminderEntity>>).data;
 
     expect(loaded, hasLength(1));
     expect(loaded.first.categoryId, 'morning');
@@ -62,7 +62,7 @@ void main() {
     );
 
     final loaded =
-        (repository.load() as Success<List<AzkarReminderEntity>>).data;
+        ((await repository.load()) as Success<List<AzkarReminderEntity>>).data;
     expect(loaded, hasLength(1));
     expect(loaded.first.hour, 9);
   });
@@ -74,7 +74,7 @@ void main() {
     await repository.deleteByCategory('morning');
 
     final loaded =
-        (repository.load() as Success<List<AzkarReminderEntity>>).data;
+        ((await repository.load()) as Success<List<AzkarReminderEntity>>).data;
     expect(loaded, hasLength(1));
     expect(loaded.first.categoryId, 'sleep');
   });

@@ -114,7 +114,8 @@ class _TasbeehItemFormBottomSheetState extends State<TasbeehItemFormBottomSheet>
 
   void _submit() {
     if (_submitted) return;
-    if (!_formKey.currentState!.validate()) return;
+    final form = _formKey.currentState;
+    if (form == null || !form.validate()) return;
 
     final text = _textController.text.trim();
     final countText = _countController.text.trim();

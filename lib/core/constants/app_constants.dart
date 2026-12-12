@@ -13,6 +13,9 @@ class AppConstants {
   static const int maxOneLine = 1;
   static const int maxTwoLines = 2;
 
+  // Reset badge digit shown on the counter reset control
+  static const String resetBadgeLabel = '0';
+
   // Touch
   // Unscaled on purpose: this is the accessibility floor, not a design size.
   static const double minTapTarget = 48;
@@ -30,6 +33,9 @@ class AppConstants {
 
   // Geometry counts
   static const int boxBorderSides = 2;
+
+  // Counter ceiling for rings without a target (effectively unbounded)
+  static const int counterCeiling = 1 << 30;
 
   // Marquee text
   static const double marqueeSpeedPxPerSecond = 28;

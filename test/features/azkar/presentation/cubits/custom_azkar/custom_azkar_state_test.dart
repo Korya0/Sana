@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_state.dart';
 
@@ -14,10 +15,10 @@ void main() {
       expect(state.categories.single.id, 'custom_1');
     });
 
-    test('CustomAzkarError stores the message', () {
-      const state = CustomAzkarError('boom');
+    test('CustomAzkarError stores the failure', () {
+      const state = CustomAzkarError(CacheFailure(message: 'boom'));
 
-      expect(state.message, 'boom');
+      expect(state.failure.message, 'boom');
     });
   });
 }

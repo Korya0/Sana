@@ -12,18 +12,22 @@ import 'package:sana/features/azkar/domain/use_cases/get_tasbeeh_items_use_case.
 import 'package:sana/features/azkar/domain/use_cases/save_tasbeeh_item_use_case.dart';
 import 'package:sana/features/azkar/presentation/cubits/common/counter_increment_result.dart';
 import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
+import 'package:sana/features/azkar/presentation/utils/tasbeeh_validation.dart';
 
 class TasbeehCubit extends Cubit<TasbeehState> {
   // Creates cubit
   TasbeehCubit(
     this._getTasbeehItems,
     this._saveTasbeehItem,
-    this._deleteTasbeehItem,
-  ) : super(TasbeehInitial());
+    this._deleteTasbeehItem, {
+    DateTime Function() clock = DateTime.now,
+  }) : _clock = clock,
+       super(TasbeehInitial());
 
   final GetTasbeehItemsUseCase _getTasbeehItems;
   final SaveTasbeehItemUseCase _saveTasbeehItem;
   final DeleteTasbeehItemUseCase _deleteTasbeehItem;
+  final DateTime Function() _clock;
 
   // Loads items
   Future<void> loadItems({String? selectedItemId}) async {
@@ -44,7 +48,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
         final resolvedSelected = _resolveSelectedItemId(items, selectedItemId);
         emit(TasbeehLoaded(items: items, selectedItemId: resolvedSelected));
       case FailureResult(:final failure):
-        if (emitError) emit(TasbeehError(failure.message));
+        if (emitError) emit(TasbeehError(failure));
     }
   }
 
@@ -61,14 +65,15 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     required String text,
     int? targetCount,
   }) async {
-    final error = _validateText(text) ?? _validateTarget(targetCount);
+    final error =
+        _validateText(text) ?? TasbeehValidation.targetError(targetCount);
     if (error != null) {
       return FailureResult(CacheFailure(message: error));
     }
 
-    final now = DateTime.now();
+    final now = _clock();
     final item = TasbeehItemEntity(
-      id: 'tasbeeh_${now.microsecondsSinceEpoch}',
+      id: '$tasbeehItemIdPrefix${now.microsecondsSinceEpoch}',
       text: _normalizeText(text),
       currentCount: 0,
       targetCount: targetCount,
@@ -91,7 +96,8 @@ class TasbeehCubit extends Cubit<TasbeehState> {
 
     final requestedTarget = targetCount != null ? targetCount() : null;
     final error =
-        _validateText(text, exceptId: id) ?? _validateTarget(requestedTarget);
+        _validateText(text, exceptId: id) ??
+        TasbeehValidation.targetError(requestedTarget);
     if (error != null) {
       return FailureResult(CacheFailure(message: error));
     }
@@ -107,7 +113,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
       text: _normalizeText(text),
       targetCount: () => newTarget,
       currentCount: newCount,
-      lastUsedAt: DateTime.now(),
+      lastUsedAt: _clock(),
     );
     return _saveAndReload(updated, selectedItemId: id);
   }
@@ -127,7 +133,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     final newCount = targetReached ? 1 : existing.currentCount + 1;
     final updated = existing.copyWith(
       currentCount: newCount,
-      lastUsedAt: DateTime.now(),
+      lastUsedAt: _clock(),
     );
 
     // Optimistic update
@@ -143,17 +149,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
           : const CounterIncremented();
     }
     if (result is FailureResult<void>) {
-      // Reverts only the affected item
-      final latest = state;
-      if (latest is TasbeehLoaded) {
-        emit(
-          latest.copyWith(
-            items: latest.items
-                .map((item) => item.id == id ? existing : item)
-                .toList(),
-          ),
-        );
-      }
+      _revertItem(id, existing);
       return const CounterIgnored();
     }
 
@@ -181,17 +177,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     final result = await _saveTasbeehItem(updated);
     if (isClosed) return true;
     if (result is FailureResult<void>) {
-      // Reverts only the affected item
-      final latest = state;
-      if (latest is TasbeehLoaded) {
-        emit(
-          latest.copyWith(
-            items: latest.items
-                .map((item) => item.id == id ? existing : item)
-                .toList(),
-          ),
-        );
-      }
+      _revertItem(id, existing);
       return false;
     }
 
@@ -209,7 +195,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
 
     final updated = existing.copyWith(
       currentCount: 0,
-      lastUsedAt: DateTime.now(),
+      lastUsedAt: _clock(),
     );
     final updatedItems = current.items
         .map((item) => item.id == id ? updated : item)
@@ -218,16 +204,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
 
     final result = await _saveTasbeehItem(updated);
     if (!isClosed && result is FailureResult<void>) {
-      final latest = state;
-      if (latest is TasbeehLoaded) {
-        emit(
-          latest.copyWith(
-            items: latest.items
-                .map((item) => item.id == id ? existing : item)
-                .toList(),
-          ),
-        );
-      }
+      _revertItem(id, existing);
     }
     return result;
   }
@@ -240,6 +217,20 @@ class TasbeehCubit extends Cubit<TasbeehState> {
       await _refreshItems(emitError: false);
     }
     return result;
+  }
+
+  // Reverts one optimistically updated item to its previous value
+  void _revertItem(String id, TasbeehItemEntity previous) {
+    if (isClosed) return;
+    final latest = state;
+    if (latest is! TasbeehLoaded) return;
+    emit(
+      latest.copyWith(
+        items: latest.items
+            .map((item) => item.id == id ? previous : item)
+            .toList(),
+      ),
+    );
   }
 
   // Saves and reloads
@@ -296,15 +287,5 @@ class TasbeehCubit extends Cubit<TasbeehState> {
           existing,
           AppStrings.tasbeehTextDuplicate,
         );
-  }
-
-  // Validates an optional target count.
-  String? _validateTarget(int? target) {
-    if (target == null) return null;
-    if (target <= 0) return AppStrings.targetCountGreaterThanZero;
-    if (target > tasbeehMaxCount) {
-      return AppStrings.tasbeehTargetMaxError(tasbeehMaxCount);
-    }
-    return null;
   }
 }

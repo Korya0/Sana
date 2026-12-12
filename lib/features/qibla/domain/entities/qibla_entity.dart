@@ -1,5 +1,4 @@
 import 'package:sana/core/utils/angle_utils.dart';
-import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/domain/constants/qibla_tolerances.dart';
 
 class QiblaEntity {
@@ -110,12 +109,6 @@ class QiblaLocation {
         latitude: latitude ?? this.latitude,
         longitude: longitude ?? this.longitude,
       );
-
-  // Converts to map
-  Map<String, dynamic> toMap() => {
-    qiblaLatitudeKey: latitude,
-    qiblaLongitudeKey: longitude,
-  };
 
   // Compares locations
   @override

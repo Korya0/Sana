@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_tasbeeh_settings_entity.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_state.dart';
 
@@ -27,14 +28,17 @@ void main() {
       final entity = AzkarTasbeehSettingsEntity(fontSize: 28);
 
       expect(
-        AzkarTasbeehSettingsError('failed', settings: entity).settingsOrDefault,
+        AzkarTasbeehSettingsError(
+          const CacheFailure(message: 'failed'),
+          settings: entity,
+        ).settingsOrDefault,
         same(entity),
       );
     });
 
     test('error without settings falls back to defaults', () {
       final settings = const AzkarTasbeehSettingsError(
-        'failed',
+        CacheFailure(message: 'failed'),
       ).settingsOrDefault;
 
       expect(settings.fontSize, AzkarTasbeehSettingsEntity.defaultFontSize);

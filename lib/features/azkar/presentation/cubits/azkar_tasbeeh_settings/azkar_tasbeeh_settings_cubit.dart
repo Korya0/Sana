@@ -26,7 +26,7 @@ class AzkarTasbeehSettingsCubit extends Cubit<AzkarTasbeehSettingsState> {
         _persisted = settings;
         emit(AzkarTasbeehSettingsLoaded(settings));
       case FailureResult(:final failure):
-        emit(AzkarTasbeehSettingsError(failure.message));
+        emit(AzkarTasbeehSettingsError(failure));
     }
   }
 
@@ -89,7 +89,7 @@ class AzkarTasbeehSettingsCubit extends Cubit<AzkarTasbeehSettingsState> {
     if (result is FailureResult<void>) {
       emit(
         AzkarTasbeehSettingsError(
-          result.failure.message,
+          result.failure,
           settings: _revertUnchangedFields(attempted),
         ),
       );

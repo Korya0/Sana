@@ -279,7 +279,7 @@ void main() {
     await cubit.loadItems();
 
     expect(cubit.state, isA<TasbeehError>());
-    expect((cubit.state as TasbeehError).message, 'load failed');
+    expect((cubit.state as TasbeehError).failure.message, 'load failed');
   });
 
   test('add failure returns the failure and keeps the current state', () async {

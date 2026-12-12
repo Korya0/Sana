@@ -12,9 +12,7 @@ void main() {
       expect(tasbeehIsCustomKey, 'is_custom');
     });
 
-    test('storage envelope keys and version are stable', () {
-      expect(tasbeehStorageVersionKey, 'version');
-      expect(tasbeehStorageItemsKey, 'items');
+    test('storage envelope version is stable', () {
       expect(currentTasbeehSchemaVersion, 1);
     });
   });

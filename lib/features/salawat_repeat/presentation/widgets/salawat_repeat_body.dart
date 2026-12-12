@@ -75,7 +75,10 @@ class SalawatRepeatBody extends StatelessWidget {
     final cubit = context.read<SalawatRepeatCubit>();
 
     return Padding(
-      padding: AppSize.shp.copyWith(top: AppSize.p8),
+      padding: AppSize.shp.copyWith(
+        top: AppSize.p8,
+        bottom: MediaQuery.paddingOf(context).bottom,
+      ),
       child: SalawatRepeatFadeIn(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -109,6 +112,8 @@ class SalawatRepeatBody extends StatelessWidget {
               settings: settings,
               onAllDayPressed: () =>
                   unawaited(cubit.setWindow(SalawatRepeatWindow.allDay)),
+              onTenToTenPressed: () =>
+                  unawaited(cubit.setWindow(SalawatRepeatWindow.tenToTen)),
               onCustomPressed: () => _selectCustom(context),
               onStartPressed: () => unawaited(
                 _pick(

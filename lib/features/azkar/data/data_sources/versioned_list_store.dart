@@ -5,6 +5,11 @@ import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/utils/app_logger.dart';
 
 abstract class VersionedListStore<T> {
+  // Envelope keys shared by every persisted list, declared once here so
+  // the per-feature constants cannot drift apart.
+  static const String storageVersionKey = 'version';
+  static const String storageItemsKey = 'items';
+
   // Creates store
   VersionedListStore(
     AppKeyValueStore storage,
@@ -34,6 +39,17 @@ abstract class VersionedListStore<T> {
 
   // Serializes writes so concurrent saves cannot overwrite each other.
   Future<void> _writeQueue = Future<void>.value();
+
+  // Schema version of the payload that was loaded, when it was newer than
+  // this build understands. Writes are refused in that case so a rollback
+  // cannot silently downgrade and drop unknown fields.
+  int? _loadedVersion;
+
+  bool _hasUnreadableData = false;
+
+  // True when the stored payload could not be read at all. Repositories
+  // surface this as a failure instead of an empty list.
+  bool get hasUnreadableData => _hasUnreadableData;
 
   // Maps stored item
   T fromJson(Map<String, dynamic> json);
@@ -99,19 +115,21 @@ abstract class VersionedListStore<T> {
       return _cache!;
     }
 
-    // Preserve unreadable data before any future write.
+    // Preserve unreadable data before any future write, and flag it so the
+    // repository can report a failure instead of an empty list.
+    _hasUnreadableData = true;
     await _backupUnreadable(rawJson!);
     _cache = const [];
     return _cache!;
   }
 
-  // Decodes storage; accepts versioned envelope and legacy list.
+  // Decodes storage; accepts the versioned envelope and a legacy bare list.
   ({List<T> items, bool hadCorruption})? _decode(String? rawJson) {
     if (rawJson == null || rawJson.trim().isEmpty) {
       return (items: const [], hadCorruption: false);
     }
 
-    final dynamic decoded;
+    final Object? decoded;
     try {
       decoded = json.decode(rawJson);
     } on FormatException catch (error, stackTrace) {
@@ -124,25 +142,14 @@ abstract class VersionedListStore<T> {
       return null;
     }
 
-    final (int, List<dynamic>)? parsed;
-    if (decoded is List<dynamic>) {
-      parsed = (1, decoded);
-    } else if (decoded is Map<String, dynamic> &&
-        decoded[itemsKey] is List<dynamic>) {
-      final version = decoded[versionKey];
-      parsed = (
-        version is int ? version : 1,
-        decoded[itemsKey] as List<dynamic>,
-      );
-    } else {
-      parsed = null;
-    }
+    final parsed = _parseEnvelope(decoded);
     if (parsed == null) {
       _logger.error('$logScope: unexpected storage shape', report: false);
       return null;
     }
 
     final (version, items) = parsed;
+    _loadedVersion = version;
     if (version > schemaVersion) {
       _logger.warning(
         '$logScope: newer schema $version, reading best effort',
@@ -150,6 +157,27 @@ abstract class VersionedListStore<T> {
       );
     }
 
+    return _mapItems(items);
+  }
+
+  // Extracts (version, items) from a decoded payload, or null when the
+  // shape is neither a bare legacy list nor a versioned envelope.
+  (int, List<dynamic>)? _parseEnvelope(Object? decoded) {
+    if (decoded is List<dynamic>) {
+      return (1, decoded);
+    }
+    if (decoded is Map<String, dynamic> && decoded[itemsKey] is List<dynamic>) {
+      final version = decoded[versionKey];
+      return (
+        version is int ? version : 1,
+        decoded[itemsKey] as List<dynamic>,
+      );
+    }
+    return null;
+  }
+
+  // Maps every decodable item, skipping and logging the corrupt ones.
+  ({List<T> items, bool hadCorruption}) _mapItems(List<dynamic> items) {
     final result = <T>[];
     var hadCorruption = false;
     for (final item in items) {
@@ -178,6 +206,13 @@ abstract class VersionedListStore<T> {
 
   // Writes storage
   Future<void> _write(List<T> items) async {
+    final loadedVersion = _loadedVersion;
+    if (loadedVersion != null && loadedVersion > schemaVersion) {
+      throw StateError(
+        '$logScope: refusing to overwrite schema $loadedVersion '
+        'with schema $schemaVersion',
+      );
+    }
     final encoded = json.encode({
       versionKey: schemaVersion,
       itemsKey: items.map(toJson).toList(),

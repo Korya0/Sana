@@ -6,6 +6,7 @@ import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
 import 'package:sana/features/azkar/data/data_sources/custom_category_local_data_source_impl.dart';
+import 'package:sana/features/azkar/data/data_sources/versioned_list_store.dart';
 import 'package:sana/features/azkar/data/models/custom_category_model.dart';
 import 'package:sana/features/azkar/data/models/zikr_model.dart';
 
@@ -42,8 +43,11 @@ void main() {
         json.decode(store.raw[AppStorageKeys.customAzkar] as String)
             as Map<String, dynamic>;
 
-    expect(decoded[azkarStorageVersionKey], currentCustomAzkarSchemaVersion);
-    expect(decoded[azkarStorageItemsKey], isA<List<dynamic>>());
+    expect(
+      decoded[VersionedListStore.storageVersionKey],
+      currentCustomAzkarSchemaVersion,
+    );
+    expect(decoded[VersionedListStore.storageItemsKey], isA<List<dynamic>>());
   });
 
   test('keeps the newest category first', () async {

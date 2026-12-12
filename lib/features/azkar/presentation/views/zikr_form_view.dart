@@ -123,7 +123,8 @@ class _ZikrFormViewState extends State<ZikrFormView>
   }
 
   void _submit() {
-    if (_submitted || !_formKey.currentState!.validate()) return;
+    final form = _formKey.currentState;
+    if (_submitted || form == null || !form.validate()) return;
 
     final count = AppValidators.parseCount(_countController.text.trim());
     if (count == null || count <= 0) return;

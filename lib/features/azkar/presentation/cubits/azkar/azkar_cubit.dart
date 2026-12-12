@@ -1,10 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/domain/extensions/custom_category_id_extension.dart';
+import 'package:sana/features/azkar/domain/repositories/azkar_reminder_cleaner.dart';
 import 'package:sana/features/azkar/domain/repositories/custom_category_repository.dart';
 import 'package:sana/features/azkar/domain/use_cases/delete_custom_category_use_case.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_azkar_categories_use_case.dart';
@@ -18,18 +20,21 @@ class AzkarCubit extends Cubit<AzkarState> {
     this._getZikrsByCategoryUseCase,
     this._getCategoriesUseCase,
     this._deleteCustomCategoryUseCase,
-    this._customCategoryRepository,
-  ) : super(AzkarInitial());
+    this._customCategoryRepository, {
+    AzkarReminderCleaner? reminderCleaner,
+  }) : _reminderCleaner = reminderCleaner,
+       super(AzkarInitial());
 
   final GetZikrsByCategoryUseCase _getZikrsByCategoryUseCase;
   final GetAzkarCategoriesUseCase _getCategoriesUseCase;
   final DeleteCustomCategoryUseCase _deleteCustomCategoryUseCase;
   final CustomCategoryRepository _customCategoryRepository;
+  final AzkarReminderCleaner? _reminderCleaner;
 
   // Loads azkar
   Future<void> loadAzkar(
     String categoryKey, {
-    required String categoryTitle,
+    String? categoryTitle,
   }) async {
     emit(AzkarLoading());
 
@@ -45,7 +50,11 @@ class AzkarCubit extends Cubit<AzkarState> {
           final exists = await _categoryExists(categoryKey);
           if (isClosed) return;
           emit(
-            exists ? AzkarEmpty() : const AzkarError(AppStrings.pageNotFound),
+            exists
+                ? AzkarEmpty()
+                : const AzkarError(
+                    GeneralFailure(message: AppStrings.pageNotFound),
+                  ),
           );
           return;
         }
@@ -73,7 +82,7 @@ class AzkarCubit extends Cubit<AzkarState> {
           ).normalizedSelection(),
         );
       case FailureResult(:final failure):
-        emit(AzkarError(failure.message));
+        emit(AzkarError(failure));
     }
   }
 
@@ -171,6 +180,10 @@ class AzkarCubit extends Cubit<AzkarState> {
   }) {
     final currentState = state;
     if (currentState is! AzkarLoaded) return;
+    if (azkar.isEmpty) {
+      emit(AzkarEmpty());
+      return;
+    }
 
     final updatedCounters = <int, int>{};
     for (final zikr in azkar) {
@@ -205,7 +218,7 @@ class AzkarCubit extends Cubit<AzkarState> {
   // Resets category
   Future<Result<void>> restoreCategory(
     String categoryKey, {
-    required String categoryTitle,
+    String? categoryTitle,
   }) async {
     final result = await _deleteCustomCategoryUseCase(categoryKey);
     if (isClosed) return result;
@@ -219,8 +232,13 @@ class AzkarCubit extends Cubit<AzkarState> {
   }
 
   // Deletes category
-  Future<Result<void>> deleteCustomCategory(String categoryKey) =>
-      _deleteCustomCategoryUseCase(categoryKey);
+  Future<Result<void>> deleteCustomCategory(String categoryKey) async {
+    final result = await _deleteCustomCategoryUseCase(categoryKey);
+    if (result is Success<void>) {
+      await _reminderCleaner?.deleteByCategory(categoryKey);
+    }
+    return result;
+  }
 
   // Keeps the selection on a valid zikr after progress changes
   void _normalizeSelection() {
@@ -248,32 +266,32 @@ class AzkarCubit extends Cubit<AzkarState> {
   }
 
   // Resolves title
-  Future<String> _resolveTitle(String categoryKey, String fallback) async {
+  Future<String> _resolveTitle(String categoryKey, String? fallback) async {
     final isBuiltIn = !categoryKey.isCustomCategoryId;
     // Built-in names are app-owned; never trust a caller-supplied title.
     if (!isBuiltIn) {
-      if (fallback != AppStrings.azkarTitle) return fallback;
+      if (fallback != null) return fallback;
 
       // Deep links may lack a title, so resolve the stored custom name.
       final custom = await _customCategoryRepository.getCustomCategoryById(
         categoryKey,
       );
-      if (isClosed) return fallback;
+      if (isClosed) return fallback ?? AppStrings.azkarTitle;
       if (custom is Success<CustomCategoryEntity?>) {
         final category = custom.data;
         if (category != null) return category.name;
       }
-      return fallback;
+      return fallback ?? AppStrings.azkarTitle;
     }
 
     final result = await _getCategoriesUseCase();
     if (isClosed || result is! Success<List<AzkarCategoryEntity>>) {
-      return fallback;
+      return fallback ?? AppStrings.azkarTitle;
     }
 
     for (final category in result.data) {
       if (category.key == categoryKey) return category.title;
     }
-    return fallback;
+    return fallback ?? AppStrings.azkarTitle;
   }
 }

@@ -33,7 +33,7 @@ class VolumeButtonCountToggleTile extends StatelessWidget {
         current is AzkarTasbeehSettingsError,
     listener: (context, state) {
       if (state is AzkarTasbeehSettingsError) {
-        AppToast.show(context, state.message, type: AppToastType.error);
+        AppToast.show(context, state.failure.message, type: AppToastType.error);
       }
     },
     child: BlocBuilder<AzkarTasbeehSettingsCubit, AzkarTasbeehSettingsState>(

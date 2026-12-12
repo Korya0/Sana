@@ -5,6 +5,8 @@ import 'package:sana/features/azkar/data/data_sources/azkar_local_data_source.da
 import 'package:sana/features/azkar/data/data_sources/azkar_local_data_source_impl.dart';
 import 'package:sana/features/azkar/data/data_sources/azkar_reminder_local_data_source.dart';
 import 'package:sana/features/azkar/data/data_sources/azkar_reminder_local_data_source_impl.dart';
+import 'package:sana/features/azkar/data/data_sources/azkar_tasbeeh_settings_local_data_source.dart';
+import 'package:sana/features/azkar/data/data_sources/azkar_tasbeeh_settings_local_data_source_impl.dart';
 import 'package:sana/features/azkar/data/data_sources/custom_category_local_data_source.dart';
 import 'package:sana/features/azkar/data/data_sources/custom_category_local_data_source_impl.dart';
 import 'package:sana/features/azkar/data/data_sources/tasbeeh_local_data_source.dart';
@@ -57,7 +59,10 @@ void setupAzkarDependencies(GetIt sl) {
       () => TasbeehLocalDataSourceImpl(sl(), sl()),
     )
     ..registerLazySingleton<AzkarReminderLocalDataSource>(
-      () => AzkarReminderLocalDataSourceImpl(sl()),
+      () => AzkarReminderLocalDataSourceImpl(sl(), sl()),
+    )
+    ..registerLazySingleton<AzkarTasbeehSettingsLocalDataSource>(
+      () => AzkarTasbeehSettingsLocalDataSourceImpl(sl()),
     )
     // Repositories
     ..registerLazySingleton<AzkarRepository>(
@@ -100,7 +105,15 @@ void setupAzkarDependencies(GetIt sl) {
         reminderCleaner: sl<AzkarReminderCleaner>(),
       ),
     )
-    ..registerFactory(() => AzkarCubit(sl(), sl(), sl(), sl()))
+    ..registerFactory(
+      () => AzkarCubit(
+        sl(),
+        sl(),
+        sl(),
+        sl(),
+        reminderCleaner: sl<AzkarReminderCleaner>(),
+      ),
+    )
     ..registerFactory(() => AzkarTasbeehSettingsCubit(sl(), sl()))
     ..registerLazySingleton(
       () => AzkarRemindersCubit(

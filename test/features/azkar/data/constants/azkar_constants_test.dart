@@ -18,9 +18,7 @@ void main() {
       expect(azkarCreatedAtKey, 'created_at');
     });
 
-    test('storage envelope keys and version are stable', () {
-      expect(azkarStorageVersionKey, 'version');
-      expect(azkarStorageItemsKey, 'items');
+    test('storage envelope version is stable', () {
       expect(currentCustomAzkarSchemaVersion, 1);
     });
 

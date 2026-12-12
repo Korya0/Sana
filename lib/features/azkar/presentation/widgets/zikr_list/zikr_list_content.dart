@@ -52,10 +52,10 @@ class ZikrListContent extends StatelessWidget {
         },
         builder: (context, state) => switch (state) {
           AzkarLoading() || AzkarInitial() => const ZikrListSkeleton(),
-          AzkarError(:final message) => SliverFillRemaining(
+          AzkarError(:final failure) => SliverFillRemaining(
             hasScrollBody: false,
             child: AppStateView.error(
-              message: message,
+              message: failure.message,
               onRetry: onRetry,
               fillHeight: fillHeight,
             ),

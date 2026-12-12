@@ -58,7 +58,7 @@ class CustomAzkarCubit extends Cubit<CustomAzkarState> {
           emit(CustomAzkarLoaded(normalized));
         }
       case FailureResult(:final failure):
-        if (emitError) emit(CustomAzkarError(failure.message));
+        if (emitError) emit(CustomAzkarError(failure));
     }
   }
 
@@ -108,9 +108,13 @@ class CustomAzkarCubit extends Cubit<CustomAzkarState> {
     }
 
     final custom = await _getCustomCategoriesUseCase();
-    if (isClosed) return const Result.success(null);
+    if (isClosed) {
+      return const FailureResult(GeneralFailure(message: 'cubit_closed'));
+    }
     final builtIn = await _getCategoriesUseCase();
-    if (isClosed) return const Result.success(null);
+    if (isClosed) {
+      return const FailureResult(GeneralFailure(message: 'cubit_closed'));
+    }
     final takenNames = <String>{};
     if (custom is Success<List<CustomCategoryEntity>>) {
       takenNames.addAll(
@@ -121,9 +125,11 @@ class CustomAzkarCubit extends Cubit<CustomAzkarState> {
     }
     if (builtIn is Success<List<AzkarCategoryEntity>>) {
       takenNames.addAll(
-        builtIn.data.map(
-          (item) => AppValidators.collapseWhitespace(item.title),
-        ),
+        builtIn.data
+            .where((item) => item.key != category.id)
+            .map(
+              (item) => AppValidators.collapseWhitespace(item.title),
+            ),
       );
     }
     if (takenNames.contains(AppValidators.collapseWhitespace(category.name))) {
@@ -152,10 +158,12 @@ class CustomAzkarCubit extends Cubit<CustomAzkarState> {
 
     switch (result) {
       case Success():
-        final cleanup = await reminderCleaner?.deleteByCategory(id);
+        await reminderCleaner?.deleteByCategory(id);
         if (isClosed) return result;
         await _refreshCategories(showLoading: false, emitError: false);
-        return cleanup ?? result;
+        // The delete result is authoritative; a cleanup failure is logged
+        // by the cleaner and must not turn a deleted category into an error.
+        return result;
       case FailureResult():
         // The caller shows the failure; keep the loaded list visible.
         break;

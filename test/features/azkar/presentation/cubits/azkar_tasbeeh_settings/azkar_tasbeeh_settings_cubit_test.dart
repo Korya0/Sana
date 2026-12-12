@@ -30,7 +30,7 @@ void main() {
       await cubit.loadSettings();
 
       expect(
-        (cubit.state as AzkarTasbeehSettingsError).message,
+        (cubit.state as AzkarTasbeehSettingsError).failure.message,
         'تعذّر تحميل الإعدادات',
       );
     });
@@ -94,7 +94,7 @@ void main() {
       await cubit.saveSettings();
 
       final state = cubit.state as AzkarTasbeehSettingsError;
-      expect(state.message, 'تعذّر حفظ الإعدادات');
+      expect(state.failure.message, 'تعذّر حفظ الإعدادات');
       expect(state.settings?.fontSize, 26);
     });
 
@@ -192,7 +192,7 @@ void main() {
         await cubit.setVolumeButtonCountEnabled(true);
 
         final state = cubit.state as AzkarTasbeehSettingsError;
-        expect(state.message, 'تعذّر حفظ الإعدادات');
+        expect(state.failure.message, 'تعذّر حفظ الإعدادات');
         expect(state.settings?.volumeButtonCountEnabled, isFalse);
       },
     );
