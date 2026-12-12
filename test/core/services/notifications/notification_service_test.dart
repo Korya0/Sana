@@ -5,7 +5,8 @@ import 'package:sana/core/services/notifications/battery_optimization_platform.d
 import 'package:sana/core/services/notifications/notification_platform.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
-import 'package:sana/core/utils/app_logger.dart';
+
+import '../../../helpers/recording_logger.dart';
 
 class _FakePlatform implements NotificationPlatform {
   final List<String> scheduled = <String>[];
@@ -21,6 +22,7 @@ class _FakePlatform implements NotificationPlatform {
   bool failInitialize = false;
   bool failOpenSettings = false;
   String? failingScheduleId;
+  int exactQueryCount = 0;
 
   @override
   Future<void> initialize() async {
@@ -41,6 +43,7 @@ class _FakePlatform implements NotificationPlatform {
 
   @override
   Future<bool> canScheduleExactNotifications() async {
+    exactQueryCount++;
     if (exactCheckError) throw StateError('exact check failed');
     return exactAvailable;
   }
@@ -98,12 +101,14 @@ class _FakeBatteryOptimizationPlatform implements BatteryOptimizationPlatform {
 class _FakeStore implements NotificationStore {
   final List<AppNotification> items = <AppNotification>[];
   bool failSave = false;
+  int saveCount = 0;
 
   @override
   List<AppNotification> load() => List.unmodifiable(items);
 
   @override
   Future<void> save(List<AppNotification> notifications) async {
+    saveCount++;
     if (failSave) throw StateError('save failed');
     items
       ..clear()
@@ -111,28 +116,11 @@ class _FakeStore implements NotificationStore {
   }
 }
 
-class _RecordingLogger extends AppLogger {
-  final List<String> messages = <String>[];
-  final List<Object?> errors = <Object?>[];
-  final List<StackTrace?> stackTraces = <StackTrace?>[];
-
-  @override
-  void error(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-    bool report = true,
-  }) {
-    messages.add(message);
-    errors.add(error);
-    stackTraces.add(stackTrace);
-  }
-}
-
 AppNotification reminder(
   String id,
   String owner, {
   int hour = 8,
+  int minute = 0,
   Set<int> weekdays = const {1, 2, 3, 4, 5, 6, 7},
 }) => AppNotification(
   id: id,
@@ -140,7 +128,7 @@ AppNotification reminder(
   title: 'title',
   body: 'body',
   hour: hour,
-  minute: 0,
+  minute: minute,
   weekdays: weekdays,
 );
 
@@ -148,7 +136,7 @@ void main() {
   late _FakePlatform platform;
   late _FakeStore store;
   late _FakeBatteryOptimizationPlatform battery;
-  late _RecordingLogger logger;
+  late RecordingLogger logger;
   late NotificationService service;
   // Saturday 2026-11-28, 06:00 local time.
   final now = DateTime(2026, 11, 28, 6);
@@ -157,7 +145,7 @@ void main() {
     platform = _FakePlatform();
     store = _FakeStore();
     battery = _FakeBatteryOptimizationPlatform();
-    logger = _RecordingLogger();
+    logger = RecordingLogger();
     service = NotificationService(
       platform: platform,
       store: store,
@@ -290,6 +278,54 @@ void main() {
       expect(result, isA<Success<void>>());
       expect(platform.scheduled, ['a1', 'a2']);
     });
+
+    test('rejects empty weekdays without scheduling', () async {
+      final result = await service.schedule(
+        reminder('a', 'azkar', weekdays: {}),
+        now: now,
+      );
+
+      expect(result, isA<FailureResult<void>>());
+      expect(platform.scheduled, isEmpty);
+      expect(store.items, isEmpty);
+    });
+
+    test('rejects an out-of-range weekday without scheduling', () async {
+      final result = await service.schedule(
+        reminder('a', 'azkar', weekdays: {8}),
+        now: now,
+      );
+
+      expect(result, isA<FailureResult<void>>());
+      expect(platform.scheduled, isEmpty);
+      expect(store.items, isEmpty);
+    });
+
+    test('rejects an out-of-range hour without scheduling', () async {
+      final result = await service.schedule(
+        reminder('a', 'azkar', hour: 24),
+        now: now,
+      );
+
+      expect(result, isA<FailureResult<void>>());
+      expect(platform.scheduled, isEmpty);
+      expect(store.items, isEmpty);
+    });
+
+    test('two overlapping schedules cannot both pass the cap', () async {
+      store.items.addAll(List.generate(24, (i) => reminder('r$i', 'azkar')));
+
+      final first = service.schedule(reminder('raceA', 'azkar'), now: now);
+      final second = service.schedule(reminder('raceB', 'azkar'), now: now);
+      final results = await Future.wait([first, second]);
+
+      expect(results.whereType<Success<void>>(), hasLength(1));
+      expect(results.whereType<FailureResult<void>>(), hasLength(1));
+      expect(store.items.length, 25);
+      // The loser reached the platform, then was rolled back by the recheck.
+      expect(platform.cancelled, hasLength(1));
+      expect(logger.messages, isEmpty);
+    });
   });
 
   group('permissions', () {
@@ -420,6 +456,35 @@ void main() {
       expect(platform.scheduled, ['a2']);
       expect(logger.messages, ['NotificationService: reschedule failed']);
       expect(logger.errors.single, isA<StateError>());
+    });
+
+    test('resolves exact once and saves once', () async {
+      await service.schedule(reminder('a1', 'azkar'), now: now);
+      await service.schedule(reminder('a2', 'azkar'), now: now);
+      await service.schedule(reminder('a3', 'azkar'), now: now);
+      platform.scheduled.clear();
+      platform.exactQueryCount = 0;
+      store.saveCount = 0;
+
+      await service.rescheduleAll(now: now);
+
+      expect(platform.scheduled, ['a1', 'a2', 'a3']);
+      expect(platform.exactQueryCount, 1);
+      expect(store.saveCount, 1);
+      expect(store.items.length, 3);
+    });
+
+    test('cancels platform schedules when persisting fails', () async {
+      await service.schedule(reminder('a1', 'azkar'), now: now);
+      await service.schedule(reminder('a2', 'azkar'), now: now);
+      platform.scheduled.clear();
+      platform.cancelled.clear();
+      store.failSave = true;
+
+      await service.rescheduleAll(now: now);
+
+      expect(platform.cancelled, ['a1', 'a2']);
+      expect(logger.messages, ['NotificationService: reschedule failed']);
     });
   });
 

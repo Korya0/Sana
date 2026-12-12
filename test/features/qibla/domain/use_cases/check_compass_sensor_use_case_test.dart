@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -63,8 +64,8 @@ class _FakeRepository implements QiblaRepository {
   }
 
   @override
-  Future<Result<bool>> requestLocationPermission() async =>
-      const Result.success(true);
+  Future<Result<LocationPermissionStatus>> requestLocationPermission() async =>
+      const Result.success(LocationPermissionStatus.granted);
 
   @override
   Future<Result<void>> openAppSettings() async => const Result.success(null);
@@ -74,8 +75,8 @@ class _FakeRepository implements QiblaRepository {
       const Result.success(null);
 
   @override
-  Future<Result<bool>> checkLocationPermission() async =>
-      const Result.success(true);
+  Future<Result<LocationPermissionStatus>> checkLocationPermission() async =>
+      const Result.success(LocationPermissionStatus.granted);
 
   @override
   Stream<Result<CompassSensorData>> getCompassStream() => const Stream.empty();

@@ -5,7 +5,6 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_fix.dart';
 import 'package:sana/core/services/location/location_service.dart';
-import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/data/constants/qibla_constants.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
 import 'package:sana/features/qibla/data/data_sources/location_local_data_source.dart';
@@ -13,6 +12,8 @@ import 'package:sana/features/qibla/data/models/location_model.dart';
 import 'package:sana/features/qibla/data/repositories/qibla_repository_impl.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
+
+import '../../../../helpers/recording_logger.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -26,7 +27,7 @@ void main() {
 
   late _FakeLocationDataSource locationDataSource;
   late _FakeCompassDataSource compassDataSource;
-  late _RecordingLogger logger;
+  late RecordingLogger logger;
   late _FakeLocationService locationService;
   late QiblaRepositoryImpl repository;
 
@@ -39,7 +40,7 @@ void main() {
       ),
     );
     compassDataSource = _FakeCompassDataSource();
-    logger = _RecordingLogger();
+    logger = RecordingLogger();
     locationService = _FakeLocationService();
     repository = QiblaRepositoryImpl(
       locationDataSource,
@@ -142,14 +143,30 @@ void main() {
   });
 
   test('checkLocationPermission delegates to the shared service', () async {
-    locationService.permission = const Success(false);
+    locationService.permission = const Success(
+      LocationPermissionStatus.denied,
+    );
 
     final result = await repository.checkLocationPermission();
 
-    final success = result as Success<bool>;
-    expect(success.data, isFalse);
+    final success = result as Success<LocationPermissionStatus>;
+    expect(success.data, LocationPermissionStatus.denied);
     expect(locationService.checkCalls, 1);
   });
+
+  test(
+    'checkLocationPermission passes permanentlyDenied through',
+    () async {
+      locationService.permission = const Success(
+        LocationPermissionStatus.permanentlyDenied,
+      );
+
+      final result = await repository.checkLocationPermission();
+
+      final success = result as Success<LocationPermissionStatus>;
+      expect(success.data, LocationPermissionStatus.permanentlyDenied);
+    },
+  );
 
   test('checkLocationPermission passes through PermissionFailure', () async {
     locationService.permission = const Result.failure(
@@ -158,18 +175,20 @@ void main() {
 
     final result = await repository.checkLocationPermission();
 
-    final failure = result as FailureResult<bool>;
+    final failure = result as FailureResult<LocationPermissionStatus>;
     expect(failure.failure, isA<PermissionFailure>());
     expect(failure.failure.message, AppStrings.locationPermissionDeniedTitle);
   });
 
   test('requestLocationPermission delegates to the shared service', () async {
-    locationService.permission = const Success(true);
+    locationService.permission = const Success(
+      LocationPermissionStatus.granted,
+    );
 
     final result = await repository.requestLocationPermission();
 
-    final success = result as Success<bool>;
-    expect(success.data, isTrue);
+    final success = result as Success<LocationPermissionStatus>;
+    expect(success.data, LocationPermissionStatus.granted);
     expect(locationService.requestCalls, 1);
   });
 
@@ -180,7 +199,7 @@ void main() {
 
     final result = await repository.requestLocationPermission();
 
-    final failure = result as FailureResult<bool>;
+    final failure = result as FailureResult<LocationPermissionStatus>;
     expect(failure.failure, isA<PermissionFailure>());
   });
 
@@ -298,7 +317,9 @@ void main() {
 }
 
 class _FakeLocationService implements LocationService {
-  Result<bool> permission = const Success(true);
+  Result<LocationPermissionStatus> permission = const Success(
+    LocationPermissionStatus.granted,
+  );
   Result<void> settingsResult = const Success<void>(null);
   int checkCalls = 0;
   int requestCalls = 0;
@@ -306,13 +327,13 @@ class _FakeLocationService implements LocationService {
   int locationSettingsCalls = 0;
 
   @override
-  Future<Result<bool>> checkPermission() async {
+  Future<Result<LocationPermissionStatus>> checkPermission() async {
     checkCalls++;
     return permission;
   }
 
   @override
-  Future<Result<bool>> requestPermission() async {
+  Future<Result<LocationPermissionStatus>> requestPermission() async {
     requestCalls++;
     return permission;
   }
@@ -399,19 +420,5 @@ class _FakeCompassDataSource implements CompassLocalDataSource {
         Stream.value(
           const CompassSensorData(heading: 12, tilt: 3),
         );
-  }
-}
-
-class _RecordingLogger extends AppLogger {
-  int errorCount = 0;
-
-  @override
-  void error(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-    bool report = true,
-  }) {
-    errorCount++;
   }
 }

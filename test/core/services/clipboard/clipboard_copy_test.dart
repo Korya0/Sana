@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/services/clipboard/clipboard_copy.dart';
 import 'package:sana/core/services/clipboard/clipboard_service.dart';
 import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/utils/clipboard_copy.dart';
 
 class _FailingClipboardService extends ClipboardService {
   const _FailingClipboardService();

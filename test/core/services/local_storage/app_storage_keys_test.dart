@@ -6,23 +6,34 @@ void main() {
     test('pins every persisted key value', () {
       expect(AppStorageKeys.boxName, 'app_storage');
       expect(AppStorageKeys.themeMode, 'theme_mode');
-      expect(AppStorageKeys.readingFontSize, 'reading_font_size');
+      expect(AppStorageKeys.tasbeehReaderFontSize, 'reading_font_size');
       expect(
-        AppStorageKeys.readingHapticFeedback,
+        AppStorageKeys.tasbeehReaderHapticFeedback,
         'reading_haptic_feedback',
       );
       expect(
-        AppStorageKeys.readingVolumeButtonCount,
+        AppStorageKeys.tasbeehReaderVolumeButtonCount,
         'reading_volume_button_count',
       );
-      expect(AppStorageKeys.customAzkar, 'custom_azkar');
-      expect(AppStorageKeys.customAzkarUnreadable, 'custom_azkar_unreadable');
+      expect(AppStorageKeys.customCategories, 'custom_azkar');
+      expect(
+        AppStorageKeys.customCategoriesUnreadable,
+        'custom_azkar_unreadable',
+      );
       expect(AppStorageKeys.tasbeehItems, 'tasbeeh_items');
       expect(AppStorageKeys.tasbeehItemsUnreadable, 'tasbeeh_items_unreadable');
       expect(AppStorageKeys.azkarReminders, 'azkar_reminders');
       expect(
         AppStorageKeys.azkarRemindersUnreadable,
         'azkar_reminders_unreadable',
+      );
+      expect(
+        AppStorageKeys.activeNotifications,
+        'active_notifications',
+      );
+      expect(
+        AppStorageKeys.activeNotificationsUnreadable,
+        'active_notifications_unreadable',
       );
       expect(
         AppStorageKeys.salawatRepeatSettings,

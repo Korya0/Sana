@@ -2,8 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/quran/domain/use_cases/initialize_quran_use_case.dart';
+
+import '../../../../helpers/recording_logger.dart';
 
 void main() {
   test('returns Success when the library initializes', () async {
@@ -38,7 +39,7 @@ void main() {
   });
 
   test('returns a friendly failure when initialization throws', () async {
-    final logger = _RecordingLogger();
+    final logger = RecordingLogger();
     final useCase = InitializeQuranUseCase(
       init: () async => throw StateError('boom'),
       logger: logger,
@@ -60,18 +61,4 @@ void main() {
     );
     expect(logger.errorCount, 1);
   });
-}
-
-class _RecordingLogger extends AppLogger {
-  int errorCount = 0;
-
-  @override
-  void error(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-    bool report = true,
-  }) {
-    errorCount++;
-  }
 }

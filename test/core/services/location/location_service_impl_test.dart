@@ -1,20 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_fix.dart';
 import 'package:sana/core/services/location/location_platform.dart';
+import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/services/location/location_service_impl.dart';
-import 'package:sana/core/utils/app_logger.dart';
+
+import '../../../helpers/recording_logger.dart';
 
 class _FakePlatform implements LocationPlatform {
-  bool permission = true;
-  bool requestResult = true;
+  LocationPermissionStatus permission = LocationPermissionStatus.granted;
+  LocationPermissionStatus requestResult = LocationPermissionStatus.granted;
   LocationFix fix = LocationFix(
     latitude: 21.4225,
     longitude: 39.8262,
     takenAt: DateTime.utc(2026, 11, 28),
   );
   Stream<LocationFix> positionStream = const Stream<LocationFix>.empty();
+  Stream<LocationFix> Function()? positionStreamFactory;
 
   Object? hasPermissionError;
   Object? requestPermissionError;
@@ -27,27 +31,33 @@ class _FakePlatform implements LocationPlatform {
 
   int openAppSettingsCalls = 0;
   int openLocationSettingsCalls = 0;
+  int getCurrentPositionCalls = 0;
+  int watchPositionCalls = 0;
 
   @override
-  Future<bool> hasPermission() async {
+  Future<LocationPermissionStatus> hasPermission() async {
     if (hasPermissionError != null) throw hasPermissionError!;
     return permission;
   }
 
   @override
-  Future<bool> requestPermission() async {
+  Future<LocationPermissionStatus> requestPermission() async {
     if (requestPermissionError != null) throw requestPermissionError!;
     return requestResult;
   }
 
   @override
   Future<LocationFix> getCurrentPosition() async {
+    getCurrentPositionCalls++;
     if (getCurrentPositionError != null) throw getCurrentPositionError!;
     return fix;
   }
 
   @override
-  Stream<LocationFix> watchPosition() => positionStream;
+  Stream<LocationFix> watchPosition() {
+    watchPositionCalls++;
+    return positionStreamFactory?.call() ?? positionStream;
+  }
 
   @override
   Future<bool> openAppSettings() async {
@@ -64,48 +74,44 @@ class _FakePlatform implements LocationPlatform {
   }
 }
 
-class _LogEntry {
-  const _LogEntry(this.message, this.error, this.stackTrace);
-
-  final String message;
-  final Object? error;
-  final StackTrace? stackTrace;
-}
-
-class _RecordingLogger extends AppLogger {
-  final List<_LogEntry> entries = [];
-
-  @override
-  void error(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-    bool report = true,
-  }) {
-    entries.add(_LogEntry(message, error, stackTrace));
-  }
-}
-
 void main() {
   group('LocationServiceImpl', () {
     late _FakePlatform platform;
-    late _RecordingLogger logger;
+    late RecordingLogger logger;
     late LocationServiceImpl service;
 
     setUp(() {
       platform = _FakePlatform();
-      logger = _RecordingLogger();
+      logger = RecordingLogger();
       service = LocationServiceImpl(logger: logger, platform: platform);
     });
 
     test('checkPermission returns the platform permission status', () async {
-      platform.permission = false;
+      platform.permission = LocationPermissionStatus.denied;
 
       final result = await service.checkPermission();
 
-      expect(result, isA<Success<bool>>());
-      expect((result as Success<bool>).data, isFalse);
+      expect(result, isA<Success<LocationPermissionStatus>>());
+      expect(
+        (result as Success<LocationPermissionStatus>).data,
+        LocationPermissionStatus.denied,
+      );
     });
+
+    test(
+      'checkPermission passes permanentlyDenied through from the platform',
+      () async {
+        platform.permission = LocationPermissionStatus.permanentlyDenied;
+
+        final result = await service.checkPermission();
+
+        expect(result, isA<Success<LocationPermissionStatus>>());
+        expect(
+          (result as Success<LocationPermissionStatus>).data,
+          LocationPermissionStatus.permanentlyDenied,
+        );
+      },
+    );
 
     test(
       'checkPermission returns PermissionFailure and logs once when the platform throws',
@@ -115,9 +121,9 @@ void main() {
 
         final result = await service.checkPermission();
 
-        expect(result, isA<FailureResult<bool>>());
+        expect(result, isA<FailureResult<LocationPermissionStatus>>());
         expect(
-          (result as FailureResult<bool>).failure,
+          (result as FailureResult<LocationPermissionStatus>).failure,
           isA<PermissionFailure>(),
         );
         expect(logger.entries, hasLength(1));
@@ -131,12 +137,15 @@ void main() {
     );
 
     test('requestPermission returns the platform answer', () async {
-      platform.requestResult = false;
+      platform.requestResult = LocationPermissionStatus.permanentlyDenied;
 
       final result = await service.requestPermission();
 
-      expect(result, isA<Success<bool>>());
-      expect((result as Success<bool>).data, isFalse);
+      expect(result, isA<Success<LocationPermissionStatus>>());
+      expect(
+        (result as Success<LocationPermissionStatus>).data,
+        LocationPermissionStatus.permanentlyDenied,
+      );
     });
 
     test(
@@ -147,9 +156,9 @@ void main() {
 
         final result = await service.requestPermission();
 
-        expect(result, isA<FailureResult<bool>>());
+        expect(result, isA<FailureResult<LocationPermissionStatus>>());
         expect(
-          (result as FailureResult<bool>).failure,
+          (result as FailureResult<LocationPermissionStatus>).failure,
           isA<PermissionFailure>(),
         );
         expect(logger.entries, hasLength(1));
@@ -166,7 +175,46 @@ void main() {
 
       expect(result, isA<Success<LocationFix>>());
       expect((result as Success<LocationFix>).data, same(platform.fix));
+      expect(platform.getCurrentPositionCalls, 1);
     });
+
+    test(
+      'getCurrentLocation returns PermissionFailure when permission is denied',
+      () async {
+        platform.permission = LocationPermissionStatus.denied;
+
+        final result = await service.getCurrentLocation();
+
+        expect(result, isA<FailureResult<LocationFix>>());
+        expect(
+          (result as FailureResult<LocationFix>).failure,
+          isA<PermissionFailure>().having(
+            (failure) => failure.message,
+            'message',
+            AppStrings.locationPermissionDeniedTitle,
+          ),
+        );
+        expect(platform.getCurrentPositionCalls, 0);
+        expect(logger.entries, isEmpty);
+      },
+    );
+
+    test(
+      'getCurrentLocation returns PermissionFailure when permanently denied',
+      () async {
+        platform.permission = LocationPermissionStatus.permanentlyDenied;
+
+        final result = await service.getCurrentLocation();
+
+        expect(result, isA<FailureResult<LocationFix>>());
+        expect(
+          (result as FailureResult<LocationFix>).failure,
+          isA<PermissionFailure>(),
+        );
+        expect(platform.getCurrentPositionCalls, 0);
+        expect(logger.entries, isEmpty);
+      },
+    );
 
     test(
       'getCurrentLocation returns LocationFailure and logs once when the platform throws',
@@ -214,18 +262,26 @@ void main() {
       platform.positionStream = Stream.value(fix);
 
       await expectLater(service.watchLocation(), emits(same(fix)));
+      expect(platform.watchPositionCalls, 1);
     });
 
     test(
-      'watchLocation converts platform stream errors to LocationFailure and logs once',
+      'watchLocation reconnects after a transient error and delivers the fix',
       () async {
         final error = Exception('stream failed');
-        platform.positionStream = Stream.error(error);
-
-        await expectLater(
-          service.watchLocation(),
-          emitsError(isA<LocationFailure>()),
+        final fix = LocationFix(
+          latitude: 24.7136,
+          longitude: 46.6753,
+          heading: 90,
+          takenAt: DateTime.utc(2026, 12, 7),
         );
+        platform.positionStreamFactory = () => platform.watchPositionCalls == 1
+            ? Stream<LocationFix>.error(error)
+            : Stream<LocationFix>.value(fix);
+
+        await expectLater(service.watchLocation(), emits(same(fix)));
+
+        expect(platform.watchPositionCalls, 2);
         expect(logger.entries, hasLength(1));
         expect(
           logger.entries.single.message,
@@ -237,6 +293,34 @@ void main() {
     );
 
     test(
+      'watchLocation emits one LocationFailure after exhausting reconnects',
+      () async {
+        final error = Exception('stream failed');
+        platform.positionStreamFactory = () => Stream<LocationFix>.error(error);
+
+        await expectLater(
+          service.watchLocation(),
+          emitsError(
+            isA<LocationFailure>().having(
+              (failure) => failure.message,
+              'message',
+              AppStrings.locationUnavailableTitle,
+            ),
+          ),
+        );
+
+        // Initial subscription plus three reconnect attempts, each logged.
+        expect(platform.watchPositionCalls, 4);
+        expect(logger.entries, hasLength(4));
+        for (final entry in logger.entries) {
+          expect(entry.message, 'LocationService: watchLocation failed');
+          expect(entry.error, same(error));
+          expect(entry.stackTrace, isNotNull);
+        }
+      },
+    );
+
+    test(
       'watchLocation passes an existing Failure through without logging',
       () async {
         const failure = LocationFailure(message: 'from below');
@@ -244,6 +328,7 @@ void main() {
 
         await expectLater(service.watchLocation(), emitsError(same(failure)));
         expect(logger.entries, isEmpty);
+        expect(platform.watchPositionCalls, 1);
       },
     );
 
@@ -285,7 +370,11 @@ void main() {
         expect(result, isA<FailureResult<void>>());
         expect(
           (result as FailureResult<void>).failure,
-          isA<GeneralFailure>(),
+          isA<GeneralFailure>().having(
+            (failure) => failure.message,
+            'message',
+            AppStrings.locationSettingsError,
+          ),
         );
         expect(logger.entries, hasLength(1));
         expect(
@@ -333,7 +422,11 @@ void main() {
         expect(result, isA<FailureResult<void>>());
         expect(
           (result as FailureResult<void>).failure,
-          isA<GeneralFailure>(),
+          isA<GeneralFailure>().having(
+            (failure) => failure.message,
+            'message',
+            AppStrings.locationSettingsError,
+          ),
         );
         expect(logger.entries, hasLength(1));
         expect(

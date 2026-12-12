@@ -1,4 +1,5 @@
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
 
 class RequestLocationPermissionUseCase {
@@ -7,5 +8,6 @@ class RequestLocationPermissionUseCase {
   final QiblaRepository _repository;
 
   // Requests location permission
-  Future<Result<bool>> call() => _repository.requestLocationPermission();
+  Future<Result<LocationPermissionStatus>> call() =>
+      _repository.requestLocationPermission();
 }

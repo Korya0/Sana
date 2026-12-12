@@ -1,3 +1,4 @@
+/// Resolves a stable FNV-1a platform id for a notification [id].
 int resolveNotificationPlatformId(String id) {
   var hash = 0x811c9dc5;
   for (final codeUnit in id.codeUnits) {
@@ -7,6 +8,7 @@ int resolveNotificationPlatformId(String id) {
   return hash;
 }
 
+/// A persisted reminder scheduled through the notification platform.
 class AppNotification {
   const AppNotification({
     required this.id,

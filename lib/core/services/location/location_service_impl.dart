@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
@@ -17,9 +18,16 @@ class LocationServiceImpl implements LocationService {
   final AppLogger logger;
   final LocationPlatform platform;
 
+  static const int _maxWatchReconnectAttempts = 3;
+  static const List<Duration> _watchReconnectDelays = <Duration>[
+    AppDurations.ms500,
+    AppDurations.ms800,
+    AppDurations.ms1400,
+  ];
+
   // Permission status
   @override
-  Future<Result<bool>> checkPermission() async {
+  Future<Result<LocationPermissionStatus>> checkPermission() async {
     try {
       return Result.success(await platform.hasPermission());
     } on Failure catch (failure) {
@@ -39,7 +47,7 @@ class LocationServiceImpl implements LocationService {
 
   // Requests permission
   @override
-  Future<Result<bool>> requestPermission() async {
+  Future<Result<LocationPermissionStatus>> requestPermission() async {
     try {
       return Result.success(await platform.requestPermission());
     } on Failure catch (failure) {
@@ -61,6 +69,12 @@ class LocationServiceImpl implements LocationService {
   @override
   Future<Result<LocationFix>> getCurrentLocation() async {
     try {
+      final permission = await platform.hasPermission();
+      if (permission != LocationPermissionStatus.granted) {
+        return const Result.failure(
+          PermissionFailure(message: AppStrings.locationPermissionDeniedTitle),
+        );
+      }
       return Result.success(await platform.getCurrentPosition());
     } on Failure catch (failure) {
       return Result.failure(failure);
@@ -79,29 +93,55 @@ class LocationServiceImpl implements LocationService {
 
   // Location stream
   @override
-  Stream<LocationFix> watchLocation() => platform.watchPosition().transform(
-    StreamTransformer<LocationFix, LocationFix>.fromHandlers(
-      handleData: (fix, sink) => sink.add(fix),
-      handleError: (error, stackTrace, sink) {
-        if (error is Failure) {
-          sink.addError(error, stackTrace);
-          return;
+  Stream<LocationFix> watchLocation() async* {
+    var reconnects = 0;
+    while (true) {
+      var converted = false;
+      try {
+        await for (final fix in platform.watchPosition().handleError((
+          Object error,
+          StackTrace stackTrace,
+        ) {
+          if (error is Failure) throw error;
+          logger.error(
+            'LocationService: watchLocation failed',
+            error: error,
+            stackTrace: stackTrace,
+            report: false,
+          );
+          converted = true;
+          throw const LocationFailure(
+            message: AppStrings.locationUnavailableTitle,
+          );
+        })) {
+          yield fix;
         }
+        return;
+      } on Failure {
+        // Failures from below are terminal; only transient errors converted
+        // above are retried, and only up to the reconnect cap.
+        if (!converted || reconnects >= _maxWatchReconnectAttempts) {
+          rethrow;
+        }
+        await Future<void>.delayed(_watchReconnectDelays[reconnects]);
+        reconnects++;
+      } catch (error, stackTrace) {
         logger.error(
           'LocationService: watchLocation failed',
           error: error,
           stackTrace: stackTrace,
           report: false,
         );
-        sink.addError(
-          const LocationFailure(
+        if (reconnects >= _maxWatchReconnectAttempts) {
+          throw const LocationFailure(
             message: AppStrings.locationUnavailableTitle,
-          ),
-          stackTrace,
-        );
-      },
-    ),
-  );
+          );
+        }
+        await Future<void>.delayed(_watchReconnectDelays[reconnects]);
+        reconnects++;
+      }
+    }
+  }
 
   // App settings
   @override
@@ -124,7 +164,7 @@ class LocationServiceImpl implements LocationService {
         report: false,
       );
       return const Result.failure(
-        GeneralFailure(message: AppStrings.locationPermissionDeniedTitle),
+        GeneralFailure(message: AppStrings.locationSettingsError),
       );
     }
   }
@@ -150,7 +190,7 @@ class LocationServiceImpl implements LocationService {
         report: false,
       );
       return const Result.failure(
-        GeneralFailure(message: AppStrings.locationUnavailableTitle),
+        GeneralFailure(message: AppStrings.locationSettingsError),
       );
     }
   }

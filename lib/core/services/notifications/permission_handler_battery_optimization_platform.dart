@@ -1,6 +1,5 @@
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:permission_handler/permission_handler.dart' as ph;
+import 'package:sana/core/constants/platform_support.dart';
 import 'package:sana/core/services/notifications/battery_optimization_platform.dart';
 
 class PermissionHandlerBatteryOptimizationPlatform
@@ -8,8 +7,7 @@ class PermissionHandlerBatteryOptimizationPlatform
   const PermissionHandlerBatteryOptimizationPlatform();
 
   // Android-only: other platforms have nothing to guide
-  bool get _isAndroid =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool get _isAndroid => PlatformSupport.isAndroid;
 
   // Exemption status
   @override

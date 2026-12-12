@@ -1,5 +1,4 @@
-import 'dart:ui' show Brightness;
-
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
@@ -15,7 +14,33 @@ class _FakePlugin extends Fake implements FlutterLocalNotificationsPlugin {
   NotificationDetails? details;
   AndroidScheduleMode? mode;
   DateTimeComponents? repeat;
+  tz.TZDateTime? scheduledDate;
+  bool initializeCalled = false;
+  bool launchDetailsQueried = false;
+  NotificationAppLaunchDetails? launchDetails;
+  InitializationSettings? initializationSettings;
+  DidReceiveNotificationResponseCallback? onDidReceiveNotificationResponse;
   final List<int> cancelled = <int>[];
+
+  @override
+  Future<bool?> initialize({
+    required InitializationSettings settings,
+    DidReceiveNotificationResponseCallback? onDidReceiveNotificationResponse,
+    DidReceiveBackgroundNotificationResponseCallback?
+    onDidReceiveBackgroundNotificationResponse,
+  }) async {
+    initializeCalled = true;
+    initializationSettings = settings;
+    this.onDidReceiveNotificationResponse = onDidReceiveNotificationResponse;
+    return true;
+  }
+
+  @override
+  Future<NotificationAppLaunchDetails?>
+  getNotificationAppLaunchDetails() async {
+    launchDetailsQueried = true;
+    return launchDetails;
+  }
 
   @override
   Future<void> zonedSchedule({
@@ -28,6 +53,7 @@ class _FakePlugin extends Fake implements FlutterLocalNotificationsPlugin {
     String? payload,
     DateTimeComponents? matchDateTimeComponents,
   }) async {
+    this.scheduledDate = scheduledDate;
     details = notificationDetails;
     mode = androidScheduleMode;
     repeat = matchDateTimeComponents;
@@ -55,9 +81,100 @@ AppNotification _notification({Set<int> weekdays = const {}}) =>
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  String mockTimezoneIdentifier = 'Etc/UTC';
+  var timezoneCallCount = 0;
+
   setUpAll(() {
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.UTC);
+  });
+
+  setUp(() {
+    mockTimezoneIdentifier = 'Etc/UTC';
+    timezoneCallCount = 0;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('flutter_timezone'),
+      (call) async {
+        timezoneCallCount++;
+        return mockTimezoneIdentifier;
+      },
+    );
+  });
+
+  tearDown(() {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('flutter_timezone'),
+      null,
+    );
+  });
+
+  group('initialize', () {
+    test(
+      'initializes the plugin without touching navigation or timezone '
+      'when there are no launch details',
+      () async {
+        final plugin = _FakePlugin();
+        final navigation = NotificationNavigation();
+        final dispatched = <String>[];
+        navigation.register(
+          'azkar',
+          (target, router) => dispatched.add(target),
+        );
+        final platform = LocalNotificationPlatform(
+          plugin,
+          navigation: navigation,
+        );
+
+        await platform.initialize();
+
+        expect(plugin.initializeCalled, isTrue);
+        expect(plugin.launchDetailsQueried, isTrue);
+        expect(plugin.onDidReceiveNotificationResponse, isNotNull);
+        expect(navigation.pendingPayload, isNull);
+        expect(dispatched, isEmpty);
+        // Lazy timezone loading: initialize must not resolve the zone.
+        expect(timezoneCallCount, 0);
+      },
+    );
+
+    test(
+      'stores the launch payload as pending without dispatching it',
+      () async {
+        final plugin = _FakePlugin()
+          ..launchDetails = const NotificationAppLaunchDetails(
+            true,
+            notificationResponse: NotificationResponse(
+              notificationResponseType:
+                  NotificationResponseType.selectedNotification,
+              payload: 'azkar:morning',
+            ),
+          );
+        final navigation = NotificationNavigation();
+        final dispatched = <String>[];
+        navigation.register(
+          'azkar',
+          (target, router) => dispatched.add(target),
+        );
+        final platform = LocalNotificationPlatform(
+          plugin,
+          navigation: navigation,
+        );
+
+        await platform.initialize();
+
+        expect(plugin.initializeCalled, isTrue);
+        expect(plugin.launchDetailsQueried, isTrue);
+        expect(navigation.pendingPayload, 'azkar:morning');
+        expect(dispatched, isEmpty);
+        expect(timezoneCallCount, 0);
+      },
+    );
   });
 
   group('zonedSchedule', () {
@@ -80,7 +197,10 @@ void main() {
         expect(icon.data, NotificationConstants.largeIcon);
         expect(icon.data, '@drawable/ic_notification_large');
         expect(android.channelId, NotificationConstants.channelId);
+        expect(android.channelId, 'sana_reminders');
         expect(plugin.mode, AndroidScheduleMode.exactAllowWhileIdle);
+        expect(plugin.scheduledDate!.location.name, 'Etc/UTC');
+        expect(timezoneCallCount, 1);
       },
     );
 
@@ -98,6 +218,23 @@ void main() {
       expect(android.color, AppColorsDark.primary);
       expect(android.color!.toARGB32(), 0xFFD4AF37);
       expect(plugin.mode, AndroidScheduleMode.inexactAllowWhileIdle);
+    });
+
+    test('re-reads the device timezone before each zonedSchedule', () async {
+      final plugin = _FakePlugin();
+      final platform = LocalNotificationPlatform(
+        plugin,
+        navigation: NotificationNavigation(),
+      );
+
+      mockTimezoneIdentifier = 'Africa/Cairo';
+      await platform.zonedSchedule(_notification(), DateTime(2030), true);
+      expect(plugin.scheduledDate!.location.name, 'Africa/Cairo');
+
+      mockTimezoneIdentifier = 'Etc/UTC';
+      await platform.zonedSchedule(_notification(), DateTime(2030), true);
+      expect(plugin.scheduledDate!.location.name, 'Etc/UTC');
+      expect(timezoneCallCount, 2);
     });
   });
 

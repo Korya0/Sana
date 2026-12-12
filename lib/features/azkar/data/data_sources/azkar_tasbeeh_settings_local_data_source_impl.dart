@@ -13,13 +13,13 @@ class AzkarTasbeehSettingsLocalDataSourceImpl
   @override
   AzkarTasbeehSettingsEntity load() {
     final savedFontSize = _storage.read<double>(
-      AppStorageKeys.readingFontSize,
+      AppStorageKeys.tasbeehReaderFontSize,
     );
     final savedHaptic = _storage.read<bool>(
-      AppStorageKeys.readingHapticFeedback,
+      AppStorageKeys.tasbeehReaderHapticFeedback,
     );
     final savedVolumeButtons = _storage.read<bool>(
-      AppStorageKeys.readingVolumeButtonCount,
+      AppStorageKeys.tasbeehReaderVolumeButtonCount,
     );
 
     return AzkarTasbeehSettingsEntity(
@@ -37,15 +37,15 @@ class AzkarTasbeehSettingsLocalDataSourceImpl
   @override
   Future<void> save(AzkarTasbeehSettingsEntity settings) async {
     await _storage.write(
-      AppStorageKeys.readingFontSize,
+      AppStorageKeys.tasbeehReaderFontSize,
       settings.fontSize,
     );
     await _storage.write(
-      AppStorageKeys.readingHapticFeedback,
+      AppStorageKeys.tasbeehReaderHapticFeedback,
       settings.hapticFeedbackEnabled,
     );
     await _storage.write(
-      AppStorageKeys.readingVolumeButtonCount,
+      AppStorageKeys.tasbeehReaderVolumeButtonCount,
       settings.volumeButtonCountEnabled,
     );
   }

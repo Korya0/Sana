@@ -6,6 +6,7 @@ import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/services/local_storage/app_storage_keys.dart';
+import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/animations/app_fade_through_switcher.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
@@ -582,11 +583,12 @@ class _IdleRepository implements QiblaRepository {
   Future<Result<bool>> hasCompassSensor() async => const Success(true);
 
   @override
-  Future<Result<bool>> checkLocationPermission() async => const Success(false);
+  Future<Result<LocationPermissionStatus>> checkLocationPermission() async =>
+      const Success(LocationPermissionStatus.denied);
 
   @override
-  Future<Result<bool>> requestLocationPermission() async =>
-      const Success(false);
+  Future<Result<LocationPermissionStatus>> requestLocationPermission() async =>
+      const Success(LocationPermissionStatus.denied);
 
   @override
   Future<Result<QiblaEntity>> calculateQiblaDirection() async => const Success(

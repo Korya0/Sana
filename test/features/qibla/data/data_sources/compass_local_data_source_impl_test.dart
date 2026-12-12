@@ -2,22 +2,23 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_durations.dart';
-import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source_impl.dart';
 import 'package:sana/features/qibla/domain/constants/qibla_tolerances.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
+import '../../../../helpers/recording_logger.dart';
+
 void main() {
   late StreamController<MagnetometerEvent> magnetometerController;
   late StreamController<AccelerometerEvent> accelerometerController;
-  late _RecordingLogger logger;
+  late RecordingLogger logger;
   late CompassLocalDataSourceImpl dataSource;
 
   setUp(() {
     magnetometerController = StreamController<MagnetometerEvent>();
     accelerometerController = StreamController<AccelerometerEvent>();
-    logger = _RecordingLogger();
+    logger = RecordingLogger();
     dataSource = CompassLocalDataSourceImpl(
       magnetometerStream: magnetometerController.stream,
       accelerometerStream: accelerometerController.stream,
@@ -163,18 +164,4 @@ void main() {
     expect(data, isA<CompassSensorData>());
     expect(data.tilt, lessThan(QiblaTolerances.tiltDegrees));
   });
-}
-
-class _RecordingLogger extends AppLogger {
-  int errorCount = 0;
-
-  @override
-  void error(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-    bool report = true,
-  }) {
-    errorCount++;
-  }
 }

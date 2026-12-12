@@ -1,13 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/services/app_icon/app_icon_constants.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
-import 'package:sana/core/services/app_icon/app_icon_service_impl.dart';
+import 'package:sana/core/services/app_icon/method_channel_app_icon_platform.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const channel = MethodChannel(AppIconConstants.channelName);
+  const channel = MethodChannel(AppIconServiceConstants.channelName);
   final calls = <MethodCall>[];
 
   setUp(() {
@@ -37,7 +38,7 @@ void main() {
     await MethodChannelAppIconPlatform().setVariant(AppIconVariant.light);
 
     expect(calls, hasLength(1));
-    expect(calls.single.method, AppIconConstants.methodSetVariant);
+    expect(calls.single.method, AppIconServiceConstants.methodSetVariant);
     expect(calls.single.arguments, 'light');
   });
 

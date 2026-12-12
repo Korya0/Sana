@@ -2,9 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
+import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
 import 'package:sana/core/services/notifications/key_value_notification_store.dart';
-import 'package:sana/core/utils/app_logger.dart';
+
+import '../../../helpers/recording_logger.dart';
 
 class _FakeKeyValueStore implements AppKeyValueStore {
   final Map<String, Object?> values = <String, Object?>{};
@@ -19,32 +21,14 @@ class _FakeKeyValueStore implements AppKeyValueStore {
   Future<void> delete(String key) async => values.remove(key);
 }
 
-class _RecordingLogger extends AppLogger {
-  final List<String> messages = <String>[];
-  final List<Object?> errors = <Object?>[];
-  final List<StackTrace?> stackTraces = <StackTrace?>[];
-
-  @override
-  void error(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-    bool report = true,
-  }) {
-    messages.add(message);
-    errors.add(error);
-    stackTraces.add(stackTrace);
-  }
-}
-
 void main() {
   late _FakeKeyValueStore keyValue;
-  late _RecordingLogger logger;
+  late RecordingLogger logger;
   late KeyValueNotificationStore store;
 
   setUp(() {
     keyValue = _FakeKeyValueStore();
-    logger = _RecordingLogger();
+    logger = RecordingLogger();
     store = KeyValueNotificationStore(keyValue, logger);
   });
 
@@ -63,7 +47,10 @@ void main() {
     await store.save([reminder]);
     final loaded = store.load();
 
-    expect(keyValue.values.keys, contains('active_notifications'));
+    expect(
+      keyValue.values.keys,
+      contains(AppStorageKeys.activeNotifications),
+    );
     expect(loaded, hasLength(1));
     expect(loaded.first.id, 'azkar-morning');
     expect(loaded.first.owner, 'azkar');
@@ -77,14 +64,16 @@ void main() {
     await store.save([]);
 
     final decoded =
-        jsonDecode(keyValue.values['active_notifications']! as String)
+        jsonDecode(
+              keyValue.values[AppStorageKeys.activeNotifications]! as String,
+            )
             as Map<String, dynamic>;
     expect(decoded['version'], 1);
     expect(decoded['items'], isEmpty);
   });
 
   test('load reads the versioned envelope', () {
-    keyValue.values['active_notifications'] = jsonEncode({
+    keyValue.values[AppStorageKeys.activeNotifications] = jsonEncode({
       'version': 1,
       'items': [
         {
@@ -111,7 +100,7 @@ void main() {
   });
 
   test('load accepts reminders stored before the payload field existed', () {
-    keyValue.values['active_notifications'] = jsonEncode([
+    keyValue.values[AppStorageKeys.activeNotifications] = jsonEncode([
       {
         'id': 'azkar-morning',
         'owner': 'azkar',
@@ -131,11 +120,14 @@ void main() {
   });
 
   test('load backs up unreadable JSON and returns an empty list', () {
-    keyValue.values['active_notifications'] = '{not json';
+    keyValue.values[AppStorageKeys.activeNotifications] = '{not json';
 
     expect(store.load(), isEmpty);
 
-    expect(keyValue.values['active_notifications_unreadable'], '{not json');
+    expect(
+      keyValue.values[AppStorageKeys.activeNotificationsUnreadable],
+      '{not json',
+    );
     expect(
       logger.messages,
       ['KeyValueNotificationStore: unreadable storage'],
@@ -145,13 +137,16 @@ void main() {
   });
 
   test('load backs up an unexpected storage shape', () {
-    keyValue.values['active_notifications'] = jsonEncode({'items': 'nope'});
+    keyValue.values[AppStorageKeys.activeNotifications] = jsonEncode({
+      'version': 1,
+      'items': 'nope',
+    });
 
     expect(store.load(), isEmpty);
 
     expect(
-      keyValue.values['active_notifications_unreadable'],
-      '{"items":"nope"}',
+      keyValue.values[AppStorageKeys.activeNotificationsUnreadable],
+      '{"version":1,"items":"nope"}',
     );
     expect(
       logger.messages,
@@ -160,8 +155,47 @@ void main() {
     expect(logger.errors.single, isA<FormatException>());
   });
 
-  test('load backs up an item with a wrong field type', () {
-    final raw = jsonEncode([
+  test('load backs up an unknown storage version and returns empty', () {
+    final raw = jsonEncode({
+      'version': 2,
+      'items': [
+        {
+          'id': 'azkar-morning',
+          'owner': 'azkar',
+          'title': 'title',
+          'body': 'body',
+          'hour': 8,
+          'minute': 0,
+          'weekdays': [1],
+        },
+      ],
+    });
+    keyValue.values[AppStorageKeys.activeNotifications] = raw;
+
+    expect(store.load(), isEmpty);
+
+    expect(
+      keyValue.values[AppStorageKeys.activeNotificationsUnreadable],
+      raw,
+    );
+    expect(
+      logger.messages,
+      ['KeyValueNotificationStore: unreadable storage'],
+    );
+    expect(logger.errors.single, isA<FormatException>());
+  });
+
+  test('load skips a corrupt item and keeps the readable reminders', () {
+    keyValue.values[AppStorageKeys.activeNotifications] = jsonEncode([
+      {
+        'id': 'azkar-evening',
+        'owner': 'azkar',
+        'title': 'title',
+        'body': 'body',
+        'hour': 18,
+        'minute': 0,
+        'weekdays': [2],
+      },
       {
         'id': 'azkar-morning',
         'owner': 'azkar',
@@ -172,28 +206,43 @@ void main() {
         'weekdays': [1],
       },
     ]);
-    keyValue.values['active_notifications'] = raw;
 
-    expect(store.load(), isEmpty);
+    final loaded = store.load();
 
-    expect(keyValue.values['active_notifications_unreadable'], raw);
-    expect(logger.errors.single, isA<TypeError>());
+    expect(loaded, hasLength(1));
+    expect(loaded.single.id, 'azkar-evening');
+    expect(loaded.single.hour, 18);
+    expect(
+      logger.messages,
+      ['KeyValueNotificationStore: skipped unreadable notification'],
+    );
+    expect(logger.errors.single, isA<FormatException>());
+    expect(
+      keyValue.values[AppStorageKeys.activeNotificationsUnreadable],
+      isNull,
+    );
   });
 
   test('load backs up a non-string stored value', () {
-    keyValue.values['active_notifications'] = 42;
+    keyValue.values[AppStorageKeys.activeNotifications] = 42;
 
     expect(store.load(), isEmpty);
 
-    expect(keyValue.values['active_notifications_unreadable'], '42');
+    expect(
+      keyValue.values[AppStorageKeys.activeNotificationsUnreadable],
+      '42',
+    );
   });
 
   test('load keeps the first backup copy', () {
-    keyValue.values['active_notifications_unreadable'] = 'older';
-    keyValue.values['active_notifications'] = '{not json';
+    keyValue.values[AppStorageKeys.activeNotificationsUnreadable] = 'older';
+    keyValue.values[AppStorageKeys.activeNotifications] = '{not json';
 
     expect(store.load(), isEmpty);
 
-    expect(keyValue.values['active_notifications_unreadable'], 'older');
+    expect(
+      keyValue.values[AppStorageKeys.activeNotificationsUnreadable],
+      'older',
+    );
   });
 }

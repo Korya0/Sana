@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/utils/app_logger.dart';
+import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -20,9 +20,11 @@ import 'package:sana/features/qibla/domain/use_cases/request_location_permission
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 
+import '../../../../../helpers/recording_logger.dart';
+
 void main() {
   late _FakeRepository repository;
-  late _RecordingLogger logger;
+  late RecordingLogger logger;
   late _TestableQiblaCubit cubit;
 
   setUpAll(() {
@@ -31,7 +33,7 @@ void main() {
 
   setUp(() {
     repository = _FakeRepository();
-    logger = _RecordingLogger();
+    logger = RecordingLogger();
     cubit = _TestableQiblaCubit(
       checkCompassSensor: CheckCompassSensorUseCase(repository),
       checkLocationPermission: CheckLocationPermissionUseCase(repository),
@@ -86,13 +88,30 @@ void main() {
 
   test('initialize emits permission when location is not granted', () async {
     repository.hasSensor = true;
-    repository.permissionGranted = false;
+    repository.permissionStatus = LocationPermissionStatus.denied;
 
     await cubit.initialize();
 
     expect(cubit.state, isA<QiblaPermission>());
     expect(repository.calculateCalls, 0);
   });
+
+  test(
+    'initialize emits denied when permission is permanently denied',
+    () async {
+      repository.hasSensor = true;
+      repository.permissionStatus = LocationPermissionStatus.permanentlyDenied;
+
+      await cubit.initialize();
+
+      expect(cubit.state, isA<QiblaDenied>());
+      expect(
+        (cubit.state as QiblaDenied).message,
+        AppStrings.locationPermissionDeniedTitle,
+      );
+      expect(repository.calculateCalls, 0);
+    },
+  );
 
   test('initialize falls back to permission when the check fails', () async {
     repository.permissionFailure = const PermissionFailure(
@@ -107,7 +126,7 @@ void main() {
   });
 
   test('initialize emits loading then compass with entity values', () async {
-    repository.permissionGranted = true;
+    repository.permissionStatus = LocationPermissionStatus.granted;
     final states = expectLater(
       cubit.stream,
       emitsInOrder(<Matcher>[isA<QiblaLoading>(), isA<QiblaCompass>()]),
@@ -126,7 +145,7 @@ void main() {
   });
 
   test('initialize emits failed when direction calculation fails', () async {
-    repository.permissionGranted = true;
+    repository.permissionStatus = LocationPermissionStatus.granted;
     repository.calculationFailure = const LocationFailure(message: 'gps off');
 
     await cubit.initialize();
@@ -136,7 +155,7 @@ void main() {
   });
 
   test('requestPermission emits loading then denied', () async {
-    repository.permissionGranted = false;
+    repository.permissionStatus = LocationPermissionStatus.denied;
     final states = expectLater(
       cubit.stream,
       emitsInOrder(<Matcher>[isA<QiblaLoading>(), isA<QiblaDenied>()]),
@@ -162,13 +181,29 @@ void main() {
   });
 
   test('requestPermission emits compass when granted', () async {
-    repository.permissionGranted = true;
+    repository.permissionStatus = LocationPermissionStatus.granted;
 
     await cubit.requestPermission();
 
     expect(cubit.state, isA<QiblaCompass>());
     expect((cubit.state as QiblaCompass).entity.direction, 135.0);
   });
+
+  test(
+    'requestPermission emits denied when permanently denied',
+    () async {
+      repository.permissionStatus = LocationPermissionStatus.permanentlyDenied;
+
+      await cubit.requestPermission();
+
+      expect(cubit.state, isA<QiblaDenied>());
+      expect(
+        (cubit.state as QiblaDenied).message,
+        AppStrings.locationPermissionDeniedTitle,
+      );
+      expect(repository.requestPermissionCalls, 1);
+    },
+  );
 
   test('startTracking emits failed with failure message', () async {
     repository.calculationFailure = const GeneralFailure(message: 'no fix');
@@ -329,7 +364,7 @@ void main() {
     cubit.setTestState(
       const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
     );
-    repository.permissionGranted = true;
+    repository.permissionStatus = LocationPermissionStatus.granted;
 
     await cubit.recheckOnResume();
 
@@ -339,7 +374,7 @@ void main() {
 
   test('recheckOnResume emits denied when permission was revoked', () async {
     cubit.setTestState(_compassState());
-    repository.permissionGranted = false;
+    repository.permissionStatus = LocationPermissionStatus.denied;
 
     await cubit.recheckOnResume();
 
@@ -352,7 +387,7 @@ void main() {
 
   test('recheckOnResume does not re-emit an existing denied state', () async {
     cubit.setTestState(const QiblaDenied('already denied'));
-    repository.permissionGranted = false;
+    repository.permissionStatus = LocationPermissionStatus.denied;
     var emissions = 0;
     final subscription = cubit.stream.listen((_) => emissions++);
 
@@ -365,7 +400,7 @@ void main() {
 
   test('resumed lifecycle triggers recheckOnResume', () async {
     cubit.setTestState(_compassState());
-    repository.permissionGranted = false;
+    repository.permissionStatus = LocationPermissionStatus.denied;
     final denied = cubit.stream.firstWhere((state) => state is QiblaDenied);
 
     cubit.didChangeAppLifecycleState(AppLifecycleState.paused);
@@ -506,7 +541,7 @@ class _TestableQiblaCubit extends QiblaCubit {
 
 class _FakeRepository implements QiblaRepository {
   bool hasSensor = true;
-  bool permissionGranted = true;
+  LocationPermissionStatus permissionStatus = LocationPermissionStatus.granted;
   Failure? sensorFailure;
   Failure? permissionFailure;
   Failure? requestFailure;
@@ -542,17 +577,17 @@ class _FakeRepository implements QiblaRepository {
   }
 
   @override
-  Future<Result<bool>> checkLocationPermission() async {
+  Future<Result<LocationPermissionStatus>> checkLocationPermission() async {
     checkPermissionCalls++;
     if (permissionFailure != null) return FailureResult(permissionFailure!);
-    return Success(permissionGranted);
+    return Success(permissionStatus);
   }
 
   @override
-  Future<Result<bool>> requestLocationPermission() async {
+  Future<Result<LocationPermissionStatus>> requestLocationPermission() async {
     requestPermissionCalls++;
     if (requestFailure != null) return FailureResult(requestFailure!);
-    return Success(permissionGranted);
+    return Success(permissionStatus);
   }
 
   @override
@@ -585,19 +620,5 @@ class _FakeRepository implements QiblaRepository {
   Future<Result<void>> openLocationSettings() async {
     openLocationSettingsCalls++;
     return const Success(null);
-  }
-}
-
-class _RecordingLogger extends AppLogger {
-  int errorCount = 0;
-
-  @override
-  void error(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-    bool report = true,
-  }) {
-    errorCount++;
   }
 }

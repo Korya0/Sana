@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/core/utils/high_frequency_bloc.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
@@ -81,9 +82,11 @@ class QiblaCubit extends Cubit<QiblaState>
     if (isClosed) return;
 
     switch (permissionResult) {
-      case Success(data: final isGranted):
-        if (isGranted) {
+      case Success(data: final status):
+        if (status == LocationPermissionStatus.granted) {
           await startTracking();
+        } else if (status == LocationPermissionStatus.permanentlyDenied) {
+          emit(const QiblaDenied(AppStrings.locationPermissionDeniedTitle));
         } else {
           emit(const QiblaPermission());
         }
@@ -119,7 +122,7 @@ class QiblaCubit extends Cubit<QiblaState>
     if (isClosed) return;
 
     final isGranted = switch (result) {
-      Success(data: final granted) => granted,
+      Success(data: final status) => status == LocationPermissionStatus.granted,
       FailureResult() => false,
     };
 
@@ -143,8 +146,8 @@ class QiblaCubit extends Cubit<QiblaState>
     if (isClosed) return;
 
     switch (result) {
-      case Success(data: final granted):
-        if (granted) {
+      case Success(data: final status):
+        if (status == LocationPermissionStatus.granted) {
           await startTracking();
         } else {
           emit(const QiblaDenied(AppStrings.locationPermissionDeniedTitle));

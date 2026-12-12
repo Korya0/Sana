@@ -9,6 +9,7 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
+import 'package:sana/core/services/notifications/battery_optimization_platform.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
@@ -48,6 +49,7 @@ void main() {
             platform: _StubNotificationPlatform(),
             store: _StubNotificationStore(),
             logger: const AppLogger(),
+            batteryOptimization: _StubBatteryOptimizationPlatform(),
           ),
         ),
       );
@@ -600,4 +602,12 @@ class _StubNotificationStore implements NotificationStore {
 
   @override
   Future<void> save(List<AppNotification> notifications) async {}
+}
+
+class _StubBatteryOptimizationPlatform implements BatteryOptimizationPlatform {
+  @override
+  Future<bool> isIgnoringBatteryOptimizations() async => true;
+
+  @override
+  Future<bool> requestIgnoreBatteryOptimizations() async => true;
 }

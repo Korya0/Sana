@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -11,12 +12,16 @@ void main() {
 
     expect((await repository.hasCompassSensor() as Success<bool>).data, isTrue);
     expect(
-      (await repository.checkLocationPermission() as Success<bool>).data,
-      isTrue,
+      (await repository.checkLocationPermission()
+              as Success<LocationPermissionStatus>)
+          .data,
+      LocationPermissionStatus.granted,
     );
     expect(
-      (await repository.requestLocationPermission() as Success<bool>).data,
-      isTrue,
+      (await repository.requestLocationPermission()
+              as Success<LocationPermissionStatus>)
+          .data,
+      LocationPermissionStatus.granted,
     );
     expect(
       (await repository.calculateQiblaDirection() as Success<QiblaEntity>)
@@ -63,12 +68,12 @@ class _FakeRepository implements QiblaRepository {
       : const Result.success(true);
 
   @override
-  Future<Result<bool>> checkLocationPermission() async =>
-      const Result.success(true);
+  Future<Result<LocationPermissionStatus>> checkLocationPermission() async =>
+      const Result.success(LocationPermissionStatus.granted);
 
   @override
-  Future<Result<bool>> requestLocationPermission() async =>
-      const Result.success(true);
+  Future<Result<LocationPermissionStatus>> requestLocationPermission() async =>
+      const Result.success(LocationPermissionStatus.granted);
 
   @override
   Future<Result<QiblaEntity>> calculateQiblaDirection() async =>

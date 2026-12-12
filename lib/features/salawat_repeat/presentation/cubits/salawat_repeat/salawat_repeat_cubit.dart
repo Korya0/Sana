@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/constants/platform_support.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/features/salawat_repeat/data/constants/salawat_repeat_constants.dart';
@@ -34,10 +34,6 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
   bool isRequestingPermission = false;
 
   bool _isBusy = false;
-
-  // Exact alarms only exist on Android; elsewhere the guidance is noise
-  bool get _isAndroid =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   // Current ready state, when the page has one
   @override
@@ -292,7 +288,7 @@ class SalawatRepeatCubit extends Cubit<SalawatRepeatState>
 
     var needsExactAlarm = false;
     var needsBatteryOptimization = false;
-    if (_isAndroid) {
+    if (PlatformSupport.isAndroid) {
       needsExactAlarm = !await notificationService.canScheduleExact();
       if (isClosed) return;
     }

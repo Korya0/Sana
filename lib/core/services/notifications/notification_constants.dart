@@ -1,9 +1,7 @@
 abstract final class NotificationConstants {
   NotificationConstants._();
 
-  static const String channelId = 'azkar_reminders';
-  static const String storageKey = 'active_notifications';
-  static const String unreadableStorageKey = 'active_notifications_unreadable';
+  static const String channelId = 'sana_reminders';
   static const String storageVersionKey = 'version';
   static const String storageItemsKey = 'items';
   static const int storageVersion = 1;

@@ -24,7 +24,7 @@ void main() {
 
     test('returns the saved size', () async {
       final store = _FakeKeyValueStore();
-      store.values[AppStorageKeys.readingFontSize] = 26.0;
+      store.values[AppStorageKeys.tasbeehReaderFontSize] = 26.0;
       final repository = AzkarTasbeehSettingsRepositoryImpl(
         AzkarTasbeehSettingsLocalDataSourceImpl(store),
         const _SilentLogger(),
@@ -48,7 +48,7 @@ void main() {
       );
 
       expect(result, isA<Success<void>>());
-      expect(store.values[AppStorageKeys.readingFontSize], 28);
+      expect(store.values[AppStorageKeys.tasbeehReaderFontSize], 28);
     });
 
     test('reports a save error when writing fails', () async {
@@ -93,7 +93,7 @@ void main() {
 
     test('keeps an explicitly disabled volume button setting', () async {
       final store = _FakeKeyValueStore();
-      store.values[AppStorageKeys.readingVolumeButtonCount] = false;
+      store.values[AppStorageKeys.tasbeehReaderVolumeButtonCount] = false;
       final repository = AzkarTasbeehSettingsRepositoryImpl(
         AzkarTasbeehSettingsLocalDataSourceImpl(store),
         const _SilentLogger(),
@@ -107,7 +107,7 @@ void main() {
 
     test('returns the saved volume button setting', () async {
       final store = _FakeKeyValueStore();
-      store.values[AppStorageKeys.readingVolumeButtonCount] = true;
+      store.values[AppStorageKeys.tasbeehReaderVolumeButtonCount] = true;
       final repository = AzkarTasbeehSettingsRepositoryImpl(
         AzkarTasbeehSettingsLocalDataSourceImpl(store),
         const _SilentLogger(),
@@ -134,7 +134,10 @@ void main() {
       );
 
       expect(result, isA<Success<void>>());
-      expect(store.values[AppStorageKeys.readingVolumeButtonCount], isTrue);
+      expect(
+        store.values[AppStorageKeys.tasbeehReaderVolumeButtonCount],
+        isTrue,
+      );
     });
   });
 }

@@ -29,9 +29,6 @@ dependencies:
   # Preview
   device_preview: ^1.2.0
 
-  # Firebase
-  firebase_core: ^4.5.0
-
   # Storage
   hive_flutter: ^1.1.0
 

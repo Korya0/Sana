@@ -1,6 +1,11 @@
 import 'package:sana/core/error/result.dart';
 
-enum MicrophonePermissionStatus { granted, denied, permanentlyDenied }
+enum MicrophonePermissionStatus {
+  granted,
+  denied,
+  permanentlyDenied,
+  restricted,
+}
 
 abstract interface class MicrophonePermissionService {
   Future<Result<MicrophonePermissionStatus>> checkPermission();

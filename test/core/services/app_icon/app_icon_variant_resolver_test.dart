@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
+import 'package:sana/core/utils/app_icon_variant_resolver.dart';
 
 void main() {
   test('light mode always resolves to the light variant', () {

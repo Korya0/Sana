@@ -4,10 +4,12 @@ import 'package:sana/core/utils/app_bloc_observer.dart';
 import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/core/utils/high_frequency_bloc.dart';
 
+import '../../helpers/recording_logger.dart';
+
 void main() {
   group('AppBlocObserver', () {
     test('skips same-type updates for a high-frequency bloc', () {
-      final logger = _RecordingLogger(_RecordingErrorReporter());
+      final logger = RecordingLogger(_RecordingErrorReporter());
       final observer = AppBlocObserver(logger: logger);
       final bloc = _MarkedCubit();
 
@@ -17,7 +19,7 @@ void main() {
     });
 
     test('logs same-type updates for an unmarked bloc', () {
-      final logger = _RecordingLogger(_RecordingErrorReporter());
+      final logger = RecordingLogger(_RecordingErrorReporter());
       final observer = AppBlocObserver(logger: logger);
       final bloc = _UnmarkedCubit();
 
@@ -28,7 +30,7 @@ void main() {
     });
 
     test('logs a state-type transition for a high-frequency bloc', () {
-      final logger = _RecordingLogger(_RecordingErrorReporter());
+      final logger = RecordingLogger(_RecordingErrorReporter());
       final observer = AppBlocObserver(logger: logger);
       final bloc = _MarkedCubit();
 
@@ -49,17 +51,6 @@ class _MarkedCubit extends Cubit<int> implements HighFrequencyBloc {
 
 class _UnmarkedCubit extends Cubit<int> {
   _UnmarkedCubit() : super(0);
-}
-
-class _RecordingLogger extends AppLogger {
-  _RecordingLogger(ErrorReporter reporter) : super(reporter: reporter);
-
-  final List<String> cubitMessages = [];
-
-  @override
-  void cubit(String message) {
-    cubitMessages.add(message);
-  }
 }
 
 class _RecordingErrorReporter implements ErrorReporter {

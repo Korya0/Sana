@@ -18,10 +18,12 @@ class _FakeLocationService implements LocationService {
   );
 
   @override
-  Future<Result<bool>> checkPermission() async => const Success(true);
+  Future<Result<LocationPermissionStatus>> checkPermission() async =>
+      const Success(LocationPermissionStatus.granted);
 
   @override
-  Future<Result<bool>> requestPermission() async => const Success(true);
+  Future<Result<LocationPermissionStatus>> requestPermission() async =>
+      const Success(LocationPermissionStatus.granted);
 
   @override
   Future<Result<LocationFix>> getCurrentLocation() async => current;

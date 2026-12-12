@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
-import 'package:sana/core/services/clipboard/clipboard_copy.dart';
+import 'package:sana/core/utils/clipboard_copy.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/features/azkar/domain/entities/zikr_entity.dart';
 import 'package:sana/features/azkar/domain/extensions/zikr_list_extensions.dart';

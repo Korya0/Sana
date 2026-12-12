@@ -93,12 +93,12 @@ class QiblaRepositoryImpl implements QiblaRepository {
 
   // Permission status
   @override
-  Future<Result<bool>> checkLocationPermission() =>
+  Future<Result<LocationPermissionStatus>> checkLocationPermission() =>
       _locationService.checkPermission();
 
   // Requests permission
   @override
-  Future<Result<bool>> requestLocationPermission() =>
+  Future<Result<LocationPermissionStatus>> requestLocationPermission() =>
       _locationService.requestPermission();
 
   // Compass stream

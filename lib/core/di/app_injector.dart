@@ -6,8 +6,11 @@ import 'package:sana/core/di/features/qibla_di.dart';
 import 'package:sana/core/di/features/quran_di.dart';
 import 'package:sana/core/di/features/salawat_repeat_di.dart';
 import 'package:sana/core/router/app_route_observer.dart';
+import 'package:sana/core/services/app_icon/app_icon_platform.dart';
 import 'package:sana/core/services/app_icon/app_icon_service.dart';
 import 'package:sana/core/services/app_icon/app_icon_service_impl.dart';
+import 'package:sana/core/services/app_icon/method_channel_app_icon_platform.dart';
+import 'package:sana/core/services/clipboard/clipboard_service.dart';
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/services/local_storage/hive_key_value_store.dart';
 import 'package:sana/core/services/location/geolocator_location_platform.dart';
@@ -15,7 +18,9 @@ import 'package:sana/core/services/location/location_platform.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/services/location/location_service_impl.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
-import 'package:sana/core/services/microphone/permission_handler_microphone_permission_service.dart';
+import 'package:sana/core/services/microphone/microphone_permission_service_impl.dart';
+import 'package:sana/core/services/microphone/microphone_platform.dart';
+import 'package:sana/core/services/microphone/permission_handler_microphone_platform.dart';
 import 'package:sana/core/services/notifications/key_value_notification_store.dart';
 import 'package:sana/core/services/notifications/local_notification_platform.dart';
 import 'package:sana/core/services/notifications/notification_navigation.dart';
@@ -77,9 +82,16 @@ Future<void> setupCoreDependencies(GetIt sl) async {
     );
 
   // Microphone permission
-  sl.registerLazySingleton<MicrophonePermissionService>(
-    () => PermissionHandlerMicrophonePermissionService(sl<AppLogger>()),
-  );
+  sl
+    ..registerLazySingleton<MicrophonePlatform>(
+      PermissionHandlerMicrophonePlatform.new,
+    )
+    ..registerLazySingleton<MicrophonePermissionService>(
+      () => MicrophonePermissionServiceImpl(
+        logger: sl<AppLogger>(),
+        platform: sl<MicrophonePlatform>(),
+      ),
+    );
 
   // Volume buttons
   sl.registerLazySingleton<VolumeButtonsService>(
@@ -95,6 +107,11 @@ Future<void> setupCoreDependencies(GetIt sl) async {
         logger: sl<AppLogger>(),
       ),
     );
+
+  // Clipboard
+  sl.registerLazySingleton<ClipboardService>(
+    () => ClipboardService(logger: sl<AppLogger>()),
+  );
 
   // Routing
   sl.registerLazySingleton<AppRouteObserver>(() => AppRouteObserver());

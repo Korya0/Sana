@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
+import 'package:sana/core/services/notifications/battery_optimization_platform.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
@@ -26,6 +27,7 @@ void main() {
         platform: platform,
         store: _FakeStore(),
         logger: const AppLogger(),
+        batteryOptimization: _FakeBatteryOptimizationPlatform(),
       ),
     );
   });
@@ -148,4 +150,12 @@ class _FakeStore implements NotificationStore {
   Future<void> save(List<AppNotification> notifications) async {
     items = notifications;
   }
+}
+
+class _FakeBatteryOptimizationPlatform implements BatteryOptimizationPlatform {
+  @override
+  Future<bool> isIgnoringBatteryOptimizations() async => true;
+
+  @override
+  Future<bool> requestIgnoreBatteryOptimizations() async => true;
 }

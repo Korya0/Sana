@@ -40,7 +40,7 @@ void main() {
     await dataSource.saveCustomCategory(_category('custom_1'));
 
     final decoded =
-        json.decode(store.raw[AppStorageKeys.customAzkar] as String)
+        json.decode(store.raw[AppStorageKeys.customCategories] as String)
             as Map<String, dynamic>;
 
     expect(
@@ -90,7 +90,7 @@ void main() {
   });
 
   test('reads legacy bare-list data', () async {
-    store.raw[AppStorageKeys.customAzkar] = json.encode([
+    store.raw[AppStorageKeys.customCategories] = json.encode([
       _category('custom_1', name: 'قديم').toJson(),
     ]);
 
@@ -100,7 +100,7 @@ void main() {
   });
 
   test('skips a corrupt item and keeps the valid ones', () async {
-    store.raw[AppStorageKeys.customAzkar] = json.encode([
+    store.raw[AppStorageKeys.customCategories] = json.encode([
       _category('custom_1', name: 'سليم').toJson(),
       'غير صالح',
       {azkarIdKey: 7},
@@ -117,33 +117,36 @@ void main() {
       _category('custom_1', name: 'سليم').toJson(),
       {azkarIdKey: 7},
     ]);
-    store.raw[AppStorageKeys.customAzkar] = raw;
+    store.raw[AppStorageKeys.customCategories] = raw;
 
     await dataSource.getCustomCategories();
 
-    expect(store.raw[AppStorageKeys.customAzkarUnreadable], raw);
+    expect(store.raw[AppStorageKeys.customCategoriesUnreadable], raw);
   });
 
   test('keeps the first backup instead of overwriting it', () async {
-    store.raw[AppStorageKeys.customAzkarUnreadable] = 'older backup';
-    store.raw[AppStorageKeys.customAzkar] = json.encode([
+    store.raw[AppStorageKeys.customCategoriesUnreadable] = 'older backup';
+    store.raw[AppStorageKeys.customCategories] = json.encode([
       {azkarIdKey: 7},
     ]);
 
     await dataSource.getCustomCategories();
 
-    expect(store.raw[AppStorageKeys.customAzkarUnreadable], 'older backup');
+    expect(
+      store.raw[AppStorageKeys.customCategoriesUnreadable],
+      'older backup',
+    );
   });
 
   test('backs up unreadable data and returns an empty list', () async {
     const unreadable = '{not valid json';
-    store.raw[AppStorageKeys.customAzkar] = unreadable;
+    store.raw[AppStorageKeys.customCategories] = unreadable;
 
     final categories = await dataSource.getCustomCategories();
 
     expect(categories, isEmpty);
     expect(
-      store.raw[AppStorageKeys.customAzkarUnreadable],
+      store.raw[AppStorageKeys.customCategoriesUnreadable],
       unreadable,
     );
   });

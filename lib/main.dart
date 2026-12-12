@@ -8,8 +8,6 @@ import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/sana_app.dart';
 import 'package:sana/startup_failure_app.dart';
 
-// Temporary experiment: always show the startup failure screen.
-bool _forceStartupFailureForExperiment = true;
 
 // App entry
 Future<void> main() async {
@@ -40,7 +38,7 @@ Future<void> main() async {
 
   final initialized = await _tryInitialize();
 
-  if (_forceStartupFailureForExperiment || !initialized) {
+  if (!initialized) {
     runApp(
       const StartupFailureApp(onRetry: _tryInitialize, onInitialized: _runApp),
     );

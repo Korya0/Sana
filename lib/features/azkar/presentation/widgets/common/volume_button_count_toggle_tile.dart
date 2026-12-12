@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
-import 'package:sana/core/services/volume_buttons/volume_buttons_service.dart';
+import 'package:sana/core/constants/platform_support.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -38,7 +38,7 @@ class VolumeButtonCountToggleTile extends StatelessWidget {
     },
     child: BlocBuilder<AzkarTasbeehSettingsCubit, AzkarTasbeehSettingsState>(
       builder: (context, state) {
-        final supported = VolumeButtonsPlatform.isSupported;
+        final supported = PlatformSupport.isAndroid;
         final enabled =
             supported && state.settingsOrDefault.volumeButtonCountEnabled;
 

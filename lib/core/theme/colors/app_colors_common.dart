@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:sana/core/theme/colors/colors_dark.dart';
+import 'package:sana/core/theme/colors/colors_light.dart';
 
 class AppColorsCommon {
   AppColorsCommon._();
+
+  // Resolved notification accent for the given device brightness (D-009)
+  static Color notificationAccent(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? AppColorsDark.primary
+      : AppColorsLight.primary;
 
   // Invisible fills and gradients
   static const Color transparent = Color(0x00000000);

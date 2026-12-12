@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:sana/core/services/local_storage/app_key_value_store.dart';
+import 'package:sana/core/services/local_storage/app_storage_keys.dart';
 import 'package:sana/core/services/notifications/app_notification.dart';
 import 'package:sana/core/services/notifications/notification_constants.dart';
 import 'package:sana/core/services/notifications/notification_store.dart';
@@ -21,7 +22,7 @@ class KeyValueNotificationStore implements NotificationStore {
   List<AppNotification> load() {
     final Object? stored;
     try {
-      stored = _store.read<Object>(NotificationConstants.storageKey);
+      stored = _store.read<Object>(AppStorageKeys.activeNotifications);
     } on Object catch (error, stackTrace) {
       _logger.error(
         'KeyValueNotificationStore: load failed',
@@ -57,7 +58,7 @@ class KeyValueNotificationStore implements NotificationStore {
   // Save
   @override
   Future<void> save(List<AppNotification> notifications) => _store.write(
-    NotificationConstants.storageKey,
+    AppStorageKeys.activeNotifications,
     jsonEncode({
       NotificationConstants.storageVersionKey:
           NotificationConstants.storageVersion,
@@ -85,31 +86,98 @@ class KeyValueNotificationStore implements NotificationStore {
     final List<dynamic> items;
     if (decoded is List<dynamic>) {
       items = decoded;
-    } else if (decoded is Map<String, dynamic> &&
-        decoded[NotificationConstants.storageItemsKey] is List<dynamic>) {
-      items = decoded[NotificationConstants.storageItemsKey] as List<dynamic>;
+    } else if (decoded is Map<String, dynamic>) {
+      final version = decoded[NotificationConstants.storageVersionKey];
+      if (version != NotificationConstants.storageVersion) {
+        throw FormatException(
+          'Unsupported notification storage version: $version',
+        );
+      }
+      final rawItems = decoded[NotificationConstants.storageItemsKey];
+      if (rawItems is! List<dynamic>) {
+        throw const FormatException('Unexpected notification storage shape');
+      }
+      items = rawItems;
     } else {
       throw const FormatException('Unexpected notification storage shape');
     }
 
-    return items.map(_toNotification).toList();
+    final notifications = <AppNotification>[];
+    for (final item in items) {
+      try {
+        notifications.add(_toNotification(item));
+      } on Object catch (error, stackTrace) {
+        _logger.error(
+          'KeyValueNotificationStore: skipped unreadable notification',
+          error: error,
+          stackTrace: stackTrace,
+          report: false,
+        );
+      }
+    }
+    return notifications;
   }
 
-  // Maps one stored reminder; a cast error marks the blob unreadable
-  AppNotification _toNotification(dynamic item) {
-    final json = item as Map<String, dynamic>;
+  // Maps one stored reminder; a bad field throws so the caller skips it
+  AppNotification _toNotification(Object? item) {
+    if (item is! Map<String, dynamic>) {
+      throw const FormatException('Notification item is not an object');
+    }
+    final json = item;
     return AppNotification(
-      id: json[NotificationConstants.keyId] as String,
-      owner: json[NotificationConstants.keyOwner] as String,
-      title: json[NotificationConstants.keyTitle] as String,
-      body: json[NotificationConstants.keyBody] as String,
-      hour: json[NotificationConstants.keyHour] as int,
-      minute: json[NotificationConstants.keyMinute] as int,
-      weekdays: (json[NotificationConstants.keyWeekdays] as List<dynamic>)
-          .map((day) => day as int)
-          .toSet(),
-      payload: json[NotificationConstants.keyPayload] as String?,
+      id: _requiredString(json, NotificationConstants.keyId),
+      owner: _requiredString(json, NotificationConstants.keyOwner),
+      title: _requiredString(json, NotificationConstants.keyTitle),
+      body: _requiredString(json, NotificationConstants.keyBody),
+      hour: _requiredInt(json, NotificationConstants.keyHour),
+      minute: _requiredInt(json, NotificationConstants.keyMinute),
+      weekdays: _requiredWeekdays(json, NotificationConstants.keyWeekdays),
+      payload: _optionalString(json, NotificationConstants.keyPayload),
     );
+  }
+
+  // Reads a required string field or throws FormatException
+  String _requiredString(Map<String, dynamic> json, String key) {
+    final value = json[key];
+    if (value is! String) {
+      throw FormatException('Notification field "$key" is not a string');
+    }
+    return value;
+  }
+
+  // Reads a required int field or throws FormatException
+  int _requiredInt(Map<String, dynamic> json, String key) {
+    final value = json[key];
+    if (value is! int) {
+      throw FormatException('Notification field "$key" is not an int');
+    }
+    return value;
+  }
+
+  // Reads required weekday ints or throws FormatException
+  Set<int> _requiredWeekdays(Map<String, dynamic> json, String key) {
+    final value = json[key];
+    if (value is! List<dynamic>) {
+      throw FormatException('Notification field "$key" is not a list');
+    }
+    final weekdays = <int>{};
+    for (final day in value) {
+      if (day is! int) {
+        throw FormatException('Notification field "$key" has a non-int day');
+      }
+      weekdays.add(day);
+    }
+    return weekdays;
+  }
+
+  // Reads an optional string field or throws FormatException
+  String? _optionalString(Map<String, dynamic> json, String key) {
+    final value = json[key];
+    if (value == null) return null;
+    if (value is! String) {
+      throw FormatException('Notification field "$key" is not a string');
+    }
+    return value;
   }
 
   // Backs up unreadable data without blocking the synchronous load
@@ -121,10 +189,10 @@ class KeyValueNotificationStore implements NotificationStore {
   Future<void> _backup(String raw) async {
     try {
       final existing = _store.read<String>(
-        NotificationConstants.unreadableStorageKey,
+        AppStorageKeys.activeNotificationsUnreadable,
       );
       if (existing != null) return;
-      await _store.write(NotificationConstants.unreadableStorageKey, raw);
+      await _store.write(AppStorageKeys.activeNotificationsUnreadable, raw);
     } on Object catch (error, stackTrace) {
       _logger.error(
         'KeyValueNotificationStore: backup failed',

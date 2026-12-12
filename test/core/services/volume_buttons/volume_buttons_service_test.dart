@@ -1,14 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/constants/platform_support.dart';
+import 'package:sana/core/services/volume_buttons/volume_buttons_constants.dart';
 import 'package:sana/core/services/volume_buttons/volume_buttons_service.dart';
 import 'package:sana/core/services/volume_buttons/volume_buttons_service_impl.dart';
 import 'package:sana/core/utils/app_logger.dart';
 
+import '../../../helpers/recording_logger.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const channel = MethodChannel('sana/volume_buttons');
+  const channel = MethodChannel(VolumeButtonsConstants.channelName);
   final calls = <MethodCall>[];
 
   setUp(() {
@@ -28,14 +32,14 @@ void main() {
 
   test('reports Android as supported and iOS as unsupported', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    expect(VolumeButtonsPlatform.isSupported, isTrue);
+    expect(PlatformSupport.isAndroid, isTrue);
     expect(
       VolumeButtonsServiceImpl(const _SilentLogger()).isSupported,
       isTrue,
     );
 
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    expect(VolumeButtonsPlatform.isSupported, isFalse);
+    expect(PlatformSupport.isAndroid, isFalse);
     expect(
       VolumeButtonsServiceImpl(const _SilentLogger()).isSupported,
       isFalse,
@@ -113,20 +117,34 @@ void main() {
         .setMockMethodCallHandler(channel, (call) async {
           throw MissingPluginException();
         });
-    final logger = _RecordingLogger();
+    final logger = RecordingLogger();
     final service = VolumeButtonsServiceImpl(logger);
 
     service.attach((_) {});
-    await Future<void>.delayed(Duration.zero);
+    await service.pendingSetEnabled;
 
     expect(logger.warnings, hasLength(1));
+  });
+
+  test('close clears the native handler and disables the bridge', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final service = VolumeButtonsServiceImpl(const _SilentLogger());
+    final received = <VolumeButtonDirection>[];
+
+    service.attach(received.add);
+    service.close();
+    await service.pendingSetEnabled;
+    await _sendNativeEvent('up');
+
+    expect(calls.map((call) => call.arguments), [true, false]);
+    expect(received, isEmpty);
   });
 }
 
 Future<void> _sendNativeEvent(String direction) =>
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .handlePlatformMessage(
-          'sana/volume_buttons',
+          VolumeButtonsConstants.channelName,
           const StandardMethodCodec().encodeMethodCall(
             MethodCall('onVolumeButton', direction),
           ),
@@ -143,18 +161,4 @@ class _SilentLogger extends AppLogger {
     StackTrace? stackTrace,
     bool report = true,
   }) {}
-}
-
-class _RecordingLogger extends AppLogger {
-  final List<String> warnings = [];
-
-  @override
-  void warning(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-    bool report = true,
-  }) {
-    warnings.add(message);
-  }
 }

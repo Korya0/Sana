@@ -1,11 +1,12 @@
 import 'package:sana/core/services/location/location_fix.dart';
+import 'package:sana/core/services/location/location_service.dart';
 
 abstract interface class LocationPlatform {
   // Permission status
-  Future<bool> hasPermission();
+  Future<LocationPermissionStatus> hasPermission();
 
   // Requests permission
-  Future<bool> requestPermission();
+  Future<LocationPermissionStatus> requestPermission();
 
   // Current position
   Future<LocationFix> getCurrentPosition();

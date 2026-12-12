@@ -117,6 +117,7 @@ void main() {
         platform: _FakePlatform(),
         store: _FakeStore(),
         logger: const AppLogger(),
+        batteryOptimization: _FakeBatteryOptimization(),
       ),
     );
     addTearDown(cubit.close);
@@ -163,6 +164,7 @@ void main() {
         platform: platform,
         store: _FakeStore(),
         logger: const AppLogger(),
+        batteryOptimization: _FakeBatteryOptimization(),
       ),
     );
     addTearDown(cubit.close);
@@ -210,6 +212,7 @@ void main() {
         platform: platform,
         store: _FakeStore(),
         logger: const AppLogger(),
+        batteryOptimization: _FakeBatteryOptimization(),
       ),
     );
     addTearDown(cubit.close);

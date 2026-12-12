@@ -9,8 +9,7 @@ import 'package:sana/core/services/notifications/app_notification.dart'
 import 'package:sana/core/services/notifications/notification_constants.dart';
 import 'package:sana/core/services/notifications/notification_navigation.dart';
 import 'package:sana/core/services/notifications/notification_platform.dart';
-import 'package:sana/core/theme/colors/colors_dark.dart';
-import 'package:sana/core/theme/colors/colors_light.dart';
+import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -27,13 +26,11 @@ class LocalNotificationPlatform implements NotificationPlatform {
   final FlutterLocalNotificationsPlugin _plugin;
   final NotificationNavigation _navigation;
   final Brightness Function() _deviceBrightness;
+  bool _timeZonesInitialized = false;
 
   // Initialize
   @override
   Future<void> initialize() async {
-    tzdata.initializeTimeZones();
-    final timezone = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(timezone.identifier));
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings(NotificationConstants.smallIcon),
@@ -78,30 +75,42 @@ class LocalNotificationPlatform implements NotificationPlatform {
     AppNotification notification,
     DateTime scheduledAt,
     bool exact,
-  ) => _plugin.zonedSchedule(
-    id: notification.platformId,
-    title: notification.title,
-    body: notification.body,
-    scheduledDate: tz.TZDateTime.from(scheduledAt, tz.local),
-    notificationDetails: NotificationDetails(
-      android: AndroidNotificationDetails(
-        NotificationConstants.channelId,
-        AppStrings.notificationChannelName,
-        channelDescription: AppStrings.notificationChannelDescription,
-        importance: Importance.defaultImportance,
-        priority: Priority.defaultPriority,
-        color: _accent,
-        largeIcon: const DrawableResourceAndroidBitmap(
-          NotificationConstants.largeIcon,
+  ) async {
+    _ensureTimeZonesInitialized();
+    final timezone = await FlutterTimezone.getLocalTimezone();
+    final location = tz.getLocation(timezone.identifier);
+    await _plugin.zonedSchedule(
+      id: notification.platformId,
+      title: notification.title,
+      body: notification.body,
+      scheduledDate: tz.TZDateTime.from(scheduledAt, location),
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          NotificationConstants.channelId,
+          AppStrings.notificationChannelName,
+          channelDescription: AppStrings.notificationChannelDescription,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+          color: _accent,
+          largeIcon: const DrawableResourceAndroidBitmap(
+            NotificationConstants.largeIcon,
+          ),
         ),
       ),
-    ),
-    androidScheduleMode: exact
-        ? AndroidScheduleMode.exactAllowWhileIdle
-        : AndroidScheduleMode.inexactAllowWhileIdle,
-    matchDateTimeComponents: _repeatFor(notification),
-    payload: notification.payload ?? notification.owner,
-  );
+      androidScheduleMode: exact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: _repeatFor(notification),
+      payload: notification.payload ?? notification.owner,
+    );
+  }
+
+  // Lazily loads the IANA database on first scheduling use, off startup
+  void _ensureTimeZonesInitialized() {
+    if (_timeZonesInitialized) return;
+    tzdata.initializeTimeZones();
+    _timeZonesInitialized = true;
+  }
 
   // Repeats daily for a full week and weekly for one weekday; otherwise one-shot
   DateTimeComponents? _repeatFor(AppNotification notification) {
@@ -124,9 +133,7 @@ class LocalNotificationPlatform implements NotificationPlatform {
       _plugin.cancel(id: resolveNotificationPlatformId(id));
 
   // Accent by device theme
-  Color get _accent => _deviceBrightness() == Brightness.dark
-      ? AppColorsDark.primary
-      : AppColorsLight.primary;
+  Color get _accent => AppColorsCommon.notificationAccent(_deviceBrightness());
 
   // Android plugin (null on platforms without it)
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin

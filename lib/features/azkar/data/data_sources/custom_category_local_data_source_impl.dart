@@ -9,8 +9,8 @@ class CustomCategoryLocalDataSourceImpl
     implements CustomCategoryLocalDataSource {
   CustomCategoryLocalDataSourceImpl(super.storage, super.logger)
     : super(
-        storageKey: AppStorageKeys.customAzkar,
-        unreadableKey: AppStorageKeys.customAzkarUnreadable,
+        storageKey: AppStorageKeys.customCategories,
+        unreadableKey: AppStorageKeys.customCategoriesUnreadable,
         versionKey: VersionedListStore.storageVersionKey,
         itemsKey: VersionedListStore.storageItemsKey,
         schemaVersion: currentCustomAzkarSchemaVersion,

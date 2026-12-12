@@ -457,7 +457,8 @@ class _MicrophonePermissionSheet extends StatefulWidget {
 class _MicrophonePermissionSheetState extends State<_MicrophonePermissionSheet>
     with WidgetsBindingObserver {
   late bool _showDeniedState =
-      widget.initialStatus == MicrophonePermissionStatus.permanentlyDenied;
+      widget.initialStatus == MicrophonePermissionStatus.permanentlyDenied ||
+      widget.initialStatus == MicrophonePermissionStatus.restricted;
   bool _isRequesting = false;
   bool _waitingForSettings = false;
 
