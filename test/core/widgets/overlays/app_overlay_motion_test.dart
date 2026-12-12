@@ -7,6 +7,8 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/overlays/app_overlay_motion.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 Future<Widget> _pump(
   WidgetTester tester, {
   required Widget Function(BuildContext context) builder,
@@ -14,7 +16,7 @@ Future<Widget> _pump(
 }) async {
   final child = Builder(builder: builder);
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, widget) {
         AppSize.init(context);

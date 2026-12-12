@@ -11,53 +11,55 @@ void main() {
   const channel = MethodChannel(AppIconServiceConstants.channelName);
   final calls = <MethodCall>[];
 
-  setUp(() {
-    calls.clear();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-          calls.add(call);
-          return null;
-        });
-  });
+  group('MethodChannelAppIconPlatform', () {
+    setUp(() {
+      calls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            calls.add(call);
+            return null;
+          });
+    });
 
-  tearDown(() {
-    debugDefaultTargetPlatformOverride = null;
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, null);
-  });
+    tearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
 
-  test('reports Android as supported and iOS as unsupported', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    expect(MethodChannelAppIconPlatform().isSupported, isTrue);
+    test('reports Android as supported and iOS as unsupported', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(MethodChannelAppIconPlatform().isSupported, isTrue);
 
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    expect(MethodChannelAppIconPlatform().isSupported, isFalse);
-  });
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(MethodChannelAppIconPlatform().isSupported, isFalse);
+    });
 
-  test('sends the light variant on the app icon channel', () async {
-    await MethodChannelAppIconPlatform().setVariant(AppIconVariant.light);
+    test('sends the light variant on the app icon channel', () async {
+      await MethodChannelAppIconPlatform().setVariant(AppIconVariant.light);
 
-    expect(calls, hasLength(1));
-    expect(calls.single.method, AppIconServiceConstants.methodSetVariant);
-    expect(calls.single.arguments, 'light');
-  });
+      expect(calls, hasLength(1));
+      expect(calls.single.method, AppIconServiceConstants.methodSetVariant);
+      expect(calls.single.arguments, 'light');
+    });
 
-  test('sends the dark variant on the app icon channel', () async {
-    await MethodChannelAppIconPlatform().setVariant(AppIconVariant.dark);
+    test('sends the dark variant on the app icon channel', () async {
+      await MethodChannelAppIconPlatform().setVariant(AppIconVariant.dark);
 
-    expect(calls, hasLength(1));
-    expect(calls.single.arguments, 'dark');
-  });
+      expect(calls, hasLength(1));
+      expect(calls.single.arguments, 'dark');
+    });
 
-  test('passes the native error up as a platform exception', () async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-          throw PlatformException(code: 'switch_failed');
-        });
+    test('passes the native error up as a platform exception', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            throw PlatformException(code: 'switch_failed');
+          });
 
-    await expectLater(
-      MethodChannelAppIconPlatform().setVariant(AppIconVariant.dark),
-      throwsA(isA<PlatformException>()),
-    );
+      await expectLater(
+        MethodChannelAppIconPlatform().setVariant(AppIconVariant.dark),
+        throwsA(isA<PlatformException>()),
+      );
+    });
   });
 }

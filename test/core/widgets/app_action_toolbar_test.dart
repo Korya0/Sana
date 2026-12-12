@@ -8,6 +8,8 @@ import 'package:sana/core/widgets/app_action_toolbar.dart';
 import 'package:sana/core/widgets/app_action_toolbar_divider.dart';
 import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 
+import '../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppActionToolbar', () {
     testWidgets('separates horizontal items with dividers', (tester) async {
@@ -101,7 +103,7 @@ AppIconButton _item(IconData icon) => AppIconButton(
 );
 
 Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-  MaterialApp(
+  localeApp(
     theme: AppTheme.light,
     builder: (context, widget) {
       AppSize.init(context);

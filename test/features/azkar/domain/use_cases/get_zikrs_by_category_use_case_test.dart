@@ -6,16 +6,18 @@ import 'package:sana/features/azkar/domain/repositories/azkar_repository.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_zikrs_by_category_use_case.dart';
 
 void main() {
-  test('forwards the category key and returns its azkar', () async {
-    final repository = _FakeRepository(
-      azkar: const [ZikrEntity(id: 1, text: 'سبحان الله', count: 33)],
-    );
+  group('GetZikrsByCategoryUseCase', () {
+    test('forwards the category key and returns its azkar', () async {
+      final repository = _FakeRepository(
+        azkar: const [ZikrEntity(id: 1, text: 'سبحان الله', count: 33)],
+      );
 
-    final result = await GetZikrsByCategoryUseCase(repository)('morning');
+      final result = await GetZikrsByCategoryUseCase(repository)('morning');
 
-    final success = result as Success<List<ZikrEntity>>;
-    expect(success.data.single.text, 'سبحان الله');
-    expect(repository.lastKey, 'morning');
+      final success = result as Success<List<ZikrEntity>>;
+      expect(success.data.single.text, 'سبحان الله');
+      expect(repository.lastKey, 'morning');
+    });
   });
 }
 

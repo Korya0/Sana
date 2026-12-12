@@ -10,6 +10,8 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_form_sheet.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 Future<void> _pumpFormSheetOpener(
   WidgetTester tester, {
   required VoidCallback onSubmit,
@@ -17,7 +19,7 @@ Future<void> _pumpFormSheetOpener(
 }) async {
   final formKey = GlobalKey<FormState>();
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

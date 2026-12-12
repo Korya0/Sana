@@ -5,17 +5,19 @@ import 'package:sana/features/azkar/domain/repositories/custom_category_reposito
 import 'package:sana/features/azkar/domain/use_cases/get_custom_categories_use_case.dart';
 
 void main() {
-  test('loads custom categories from the repository', () async {
-    const categories = [
-      CustomCategoryEntity(id: 'custom_1', name: 'قسمي', azkar: []),
-    ];
-    final repository = _FakeRepository(categories: categories);
+  group('GetCustomCategoriesUseCase', () {
+    test('loads custom categories from the repository', () async {
+      const categories = [
+        CustomCategoryEntity(id: 'custom_1', name: 'قسمي', azkar: []),
+      ];
+      final repository = _FakeRepository(categories: categories);
 
-    final result = await GetCustomCategoriesUseCase(repository)();
+      final result = await GetCustomCategoriesUseCase(repository)();
 
-    final success = result as Success<List<CustomCategoryEntity>>;
-    expect(success.data.single.id, 'custom_1');
-    expect(repository.getCalls, 1);
+      final success = result as Success<List<CustomCategoryEntity>>;
+      expect(success.data.single.id, 'custom_1');
+      expect(repository.getCalls, 1);
+    });
   });
 }
 

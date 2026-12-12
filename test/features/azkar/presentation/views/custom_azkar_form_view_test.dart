@@ -35,93 +35,127 @@ import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/edit_
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/zikr_form_item_tile.dart';
 import 'package:toastification/toastification.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
 import '../../../../helpers/scroll_assertions.dart';
 
 late _FakeCustomCategoryRepository _customRepository;
 late _FakeAzkarRepository _azkarRepository;
 
 void main() {
-  setUp(() {
-    _customRepository = _FakeCustomCategoryRepository();
-    _azkarRepository = _FakeAzkarRepository();
-    sl.registerFactory<CustomAzkarCubit>(
-      () => _buildCubit(_customRepository, _azkarRepository),
-    );
-    sl.registerFactory<AzkarTasbeehSettingsCubit>(
-      _buildAzkarTasbeehSettingsCubit,
-    );
-    sl.registerFactory<GetCustomCategoriesUseCase>(
-      () => GetCustomCategoriesUseCase(_customRepository),
-    );
-    sl.registerFactory<GetAzkarCategoriesUseCase>(
-      () => GetAzkarCategoriesUseCase(_azkarRepository),
-    );
-    sl.registerFactory<GetZikrsByCategoryUseCase>(
-      () => GetZikrsByCategoryUseCase(_azkarRepository),
-    );
-  });
+  group('CustomAzkarFormView', () {
+    setUp(() {
+      _customRepository = _FakeCustomCategoryRepository();
+      _azkarRepository = _FakeAzkarRepository();
+      sl.registerFactory<CustomAzkarCubit>(
+        () => _buildCubit(_customRepository, _azkarRepository),
+      );
+      sl.registerFactory<AzkarTasbeehSettingsCubit>(
+        _buildAzkarTasbeehSettingsCubit,
+      );
+      sl.registerFactory<GetCustomCategoriesUseCase>(
+        () => GetCustomCategoriesUseCase(_customRepository),
+      );
+      sl.registerFactory<GetAzkarCategoriesUseCase>(
+        () => GetAzkarCategoriesUseCase(_azkarRepository),
+      );
+      sl.registerFactory<GetZikrsByCategoryUseCase>(
+        () => GetZikrsByCategoryUseCase(_azkarRepository),
+      );
+    });
 
-  tearDown(() async {
-    await sl.reset();
-  });
+    tearDown(() async {
+      await sl.reset();
+    });
 
-  testWidgets(
-    'save stays disabled until a name and at least one zikr exist',
-    (tester) async {
+    testWidgets(
+      'save stays disabled until a name and at least one zikr exist',
+      (tester) async {
+        await _pumpForm(tester, const CustomAzkarFormView());
+
+        // Initially the name is empty and there are no azkar.
+        expect(_saveButton(tester).onPressed, isNull);
+
+        // A name alone is not enough.
+        await tester.enterText(find.byType(TextField).first, 'قسمي');
+        await tester.pump();
+        expect(_saveButton(tester).onPressed, isNull);
+
+        // Add a zikr through the floating button.
+        await tester.tap(find.byIcon(AppIcons.addCircle));
+        await tester.pumpAndSettle();
+
+        final formFields = find.descendant(
+          of: find.byType(ZikrFormView),
+          matching: find.byType(TextField),
+        );
+        expect(formFields, findsNWidgets(3));
+
+        await tester.enterText(formFields.at(0), 'سبحان الله');
+        await tester.enterText(formFields.at(2), '33');
+        await _tapZikrFormSave(tester);
+
+        // Name + one zikr enables save.
+        expect(_saveButton(tester).onPressed, isNotNull);
+      },
+    );
+
+    testWidgets('meets the accessibility guidelines', (tester) async {
+      final semantics = tester.ensureSemantics();
+
       await _pumpForm(tester, const CustomAzkarFormView());
 
-      // Initially the name is empty and there are no azkar.
-      expect(_saveButton(tester).onPressed, isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
 
-      // A name alone is not enough.
-      await tester.enterText(find.byType(TextField).first, 'قسمي');
+      semantics.dispose();
+    });
+
+    testWidgets('info icon opens custom azkar help dialog', (tester) async {
+      await _pumpForm(tester, const CustomAzkarFormView());
+
+      await tester.tap(find.byTooltip(AppStrings.helpGuide));
       await tester.pump();
-      expect(_saveButton(tester).onPressed, isNull);
+      await tester.pump(const Duration(milliseconds: 300));
 
-      // Add a zikr through the floating button.
-      await tester.tap(find.byIcon(AppIcons.addCircle));
-      await tester.pumpAndSettle();
-
-      final formFields = find.descendant(
-        of: find.byType(ZikrFormView),
-        matching: find.byType(TextField),
+      expect(
+        find.text(AppStrings.azkarHelpStepCustomAzkarForm),
+        findsOneWidget,
       );
-      expect(formFields, findsNWidgets(3));
+    });
 
-      await tester.enterText(formFields.at(0), 'سبحان الله');
-      await tester.enterText(formFields.at(2), '33');
-      await _tapZikrFormSave(tester);
+    testWidgets(
+      'save stays disabled in edit mode until a value changes',
+      (tester) async {
+        const category = CustomCategoryEntity(
+          id: 'custom_1',
+          name: 'قسمي',
+          azkar: [
+            ZikrEntity(id: 1, text: 'سبحان الله', count: 33, isUserAdded: true),
+          ],
+        );
 
-      // Name + one zikr enables save.
-      expect(_saveButton(tester).onPressed, isNotNull);
-    },
-  );
+        await _pumpForm(
+          tester,
+          const CustomAzkarFormView(initialCategory: category),
+        );
 
-  testWidgets('meets the accessibility guidelines', (tester) async {
-    final semantics = tester.ensureSemantics();
+        // Nothing changed yet.
+        expect(_saveButton(tester).onPressed, isNull);
 
-    await _pumpForm(tester, const CustomAzkarFormView());
+        // Changing the name enables save.
+        await tester.enterText(find.byType(TextField).first, 'قسمي جديد');
+        await tester.pump();
+        expect(_saveButton(tester).onPressed, isNotNull);
 
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+        // Reverting the change disables save again.
+        await tester.enterText(find.byType(TextField).first, 'قسمي');
+        await tester.pump();
+        expect(_saveButton(tester).onPressed, isNull);
+      },
+    );
 
-    semantics.dispose();
-  });
-
-  testWidgets('info icon opens custom azkar help dialog', (tester) async {
-    await _pumpForm(tester, const CustomAzkarFormView());
-
-    await tester.tap(find.byTooltip(AppStrings.helpGuide));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expect(find.text(AppStrings.azkarHelpStepCustomAzkarForm), findsOneWidget);
-  });
-
-  testWidgets(
-    'save stays disabled in edit mode until a value changes',
-    (tester) async {
+    testWidgets('the zikr preview uses the saved font size', (tester) async {
       const category = CustomCategoryEntity(
         id: 'custom_1',
         name: 'قسمي',
@@ -134,504 +168,490 @@ void main() {
         tester,
         const CustomAzkarFormView(initialCategory: category),
       );
-
-      // Nothing changed yet.
-      expect(_saveButton(tester).onPressed, isNull);
-
-      // Changing the name enables save.
-      await tester.enterText(find.byType(TextField).first, 'قسمي جديد');
-      await tester.pump();
-      expect(_saveButton(tester).onPressed, isNotNull);
-
-      // Reverting the change disables save again.
-      await tester.enterText(find.byType(TextField).first, 'قسمي');
-      await tester.pump();
-      expect(_saveButton(tester).onPressed, isNull);
-    },
-  );
-
-  testWidgets('the zikr preview uses the saved font size', (tester) async {
-    const category = CustomCategoryEntity(
-      id: 'custom_1',
-      name: 'قسمي',
-      azkar: [
-        ZikrEntity(id: 1, text: 'سبحان الله', count: 33, isUserAdded: true),
-      ],
-    );
-
-    await _pumpForm(
-      tester,
-      const CustomAzkarFormView(initialCategory: category),
-    );
-    await tester.pumpAndSettle();
-
-    final content = tester.widget<ReadingTextContent>(
-      find.byType(ReadingTextContent),
-    );
-    expect(content.fontSize, 26);
-  });
-
-  testWidgets('names from custom and built-in categories are treated as '
-      'duplicates', (tester) async {
-    _customRepository.categories = const [
-      CustomCategoryEntity(id: 'custom_other', name: 'أذكار الصباح', azkar: []),
-    ];
-    _azkarRepository.categories = const [
-      AzkarCategoryEntity(
-        key: 'builtin',
-        title: 'أذكار المساء',
-        cardTitle: 'أذكار المساء',
-      ),
-    ];
-
-    await _pumpForm(tester, const CustomAzkarFormView());
-    await _addZikr(tester);
-
-    for (final duplicate in ['أذكار المساء', 'أذكار الصباح']) {
-      await tester.enterText(_nameField(tester), duplicate);
-      await tester.pump();
-      await tester.tap(_saveFinder(tester));
       await tester.pumpAndSettle();
 
-      expect(find.text(AppStrings.categoryNameDuplicate), findsOneWidget);
-    }
-    expect(_customRepository.saves, isEmpty);
-  });
+      final content = tester.widget<ReadingTextContent>(
+        find.byType(ReadingTextContent),
+      );
+      expect(content.fontSize, 26);
+    });
 
-  testWidgets('editing an existing zikr replaces it and marks the form dirty', (
-    tester,
-  ) async {
-    const category = CustomCategoryEntity(
-      id: 'custom_1',
-      name: 'قسمي',
-      azkar: [
-        ZikrEntity(id: 1, text: 'سبحان الله', count: 33, isUserAdded: true),
-      ],
+    testWidgets('names from custom and built-in categories are treated as '
+        'duplicates', (tester) async {
+      _customRepository.categories = const [
+        CustomCategoryEntity(
+          id: 'custom_other',
+          name: 'أذكار الصباح',
+          azkar: [],
+        ),
+      ];
+      _azkarRepository.categories = const [
+        AzkarCategoryEntity(
+          key: 'builtin',
+          title: 'أذكار المساء',
+          cardTitle: 'أذكار المساء',
+        ),
+      ];
+
+      await _pumpForm(tester, const CustomAzkarFormView());
+      await _addZikr(tester);
+
+      for (final duplicate in ['أذكار المساء', 'أذكار الصباح']) {
+        await tester.enterText(_nameField(tester), duplicate);
+        await tester.pump();
+        await tester.tap(_saveFinder(tester));
+        await tester.pumpAndSettle();
+
+        expect(find.text(AppStrings.categoryNameDuplicate), findsOneWidget);
+      }
+      expect(_customRepository.saves, isEmpty);
+    });
+
+    testWidgets(
+      'editing an existing zikr replaces it and marks the form dirty',
+      (
+        tester,
+      ) async {
+        const category = CustomCategoryEntity(
+          id: 'custom_1',
+          name: 'قسمي',
+          azkar: [
+            ZikrEntity(id: 1, text: 'سبحان الله', count: 33, isUserAdded: true),
+          ],
+        );
+        await _pumpForm(
+          tester,
+          const CustomAzkarFormView(initialCategory: category),
+        );
+        expect(_saveButton(tester).onPressed, isNull);
+
+        await _openTileAction(tester, 0, AppStrings.editZikr);
+        expect(find.byType(ZikrFormView), findsOneWidget);
+
+        final formFields = find.descendant(
+          of: find.byType(ZikrFormView),
+          matching: find.byType(TextField),
+        );
+        await tester.enterText(formFields.at(0), 'الحمد لله');
+        await _tapZikrFormSave(tester);
+
+        expect(find.text('الحمد لله'), findsOneWidget);
+        expect(find.text('سبحان الله'), findsNothing);
+        expect(_saveButton(tester).onPressed, isNotNull);
+      },
     );
-    await _pumpForm(
+
+    testWidgets('a built-in category locks its name and only edits the target '
+        'count of its original zikrs', (tester) async {
+      const category = CustomCategoryEntity(
+        id: 'builtin_1',
+        name: 'قسمي',
+        azkar: [ZikrEntity(id: 1, text: 'سبحان الله', count: 33)],
+      );
+      await _pumpForm(
+        tester,
+        const CustomAzkarFormView(initialCategory: category),
+      );
+
+      expect(find.byIcon(AppIcons.lock), findsOneWidget);
+      expect(tester.widget<TextField>(_nameField(tester)).readOnly, isTrue);
+
+      // Saving the same count leaves the form untouched.
+      await _openTileAction(tester, 0, AppStrings.editZikr);
+      expect(find.byType(EditTargetCountBottomSheet), findsOneWidget);
+      await _tapSheetSave(tester, find.byType(EditTargetCountBottomSheet));
+      expect(_saveButton(tester).onPressed, isNull);
+
+      // A new count is written back to the zikr.
+      await _openTileAction(tester, 0, AppStrings.editZikr);
+      final countField = find.descendant(
+        of: find.byType(EditTargetCountBottomSheet),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(countField, '15');
+      await _tapSheetSave(tester, find.byType(EditTargetCountBottomSheet));
+
+      expect(_saveButton(tester).onPressed, isNotNull);
+      final item = tester
+          .widget<CustomAzkarFormItemsSection>(
+            find.byType(CustomAzkarFormItemsSection),
+          )
+          .items
+          .single;
+      expect(item.count, 15);
+    });
+
+    testWidgets('deleting a built-in user-added zikr asks for confirmation', (
       tester,
-      const CustomAzkarFormView(initialCategory: category),
-    );
-    expect(_saveButton(tester).onPressed, isNull);
+    ) async {
+      const category = CustomCategoryEntity(
+        id: 'builtin_1',
+        name: 'قسمي',
+        azkar: [
+          ZikrEntity(id: 1, text: 'مضاف', count: 1, isUserAdded: true),
+        ],
+      );
+      await _pumpForm(
+        tester,
+        const CustomAzkarFormView(initialCategory: category),
+      );
 
-    await _openTileAction(tester, 0, AppStrings.editZikr);
-    expect(find.byType(ZikrFormView), findsOneWidget);
+      // Cancelling keeps the item.
+      await _openTileAction(tester, 0, AppStrings.deleteZikr);
+      await tester.tap(find.text(AppStrings.cancel));
+      await tester.pumpAndSettle();
+      expect(find.text('مضاف'), findsOneWidget);
+      expect(_saveButton(tester).onPressed, isNull);
 
-    final formFields = find.descendant(
-      of: find.byType(ZikrFormView),
-      matching: find.byType(TextField),
-    );
-    await tester.enterText(formFields.at(0), 'الحمد لله');
-    await _tapZikrFormSave(tester);
+      // Confirming removes it.
+      await _openTileAction(tester, 0, AppStrings.deleteZikr);
+      await tester.tap(find.text(AppStrings.delete));
+      await tester.pumpAndSettle();
+      expect(find.text('مضاف'), findsNothing);
+      expect(_saveButton(tester).onPressed, isNotNull);
+    });
 
-    expect(find.text('الحمد لله'), findsOneWidget);
-    expect(find.text('سبحان الله'), findsNothing);
-    expect(_saveButton(tester).onPressed, isNotNull);
-  });
+    testWidgets('a locked built-in zikr cannot be deleted', (tester) async {
+      const category = CustomCategoryEntity(
+        id: 'builtin_1',
+        name: 'قسمي',
+        azkar: [ZikrEntity(id: 1, text: 'أصلي', count: 3)],
+      );
+      await _pumpForm(
+        tester,
+        const CustomAzkarFormView(initialCategory: category),
+      );
 
-  testWidgets('a built-in category locks its name and only edits the target '
-      'count of its original zikrs', (tester) async {
-    const category = CustomCategoryEntity(
-      id: 'builtin_1',
-      name: 'قسمي',
-      azkar: [ZikrEntity(id: 1, text: 'سبحان الله', count: 33)],
-    );
-    await _pumpForm(
+      await tester.tap(_tileInfo(tester, 0));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.deleteZikr), findsNothing);
+
+      // Even when the items-section delete callback is invoked directly the
+      // view must refuse to remove a locked built-in zikr.
+      final section = tester.widget<CustomAzkarFormItemsSection>(
+        find.byType(CustomAzkarFormItemsSection),
+      );
+      section.onDelete(0);
+      await tester.pumpAndSettle();
+
+      expect(find.text('أصلي'), findsOneWidget);
+      expect(_saveButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('reordering zikrs changes their order and enables save', (
       tester,
-      const CustomAzkarFormView(initialCategory: category),
-    );
+    ) async {
+      const category = CustomCategoryEntity(
+        id: 'custom_1',
+        name: 'قسمي',
+        azkar: [
+          ZikrEntity(id: 1, text: 'الأول', count: 3, isUserAdded: true),
+          ZikrEntity(id: 2, text: 'الثاني', count: 3, isUserAdded: true),
+          ZikrEntity(id: 3, text: 'الثالث', count: 3, isUserAdded: true),
+        ],
+      );
+      await _pumpForm(
+        tester,
+        const CustomAzkarFormView(initialCategory: category),
+      );
 
-    expect(find.byIcon(AppIcons.lock), findsOneWidget);
-    expect(tester.widget<TextField>(_nameField(tester)).readOnly, isTrue);
+      final start = tester.getCenter(find.text('الأول'));
+      final end = tester.getCenter(find.text('الثالث'));
+      final gesture = await tester.startGesture(start);
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump();
+      await gesture.moveTo(end);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
 
-    // Saving the same count leaves the form untouched.
-    await _openTileAction(tester, 0, AppStrings.editZikr);
-    expect(find.byType(EditTargetCountBottomSheet), findsOneWidget);
-    await _tapSheetSave(tester, find.byType(EditTargetCountBottomSheet));
-    expect(_saveButton(tester).onPressed, isNull);
+      final items = tester
+          .widget<CustomAzkarFormItemsSection>(
+            find.byType(CustomAzkarFormItemsSection),
+          )
+          .items;
+      expect(
+        items.map((zikr) => zikr.text).toList(),
+        isNot(['الأول', 'الثاني', 'الثالث']),
+      );
+      expect(_saveButton(tester).onPressed, isNotNull);
+    });
 
-    // A new count is written back to the zikr.
-    await _openTileAction(tester, 0, AppStrings.editZikr);
-    final countField = find.descendant(
-      of: find.byType(EditTargetCountBottomSheet),
-      matching: find.byType(TextField),
-    );
-    await tester.enterText(countField, '15');
-    await _tapSheetSave(tester, find.byType(EditTargetCountBottomSheet));
+    testWidgets(
+      'a failed save shows an error toast and keeps the form usable',
+      (
+        tester,
+      ) async {
+        const failureMessage = 'تعذّر الحفظ التجريبي';
+        _customRepository
+          ..failSave = true
+          ..failureMessage = failureMessage;
+        var didPop = false;
 
-    expect(_saveButton(tester).onPressed, isNotNull);
-    final item = tester
-        .widget<CustomAzkarFormItemsSection>(
-          find.byType(CustomAzkarFormItemsSection),
-        )
-        .items
-        .single;
-    expect(item.count, 15);
-  });
-
-  testWidgets('deleting a built-in user-added zikr asks for confirmation', (
-    tester,
-  ) async {
-    const category = CustomCategoryEntity(
-      id: 'builtin_1',
-      name: 'قسمي',
-      azkar: [
-        ZikrEntity(id: 1, text: 'مضاف', count: 1, isUserAdded: true),
-      ],
-    );
-    await _pumpForm(
-      tester,
-      const CustomAzkarFormView(initialCategory: category),
-    );
-
-    // Cancelling keeps the item.
-    await _openTileAction(tester, 0, AppStrings.deleteZikr);
-    await tester.tap(find.text(AppStrings.cancel));
-    await tester.pumpAndSettle();
-    expect(find.text('مضاف'), findsOneWidget);
-    expect(_saveButton(tester).onPressed, isNull);
-
-    // Confirming removes it.
-    await _openTileAction(tester, 0, AppStrings.deleteZikr);
-    await tester.tap(find.text(AppStrings.delete));
-    await tester.pumpAndSettle();
-    expect(find.text('مضاف'), findsNothing);
-    expect(_saveButton(tester).onPressed, isNotNull);
-  });
-
-  testWidgets('a locked built-in zikr cannot be deleted', (tester) async {
-    const category = CustomCategoryEntity(
-      id: 'builtin_1',
-      name: 'قسمي',
-      azkar: [ZikrEntity(id: 1, text: 'أصلي', count: 3)],
-    );
-    await _pumpForm(
-      tester,
-      const CustomAzkarFormView(initialCategory: category),
-    );
-
-    await tester.tap(_tileInfo(tester, 0));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.deleteZikr), findsNothing);
-
-    // Even when the items-section delete callback is invoked directly the
-    // view must refuse to remove a locked built-in zikr.
-    final section = tester.widget<CustomAzkarFormItemsSection>(
-      find.byType(CustomAzkarFormItemsSection),
-    );
-    section.onDelete(0);
-    await tester.pumpAndSettle();
-
-    expect(find.text('أصلي'), findsOneWidget);
-    expect(_saveButton(tester).onPressed, isNull);
-  });
-
-  testWidgets('reordering zikrs changes their order and enables save', (
-    tester,
-  ) async {
-    const category = CustomCategoryEntity(
-      id: 'custom_1',
-      name: 'قسمي',
-      azkar: [
-        ZikrEntity(id: 1, text: 'الأول', count: 3, isUserAdded: true),
-        ZikrEntity(id: 2, text: 'الثاني', count: 3, isUserAdded: true),
-        ZikrEntity(id: 3, text: 'الثالث', count: 3, isUserAdded: true),
-      ],
-    );
-    await _pumpForm(
-      tester,
-      const CustomAzkarFormView(initialCategory: category),
-    );
-
-    final start = tester.getCenter(find.text('الأول'));
-    final end = tester.getCenter(find.text('الثالث'));
-    final gesture = await tester.startGesture(start);
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pump();
-    await gesture.moveTo(end);
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    await gesture.up();
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
-
-    final items = tester
-        .widget<CustomAzkarFormItemsSection>(
-          find.byType(CustomAzkarFormItemsSection),
-        )
-        .items;
-    expect(
-      items.map((zikr) => zikr.text).toList(),
-      isNot(['الأول', 'الثاني', 'الثالث']),
-    );
-    expect(_saveButton(tester).onPressed, isNotNull);
-  });
-
-  testWidgets('a failed save shows an error toast and keeps the form usable', (
-    tester,
-  ) async {
-    const failureMessage = 'تعذّر الحفظ التجريبي';
-    _customRepository
-      ..failSave = true
-      ..failureMessage = failureMessage;
-    var didPop = false;
-
-    await _pumpForm(
-      tester,
-      const CustomAzkarFormView(),
-      onPopped: (_) => didPop = true,
-    );
-    await tester.enterText(_nameField(tester), 'قسمي');
-    await _addZikr(tester);
-
-    await tester.tap(_saveFinder(tester));
-    await tester.pumpAndSettle();
-
-    expect(find.text(failureMessage), findsOneWidget);
-    expect(_saveButton(tester).onPressed, isNotNull);
-    expect(didPop, isFalse);
-    expect(_customRepository.saves, isEmpty);
-
-    await tester.pump(const Duration(seconds: 3));
-  });
-
-  testWidgets('saving an unchanged edit pops without saving', (tester) async {
-    const category = CustomCategoryEntity(
-      id: 'custom_1',
-      name: 'قسمي',
-      azkar: [
-        ZikrEntity(id: 1, text: 'سبحان الله', count: 33, isUserAdded: true),
-      ],
-    );
-    var didPop = false;
-    await _pumpForm(
-      tester,
-      const CustomAzkarFormView(initialCategory: category),
-      onPopped: (_) => didPop = true,
-    );
-
-    // Capture the enabled save action while the form is dirty.
-    await tester.enterText(_nameField(tester), 'قسمي جديد');
-    await tester.pump();
-    final enabledSave = _saveButton(tester).onPressed!;
-
-    // Revert the name, then invoke the still-live callback: the form must
-    // short-circuit because it is no longer dirty.
-    await tester.enterText(_nameField(tester), 'قسمي');
-    await tester.pump();
-    enabledSave();
-    await tester.pumpAndSettle();
-
-    expect(didPop, isTrue);
-    expect(_customRepository.saves, isEmpty);
-  });
-
-  testWidgets('the back button pops a clean form immediately', (tester) async {
-    const category = CustomCategoryEntity(
-      id: 'custom_1',
-      name: 'قسمي',
-      azkar: [
-        ZikrEntity(id: 1, text: 'سبحان الله', count: 33, isUserAdded: true),
-      ],
-    );
-    var didPop = false;
-    await _pumpForm(
-      tester,
-      const CustomAzkarFormView(initialCategory: category),
-      onPopped: (_) => didPop = true,
-    );
-
-    await tester.tap(find.byTooltip(AppStrings.back));
-    await tester.pumpAndSettle();
-
-    expect(didPop, isTrue);
-    expect(find.byType(CustomAzkarFormView), findsNothing);
-  });
-
-  testWidgets('the back button and system pop guard unsaved changes', (
-    tester,
-  ) async {
-    const category = CustomCategoryEntity(
-      id: 'custom_1',
-      name: 'قسمي',
-      azkar: [
-        ZikrEntity(id: 1, text: 'سبحان الله', count: 33, isUserAdded: true),
-      ],
-    );
-    var didPop = false;
-    await _pumpForm(
-      tester,
-      const CustomAzkarFormView(initialCategory: category),
-      onPopped: (_) => didPop = true,
-    );
-
-    await tester.enterText(_nameField(tester), 'قسمي جديد');
-    await tester.tap(find.byTooltip(AppStrings.back));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.unsavedChangesDialogTitle), findsOneWidget);
-
-    await tester.tap(find.text(AppStrings.unsavedChangesCancel));
-    await tester.pumpAndSettle();
-    expect(didPop, isFalse);
-    expect(find.byType(CustomAzkarFormView), findsOneWidget);
-
-    // PopScope routes system back through the same guard.
-    final formContext = tester.element(find.byType(CustomAzkarFormView));
-    Navigator.of(formContext).maybePop();
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.unsavedChangesDialogTitle), findsOneWidget);
-
-    await tester.tap(find.text(AppStrings.unsavedChangesConfirm));
-    await tester.pumpAndSettle();
-    expect(didPop, isTrue);
-  });
-
-  testWidgets('form header row fits a scaled small screen', (tester) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        builder: (context, child) {
-          AppSize.init(context);
-          return Directionality(
-            textDirection: TextDirection.rtl,
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: const TextScaler.linear(1.5),
-              ),
-              child: child!,
-            ),
-          );
-        },
-        home: const CustomAzkarFormView(),
-      ),
-    );
-
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets(
-    'does not scroll at 1.5 text scale in every supported viewport',
-    (tester) async {
-      for (final viewport in _viewports) {
         await _pumpForm(
           tester,
           const CustomAzkarFormView(),
-          size: viewport.size,
-          topInset: viewport.topInset,
-          textScale: 1.5,
+          onPopped: (_) => didPop = true,
         );
-        expectNoExtraScroll(
-          tester,
-          reason:
-              'custom azkar form must not scroll at ${viewport.size} '
-              'with top inset ${viewport.topInset}',
-        );
-        await tester.pumpWidget(const SizedBox.shrink());
-      }
-    },
-  );
+        await tester.enterText(_nameField(tester), 'قسمي');
+        await _addZikr(tester);
 
-  testWidgets('scrolls when the zikr list is taller than the viewport', (
-    tester,
-  ) async {
-    final category = CustomCategoryEntity(
-      id: 'custom_1',
-      name: 'قسمي',
-      azkar: [
-        for (var index = 0; index < 12; index++)
-          ZikrEntity(
-            id: index,
-            text: 'سبحان الله',
-            count: 33,
-            isUserAdded: true,
-          ),
-      ],
-    );
-    await _pumpForm(
-      tester,
-      CustomAzkarFormView(initialCategory: category),
-      size: const Size(320, 640),
+        await tester.tap(_saveFinder(tester));
+        await tester.pumpAndSettle();
+
+        expect(find.text(failureMessage), findsOneWidget);
+        expect(_saveButton(tester).onPressed, isNotNull);
+        expect(didPop, isFalse);
+        expect(_customRepository.saves, isEmpty);
+
+        await tester.pump(const Duration(seconds: 3));
+      },
     );
 
-    final outer = tester.state<ScrollableState>(find.byType(Scrollable).first);
-    expect(outer.position.extentAfter, greaterThan(0));
-  });
-
-  testWidgets('loads a custom category by id', (tester) async {
-    _customRepository.categories = const [
-      CustomCategoryEntity(
-        id: 'custom_9',
-        name: 'قسم محمّل',
+    testWidgets('saving an unchanged edit pops without saving', (tester) async {
+      const category = CustomCategoryEntity(
+        id: 'custom_1',
+        name: 'قسمي',
         azkar: [
-          ZikrEntity(id: 3, text: 'ذكر محمّل', count: 7, isUserAdded: true),
+          ZikrEntity(id: 1, text: 'سبحان الله', count: 33, isUserAdded: true),
         ],
-      ),
-    ];
+      );
+      var didPop = false;
+      await _pumpForm(
+        tester,
+        const CustomAzkarFormView(initialCategory: category),
+        onPopped: (_) => didPop = true,
+      );
 
-    await _pumpForm(
+      // Capture the enabled save action while the form is dirty.
+      await tester.enterText(_nameField(tester), 'قسمي جديد');
+      await tester.pump();
+      final enabledSave = _saveButton(tester).onPressed!;
+
+      // Revert the name, then invoke the still-live callback: the form must
+      // short-circuit because it is no longer dirty.
+      await tester.enterText(_nameField(tester), 'قسمي');
+      await tester.pump();
+      enabledSave();
+      await tester.pumpAndSettle();
+
+      expect(didPop, isTrue);
+      expect(_customRepository.saves, isEmpty);
+    });
+
+    testWidgets('the back button pops a clean form immediately', (
       tester,
-      const CustomAzkarFormView(initialCategoryId: 'custom_9'),
-    );
+    ) async {
+      const category = CustomCategoryEntity(
+        id: 'custom_1',
+        name: 'قسمي',
+        azkar: [
+          ZikrEntity(id: 1, text: 'سبحان الله', count: 33, isUserAdded: true),
+        ],
+      );
+      var didPop = false;
+      await _pumpForm(
+        tester,
+        const CustomAzkarFormView(initialCategory: category),
+        onPopped: (_) => didPop = true,
+      );
 
-    expect(
-      tester.widget<TextField>(_nameField(tester)).controller?.text,
-      'قسم محمّل',
-    );
-    expect(find.text('ذكر محمّل'), findsOneWidget);
-    // Loaded but unchanged, so save stays disabled.
-    expect(_saveButton(tester).onPressed, isNull);
+      await tester.tap(find.byTooltip(AppStrings.back));
+      await tester.pumpAndSettle();
 
-    await tester.enterText(_nameField(tester), 'قسم معدّل');
-    await tester.pump();
-    expect(_saveButton(tester).onPressed, isNotNull);
-  });
+      expect(didPop, isTrue);
+      expect(find.byType(CustomAzkarFormView), findsNothing);
+    });
 
-  testWidgets('loads a built-in category by id and locks its name', (
-    tester,
-  ) async {
-    _azkarRepository
-      ..categories = const [
-        AzkarCategoryEntity(
-          key: 'morning',
-          title: 'أذكار الصباح',
-          cardTitle: 'أذكار الصباح',
+    testWidgets('the back button and system pop guard unsaved changes', (
+      tester,
+    ) async {
+      const category = CustomCategoryEntity(
+        id: 'custom_1',
+        name: 'قسمي',
+        azkar: [
+          ZikrEntity(id: 1, text: 'سبحان الله', count: 33, isUserAdded: true),
+        ],
+      );
+      var didPop = false;
+      await _pumpForm(
+        tester,
+        const CustomAzkarFormView(initialCategory: category),
+        onPopped: (_) => didPop = true,
+      );
+
+      await tester.enterText(_nameField(tester), 'قسمي جديد');
+      await tester.tap(find.byTooltip(AppStrings.back));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.unsavedChangesDialogTitle), findsOneWidget);
+
+      await tester.tap(find.text(AppStrings.unsavedChangesCancel));
+      await tester.pumpAndSettle();
+      expect(didPop, isFalse);
+      expect(find.byType(CustomAzkarFormView), findsOneWidget);
+
+      // PopScope routes system back through the same guard.
+      final formContext = tester.element(find.byType(CustomAzkarFormView));
+      Navigator.of(formContext).maybePop();
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.unsavedChangesDialogTitle), findsOneWidget);
+
+      await tester.tap(find.text(AppStrings.unsavedChangesConfirm));
+      await tester.pumpAndSettle();
+      expect(didPop, isTrue);
+    });
+
+    testWidgets('form header row fits a scaled small screen', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        localeApp(
+          theme: AppTheme.light,
+          builder: (context, child) {
+            AppSize.init(context);
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: const TextScaler.linear(1.5),
+                ),
+                child: child!,
+              ),
+            );
+          },
+          home: const CustomAzkarFormView(),
         ),
-      ]
-      ..zikrs = const {
-        'morning': [ZikrEntity(id: 1, text: 'سبحان الله', count: 33)],
-      };
+      );
 
-    await _pumpForm(
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'does not scroll at 1.5 text scale in every supported viewport',
+      (tester) async {
+        for (final viewport in _viewports) {
+          await _pumpForm(
+            tester,
+            const CustomAzkarFormView(),
+            size: viewport.size,
+            topInset: viewport.topInset,
+            textScale: 1.5,
+          );
+          expectNoExtraScroll(
+            tester,
+            reason:
+                'custom azkar form must not scroll at ${viewport.size} '
+                'with top inset ${viewport.topInset}',
+          );
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      },
+    );
+
+    testWidgets('scrolls when the zikr list is taller than the viewport', (
       tester,
-      const CustomAzkarFormView(initialCategoryId: 'morning'),
-    );
+    ) async {
+      final category = CustomCategoryEntity(
+        id: 'custom_1',
+        name: 'قسمي',
+        azkar: [
+          for (var index = 0; index < 12; index++)
+            ZikrEntity(
+              id: index,
+              text: 'سبحان الله',
+              count: 33,
+              isUserAdded: true,
+            ),
+        ],
+      );
+      await _pumpForm(
+        tester,
+        CustomAzkarFormView(initialCategory: category),
+        size: const Size(320, 640),
+      );
 
-    expect(
-      tester.widget<TextField>(_nameField(tester)).controller?.text,
-      'أذكار الصباح',
-    );
-    expect(find.text('سبحان الله'), findsOneWidget);
-    expect(find.byIcon(AppIcons.lock), findsOneWidget);
-    expect(tester.widget<TextField>(_nameField(tester)).readOnly, isTrue);
-    expect(_saveButton(tester).onPressed, isNull);
-  });
+      final outer = tester.state<ScrollableState>(
+        find.byType(Scrollable).first,
+      );
+      expect(outer.position.extentAfter, greaterThan(0));
+    });
 
-  testWidgets('shows an error state for an unknown category id', (
-    tester,
-  ) async {
-    await _pumpForm(
+    testWidgets('loads a custom category by id', (tester) async {
+      _customRepository.categories = const [
+        CustomCategoryEntity(
+          id: 'custom_9',
+          name: 'قسم محمّل',
+          azkar: [
+            ZikrEntity(id: 3, text: 'ذكر محمّل', count: 7, isUserAdded: true),
+          ],
+        ),
+      ];
+
+      await _pumpForm(
+        tester,
+        const CustomAzkarFormView(initialCategoryId: 'custom_9'),
+      );
+
+      expect(
+        tester.widget<TextField>(_nameField(tester)).controller?.text,
+        'قسم محمّل',
+      );
+      expect(find.text('ذكر محمّل'), findsOneWidget);
+      // Loaded but unchanged, so save stays disabled.
+      expect(_saveButton(tester).onPressed, isNull);
+
+      await tester.enterText(_nameField(tester), 'قسم معدّل');
+      await tester.pump();
+      expect(_saveButton(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('loads a built-in category by id and locks its name', (
       tester,
-      const CustomAzkarFormView(initialCategoryId: 'custom_missing'),
-    );
+    ) async {
+      _azkarRepository
+        ..categories = const [
+          AzkarCategoryEntity(
+            key: 'morning',
+            title: 'أذكار الصباح',
+            cardTitle: 'أذكار الصباح',
+          ),
+        ]
+        ..zikrs = const {
+          'morning': [ZikrEntity(id: 1, text: 'سبحان الله', count: 33)],
+        };
 
-    expect(find.text(AppStrings.pageNotFound), findsOneWidget);
-    expect(find.byTooltip(AppStrings.back), findsOneWidget);
+      await _pumpForm(
+        tester,
+        const CustomAzkarFormView(initialCategoryId: 'morning'),
+      );
+
+      expect(
+        tester.widget<TextField>(_nameField(tester)).controller?.text,
+        'أذكار الصباح',
+      );
+      expect(find.text('سبحان الله'), findsOneWidget);
+      expect(find.byIcon(AppIcons.lock), findsOneWidget);
+      expect(tester.widget<TextField>(_nameField(tester)).readOnly, isTrue);
+      expect(_saveButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('shows an error state for an unknown category id', (
+      tester,
+    ) async {
+      await _pumpForm(
+        tester,
+        const CustomAzkarFormView(initialCategoryId: 'custom_missing'),
+      );
+
+      expect(find.text(AppStrings.pageNotFound), findsOneWidget);
+      expect(find.byTooltip(AppStrings.back), findsOneWidget);
+    });
   });
 }
 
@@ -705,7 +725,7 @@ Future<void> _pumpForm(
 
   await tester.pumpWidget(
     ToastificationWrapper(
-      child: MaterialApp.router(
+      child: localeAppRouter(
         theme: AppTheme.light,
         routerConfig: router,
         builder: (context, child) {

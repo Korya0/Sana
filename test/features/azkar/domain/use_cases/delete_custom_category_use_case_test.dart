@@ -5,13 +5,15 @@ import 'package:sana/features/azkar/domain/repositories/custom_category_reposito
 import 'package:sana/features/azkar/domain/use_cases/delete_custom_category_use_case.dart';
 
 void main() {
-  test('deletes the category through the repository', () async {
-    final repository = _FakeRepository();
+  group('DeleteCustomCategoryUseCase', () {
+    test('deletes the category through the repository', () async {
+      final repository = _FakeRepository();
 
-    final result = await DeleteCustomCategoryUseCase(repository)('custom_1');
+      final result = await DeleteCustomCategoryUseCase(repository)('custom_1');
 
-    expect(result, isA<Success<void>>());
-    expect(repository.deletedId, 'custom_1');
+      expect(result, isA<Success<void>>());
+      expect(repository.deletedId, 'custom_1');
+    });
   });
 }
 

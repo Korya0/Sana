@@ -32,63 +32,69 @@ CompassDialPainter _painter(WidgetTester tester) =>
         as CompassDialPainter;
 
 void main() {
-  testWidgets('forwards entity values to card and painter', (tester) async {
-    final entity = _entity(phoneHeading: 42.0);
-    final state = qibla_state.QiblaCompass(entity: entity);
+  group('QiblaCompassContent', () {
+    testWidgets('forwards entity values to card and painter', (tester) async {
+      final entity = _entity(phoneHeading: 42.0);
+      final state = qibla_state.QiblaCompass(entity: entity);
 
-    await pumpQiblaWidget(tester, QiblaCompassContent(state: state));
+      await pumpQiblaWidget(tester, QiblaCompassContent(state: state));
 
-    final card = tester.widget<QiblaMessageCard>(find.byType(QiblaMessageCard));
-    expect(card.title, state.guidanceTitle);
-    expect(card.subtitle, state.guidanceSubtitle);
-    expect(card.tone, state.guidanceTone);
-    final painter = _painter(tester);
-    expect(painter.qiblaDirection, 135.0);
-    expect(find.byType(QiblaCompassDial), findsOneWidget);
-  });
+      final card = tester.widget<QiblaMessageCard>(
+        find.byType(QiblaMessageCard),
+      );
+      expect(card.title, state.guidanceTitle);
+      expect(card.subtitle, state.guidanceSubtitle);
+      expect(card.tone, state.guidanceTone);
+      final painter = _painter(tester);
+      expect(painter.qiblaDirection, 135.0);
+      expect(find.byType(QiblaCompassDial), findsOneWidget);
+    });
 
-  testWidgets('missing phone heading shows a neutral card', (tester) async {
-    final state = qibla_state.QiblaCompass(
-      entity: _entity(phoneHeading: null, direction: 90.0),
-    );
+    testWidgets('missing phone heading shows a neutral card', (tester) async {
+      final state = qibla_state.QiblaCompass(
+        entity: _entity(phoneHeading: null, direction: 90.0),
+      );
 
-    await pumpQiblaWidget(tester, QiblaCompassContent(state: state));
+      await pumpQiblaWidget(tester, QiblaCompassContent(state: state));
 
-    final card = tester.widget<QiblaMessageCard>(find.byType(QiblaMessageCard));
-    expect(card.title, AppStrings.qiblaWaitingForHeading);
-    expect(card.subtitle, AppStrings.qiblaWaitingForHeadingGuidance);
-    expect(card.remainingDegrees, isNull);
-    expect(find.text(AppStrings.qiblaTurnLeft), findsNothing);
-    expect(find.text(AppStrings.qiblaWaitingForHeading), findsOneWidget);
-    final painter = _painter(tester);
-    expect(painter.heading, closeTo(0.0, 0.5));
-  });
+      final card = tester.widget<QiblaMessageCard>(
+        find.byType(QiblaMessageCard),
+      );
+      expect(card.title, AppStrings.qiblaWaitingForHeading);
+      expect(card.subtitle, AppStrings.qiblaWaitingForHeadingGuidance);
+      expect(card.remainingDegrees, isNull);
+      expect(find.text(AppStrings.qiblaTurnLeft), findsNothing);
+      expect(find.text(AppStrings.qiblaWaitingForHeading), findsOneWidget);
+      final painter = _painter(tester);
+      expect(painter.heading, closeTo(0.0, 0.5));
+    });
 
-  testWidgets('shows the facing message', (tester) async {
-    final state = qibla_state.QiblaCompass(
-      entity: _entity(phoneHeading: 0.0, direction: 0.0),
-    );
+    testWidgets('shows the facing message', (tester) async {
+      final state = qibla_state.QiblaCompass(
+        entity: _entity(phoneHeading: 0.0, direction: 0.0),
+      );
 
-    await pumpQiblaWidget(tester, QiblaCompassContent(state: state));
+      await pumpQiblaWidget(tester, QiblaCompassContent(state: state));
 
-    expect(find.text(AppStrings.qiblaFacing), findsOneWidget);
-    final painter = _painter(tester);
-    expect(painter.isFacing, isTrue);
-  });
+      expect(find.text(AppStrings.qiblaFacing), findsOneWidget);
+      final painter = _painter(tester);
+      expect(painter.isFacing, isTrue);
+    });
 
-  testWidgets('fits a scaled small screen', (tester) async {
-    final state = qibla_state.QiblaCompass(
-      entity: _entity(phoneHeading: 10.0),
-    );
+    testWidgets('fits a scaled small screen', (tester) async {
+      final state = qibla_state.QiblaCompass(
+        entity: _entity(phoneHeading: 10.0),
+      );
 
-    await pumpQiblaWidget(
-      tester,
-      QiblaCompassContent(state: state),
-      size: const Size(320, 640),
-      textScaler: const TextScaler.linear(1.5),
-    );
+      await pumpQiblaWidget(
+        tester,
+        QiblaCompassContent(state: state),
+        size: const Size(320, 640),
+        textScaler: const TextScaler.linear(1.5),
+      );
 
-    expect(find.byType(QiblaMessageCard), findsOneWidget);
-    expect(tester.takeException(), isNull);
+      expect(find.byType(QiblaMessageCard), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

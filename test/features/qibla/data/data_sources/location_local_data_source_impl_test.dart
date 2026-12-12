@@ -51,58 +51,60 @@ void main() {
   late _FakeLocationService service;
   late LocationLocalDataSourceImpl dataSource;
 
-  setUp(() {
-    service = _FakeLocationService();
-    dataSource = LocationLocalDataSourceImpl(service);
-  });
+  group('LocationLocalDataSourceImpl', () {
+    setUp(() {
+      service = _FakeLocationService();
+      dataSource = LocationLocalDataSourceImpl(service);
+    });
 
-  test('getCurrentLocation maps shared service result', () async {
-    final location = await dataSource.getCurrentLocation();
+    test('getCurrentLocation maps shared service result', () async {
+      final location = await dataSource.getCurrentLocation();
 
-    expect(location, isA<LocationModel>());
-    expect(location.latitude, 30.0444);
-    expect(location.longitude, 31.2357);
-    expect(location.heading, 45.0);
-  });
+      expect(location, isA<LocationModel>());
+      expect(location.latitude, 30.0444);
+      expect(location.longitude, 31.2357);
+      expect(location.heading, 45.0);
+    });
 
-  test(
-    'getCurrentLocation throws LocationFailure when shared service fails',
-    () async {
-      service.current = const Result.failure(
-        LocationFailure(message: AppStrings.locationUnavailableTitle),
-      );
+    test(
+      'getCurrentLocation throws LocationFailure when shared service fails',
+      () async {
+        service.current = const Result.failure(
+          LocationFailure(message: AppStrings.locationUnavailableTitle),
+        );
 
-      expect(
-        dataSource.getCurrentLocation,
-        throwsA(
-          isA<LocationFailure>().having(
-            (failure) => failure.message,
-            'message',
-            AppStrings.locationUnavailableTitle,
+        expect(
+          dataSource.getCurrentLocation,
+          throwsA(
+            isA<LocationFailure>().having(
+              (failure) => failure.message,
+              'message',
+              AppStrings.locationUnavailableTitle,
+            ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
 
-  test('onLocationChanged maps streamed results', () async {
-    final location = await dataSource.onLocationChanged().first;
+    test('onLocationChanged maps streamed results', () async {
+      final location = await dataSource.onLocationChanged().first;
 
-    expect(location.latitude, 21.4225);
-    expect(location.longitude, 39.8262);
-    expect(location.heading, 90.0);
+      expect(location.latitude, 21.4225);
+      expect(location.longitude, 39.8262);
+      expect(location.heading, 90.0);
+    });
+
+    test(
+      'onLocationChanged forwards a Failure from the shared service',
+      () async {
+        const failure = LocationFailure(message: 'already logged');
+        service.watchStream = Stream<LocationFix>.error(failure);
+
+        await expectLater(
+          dataSource.onLocationChanged(),
+          emitsError(same(failure)),
+        );
+      },
+    );
   });
-
-  test(
-    'onLocationChanged forwards a Failure from the shared service',
-    () async {
-      const failure = LocationFailure(message: 'already logged');
-      service.watchStream = Stream<LocationFix>.error(failure);
-
-      await expectLater(
-        dataSource.onLocationChanged(),
-        emitsError(same(failure)),
-      );
-    },
-  );
 }

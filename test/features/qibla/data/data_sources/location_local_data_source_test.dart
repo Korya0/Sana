@@ -3,15 +3,17 @@ import 'package:sana/features/qibla/data/data_sources/location_local_data_source
 import 'package:sana/features/qibla/data/models/location_model.dart';
 
 void main() {
-  test('exposes current location and stream surface', () async {
-    final LocationLocalDataSource source = _FakeLocationLocalDataSource();
+  group('LocationLocalDataSource', () {
+    test('exposes current location and stream surface', () async {
+      final LocationLocalDataSource source = _FakeLocationLocalDataSource();
 
-    final current = await source.getCurrentLocation();
-    final streamed = await source.onLocationChanged().first;
+      final current = await source.getCurrentLocation();
+      final streamed = await source.onLocationChanged().first;
 
-    expect(current.latitude, 30.0444);
-    expect(current.longitude, 31.2357);
-    expect(streamed.heading, 12.0);
+      expect(current.latitude, 30.0444);
+      expect(current.longitude, 31.2357);
+      expect(streamed.heading, 12.0);
+    });
   });
 }
 

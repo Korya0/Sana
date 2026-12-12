@@ -7,53 +7,58 @@ import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
 
 void main() {
-  test('exposes complete repository method surface', () async {
-    final QiblaRepository repository = _FakeRepository();
+  group('QiblaRepository', () {
+    test('exposes complete repository method surface', () async {
+      final QiblaRepository repository = _FakeRepository();
 
-    expect((await repository.hasCompassSensor() as Success<bool>).data, isTrue);
-    expect(
-      (await repository.checkLocationPermission()
-              as Success<LocationPermissionStatus>)
-          .data,
-      LocationPermissionStatus.granted,
-    );
-    expect(
-      (await repository.requestLocationPermission()
-              as Success<LocationPermissionStatus>)
-          .data,
-      LocationPermissionStatus.granted,
-    );
-    expect(
-      (await repository.calculateQiblaDirection() as Success<QiblaEntity>)
-          .data
-          .direction,
-      100,
-    );
-    expect(
-      ((await repository.getCompassStream().first)
-              as Success<CompassSensorData>)
-          .data
-          .heading,
-      10,
-    );
-    expect(
-      ((await repository.getLocationStream().first) as Success<QiblaLocation>)
-          .data
-          .latitude,
-      20,
-    );
-    expect(await repository.openAppSettings(), isA<Success<void>>());
-    expect(await repository.openLocationSettings(), isA<Success<void>>());
-  });
+      expect(
+        (await repository.hasCompassSensor() as Success<bool>).data,
+        isTrue,
+      );
+      expect(
+        (await repository.checkLocationPermission()
+                as Success<LocationPermissionStatus>)
+            .data,
+        LocationPermissionStatus.granted,
+      );
+      expect(
+        (await repository.requestLocationPermission()
+                as Success<LocationPermissionStatus>)
+            .data,
+        LocationPermissionStatus.granted,
+      );
+      expect(
+        (await repository.calculateQiblaDirection() as Success<QiblaEntity>)
+            .data
+            .direction,
+        100,
+      );
+      expect(
+        ((await repository.getCompassStream().first)
+                as Success<CompassSensorData>)
+            .data
+            .heading,
+        10,
+      );
+      expect(
+        ((await repository.getLocationStream().first) as Success<QiblaLocation>)
+            .data
+            .latitude,
+        20,
+      );
+      expect(await repository.openAppSettings(), isA<Success<void>>());
+      expect(await repository.openLocationSettings(), isA<Success<void>>());
+    });
 
-  test('passes failure results through the surface', () async {
-    final QiblaRepository repository = _FakeRepository(failing: true);
+    test('passes failure results through the surface', () async {
+      final QiblaRepository repository = _FakeRepository(failing: true);
 
-    final result = await repository.hasCompassSensor();
+      final result = await repository.hasCompassSensor();
 
-    final failure = result as FailureResult<bool>;
-    expect(failure.failure, isA<SensorFailure>());
-    expect(failure.failure.message, 'surface error');
+      final failure = result as FailureResult<bool>;
+      expect(failure.failure, isA<SensorFailure>());
+      expect(failure.failure.message, 'surface error');
+    });
   });
 }
 

@@ -13,6 +13,8 @@ import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settin
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/font_size_section.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('FontSizeSection', () {
     testWidgets('shows the preview and slider', (tester) async {
@@ -112,7 +114,7 @@ Future<void> _pump(WidgetTester tester, _FakeRepository repository) async {
   addTearDown(cubit.close);
 
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

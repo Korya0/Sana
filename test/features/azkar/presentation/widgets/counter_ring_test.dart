@@ -7,33 +7,35 @@ import 'package:sana/features/azkar/presentation/widgets/common/progress_ring.da
 import 'azkar_widget_test_harness.dart';
 
 void main() {
-  testWidgets('shows the remaining count and both progress rings', (
-    tester,
-  ) async {
-    await pumpAzkarWidget(
+  group('CounterRing', () {
+    testWidgets('shows the remaining count and both progress rings', (
       tester,
-      const CounterRing(currentCount: 3, targetCount: 10),
-    );
+    ) async {
+      await pumpAzkarWidget(
+        tester,
+        const CounterRing(currentCount: 3, targetCount: 10),
+      );
 
-    expect(find.byType(ProgressRing), findsNWidgets(2));
-    expect(find.byKey(const ValueKey('counter_7')), findsOneWidget);
-  });
+      expect(find.byType(ProgressRing), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('counter_7')), findsOneWidget);
+    });
 
-  testWidgets('switches to the done icon when the target is reached', (
-    tester,
-  ) async {
-    await pumpAzkarWidget(
+    testWidgets('switches to the done icon when the target is reached', (
       tester,
-      const CounterRing(currentCount: 10, targetCount: 10),
-    );
+    ) async {
+      await pumpAzkarWidget(
+        tester,
+        const CounterRing(currentCount: 10, targetCount: 10),
+      );
 
-    expect(find.byKey(const ValueKey('counter_done')), findsOneWidget);
-    expect(find.byIcon(AppIcons.checkCircle), findsOneWidget);
-  });
+      expect(find.byKey(const ValueKey('counter_done')), findsOneWidget);
+      expect(find.byIcon(AppIcons.checkCircle), findsOneWidget);
+    });
 
-  testWidgets('free counting shows the current count', (tester) async {
-    await pumpAzkarWidget(tester, const CounterRing(currentCount: 12));
+    testWidgets('free counting shows the current count', (tester) async {
+      await pumpAzkarWidget(tester, const CounterRing(currentCount: 12));
 
-    expect(find.byKey(const ValueKey('counter_12')), findsOneWidget);
+      expect(find.byKey(const ValueKey('counter_12')), findsOneWidget);
+    });
   });
 }

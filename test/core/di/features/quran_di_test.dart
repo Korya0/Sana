@@ -7,23 +7,25 @@ import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 void main() {
   late GetIt container;
 
-  setUp(() {
-    container = GetIt.asNewInstance();
-  });
+  group('QuranDi', () {
+    setUp(() {
+      container = GetIt.asNewInstance();
+    });
 
-  tearDown(() async {
-    await container.reset();
-  });
+    tearDown(() async {
+      await container.reset();
+    });
 
-  test('registers the use case', () {
-    setupQuranDependencies(container);
+    test('registers the use case', () {
+      setupQuranDependencies(container);
 
-    expect(container.isRegistered<InitializeQuranUseCase>(), isTrue);
-  });
+      expect(container.isRegistered<InitializeQuranUseCase>(), isTrue);
+    });
 
-  test('registers the cubit as a factory', () {
-    setupQuranDependencies(container);
+    test('registers the cubit as a factory', () {
+      setupQuranDependencies(container);
 
-    expect(container.isRegistered<QuranCubit>(), isTrue);
+      expect(container.isRegistered<QuranCubit>(), isTrue);
+    });
   });
 }

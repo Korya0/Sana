@@ -37,6 +37,7 @@ import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminder
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_grid.dart';
 import 'package:toastification/toastification.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
 import 'azkar_widget_test_harness.dart';
 
 void main() {
@@ -468,7 +469,7 @@ Future<_Harness> _pumpGrid(
 
   await tester.pumpWidget(
     ToastificationWrapper(
-      child: MaterialApp.router(
+      child: localeAppRouter(
         routerConfig: router,
         theme: AppTheme.light,
         builder: (context, child) {

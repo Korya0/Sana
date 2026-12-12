@@ -6,6 +6,8 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/edit_target_count_bottom_sheet.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('EditTargetCountBottomSheet', () {
     testWidgets('starts with the current target count', (tester) async {
@@ -59,7 +61,7 @@ Future<void> _open(
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

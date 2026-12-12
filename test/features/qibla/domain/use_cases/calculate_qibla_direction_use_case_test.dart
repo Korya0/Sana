@@ -8,29 +8,31 @@ import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
 import 'package:sana/features/qibla/domain/use_cases/calculate_qibla_direction_use_case.dart';
 
 void main() {
-  test('returns QiblaEntity from repository', () async {
-    const location = QiblaLocation(latitude: 30.0444, longitude: 31.2357);
-    const qibla = QiblaEntity(
-      direction: 135.0,
-      distanceKm: 1200.0,
-      location: location,
-    );
-    final repository = _FakeRepository(qibla: qibla);
+  group('CalculateQiblaDirectionUseCase', () {
+    test('returns QiblaEntity from repository', () async {
+      const location = QiblaLocation(latitude: 30.0444, longitude: 31.2357);
+      const qibla = QiblaEntity(
+        direction: 135.0,
+        distanceKm: 1200.0,
+        location: location,
+      );
+      final repository = _FakeRepository(qibla: qibla);
 
-    final result = await CalculateQiblaDirectionUseCase(repository)();
+      final result = await CalculateQiblaDirectionUseCase(repository)();
 
-    final success = result as Success<QiblaEntity>;
-    expect(success.data.direction, 135.0);
-    expect(success.data.distanceKm, 1200.0);
-    expect(repository.callCount, 1);
-  });
+      final success = result as Success<QiblaEntity>;
+      expect(success.data.direction, 135.0);
+      expect(success.data.distanceKm, 1200.0);
+      expect(repository.callCount, 1);
+    });
 
-  test('returns failure when repository fails', () async {
-    final repository = _FakeRepository(failure: true);
+    test('returns failure when repository fails', () async {
+      final repository = _FakeRepository(failure: true);
 
-    final result = await CalculateQiblaDirectionUseCase(repository)();
+      final result = await CalculateQiblaDirectionUseCase(repository)();
 
-    expect(result, isA<FailureResult>());
+      expect(result, isA<FailureResult>());
+    });
   });
 }
 

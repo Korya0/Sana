@@ -9,6 +9,8 @@ import 'package:sana/core/theme/colors/colors_light.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppBottomSheet', () {
     testWidgets('keeps its surface in sync with a live theme change', (
@@ -20,7 +22,7 @@ void main() {
       await tester.pumpWidget(
         ValueListenableBuilder<ThemeMode>(
           valueListenable: mode,
-          builder: (context, value, child) => MaterialApp(
+          builder: (context, value, child) => localeApp(
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
             themeMode: value,
@@ -66,7 +68,7 @@ void main() {
       String? result;
 
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           theme: AppTheme.light,
           builder: (context, child) {
             AppSize.init(context);

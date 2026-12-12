@@ -32,50 +32,55 @@ void main() {
   late _FakeKeyValueStore store;
   late AzkarReminderRepositoryImpl repository;
 
-  setUp(() {
-    store = _FakeKeyValueStore();
-    repository = AzkarReminderRepositoryImpl(
-      AzkarReminderLocalDataSourceImpl(store, const AppLogger()),
-      const AppLogger(),
-    );
-  });
+  group('AzkarReminderRepositoryImpl', () {
+    setUp(() {
+      store = _FakeKeyValueStore();
+      repository = AzkarReminderRepositoryImpl(
+        AzkarReminderLocalDataSourceImpl(store, const AppLogger()),
+        const AppLogger(),
+      );
+    });
 
-  test('save and load preserve every field', () async {
-    await repository.save(reminder('morning'));
+    test('save and load preserve every field', () async {
+      await repository.save(reminder('morning'));
 
-    final loaded =
-        ((await repository.load()) as Success<List<AzkarReminderEntity>>).data;
+      final loaded =
+          ((await repository.load()) as Success<List<AzkarReminderEntity>>)
+              .data;
 
-    expect(loaded, hasLength(1));
-    expect(loaded.first.categoryId, 'morning');
-    expect(loaded.first.categoryName, 'category morning');
-    expect(loaded.first.notificationId, 'reminder-morning');
-    expect(loaded.first.hour, 8);
-    expect(loaded.first.minute, 30);
-    expect(loaded.first.weekdays, {1, 3, 5});
-  });
+      expect(loaded, hasLength(1));
+      expect(loaded.first.categoryId, 'morning');
+      expect(loaded.first.categoryName, 'category morning');
+      expect(loaded.first.notificationId, 'reminder-morning');
+      expect(loaded.first.hour, 8);
+      expect(loaded.first.minute, 30);
+      expect(loaded.first.weekdays, {1, 3, 5});
+    });
 
-  test('saving the same notification id replaces the old reminder', () async {
-    await repository.save(reminder('morning'));
-    await repository.save(
-      reminder('morning').copyWith(hour: 9),
-    );
+    test('saving the same notification id replaces the old reminder', () async {
+      await repository.save(reminder('morning'));
+      await repository.save(
+        reminder('morning').copyWith(hour: 9),
+      );
 
-    final loaded =
-        ((await repository.load()) as Success<List<AzkarReminderEntity>>).data;
-    expect(loaded, hasLength(1));
-    expect(loaded.first.hour, 9);
-  });
+      final loaded =
+          ((await repository.load()) as Success<List<AzkarReminderEntity>>)
+              .data;
+      expect(loaded, hasLength(1));
+      expect(loaded.first.hour, 9);
+    });
 
-  test('deleteByCategory removes only that category reminders', () async {
-    await repository.save(reminder('morning'));
-    await repository.save(reminder('sleep'));
+    test('deleteByCategory removes only that category reminders', () async {
+      await repository.save(reminder('morning'));
+      await repository.save(reminder('sleep'));
 
-    await repository.deleteByCategory('morning');
+      await repository.deleteByCategory('morning');
 
-    final loaded =
-        ((await repository.load()) as Success<List<AzkarReminderEntity>>).data;
-    expect(loaded, hasLength(1));
-    expect(loaded.first.categoryId, 'sleep');
+      final loaded =
+          ((await repository.load()) as Success<List<AzkarReminderEntity>>)
+              .data;
+      expect(loaded, hasLength(1));
+      expect(loaded.first.categoryId, 'sleep');
+    });
   });
 }

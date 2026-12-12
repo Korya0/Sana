@@ -6,6 +6,8 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/states/app_state_header.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppStateHeader', () {
     testWidgets('long title and message render in full', (tester) async {
@@ -17,7 +19,7 @@ void main() {
           'رسالة طويلة جدًا تشرح السبب بالتفصيل الممل وتحتاج إلى أسطر كثيرة لكي تظهر كاملة للمستخدم دون أي اقتطاع أو اختصار قد يخفي معلومة مهمة';
 
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           theme: AppTheme.light,
           builder: (context, child) {
             AppSize.init(context);

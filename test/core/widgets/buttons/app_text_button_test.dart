@@ -5,6 +5,8 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppTextButton', () {
     testWidgets('renders the label and fires taps when enabled', (
@@ -55,7 +57,7 @@ void main() {
 
 Future<void> _pump(WidgetTester tester, {required Widget child}) async {
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

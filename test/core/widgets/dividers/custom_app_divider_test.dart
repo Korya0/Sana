@@ -5,6 +5,8 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/custom_app_divider.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('CustomAppDivider', () {
     testWidgets('draws three sparkles with a larger centre one', (
@@ -34,7 +36,7 @@ void main() {
 }
 
 Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-  MaterialApp(
+  localeApp(
     theme: AppTheme.light,
     builder: (context, widget) {
       AppSize.init(context);

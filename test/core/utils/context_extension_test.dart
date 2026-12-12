@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/utils/context_extension.dart';
 
+import '../../helpers/locale_app_harness.dart';
+
 void main() {
   group('ContextExtension.popOnce', () {
     testWidgets('does nothing at the root route', (tester) async {
       late BuildContext rootContext;
 
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           home: Builder(
             builder: (context) {
               rootContext = context;
@@ -29,7 +31,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           home: Builder(
             builder: (context) => TextButton(
               onPressed: () {

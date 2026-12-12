@@ -14,21 +14,22 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
     Stream<MagnetometerEvent>? magnetometerStream,
     Stream<AccelerometerEvent>? accelerometerStream,
     AppLogger logger = const AppLogger(),
+    Duration hasCompassSensorTimeout = AppDurations.ms600,
   }) : _magnetometerStream = magnetometerStream ?? magnetometerEventStream(),
        _accelerometerStream = accelerometerStream ?? accelerometerEventStream(),
-       _logger = logger;
+       _logger = logger,
+       _hasCompassSensorTimeout = hasCompassSensorTimeout;
 
   final Stream<MagnetometerEvent> _magnetometerStream;
   final Stream<AccelerometerEvent> _accelerometerStream;
   final AppLogger _logger;
+  final Duration _hasCompassSensorTimeout;
 
   // Sensor availability
   @override
   Future<bool> hasCompassSensor() async {
     try {
-      await _magnetometerStream.first.timeout(
-        AppDurations.ms600,
-      );
+      await _magnetometerStream.first.timeout(_hasCompassSensorTimeout);
       return true;
     } on Object catch (error, stackTrace) {
       _logger.error(

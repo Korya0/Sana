@@ -12,23 +12,25 @@ AppNotification reminder(String id) => AppNotification(
 );
 
 void main() {
-  test('platformId is stable for the same id', () {
-    final first = reminder('azkar-morning');
-    final second = reminder('azkar-morning');
+  group('AppNotification', () {
+    test('platformId is stable for the same id', () {
+      final first = reminder('azkar-morning');
+      final second = reminder('azkar-morning');
 
-    expect(first.platformId, second.platformId);
-  });
+      expect(first.platformId, second.platformId);
+    });
 
-  test('platformId differs for different ids', () {
-    expect(
-      reminder('azkar-morning').platformId,
-      isNot(reminder('azkar-evening').platformId),
-    );
-  });
+    test('platformId differs for different ids', () {
+      expect(
+        reminder('azkar-morning').platformId,
+        isNot(reminder('azkar-evening').platformId),
+      );
+    });
 
-  test('platformId stays stable across releases for a stored id', () {
-    // A scheduled reminder is stored and cancelled by this numeric id, so a
-    // changed hash would orphan its alarm and notification.
-    expect(reminder('azkar-morning').platformId, 1582359077);
+    test('platformId stays stable across releases for a stored id', () {
+      // A scheduled reminder is stored and cancelled by this numeric id, so a
+      // changed hash would orphan its alarm and notification.
+      expect(reminder('azkar-morning').platformId, 1582359077);
+    });
   });
 }

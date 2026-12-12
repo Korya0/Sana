@@ -22,6 +22,17 @@ import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 
 import '../../../../../helpers/recording_logger.dart';
 
+// Drains the microtask queue without timers: each completed completer
+// lets one round of scheduled stream deliveries and cancellations run.
+// Ordering-sensitive waits below use Completer-gated fakes instead.
+Future<void> _flushMicrotasks() async {
+  for (var i = 0; i < 20; i++) {
+    final completer = Completer<void>();
+    scheduleMicrotask(completer.complete);
+    await completer.future;
+  }
+}
+
 void main() {
   late _FakeRepository repository;
   late RecordingLogger logger;
@@ -31,479 +42,488 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
   });
 
-  setUp(() {
-    repository = _FakeRepository();
-    logger = RecordingLogger();
-    cubit = _TestableQiblaCubit(
-      checkCompassSensor: CheckCompassSensorUseCase(repository),
-      checkLocationPermission: CheckLocationPermissionUseCase(repository),
-      requestLocationPermission: RequestLocationPermissionUseCase(repository),
-      calculateQiblaDirection: CalculateQiblaDirectionUseCase(repository),
-      getCompassStream: GetCompassStreamUseCase(repository),
-      getLocationStream: GetLocationStreamUseCase(repository),
-      openAppSettings: OpenAppSettingsUseCase(repository),
-      openLocationSettings: OpenLocationSettingsUseCase(repository),
-      logger: logger,
-    );
-    repository.enqueueQibla(_qibla());
-  });
+  group('QiblaCubit', () {
+    setUp(() {
+      repository = _FakeRepository();
+      logger = RecordingLogger();
+      cubit = _TestableQiblaCubit(
+        checkCompassSensor: CheckCompassSensorUseCase(repository),
+        checkLocationPermission: CheckLocationPermissionUseCase(repository),
+        requestLocationPermission: RequestLocationPermissionUseCase(repository),
+        calculateQiblaDirection: CalculateQiblaDirectionUseCase(repository),
+        getCompassStream: GetCompassStreamUseCase(repository),
+        getLocationStream: GetLocationStreamUseCase(repository),
+        openAppSettings: OpenAppSettingsUseCase(repository),
+        openLocationSettings: OpenLocationSettingsUseCase(repository),
+        logger: logger,
+      );
+      repository.enqueueQibla(_qibla());
+    });
 
-  tearDown(() async {
-    if (!cubit.isClosed) await cubit.close();
-    await repository.dispose();
-  });
+    tearDown(() async {
+      if (!cubit.isClosed) await cubit.close();
+      await repository.dispose();
+    });
 
-  test('starts with QiblaInitial', () {
-    expect(cubit.state, isA<QiblaInitial>());
-  });
+    test('starts with QiblaInitial', () {
+      expect(cubit.state, isA<QiblaInitial>());
+    });
 
-  test('initialize emits unsupported when no compass sensor', () async {
-    repository.hasSensor = false;
-    final states = expectLater(
-      cubit.stream,
-      emitsInOrder(<Matcher>[isA<QiblaUnsupported>()]),
-    );
+    test('initialize emits unsupported when no compass sensor', () async {
+      repository.hasSensor = false;
+      final states = expectLater(
+        cubit.stream,
+        emitsInOrder(<Matcher>[isA<QiblaUnsupported>()]),
+      );
 
-    await cubit.initialize();
-    await states;
+      await cubit.initialize();
+      await states;
 
-    expect(cubit.state, isA<QiblaUnsupported>());
-    expect(
-      (cubit.state as QiblaUnsupported).message,
-      AppStrings.qiblaUnsupportedMessage,
-    );
-    expect(repository.hasSensorCalls, 1);
-    expect(repository.checkPermissionCalls, 0);
-  });
+      expect(cubit.state, isA<QiblaUnsupported>());
+      expect(
+        (cubit.state as QiblaUnsupported).message,
+        AppStrings.qiblaUnsupportedMessage,
+      );
+      expect(repository.hasSensorCalls, 1);
+      expect(repository.checkPermissionCalls, 0);
+    });
 
-  test('initialize forwards sensor failure message', () async {
-    repository.sensorFailure = const SensorFailure(message: 'sensor error');
-
-    await cubit.initialize();
-
-    expect(cubit.state, isA<QiblaUnsupported>());
-    expect((cubit.state as QiblaUnsupported).message, 'sensor error');
-    expect(repository.checkPermissionCalls, 0);
-  });
-
-  test('initialize emits permission when location is not granted', () async {
-    repository.hasSensor = true;
-    repository.permissionStatus = LocationPermissionStatus.denied;
-
-    await cubit.initialize();
-
-    expect(cubit.state, isA<QiblaPermission>());
-    expect(repository.calculateCalls, 0);
-  });
-
-  test(
-    'initialize emits denied when permission is permanently denied',
-    () async {
-      repository.hasSensor = true;
-      repository.permissionStatus = LocationPermissionStatus.permanentlyDenied;
+    test('initialize forwards sensor failure message', () async {
+      repository.sensorFailure = const SensorFailure(message: 'sensor error');
 
       await cubit.initialize();
 
-      expect(cubit.state, isA<QiblaDenied>());
-      expect(
-        (cubit.state as QiblaDenied).message,
-        AppStrings.locationPermissionDeniedTitle,
-      );
+      expect(cubit.state, isA<QiblaUnsupported>());
+      expect((cubit.state as QiblaUnsupported).message, 'sensor error');
+      expect(repository.checkPermissionCalls, 0);
+    });
+
+    test('initialize emits permission when location is not granted', () async {
+      repository.hasSensor = true;
+      repository.permissionStatus = LocationPermissionStatus.denied;
+
+      await cubit.initialize();
+
+      expect(cubit.state, isA<QiblaPermission>());
       expect(repository.calculateCalls, 0);
-    },
-  );
+    });
 
-  test('initialize falls back to permission when the check fails', () async {
-    repository.permissionFailure = const PermissionFailure(
-      message: 'permission check failed',
+    test(
+      'initialize emits denied when permission is permanently denied',
+      () async {
+        repository.hasSensor = true;
+        repository.permissionStatus =
+            LocationPermissionStatus.permanentlyDenied;
+
+        await cubit.initialize();
+
+        expect(cubit.state, isA<QiblaDenied>());
+        expect(
+          (cubit.state as QiblaDenied).message,
+          AppStrings.locationPermissionDeniedTitle,
+        );
+        expect(repository.calculateCalls, 0);
+      },
     );
 
-    await cubit.initialize();
+    test('initialize falls back to permission when the check fails', () async {
+      repository.permissionFailure = const PermissionFailure(
+        message: 'permission check failed',
+      );
 
-    expect(cubit.state, isA<QiblaPermission>());
-    expect(repository.checkPermissionCalls, 1);
-    expect(repository.calculateCalls, 0);
-  });
+      await cubit.initialize();
 
-  test('initialize emits loading then compass with entity values', () async {
-    repository.permissionStatus = LocationPermissionStatus.granted;
-    final states = expectLater(
-      cubit.stream,
-      emitsInOrder(<Matcher>[isA<QiblaLoading>(), isA<QiblaCompass>()]),
-    );
+      expect(cubit.state, isA<QiblaPermission>());
+      expect(repository.checkPermissionCalls, 1);
+      expect(repository.calculateCalls, 0);
+    });
 
-    await cubit.initialize();
-    await states;
+    test('initialize emits loading then compass with entity values', () async {
+      repository.permissionStatus = LocationPermissionStatus.granted;
+      final states = expectLater(
+        cubit.stream,
+        emitsInOrder(<Matcher>[isA<QiblaLoading>(), isA<QiblaCompass>()]),
+      );
 
-    final state = cubit.state as QiblaCompass;
-    expect(state.entity.phoneHeading, 10.0);
-    expect(state.entity.tilt, 1.0);
-    expect(state.entity.isLowAccuracy, isFalse);
-    expect(state.entity.direction, 135.0);
-    expect(state.entity.distanceKm, 1200.0);
-    expect(repository.calculateCalls, 1);
-  });
+      await cubit.initialize();
+      await states;
 
-  test('initialize emits failed when direction calculation fails', () async {
-    repository.permissionStatus = LocationPermissionStatus.granted;
-    repository.calculationFailure = const LocationFailure(message: 'gps off');
+      final state = cubit.state as QiblaCompass;
+      expect(state.entity.phoneHeading, 10.0);
+      expect(state.entity.tilt, 1.0);
+      expect(state.entity.isLowAccuracy, isFalse);
+      expect(state.entity.direction, 135.0);
+      expect(state.entity.distanceKm, 1200.0);
+      expect(repository.calculateCalls, 1);
+    });
 
-    await cubit.initialize();
+    test('initialize emits failed when direction calculation fails', () async {
+      repository.permissionStatus = LocationPermissionStatus.granted;
+      repository.calculationFailure = const LocationFailure(message: 'gps off');
 
-    expect(cubit.state, isA<QiblaFailed>());
-    expect((cubit.state as QiblaFailed).message, 'gps off');
-  });
+      await cubit.initialize();
 
-  test('requestPermission emits loading then denied', () async {
-    repository.permissionStatus = LocationPermissionStatus.denied;
-    final states = expectLater(
-      cubit.stream,
-      emitsInOrder(<Matcher>[isA<QiblaLoading>(), isA<QiblaDenied>()]),
-    );
+      expect(cubit.state, isA<QiblaFailed>());
+      expect((cubit.state as QiblaFailed).message, 'gps off');
+    });
 
-    await cubit.requestPermission();
-    await states;
-
-    expect(
-      (cubit.state as QiblaDenied).message,
-      AppStrings.locationPermissionDeniedTitle,
-    );
-    expect(repository.requestPermissionCalls, 1);
-  });
-
-  test('requestPermission forwards permission failure message', () async {
-    repository.requestFailure = const PermissionFailure(message: 'blocked');
-
-    await cubit.requestPermission();
-
-    expect(cubit.state, isA<QiblaDenied>());
-    expect((cubit.state as QiblaDenied).message, 'blocked');
-  });
-
-  test('requestPermission emits compass when granted', () async {
-    repository.permissionStatus = LocationPermissionStatus.granted;
-
-    await cubit.requestPermission();
-
-    expect(cubit.state, isA<QiblaCompass>());
-    expect((cubit.state as QiblaCompass).entity.direction, 135.0);
-  });
-
-  test(
-    'requestPermission emits denied when permanently denied',
-    () async {
-      repository.permissionStatus = LocationPermissionStatus.permanentlyDenied;
+    test('requestPermission emits loading then denied', () async {
+      repository.permissionStatus = LocationPermissionStatus.denied;
+      final states = expectLater(
+        cubit.stream,
+        emitsInOrder(<Matcher>[isA<QiblaLoading>(), isA<QiblaDenied>()]),
+      );
 
       await cubit.requestPermission();
+      await states;
 
-      expect(cubit.state, isA<QiblaDenied>());
       expect(
         (cubit.state as QiblaDenied).message,
         AppStrings.locationPermissionDeniedTitle,
       );
       expect(repository.requestPermissionCalls, 1);
-    },
-  );
+    });
 
-  test('startTracking emits failed with failure message', () async {
-    repository.calculationFailure = const GeneralFailure(message: 'no fix');
+    test('requestPermission forwards permission failure message', () async {
+      repository.requestFailure = const PermissionFailure(message: 'blocked');
 
-    await cubit.startTracking();
+      await cubit.requestPermission();
 
-    expect(cubit.state, isA<QiblaFailed>());
-    expect((cubit.state as QiblaFailed).message, 'no fix');
-  });
+      expect(cubit.state, isA<QiblaDenied>());
+      expect((cubit.state as QiblaDenied).message, 'blocked');
+    });
 
-  test('compass stream updates heading tilt and low accuracy', () async {
-    await cubit.startTracking();
-    expect(cubit.state, isA<QiblaCompass>());
+    test('requestPermission emits compass when granted', () async {
+      repository.permissionStatus = LocationPermissionStatus.granted;
 
-    final next = cubit.stream.firstWhere(
-      (state) => state is QiblaCompass && state.entity.phoneHeading == 180.0,
-    );
-    repository.compassController.add(
-      const Success(
-        CompassSensorData(heading: 180.0, tilt: 9.0, isLowAccuracy: true),
-      ),
-    );
-    final updated = (await next) as QiblaCompass;
+      await cubit.requestPermission();
 
-    expect(updated.entity.phoneHeading, 180.0);
-    expect(updated.entity.tilt, 9.0);
-    expect(updated.entity.isLowAccuracy, isTrue);
-    expect(updated.entity.direction, 135.0);
-    expect(updated.entity.distanceKm, 1200.0);
-  });
+      expect(cubit.state, isA<QiblaCompass>());
+      expect((cubit.state as QiblaCompass).entity.direction, 135.0);
+    });
 
-  test('location stream recomputes and keeps sensor values', () async {
-    await cubit.startTracking();
-    final sensorNext = cubit.stream.firstWhere(
-      (state) => state is QiblaCompass && state.entity.phoneHeading == 42.0,
-    );
-    repository.compassController.add(
-      const Success(
-        CompassSensorData(heading: 42.0, tilt: 7.0, isLowAccuracy: true),
-      ),
-    );
-    await sensorNext;
+    test(
+      'requestPermission emits denied when permanently denied',
+      () async {
+        repository.permissionStatus =
+            LocationPermissionStatus.permanentlyDenied;
 
-    repository.enqueueQibla(
-      _qibla(direction: 200.0, phoneHeading: 0.0, tilt: 0.0),
-    );
-    final locationNext = cubit.stream.firstWhere(
-      (state) => state is QiblaCompass && state.entity.direction == 200.0,
-    );
-    repository.locationController.add(
-      const Success(QiblaLocation(latitude: 31.0, longitude: 32.0)),
-    );
-    final updated = (await locationNext) as QiblaCompass;
+        await cubit.requestPermission();
 
-    expect(updated.entity.direction, 200.0);
-    expect(updated.entity.phoneHeading, 42.0);
-    expect(updated.entity.tilt, 7.0);
-    expect(updated.entity.isLowAccuracy, isTrue);
-    expect(repository.calculateCalls, 2);
-  });
-
-  test('compass stream failure is not logged again', () async {
-    await cubit.startTracking();
-    expect(cubit.state, isA<QiblaCompass>());
-
-    repository.compassController.add(
-      const FailureResult(SensorFailure(message: 'already logged')),
-    );
-    await Future<void>.delayed(Duration.zero);
-
-    expect(logger.errorCount, 0);
-    expect(cubit.state, isA<QiblaCompass>());
-  });
-
-  test('raw compass stream error is logged', () async {
-    await cubit.startTracking();
-
-    repository.compassController.addError(StateError('raw failure'));
-    await Future<void>.delayed(Duration.zero);
-
-    expect(logger.errorCount, 1);
-  });
-
-  test('raw location stream error is logged', () async {
-    await cubit.startTracking();
-    final calculateCalls = repository.calculateCalls;
-
-    repository.locationController.addError(StateError('raw failure'));
-    await Future<void>.delayed(Duration.zero);
-
-    expect(logger.errorCount, 1);
-    expect(repository.calculateCalls, calculateCalls);
-  });
-
-  test('location stream failure is not logged again', () async {
-    await cubit.startTracking();
-    final calculateCalls = repository.calculateCalls;
-
-    repository.locationController.add(
-      const FailureResult(LocationFailure(message: 'already logged')),
-    );
-    await Future<void>.delayed(Duration.zero);
-
-    expect(logger.errorCount, 0);
-    expect(repository.calculateCalls, calculateCalls);
-  });
-
-  test('overlapping location events run one calculation at a time', () async {
-    await cubit.startTracking();
-    final gate = Completer<void>();
-    repository.calculationGate = gate;
-    repository.enqueueQibla(_qibla(direction: 200.0));
-    repository.enqueueQibla(_qibla(direction: 300.0));
-
-    repository.locationController.add(
-      const Success(QiblaLocation(latitude: 31.0, longitude: 32.0)),
-    );
-    await Future<void>.delayed(Duration.zero);
-    // Arrives while the first recalculation is still running: dropped.
-    repository.locationController.add(
-      const Success(QiblaLocation(latitude: 31.0, longitude: 32.0)),
-    );
-    await Future<void>.delayed(Duration.zero);
-
-    expect(repository.calculateCalls, 2);
-
-    gate.complete();
-    await cubit.stream.firstWhere(
-      (state) => state is QiblaCompass && state.entity.direction == 200.0,
-    );
-    await Future<void>.delayed(Duration.zero);
-
-    // The guard is released: the next event recalculates again.
-    repository.locationController.add(
-      const Success(QiblaLocation(latitude: 31.0, longitude: 32.0)),
-    );
-    await cubit.stream.firstWhere(
-      (state) => state is QiblaCompass && state.entity.direction == 300.0,
+        expect(cubit.state, isA<QiblaDenied>());
+        expect(
+          (cubit.state as QiblaDenied).message,
+          AppStrings.locationPermissionDeniedTitle,
+        );
+        expect(repository.requestPermissionCalls, 1);
+      },
     );
 
-    expect(repository.calculateCalls, 3);
-  });
+    test('startTracking emits failed with failure message', () async {
+      repository.calculationFailure = const GeneralFailure(message: 'no fix');
 
-  test('recheckOnResume skips pending states', () async {
-    for (final state in <QiblaState>[
-      const QiblaInitial(),
-      const QiblaPermission(),
-      const QiblaLoading(),
-      const QiblaUnsupported('unsupported'),
-    ]) {
-      cubit.setTestState(state);
+      await cubit.startTracking();
+
+      expect(cubit.state, isA<QiblaFailed>());
+      expect((cubit.state as QiblaFailed).message, 'no fix');
+    });
+
+    test('compass stream updates heading tilt and low accuracy', () async {
+      await cubit.startTracking();
+      expect(cubit.state, isA<QiblaCompass>());
+
+      final next = cubit.stream.firstWhere(
+        (state) => state is QiblaCompass && state.entity.phoneHeading == 180.0,
+      );
+      repository.compassController.add(
+        const Success(
+          CompassSensorData(heading: 180.0, tilt: 9.0, isLowAccuracy: true),
+        ),
+      );
+      final updated = (await next) as QiblaCompass;
+
+      expect(updated.entity.phoneHeading, 180.0);
+      expect(updated.entity.tilt, 9.0);
+      expect(updated.entity.isLowAccuracy, isTrue);
+      expect(updated.entity.direction, 135.0);
+      expect(updated.entity.distanceKm, 1200.0);
+    });
+
+    test('location stream recomputes and keeps sensor values', () async {
+      await cubit.startTracking();
+      final sensorNext = cubit.stream.firstWhere(
+        (state) => state is QiblaCompass && state.entity.phoneHeading == 42.0,
+      );
+      repository.compassController.add(
+        const Success(
+          CompassSensorData(heading: 42.0, tilt: 7.0, isLowAccuracy: true),
+        ),
+      );
+      await sensorNext;
+
+      repository.enqueueQibla(
+        _qibla(direction: 200.0, phoneHeading: 0.0, tilt: 0.0),
+      );
+      final locationNext = cubit.stream.firstWhere(
+        (state) => state is QiblaCompass && state.entity.direction == 200.0,
+      );
+      repository.locationController.add(
+        const Success(QiblaLocation(latitude: 31.0, longitude: 32.0)),
+      );
+      final updated = (await locationNext) as QiblaCompass;
+
+      expect(updated.entity.direction, 200.0);
+      expect(updated.entity.phoneHeading, 42.0);
+      expect(updated.entity.tilt, 7.0);
+      expect(updated.entity.isLowAccuracy, isTrue);
+      expect(repository.calculateCalls, 2);
+    });
+
+    test('compass stream failure is not logged again', () async {
+      await cubit.startTracking();
+      expect(cubit.state, isA<QiblaCompass>());
+
+      repository.compassController.add(
+        const FailureResult(SensorFailure(message: 'already logged')),
+      );
+      await _flushMicrotasks();
+
+      expect(logger.errorCount, 0);
+      expect(cubit.state, isA<QiblaCompass>());
+    });
+
+    test('raw compass stream error is logged', () async {
+      await cubit.startTracking();
+
+      repository.compassController.addError(StateError('raw failure'));
+      await _flushMicrotasks();
+
+      expect(logger.errorCount, 1);
+    });
+
+    test('raw location stream error is logged', () async {
+      await cubit.startTracking();
+      final calculateCalls = repository.calculateCalls;
+
+      repository.locationController.addError(StateError('raw failure'));
+      await _flushMicrotasks();
+
+      expect(logger.errorCount, 1);
+      expect(repository.calculateCalls, calculateCalls);
+    });
+
+    test('location stream failure is not logged again', () async {
+      await cubit.startTracking();
+      final calculateCalls = repository.calculateCalls;
+
+      repository.locationController.add(
+        const FailureResult(LocationFailure(message: 'already logged')),
+      );
+      await _flushMicrotasks();
+
+      expect(logger.errorCount, 0);
+      expect(repository.calculateCalls, calculateCalls);
+    });
+
+    test('overlapping location events run one calculation at a time', () async {
+      await cubit.startTracking();
+      final gate = Completer<void>();
+      final calculationStarted = Completer<void>();
+      repository.calculationGate = gate;
+      repository.calculationStarted = calculationStarted;
+      repository.enqueueQibla(_qibla(direction: 200.0));
+      repository.enqueueQibla(_qibla(direction: 300.0));
+
+      repository.locationController.add(
+        const Success(QiblaLocation(latitude: 31.0, longitude: 32.0)),
+      );
+      await calculationStarted.future;
+      // Arrives while the first recalculation is still running: dropped.
+      repository.locationController.add(
+        const Success(QiblaLocation(latitude: 31.0, longitude: 32.0)),
+      );
+      await _flushMicrotasks();
+
+      expect(repository.calculateCalls, 2);
+
+      gate.complete();
+      await cubit.stream.firstWhere(
+        (state) => state is QiblaCompass && state.entity.direction == 200.0,
+      );
+      await _flushMicrotasks();
+
+      // The guard is released: the next event recalculates again.
+      repository.locationController.add(
+        const Success(QiblaLocation(latitude: 31.0, longitude: 32.0)),
+      );
+      await cubit.stream.firstWhere(
+        (state) => state is QiblaCompass && state.entity.direction == 300.0,
+      );
+
+      expect(repository.calculateCalls, 3);
+    });
+
+    test('recheckOnResume skips pending states', () async {
+      for (final state in <QiblaState>[
+        const QiblaInitial(),
+        const QiblaPermission(),
+        const QiblaLoading(),
+        const QiblaUnsupported('unsupported'),
+      ]) {
+        cubit.setTestState(state);
+        await cubit.recheckOnResume();
+        expect(repository.checkPermissionCalls, 0);
+      }
+    });
+
+    test(
+      'recheckOnResume starts tracking when permission is granted',
+      () async {
+        cubit.setTestState(
+          const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
+        );
+        repository.permissionStatus = LocationPermissionStatus.granted;
+
+        await cubit.recheckOnResume();
+
+        expect(cubit.state, isA<QiblaCompass>());
+        expect(repository.checkPermissionCalls, 1);
+      },
+    );
+
+    test('recheckOnResume emits denied when permission was revoked', () async {
+      cubit.setTestState(_compassState());
+      repository.permissionStatus = LocationPermissionStatus.denied;
+
       await cubit.recheckOnResume();
-      expect(repository.checkPermissionCalls, 0);
-    }
-  });
 
-  test('recheckOnResume starts tracking when permission is granted', () async {
-    cubit.setTestState(
-      const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
-    );
-    repository.permissionStatus = LocationPermissionStatus.granted;
+      expect(cubit.state, isA<QiblaDenied>());
+      expect(
+        (cubit.state as QiblaDenied).message,
+        AppStrings.locationPermissionDeniedTitle,
+      );
+    });
 
-    await cubit.recheckOnResume();
+    test('recheckOnResume does not re-emit an existing denied state', () async {
+      cubit.setTestState(const QiblaDenied('already denied'));
+      repository.permissionStatus = LocationPermissionStatus.denied;
+      var emissions = 0;
+      final subscription = cubit.stream.listen((_) => emissions++);
 
-    expect(cubit.state, isA<QiblaCompass>());
-    expect(repository.checkPermissionCalls, 1);
-  });
+      await cubit.recheckOnResume();
+      await subscription.cancel();
 
-  test('recheckOnResume emits denied when permission was revoked', () async {
-    cubit.setTestState(_compassState());
-    repository.permissionStatus = LocationPermissionStatus.denied;
+      expect(emissions, 0);
+      expect((cubit.state as QiblaDenied).message, 'already denied');
+    });
 
-    await cubit.recheckOnResume();
+    test('resumed lifecycle triggers recheckOnResume', () async {
+      cubit.setTestState(_compassState());
+      repository.permissionStatus = LocationPermissionStatus.denied;
+      final denied = cubit.stream.firstWhere((state) => state is QiblaDenied);
 
-    expect(cubit.state, isA<QiblaDenied>());
-    expect(
-      (cubit.state as QiblaDenied).message,
-      AppStrings.locationPermissionDeniedTitle,
-    );
-  });
+      cubit.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await _flushMicrotasks();
+      expect(cubit.state, isA<QiblaCompass>());
 
-  test('recheckOnResume does not re-emit an existing denied state', () async {
-    cubit.setTestState(const QiblaDenied('already denied'));
-    repository.permissionStatus = LocationPermissionStatus.denied;
-    var emissions = 0;
-    final subscription = cubit.stream.listen((_) => emissions++);
+      cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await denied;
 
-    await cubit.recheckOnResume();
-    await subscription.cancel();
+      expect(cubit.state, isA<QiblaDenied>());
+    });
 
-    expect(emissions, 0);
-    expect((cubit.state as QiblaDenied).message, 'already denied');
-  });
+    test('pausing or hiding stops sensor subscriptions', () async {
+      for (final lifecycle in <AppLifecycleState>[
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+      ]) {
+        await cubit.startTracking();
+        expect(repository.compassController.hasListener, isTrue);
+        expect(repository.locationController.hasListener, isTrue);
 
-  test('resumed lifecycle triggers recheckOnResume', () async {
-    cubit.setTestState(_compassState());
-    repository.permissionStatus = LocationPermissionStatus.denied;
-    final denied = cubit.stream.firstWhere((state) => state is QiblaDenied);
+        cubit.didChangeAppLifecycleState(lifecycle);
+        await _flushMicrotasks();
 
-    cubit.didChangeAppLifecycleState(AppLifecycleState.paused);
-    await Future<void>.delayed(const Duration(milliseconds: 1));
-    expect(cubit.state, isA<QiblaCompass>());
+        expect(
+          repository.compassController.hasListener,
+          isFalse,
+          reason: '$lifecycle must stop the compass subscription',
+        );
+        expect(
+          repository.locationController.hasListener,
+          isFalse,
+          reason: '$lifecycle must stop the location subscription',
+        );
+      }
+    });
 
-    cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
-    await denied;
+    test('resuming after pause restarts tracking through recheck', () async {
+      await cubit.startTracking();
+      cubit.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await _flushMicrotasks();
+      expect(repository.compassController.hasListener, isFalse);
 
-    expect(cubit.state, isA<QiblaDenied>());
-  });
+      final restarted = cubit.stream.firstWhere(
+        (state) => state is QiblaCompass,
+      );
+      cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await restarted;
+      await _flushMicrotasks();
 
-  test('pausing or hiding stops sensor subscriptions', () async {
-    for (final lifecycle in <AppLifecycleState>[
-      AppLifecycleState.paused,
-      AppLifecycleState.hidden,
-    ]) {
+      expect(repository.checkPermissionCalls, 1);
+      expect(repository.compassController.hasListener, isTrue);
+      expect(repository.locationController.hasListener, isTrue);
+    });
+
+    test('settings methods delegate without changing state', () async {
+      var emissions = 0;
+      final subscription = cubit.stream.listen((_) => emissions++);
+
+      await cubit.openAppSettings();
+      await cubit.openLocationSettings();
+      await subscription.cancel();
+
+      expect(repository.openAppSettingsCalls, 1);
+      expect(repository.openLocationSettingsCalls, 1);
+      expect(emissions, 0);
+      expect(cubit.state, isA<QiblaInitial>());
+    });
+
+    test('close cancels active sensor subscriptions', () async {
       await cubit.startTracking();
       expect(repository.compassController.hasListener, isTrue);
       expect(repository.locationController.hasListener, isTrue);
 
-      cubit.didChangeAppLifecycleState(lifecycle);
-      await Future<void>.delayed(Duration.zero);
+      await cubit.close();
 
-      expect(
-        repository.compassController.hasListener,
-        isFalse,
-        reason: '$lifecycle must stop the compass subscription',
+      expect(repository.compassController.hasListener, isFalse);
+      expect(repository.locationController.hasListener, isFalse);
+    });
+
+    test('close stops emissions and delegation', () async {
+      await cubit.close();
+      expect(cubit.isClosed, isTrue);
+
+      await cubit.initialize();
+      await cubit.recheckOnResume();
+      await cubit.requestPermission();
+      await cubit.startTracking();
+      await cubit.openAppSettings();
+      await cubit.openLocationSettings();
+      cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      repository.compassController.add(
+        const Success(CompassSensorData(heading: 90.0, tilt: 0.0)),
       );
-      expect(
-        repository.locationController.hasListener,
-        isFalse,
-        reason: '$lifecycle must stop the location subscription',
-      );
-    }
-  });
+      await _flushMicrotasks();
 
-  test('resuming after pause restarts tracking through recheck', () async {
-    await cubit.startTracking();
-    cubit.didChangeAppLifecycleState(AppLifecycleState.paused);
-    await Future<void>.delayed(Duration.zero);
-    expect(repository.compassController.hasListener, isFalse);
-
-    final restarted = cubit.stream.firstWhere(
-      (state) => state is QiblaCompass,
-    );
-    cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
-    await restarted;
-    await Future<void>.delayed(Duration.zero);
-
-    expect(repository.checkPermissionCalls, 1);
-    expect(repository.compassController.hasListener, isTrue);
-    expect(repository.locationController.hasListener, isTrue);
-  });
-
-  test('settings methods delegate without changing state', () async {
-    var emissions = 0;
-    final subscription = cubit.stream.listen((_) => emissions++);
-
-    await cubit.openAppSettings();
-    await cubit.openLocationSettings();
-    await subscription.cancel();
-
-    expect(repository.openAppSettingsCalls, 1);
-    expect(repository.openLocationSettingsCalls, 1);
-    expect(emissions, 0);
-    expect(cubit.state, isA<QiblaInitial>());
-  });
-
-  test('close cancels active sensor subscriptions', () async {
-    await cubit.startTracking();
-    expect(repository.compassController.hasListener, isTrue);
-    expect(repository.locationController.hasListener, isTrue);
-
-    await cubit.close();
-
-    expect(repository.compassController.hasListener, isFalse);
-    expect(repository.locationController.hasListener, isFalse);
-  });
-
-  test('close stops emissions and delegation', () async {
-    await cubit.close();
-    expect(cubit.isClosed, isTrue);
-
-    await cubit.initialize();
-    await cubit.recheckOnResume();
-    await cubit.requestPermission();
-    await cubit.startTracking();
-    await cubit.openAppSettings();
-    await cubit.openLocationSettings();
-    cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
-    repository.compassController.add(
-      const Success(CompassSensorData(heading: 90.0, tilt: 0.0)),
-    );
-    await Future<void>.delayed(const Duration(milliseconds: 1));
-
-    expect(cubit.state, isA<QiblaInitial>());
-    expect(repository.hasSensorCalls, 0);
-    expect(repository.checkPermissionCalls, 0);
-    expect(repository.requestPermissionCalls, 0);
-    expect(repository.calculateCalls, 0);
-    expect(repository.openAppSettingsCalls, 0);
-    expect(repository.openLocationSettingsCalls, 0);
+      expect(cubit.state, isA<QiblaInitial>());
+      expect(repository.hasSensorCalls, 0);
+      expect(repository.checkPermissionCalls, 0);
+      expect(repository.requestPermissionCalls, 0);
+      expect(repository.calculateCalls, 0);
+      expect(repository.openAppSettingsCalls, 0);
+      expect(repository.openLocationSettingsCalls, 0);
+    });
   });
 }
 
@@ -547,6 +567,7 @@ class _FakeRepository implements QiblaRepository {
   Failure? requestFailure;
   Failure? calculationFailure;
   Completer<void>? calculationGate;
+  Completer<void>? calculationStarted;
 
   final List<QiblaEntity> _qiblaQueue = <QiblaEntity>[];
   QiblaEntity? _lastQibla;
@@ -593,6 +614,9 @@ class _FakeRepository implements QiblaRepository {
   @override
   Future<Result<QiblaEntity>> calculateQiblaDirection() async {
     calculateCalls++;
+    if (calculationStarted != null && !calculationStarted!.isCompleted) {
+      calculationStarted!.complete();
+    }
     if (calculationGate != null) await calculationGate!.future;
     if (calculationFailure != null) return FailureResult(calculationFailure!);
     if (_qiblaQueue.isNotEmpty) _lastQibla = _qiblaQueue.removeAt(0);

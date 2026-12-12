@@ -79,187 +79,192 @@ void main() {
   late _FakeScheduler scheduler;
   late SalawatRepeatRepositoryImpl repository;
 
-  setUp(() {
-    local = _FakeLocal();
-    scheduler = _FakeScheduler();
-    repository = SalawatRepeatRepositoryImpl(
-      local,
-      scheduler,
-      const AppLogger(),
-    );
-  });
+  group('SalawatRepeatRepository', () {
+    setUp(() {
+      local = _FakeLocal();
+      scheduler = _FakeScheduler();
+      repository = SalawatRepeatRepositoryImpl(
+        local,
+        scheduler,
+        const AppLogger(),
+      );
+    });
 
-  test('load returns the stored settings', () async {
-    local.settings = const SalawatRepeatSettingsEntity(isEnabled: true);
+    test('load returns the stored settings', () async {
+      local.settings = const SalawatRepeatSettingsEntity(isEnabled: true);
 
-    final result = await repository.load();
+      final result = await repository.load();
 
-    expect(result, isA<Success<SalawatRepeatSettingsEntity>>());
-    expect(
-      (result as Success<SalawatRepeatSettingsEntity>).data.isEnabled,
-      isTrue,
-    );
-  });
+      expect(result, isA<Success<SalawatRepeatSettingsEntity>>());
+      expect(
+        (result as Success<SalawatRepeatSettingsEntity>).data.isEnabled,
+        isTrue,
+      );
+    });
 
-  test('load reports a failure when the store throws', () async {
-    local.failLoad = true;
+    test('load reports a failure when the store throws', () async {
+      local.failLoad = true;
 
-    final result = await repository.load();
+      final result = await repository.load();
 
-    expect(result, isA<FailureResult<SalawatRepeatSettingsEntity>>());
-    expect(
-      (result as FailureResult<SalawatRepeatSettingsEntity>).failure.message,
-      AppStrings.salawatRepeatLoadError,
-    );
-  });
+      expect(result, isA<FailureResult<SalawatRepeatSettingsEntity>>());
+      expect(
+        (result as FailureResult<SalawatRepeatSettingsEntity>).failure.message,
+        AppStrings.salawatRepeatLoadError,
+      );
+    });
 
-  test('saving a disabled reminder cancels the chain', () async {
-    final result = await repository.save(const SalawatRepeatSettingsEntity());
+    test('saving a disabled reminder cancels the chain', () async {
+      final result = await repository.save(const SalawatRepeatSettingsEntity());
 
-    expect(result, isA<Success<void>>());
-    expect(scheduler.cancelCount, 1);
-    expect(scheduler.lastRequest, isNull);
-    expect(local.saved.single.isEnabled, isFalse);
-  });
+      expect(result, isA<Success<void>>());
+      expect(scheduler.cancelCount, 1);
+      expect(scheduler.lastRequest, isNull);
+      expect(local.saved.single.isEnabled, isFalse);
+    });
 
-  test('saving an enabled reminder syncs the chain with its channel', () async {
-    const settings = SalawatRepeatSettingsEntity(
-      isEnabled: true,
-      sound: SalawatRepeatSound.salawatNabi2,
-    );
+    test(
+      'saving an enabled reminder syncs the chain with its channel',
+      () async {
+        const settings = SalawatRepeatSettingsEntity(
+          isEnabled: true,
+          sound: SalawatRepeatSound.salawatNabi2,
+        );
 
-    final result = await repository.save(settings);
+        final result = await repository.save(settings);
 
-    expect(result, isA<Success<void>>());
-    final request = scheduler.lastRequest!;
-    expect(
-      request.channelId,
-      SalawatRepeatConstants.channelIdFor('salawat_nabi_2'),
-    );
-    expect(request.title, AppStrings.salawatRepeatTitle);
-    expect(request.settings, settings);
-    expect(request.resync, isFalse);
-  });
-
-  test('a failed sync surfaces the save error', () async {
-    scheduler.failSync = true;
-
-    final result = await repository.save(
-      const SalawatRepeatSettingsEntity(isEnabled: true),
+        expect(result, isA<Success<void>>());
+        final request = scheduler.lastRequest!;
+        expect(
+          request.channelId,
+          SalawatRepeatConstants.channelIdFor('salawat_nabi_2'),
+        );
+        expect(request.title, AppStrings.salawatRepeatTitle);
+        expect(request.settings, settings);
+        expect(request.resync, isFalse);
+      },
     );
 
-    expect(result, isA<FailureResult<void>>());
-    expect(
-      (result as FailureResult<void>).failure.message,
-      AppStrings.azkarReminderSaveError,
-    );
-    // The previous settings are restored so local and native stay paired.
-    expect(local.settings, const SalawatRepeatSettingsEntity());
-  });
+    test('a failed sync surfaces the save error', () async {
+      scheduler.failSync = true;
 
-  test('resync asks the chain to keep a pending alarm', () async {
-    local.settings = const SalawatRepeatSettingsEntity(isEnabled: true);
+      final result = await repository.save(
+        const SalawatRepeatSettingsEntity(isEnabled: true),
+      );
 
-    final result = await repository.resync();
+      expect(result, isA<FailureResult<void>>());
+      expect(
+        (result as FailureResult<void>).failure.message,
+        AppStrings.azkarReminderSaveError,
+      );
+      // The previous settings are restored so local and native stay paired.
+      expect(local.settings, const SalawatRepeatSettingsEntity());
+    });
 
-    expect(result, isA<Success<void>>());
-    expect(scheduler.lastRequest, isNotNull);
-    // A resync must not move a reminder that is still coming
-    expect(scheduler.lastRequest!.resync, isTrue);
-    expect(
-      scheduler.lastRequest!.toMap()[SalawatRepeatConstants.payloadResync],
-      isTrue,
-    );
-  });
+    test('resync asks the chain to keep a pending alarm', () async {
+      local.settings = const SalawatRepeatSettingsEntity(isEnabled: true);
 
-  test('preview and stop reach the native chain', () async {
-    expect(
-      await repository.preview(SalawatRepeatSound.salawatNabi1),
-      isA<Success<void>>(),
-    );
-    expect(scheduler.lastPreviewKey, 'salawat_nabi_1');
+      final result = await repository.resync();
 
-    await repository.stopPreview();
-    expect(scheduler.stopPreviewCount, 1);
-  });
+      expect(result, isA<Success<void>>());
+      expect(scheduler.lastRequest, isNotNull);
+      // A resync must not move a reminder that is still coming
+      expect(scheduler.lastRequest!.resync, isTrue);
+      expect(
+        scheduler.lastRequest!.toMap()[SalawatRepeatConstants.payloadResync],
+        isTrue,
+      );
+    });
 
-  test('a failed preview reports the preview error', () async {
-    scheduler.failPreview = true;
+    test('preview and stop reach the native chain', () async {
+      expect(
+        await repository.preview(SalawatRepeatSound.salawatNabi1),
+        isA<Success<void>>(),
+      );
+      expect(scheduler.lastPreviewKey, 'salawat_nabi_1');
 
-    final result = await repository.preview(SalawatRepeatSound.salawatNabi1);
+      await repository.stopPreview();
+      expect(scheduler.stopPreviewCount, 1);
+    });
 
-    expect(result, isA<FailureResult<void>>());
-    expect(
-      (result as FailureResult<void>).failure.message,
-      AppStrings.salawatRepeatPreviewError,
-    );
-  });
+    test('a failed preview reports the preview error', () async {
+      scheduler.failPreview = true;
 
-  test('a missing sound file reports the preview error', () async {
-    scheduler.previewPlays = false;
+      final result = await repository.preview(SalawatRepeatSound.salawatNabi1);
 
-    final result = await repository.preview(SalawatRepeatSound.salawatNabi1);
+      expect(result, isA<FailureResult<void>>());
+      expect(
+        (result as FailureResult<void>).failure.message,
+        AppStrings.salawatRepeatPreviewError,
+      );
+    });
 
-    expect(result, isA<FailureResult<void>>());
-    expect(
-      (result as FailureResult<void>).failure.message,
-      AppStrings.salawatRepeatPreviewError,
-    );
-  });
+    test('a missing sound file reports the preview error', () async {
+      scheduler.previewPlays = false;
 
-  test('the confirmation goes out on the chosen sound channel', () async {
-    const settings = SalawatRepeatSettingsEntity(
-      isEnabled: true,
-      sound: SalawatRepeatSound.salawatNabi3,
-    );
+      final result = await repository.preview(SalawatRepeatSound.salawatNabi1);
 
-    final result = await repository.confirm(settings, 'summary');
+      expect(result, isA<FailureResult<void>>());
+      expect(
+        (result as FailureResult<void>).failure.message,
+        AppStrings.salawatRepeatPreviewError,
+      );
+    });
 
-    expect((result as Success<bool>).data, isTrue);
-    final request = scheduler.lastConfirmRequest!;
-    expect(request.title, AppStrings.salawatRepeatConfirmTitle);
-    expect(request.body, 'summary');
-    expect(
-      request.channelId,
-      SalawatRepeatConstants.channelIdFor('salawat_nabi_3'),
-    );
-    expect(request.settings, settings);
-  });
+    test('the confirmation goes out on the chosen sound channel', () async {
+      const settings = SalawatRepeatSettingsEntity(
+        isEnabled: true,
+        sound: SalawatRepeatSound.salawatNabi3,
+      );
 
-  test('a hidden confirmation is reported without an error', () async {
-    scheduler.confirmShown = false;
+      final result = await repository.confirm(settings, 'summary');
 
-    final result = await repository.confirm(
-      const SalawatRepeatSettingsEntity(isEnabled: true),
-      'summary',
-    );
+      expect((result as Success<bool>).data, isTrue);
+      final request = scheduler.lastConfirmRequest!;
+      expect(request.title, AppStrings.salawatRepeatConfirmTitle);
+      expect(request.body, 'summary');
+      expect(
+        request.channelId,
+        SalawatRepeatConstants.channelIdFor('salawat_nabi_3'),
+      );
+      expect(request.settings, settings);
+    });
 
-    expect((result as Success<bool>).data, isFalse);
-  });
+    test('a hidden confirmation is reported without an error', () async {
+      scheduler.confirmShown = false;
 
-  test('a failed confirmation reports the confirm error', () async {
-    scheduler.failConfirm = true;
+      final result = await repository.confirm(
+        const SalawatRepeatSettingsEntity(isEnabled: true),
+        'summary',
+      );
 
-    final result = await repository.confirm(
-      const SalawatRepeatSettingsEntity(isEnabled: true),
-      'summary',
-    );
+      expect((result as Success<bool>).data, isFalse);
+    });
 
-    expect(result, isA<FailureResult<bool>>());
-    expect(
-      (result as FailureResult<bool>).failure.message,
-      AppStrings.salawatRepeatConfirmError,
-    );
-  });
+    test('a failed confirmation reports the confirm error', () async {
+      scheduler.failConfirm = true;
 
-  test('stopPreview swallows a native failure', () async {
-    final failing = _FailingStopScheduler();
+      final result = await repository.confirm(
+        const SalawatRepeatSettingsEntity(isEnabled: true),
+        'summary',
+      );
 
-    await SalawatRepeatRepositoryImpl(
-      local,
-      failing,
-      const AppLogger(),
-    ).stopPreview();
+      expect(result, isA<FailureResult<bool>>());
+      expect(
+        (result as FailureResult<bool>).failure.message,
+        AppStrings.salawatRepeatConfirmError,
+      );
+    });
+
+    test('stopPreview swallows a native failure', () async {
+      final failing = _FailingStopScheduler();
+
+      await SalawatRepeatRepositoryImpl(
+        local,
+        failing,
+        const AppLogger(),
+      ).stopPreview();
+    });
   });
 }
 

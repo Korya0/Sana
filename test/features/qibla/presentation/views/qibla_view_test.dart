@@ -35,404 +35,415 @@ import '../../../../helpers/scroll_assertions.dart';
 import '../widgets/widget_test_harness.dart';
 
 void main() {
-  testWidgets('shows the app bar title', (tester) async {
-    await _pumpState(tester, const QiblaPermission());
+  group('QiblaView', () {
+    testWidgets('shows the app bar title', (tester) async {
+      await _pumpState(tester, const QiblaPermission());
 
-    expect(find.text(AppStrings.qiblaHeader), findsOneWidget);
-  });
+      expect(find.text(AppStrings.qiblaHeader), findsOneWidget);
+    });
 
-  testWidgets('permission state meets accessibility guidelines', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await _pumpState(tester, const QiblaPermission());
+    testWidgets('permission state meets accessibility guidelines', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pumpState(tester, const QiblaPermission());
 
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    handle.dispose();
-  });
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    });
 
-  for (final state in <QiblaState>[
-    const QiblaInitial(),
-    const QiblaLoading(),
-  ]) {
-    testWidgets('renders skeleton for ${state.runtimeType}', (tester) async {
-      await _pumpState(tester, state);
+    for (final state in <QiblaState>[
+      const QiblaInitial(),
+      const QiblaLoading(),
+    ]) {
+      testWidgets('renders skeleton for ${state.runtimeType}', (tester) async {
+        await _pumpState(tester, state);
 
-      expect(find.byType(QiblaLoadingSkeleton), findsOneWidget);
-      expect(find.byType(AppFadeThroughSwitcher), findsOneWidget);
+        expect(find.byType(QiblaLoadingSkeleton), findsOneWidget);
+        expect(find.byType(AppFadeThroughSwitcher), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('permission button calls requestPermission', (tester) async {
+      final cubit = await _pumpState(tester, const QiblaPermission());
+
+      expect(find.text(AppStrings.qiblaPermissionTitle), findsOneWidget);
+      expect(find.text(AppStrings.qiblaAllow), findsOneWidget);
+      final button = find.ancestor(
+        of: find.text(AppStrings.qiblaAllow),
+        matching: find.byType(AppPressable),
+      );
+      expect(button, findsOneWidget);
+      // The label may wrap onto two lines at small widths.
+      final handle = tester.ensureSemantics();
+      final semantics = tester.getSemantics(button);
+      expect(semantics.label, contains(RegExp(r'السماح\s+بالموقع')));
+      handle.dispose();
+
+      await tester.tap(button);
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(cubit.requestPermissionCalls, 1);
+    });
+
+    testWidgets('compass state shows card and painter values', (tester) async {
+      await _pumpState(tester, _facingState());
+
+      expect(find.byType(QiblaCompassContent), findsOneWidget);
+      expect(find.byType(QiblaCompassDial), findsOneWidget);
+      expect(find.text(AppStrings.qiblaFacing), findsOneWidget);
+      final painter =
+          tester
+                  .widget<CustomPaint>(
+                    find.byWidgetPredicate(
+                      (widget) =>
+                          widget is CustomPaint &&
+                          widget.painter is CompassDialPainter,
+                    ),
+                  )
+                  .painter!
+              as CompassDialPainter;
+      expect(painter.qiblaDirection, 0.0);
+      expect(painter.isFacing, isTrue);
+    });
+
+    testWidgets('denied button calls openAppSettings', (tester) async {
+      final cubit = await _pumpState(
+        tester,
+        const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
+      );
+
+      expect(
+        find.text(AppStrings.locationPermissionDeniedTitle),
+        findsOneWidget,
+      );
+      final button = find.ancestor(
+        of: find.text(AppStrings.openSettings),
+        matching: find.byType(AppPressable),
+      );
+      expect(button, findsOneWidget);
+
+      await tester.tap(button);
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(cubit.openAppSettingsCalls, 1);
+    });
+
+    testWidgets('failed button calls openLocationSettings', (tester) async {
+      final cubit = await _pumpState(
+        tester,
+        const QiblaFailed(AppStrings.locationUnavailableTitle),
+      );
+
+      expect(find.text(AppStrings.locationUnavailableTitle), findsOneWidget);
+      final button = find.ancestor(
+        of: find.text(AppStrings.qiblaOpenLocationSettings),
+        matching: find.byType(AppPressable),
+      );
+      expect(button, findsOneWidget);
+
+      await tester.tap(button);
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(cubit.openLocationSettingsCalls, 1);
+    });
+
+    testWidgets('unsupported button pops without cubit calls', (tester) async {
+      final cubit = await _pumpState(
+        tester,
+        const QiblaUnsupported(AppStrings.qiblaUnsupportedMessage),
+        withBackStack: true,
+      );
+
+      expect(find.text(AppStrings.qiblaUnsupportedTitle), findsOneWidget);
+      final button = find.ancestor(
+        of: find.text(AppStrings.back),
+        matching: find.byType(AppPressable),
+      );
+      expect(button, findsOneWidget);
+
+      await tester.tap(button);
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(cubit.requestPermissionCalls, 0);
+      expect(cubit.openAppSettingsCalls, 0);
+      expect(cubit.openLocationSettingsCalls, 0);
+      expect(find.byType(QiblaView), findsNothing);
       expect(tester.takeException(), isNull);
     });
-  }
 
-  testWidgets('permission button calls requestPermission', (tester) async {
-    final cubit = await _pumpState(tester, const QiblaPermission());
+    for (final size in <Size>[
+      const Size(320, 640),
+      const Size(400, 900),
+      const Size(600, 1000),
+    ]) {
+      testWidgets('permission state fits $size', (tester) async {
+        await _pumpState(tester, const QiblaPermission(), size: size);
 
-    expect(find.text(AppStrings.qiblaPermissionTitle), findsOneWidget);
-    expect(find.text(AppStrings.qiblaAllow), findsOneWidget);
-    final button = find.ancestor(
-      of: find.text(AppStrings.qiblaAllow),
-      matching: find.byType(AppPressable),
-    );
-    expect(button, findsOneWidget);
-    // The label may wrap onto two lines at small widths.
-    final handle = tester.ensureSemantics();
-    final semantics = tester.getSemantics(button);
-    expect(semantics.label, contains(RegExp(r'السماح\s+بالموقع')));
-    handle.dispose();
+        expect(find.byType(AppPressable), findsWidgets);
+        expect(tester.takeException(), isNull);
+        expectNoExtraScroll(
+          tester,
+          reason: 'Qibla permission must not scroll when content fits at $size',
+        );
+      });
+    }
 
-    await tester.tap(button);
-    await tester.pump(const Duration(milliseconds: 200));
-
-    expect(cubit.requestPermissionCalls, 1);
-  });
-
-  testWidgets('compass state shows card and painter values', (tester) async {
-    await _pumpState(tester, _facingState());
-
-    expect(find.byType(QiblaCompassContent), findsOneWidget);
-    expect(find.byType(QiblaCompassDial), findsOneWidget);
-    expect(find.text(AppStrings.qiblaFacing), findsOneWidget);
-    final painter =
-        tester
-                .widget<CustomPaint>(
-                  find.byWidgetPredicate(
-                    (widget) =>
-                        widget is CustomPaint &&
-                        widget.painter is CompassDialPainter,
-                  ),
-                )
-                .painter!
-            as CompassDialPainter;
-    expect(painter.qiblaDirection, 0.0);
-    expect(painter.isFacing, isTrue);
-  });
-
-  testWidgets('denied button calls openAppSettings', (tester) async {
-    final cubit = await _pumpState(
-      tester,
-      const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
-    );
-
-    expect(find.text(AppStrings.locationPermissionDeniedTitle), findsOneWidget);
-    final button = find.ancestor(
-      of: find.text(AppStrings.openSettings),
-      matching: find.byType(AppPressable),
-    );
-    expect(button, findsOneWidget);
-
-    await tester.tap(button);
-    await tester.pump(const Duration(milliseconds: 200));
-
-    expect(cubit.openAppSettingsCalls, 1);
-  });
-
-  testWidgets('failed button calls openLocationSettings', (tester) async {
-    final cubit = await _pumpState(
-      tester,
-      const QiblaFailed(AppStrings.locationUnavailableTitle),
-    );
-
-    expect(find.text(AppStrings.locationUnavailableTitle), findsOneWidget);
-    final button = find.ancestor(
-      of: find.text(AppStrings.qiblaOpenLocationSettings),
-      matching: find.byType(AppPressable),
-    );
-    expect(button, findsOneWidget);
-
-    await tester.tap(button);
-    await tester.pump(const Duration(milliseconds: 200));
-
-    expect(cubit.openLocationSettingsCalls, 1);
-  });
-
-  testWidgets('unsupported button pops without cubit calls', (tester) async {
-    final cubit = await _pumpState(
-      tester,
-      const QiblaUnsupported(AppStrings.qiblaUnsupportedMessage),
-      withBackStack: true,
-    );
-
-    expect(find.text(AppStrings.qiblaUnsupportedTitle), findsOneWidget);
-    final button = find.ancestor(
-      of: find.text(AppStrings.back),
-      matching: find.byType(AppPressable),
-    );
-    expect(button, findsOneWidget);
-
-    await tester.tap(button);
-    await tester.pump(const Duration(milliseconds: 200));
-
-    expect(cubit.requestPermissionCalls, 0);
-    expect(cubit.openAppSettingsCalls, 0);
-    expect(cubit.openLocationSettingsCalls, 0);
-    expect(find.byType(QiblaView), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  for (final size in <Size>[
-    const Size(320, 640),
-    const Size(400, 900),
-    const Size(600, 1000),
-  ]) {
-    testWidgets('permission state fits $size', (tester) async {
-      await _pumpState(tester, const QiblaPermission(), size: size);
+    testWidgets('states fit scaled text', (tester) async {
+      await _pumpState(
+        tester,
+        const QiblaPermission(),
+        size: const Size(320, 640),
+        textScaler: const TextScaler.linear(1.5),
+      );
 
       expect(find.byType(AppPressable), findsWidgets);
       expect(tester.takeException(), isNull);
     });
-  }
 
-  testWidgets('states fit scaled text', (tester) async {
-    await _pumpState(
-      tester,
-      const QiblaPermission(),
-      size: const Size(320, 640),
-      textScaler: const TextScaler.linear(1.5),
-    );
-
-    expect(find.byType(AppPressable), findsWidgets);
-    expect(tester.takeException(), isNull);
-  });
-
-  for (final entry in <String, QiblaState>{
-    'permission': const QiblaPermission(),
-    'denied': const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
-    'failed': const QiblaFailed(AppStrings.locationUnavailableTitle),
-    'unsupported': const QiblaUnsupported(AppStrings.qiblaUnsupportedMessage),
-    'compass': _facingState(),
-    'loading': const QiblaLoading(),
-  }.entries) {
-    for (final size in <Size>[
-      const Size(320, 640),
-      const Size(400, 900),
-    ]) {
-      testWidgets('${entry.key} state does not scroll at $size', (
-        tester,
-      ) async {
-        await _pumpState(tester, entry.value, size: size);
-
-        expectNoExtraScroll(
+    for (final entry in <String, QiblaState>{
+      'permission': const QiblaPermission(),
+      'denied': const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
+      'failed': const QiblaFailed(AppStrings.locationUnavailableTitle),
+      'unsupported': const QiblaUnsupported(AppStrings.qiblaUnsupportedMessage),
+      'compass': _facingState(),
+      'loading': const QiblaLoading(),
+    }.entries) {
+      for (final size in <Size>[
+        const Size(320, 640),
+        const Size(400, 900),
+        const Size(800, 1200),
+      ]) {
+        testWidgets('${entry.key} state does not scroll at $size', (
           tester,
-          reason: 'Qibla ${entry.key} must not scroll when content fits',
-        );
-      });
-
-      testWidgets(
-        '${entry.key} state does not scroll at $size with top inset',
-        (tester) async {
-          tester.view.padding = const FakeViewPadding(
-            left: 0,
-            top: 47,
-            right: 0,
-            bottom: 34,
-          );
+        ) async {
           await _pumpState(tester, entry.value, size: size);
 
           expectNoExtraScroll(
             tester,
-            reason: 'app-bar height must not become scroll extent',
+            reason: 'Qibla ${entry.key} must not scroll when content fits',
           );
-        },
-      );
-    }
-  }
+        });
 
-  // These states still fit at 1.5x text. Denied/failed are covered below
-  // because they genuinely scroll there by design.
-  for (final entry in <String, QiblaState>{
-    'permission': const QiblaPermission(),
-    'unsupported': const QiblaUnsupported(AppStrings.qiblaUnsupportedMessage),
-    'compass': _facingState(),
-    'loading': const QiblaLoading(),
-  }.entries) {
-    for (final size in <Size>[
-      const Size(320, 640),
-      const Size(400, 900),
-    ]) {
-      testWidgets(
-        '${entry.key} state does not scroll at $size with top inset and 1.5 text',
-        (tester) async {
-          tester.view.padding = const FakeViewPadding(
-            left: 0,
-            top: 47,
-            right: 0,
-            bottom: 34,
-          );
-          await _pumpState(
-            tester,
-            entry.value,
-            size: size,
-            textScaler: const TextScaler.linear(1.5),
-          );
-
-          expectNoExtraScroll(
-            tester,
-            reason: 'fitting Qibla ${entry.key} must not scroll at 1.5x',
-          );
-        },
-      );
-    }
-  }
-
-  // Denied and failed carry long permission steps: at 1.5x text they
-  // intentionally scroll instead of shrinking the reading text.
-  for (final entry in <String, QiblaState>{
-    'denied': const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
-    'failed': const QiblaFailed(AppStrings.locationUnavailableTitle),
-  }.entries) {
-    for (final (size, inset) in <(Size, bool)>[
-      (const Size(320, 640), false),
-      (const Size(320, 640), true),
-      (const Size(400, 900), true),
-    ]) {
-      final insetLabel = inset ? ' with top inset' : '';
-      // The screen-state gutter is now shp/stp/sbp, so the failed state at
-      // 320x640 (no inset) and both states at 400x900 (with inset) fit.
-      final fits =
-          size == const Size(400, 900) ||
-          (entry.key == 'failed' && size == const Size(320, 640) && !inset);
-      testWidgets(
-        '${entry.key} state ${fits ? 'does not scroll' : 'scrolls'} at $size$insetLabel and 1.5 text',
-        (tester) async {
-          if (inset) {
+        testWidgets(
+          '${entry.key} state does not scroll at $size with top inset',
+          (tester) async {
             tester.view.padding = const FakeViewPadding(
               left: 0,
               top: 47,
               right: 0,
               bottom: 34,
             );
-          }
-          await _pumpState(
-            tester,
-            entry.value,
-            size: size,
-            textScaler: const TextScaler.linear(1.5),
-          );
+            await _pumpState(tester, entry.value, size: size);
 
-          if (fits) {
+            expectNoExtraScroll(
+              tester,
+              reason: 'app-bar height must not become scroll extent',
+            );
+          },
+        );
+      }
+    }
+
+    // These states still fit at 1.5x text. Denied/failed are covered below
+    // because they genuinely scroll there by design.
+    for (final entry in <String, QiblaState>{
+      'permission': const QiblaPermission(),
+      'unsupported': const QiblaUnsupported(AppStrings.qiblaUnsupportedMessage),
+      'compass': _facingState(),
+      'loading': const QiblaLoading(),
+    }.entries) {
+      for (final size in <Size>[
+        const Size(320, 640),
+        const Size(400, 900),
+      ]) {
+        testWidgets(
+          '${entry.key} state does not scroll at $size with top inset and 1.5 text',
+          (tester) async {
+            tester.view.padding = const FakeViewPadding(
+              left: 0,
+              top: 47,
+              right: 0,
+              bottom: 34,
+            );
+            await _pumpState(
+              tester,
+              entry.value,
+              size: size,
+              textScaler: const TextScaler.linear(1.5),
+            );
+
             expectNoExtraScroll(
               tester,
               reason: 'fitting Qibla ${entry.key} must not scroll at 1.5x',
             );
-          } else {
-            _expectScrollable(
-              tester,
-              'Qibla ${entry.key} keeps its full reading text at 1.5x; the '
-              'overflow must scroll instead of being clipped',
-            );
-          }
-        },
-      );
+          },
+        );
+      }
     }
-  }
 
-  testWidgets('app bar stays pinned while a long state scrolls', (
-    tester,
-  ) async {
-    tester.view.padding = const FakeViewPadding(
-      left: 0,
-      top: 47,
-      right: 0,
-      bottom: 34,
-    );
-    await _pumpState(
+    // Denied and failed carry long permission steps: at 1.5x text they
+    // intentionally scroll instead of shrinking the reading text.
+    for (final entry in <String, QiblaState>{
+      'denied': const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
+      'failed': const QiblaFailed(AppStrings.locationUnavailableTitle),
+    }.entries) {
+      for (final (size, inset) in <(Size, bool)>[
+        (const Size(320, 640), false),
+        (const Size(320, 640), true),
+        (const Size(400, 900), true),
+      ]) {
+        final insetLabel = inset ? ' with top inset' : '';
+        // The screen-state gutter is now shp/stp/sbp, so the failed state at
+        // 320x640 (no inset) and both states at 400x900 (with inset) fit.
+        final fits =
+            size == const Size(400, 900) ||
+            (entry.key == 'failed' && size == const Size(320, 640) && !inset);
+        testWidgets(
+          '${entry.key} state ${fits ? 'does not scroll' : 'scrolls'} at $size$insetLabel and 1.5 text',
+          (tester) async {
+            if (inset) {
+              tester.view.padding = const FakeViewPadding(
+                left: 0,
+                top: 47,
+                right: 0,
+                bottom: 34,
+              );
+            }
+            await _pumpState(
+              tester,
+              entry.value,
+              size: size,
+              textScaler: const TextScaler.linear(1.5),
+            );
+
+            if (fits) {
+              expectNoExtraScroll(
+                tester,
+                reason: 'fitting Qibla ${entry.key} must not scroll at 1.5x',
+              );
+            } else {
+              _expectScrollable(
+                tester,
+                'Qibla ${entry.key} keeps its full reading text at 1.5x; the '
+                'overflow must scroll instead of being clipped',
+              );
+            }
+          },
+        );
+      }
+    }
+
+    testWidgets('app bar stays pinned while a long state scrolls', (
       tester,
-      const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
-      size: const Size(320, 640),
-      textScaler: const TextScaler.linear(1.5),
-    );
+    ) async {
+      tester.view.padding = const FakeViewPadding(
+        left: 0,
+        top: 47,
+        right: 0,
+        bottom: 34,
+      );
+      await _pumpState(
+        tester,
+        const QiblaDenied(AppStrings.locationPermissionDeniedTitle),
+        size: const Size(320, 640),
+        textScaler: const TextScaler.linear(1.5),
+      );
 
-    final title = find.text(AppStrings.qiblaHeader);
-    final titleBefore = tester.getTopLeft(title);
+      final title = find.text(AppStrings.qiblaHeader);
+      final titleBefore = tester.getTopLeft(title);
 
-    // Drag on the app bar so the gesture reaches the outer scroll view even
-    // though the state body owns its own reading viewport.
-    await tester.drag(title, const Offset(0, -200));
-    await tester.pumpAndSettle();
+      // Drag on the app bar so the gesture reaches the outer scroll view even
+      // though the state body owns its own reading viewport.
+      await tester.drag(title, const Offset(0, -200));
+      await tester.pumpAndSettle();
 
-    final outer = tester
-        .stateList<ScrollableState>(find.byType(Scrollable))
-        .first;
-    expect(outer.position.pixels, greaterThan(0));
-    expect(title, findsOneWidget);
-    expect(tester.getTopLeft(title).dy, moreOrLessEquals(titleBefore.dy));
-  });
+      final outer = tester
+          .stateList<ScrollableState>(find.byType(Scrollable))
+          .first;
+      expect(outer.position.pixels, greaterThan(0));
+      expect(title, findsOneWidget);
+      expect(tester.getTopLeft(title).dy, moreOrLessEquals(titleBefore.dy));
+    });
 
-  testWidgets('state content still scrolls for genuinely tall content', (
-    tester,
-  ) async {
-    await pumpQiblaWidget(
+    testWidgets('state content still scrolls for genuinely tall content', (
       tester,
-      CustomScrollView(
-        slivers: [
-          const SliverAppBar(title: Text('Qibla')),
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: AppStateView(
-              icon: Icons.location_on,
-              title: 'Long instructions',
-              steps: List<String>.generate(40, (i) => 'Instruction $i'),
-              buttonLabel: 'Allow',
-              onPressed: () {},
-              variant: AppStateVariant.sheet,
+    ) async {
+      await pumpQiblaWidget(
+        tester,
+        CustomScrollView(
+          slivers: [
+            const SliverAppBar(title: Text('Qibla')),
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: AppStateView(
+                icon: Icons.location_on,
+                title: 'Long instructions',
+                steps: List<String>.generate(40, (i) => 'Instruction $i'),
+                buttonLabel: 'Allow',
+                onPressed: () {},
+                variant: AppStateVariant.sheet,
+              ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
 
-    _expectScrollable(
+      _expectScrollable(
+        tester,
+        'legitimate long content must remain scrollable',
+      );
+    });
+
+    testWidgets('info button opens QiblaHelpDialog', (tester) async {
+      await _pumpState(tester, _facingState());
+
+      await tester.tap(find.byIcon(AppIcons.info));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(QiblaHelpDialog), findsOneWidget);
+      expect(find.text(AppStrings.qiblaHelpTitle), findsOneWidget);
+    });
+
+    testWidgets('auto-shows help dialog once on first compass entry', (
       tester,
-      'legitimate long content must remain scrollable',
-    );
-  });
+    ) async {
+      final store = _MemoryKeyValueStore();
+      sl.registerSingleton<AppKeyValueStore>(store);
+      addTearDown(() {
+        if (sl.isRegistered<AppKeyValueStore>()) {
+          sl.unregister<AppKeyValueStore>();
+        }
+      });
 
-  testWidgets('info button opens QiblaHelpDialog', (tester) async {
-    await _pumpState(tester, _facingState());
+      await _pumpState(tester, _facingState());
+      expect(find.byType(QiblaHelpDialog), findsOneWidget);
+      expect(store.read<bool>(AppStorageKeys.qiblaHelpSeen), isTrue);
 
-    await tester.tap(find.byIcon(AppIcons.info));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(QiblaHelpDialog), findsOneWidget);
-    expect(find.text(AppStrings.qiblaHelpTitle), findsOneWidget);
-  });
-
-  testWidgets('auto-shows help dialog once on first compass entry', (
-    tester,
-  ) async {
-    final store = _MemoryKeyValueStore();
-    sl.registerSingleton<AppKeyValueStore>(store);
-    addTearDown(() {
-      if (sl.isRegistered<AppKeyValueStore>()) {
-        sl.unregister<AppKeyValueStore>();
-      }
+      await tester.tap(find.byIcon(AppIcons.close));
+      await tester.pumpAndSettle();
+      expect(find.byType(QiblaHelpDialog), findsNothing);
     });
 
-    await _pumpState(tester, _facingState());
-    expect(find.byType(QiblaHelpDialog), findsOneWidget);
-    expect(store.read<bool>(AppStorageKeys.qiblaHelpSeen), isTrue);
+    testWidgets('does not auto-show help dialog when already seen', (
+      tester,
+    ) async {
+      final store = _MemoryKeyValueStore(
+        initial: {AppStorageKeys.qiblaHelpSeen: true},
+      );
+      sl.registerSingleton<AppKeyValueStore>(store);
+      addTearDown(() {
+        if (sl.isRegistered<AppKeyValueStore>()) {
+          sl.unregister<AppKeyValueStore>();
+        }
+      });
 
-    await tester.tap(find.byIcon(AppIcons.close));
-    await tester.pumpAndSettle();
-    expect(find.byType(QiblaHelpDialog), findsNothing);
-  });
-
-  testWidgets('does not auto-show help dialog when already seen', (
-    tester,
-  ) async {
-    final store = _MemoryKeyValueStore(
-      initial: {AppStorageKeys.qiblaHelpSeen: true},
-    );
-    sl.registerSingleton<AppKeyValueStore>(store);
-    addTearDown(() {
-      if (sl.isRegistered<AppKeyValueStore>()) {
-        sl.unregister<AppKeyValueStore>();
-      }
+      await _pumpState(tester, _facingState());
+      expect(find.byType(QiblaHelpDialog), findsNothing);
     });
-
-    await _pumpState(tester, _facingState());
-    expect(find.byType(QiblaHelpDialog), findsNothing);
   });
 }
 

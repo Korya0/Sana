@@ -19,92 +19,94 @@ import 'package:sana/features/azkar/presentation/widgets/tasbeeh/tasbeeh_loaded_
 import 'azkar_widget_test_harness.dart';
 
 void main() {
-  testWidgets('shows a card with counter and reset actions', (tester) async {
-    final item = TasbeehItemEntity(
-      id: 'a',
-      text: 'سبحان الله',
-      currentCount: 2,
-      targetCount: 10,
-      lastUsedAt: DateTime(2026),
-    );
-    final repository = _FakeTasbeehRepository([item]);
-    final cubit = _createCubit(repository);
-    await cubit.loadItems();
-    addTearDown(cubit.close);
-    final settings = await createLoadedSettingsCubit();
+  group('TasbeehLoadedBody', () {
+    testWidgets('shows a card with counter and reset actions', (tester) async {
+      final item = TasbeehItemEntity(
+        id: 'a',
+        text: 'سبحان الله',
+        currentCount: 2,
+        targetCount: 10,
+        lastUsedAt: DateTime(2026),
+      );
+      final repository = _FakeTasbeehRepository([item]);
+      final cubit = _createCubit(repository);
+      await cubit.loadItems();
+      addTearDown(cubit.close);
+      final settings = await createLoadedSettingsCubit();
 
-    await pumpAzkarSliver(
-      tester,
-      MultiBlocProvider(
-        providers: [
-          BlocProvider<TasbeehCubit>.value(value: cubit),
-          BlocProvider<AzkarTasbeehSettingsCubit>.value(value: settings),
-        ],
-        child: TasbeehLoadedBody(
-          selectedItem: item,
-          fillHeight: 1200,
-          onAdd: () {},
-          onOpenList: () {},
+      await pumpAzkarSliver(
+        tester,
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<TasbeehCubit>.value(value: cubit),
+            BlocProvider<AzkarTasbeehSettingsCubit>.value(value: settings),
+          ],
+          child: TasbeehLoadedBody(
+            selectedItem: item,
+            fillHeight: 1200,
+            onAdd: () {},
+            onOpenList: () {},
+          ),
         ),
-      ),
-      size: const Size(800, 1200),
-    );
+        size: const Size(800, 1200),
+      );
 
-    expect(find.text('سبحان الله'), findsOneWidget);
-    expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehListTitle), findsOneWidget);
-    expect(find.byIcon(AppIcons.minusCircle), findsOneWidget);
-    expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
+      expect(find.text('سبحان الله'), findsOneWidget);
+      expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
+      expect(find.text(AppStrings.tasbeehListTitle), findsOneWidget);
+      expect(find.byIcon(AppIcons.minusCircle), findsOneWidget);
+      expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
 
-    await tester.tap(find.byIcon(AppIcons.minusCircle));
-    await tester.pumpAndSettle();
-    expect(_count(cubit), 1);
+      await tester.tap(find.byIcon(AppIcons.minusCircle));
+      await tester.pumpAndSettle();
+      expect(_count(cubit), 1);
 
-    await tester.tap(find.byKey(const ValueKey('count_reset_button')));
-    await tester.pumpAndSettle();
-    expect(_count(cubit), 0);
-  });
+      await tester.tap(find.byKey(const ValueKey('count_reset_button')));
+      await tester.pumpAndSettle();
+      expect(_count(cubit), 0);
+    });
 
-  testWidgets('reset is a no-op at zero and the card increments', (
-    tester,
-  ) async {
-    final item = TasbeehItemEntity(
-      id: 'a',
-      text: 'سبحان الله',
-      currentCount: 0,
-      targetCount: 10,
-      lastUsedAt: DateTime(2026),
-    );
-    final repository = _FakeTasbeehRepository([item]);
-    final cubit = _createCubit(repository);
-    await cubit.loadItems();
-    addTearDown(cubit.close);
-    final settings = await createLoadedSettingsCubit();
-
-    await pumpAzkarSliver(
+    testWidgets('reset is a no-op at zero and the card increments', (
       tester,
-      MultiBlocProvider(
-        providers: [
-          BlocProvider<TasbeehCubit>.value(value: cubit),
-          BlocProvider<AzkarTasbeehSettingsCubit>.value(value: settings),
-        ],
-        child: TasbeehLoadedBody(
-          selectedItem: item,
-          fillHeight: 1200,
-          onAdd: () {},
-          onOpenList: () {},
+    ) async {
+      final item = TasbeehItemEntity(
+        id: 'a',
+        text: 'سبحان الله',
+        currentCount: 0,
+        targetCount: 10,
+        lastUsedAt: DateTime(2026),
+      );
+      final repository = _FakeTasbeehRepository([item]);
+      final cubit = _createCubit(repository);
+      await cubit.loadItems();
+      addTearDown(cubit.close);
+      final settings = await createLoadedSettingsCubit();
+
+      await pumpAzkarSliver(
+        tester,
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<TasbeehCubit>.value(value: cubit),
+            BlocProvider<AzkarTasbeehSettingsCubit>.value(value: settings),
+          ],
+          child: TasbeehLoadedBody(
+            selectedItem: item,
+            fillHeight: 1200,
+            onAdd: () {},
+            onOpenList: () {},
+          ),
         ),
-      ),
-      size: const Size(800, 1200),
-    );
+        size: const Size(800, 1200),
+      );
 
-    expect(find.byIcon(AppIcons.minusCircle), findsOneWidget);
-    expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
-    expect(_count(cubit), 0);
+      expect(find.byIcon(AppIcons.minusCircle), findsOneWidget);
+      expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
+      expect(_count(cubit), 0);
 
-    await tester.tap(find.byType(CounterRing));
-    await tester.pumpAndSettle();
-    expect(_count(cubit), 1);
+      await tester.tap(find.byType(CounterRing));
+      await tester.pumpAndSettle();
+      expect(_count(cubit), 1);
+    });
   });
 }
 

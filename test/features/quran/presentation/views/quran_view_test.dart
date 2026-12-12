@@ -10,6 +10,8 @@ import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
 import 'package:sana/features/quran/presentation/views/quran_view.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 class _FakeQuranCubit extends QuranCubit {
   _FakeQuranCubit(this.stateToEmit)
     : super(initializeQuran: InitializeQuranUseCase(init: () async {}));
@@ -50,7 +52,7 @@ Future<_FakeQuranCubit> _pumpReader(
   );
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, widget) {
         AppSize.init(context);
@@ -180,6 +182,7 @@ void main() {
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
     });
   });
 }

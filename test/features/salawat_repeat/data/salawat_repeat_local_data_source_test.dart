@@ -27,71 +27,73 @@ void main() {
   late _FakeStore store;
   late SalawatRepeatLocalDataSourceImpl dataSource;
 
-  setUp(() {
-    store = _FakeStore();
-    dataSource = SalawatRepeatLocalDataSourceImpl(store, const AppLogger());
-  });
+  group('SalawatRepeatLocalDataSource', () {
+    setUp(() {
+      store = _FakeStore();
+      dataSource = SalawatRepeatLocalDataSourceImpl(store, const AppLogger());
+    });
 
-  test('returns the defaults when nothing is stored', () {
-    expect(dataSource.load(), const SalawatRepeatSettingsEntity());
-  });
+    test('returns the defaults when nothing is stored', () {
+      expect(dataSource.load(), const SalawatRepeatSettingsEntity());
+    });
 
-  test('round trips every field', () async {
-    const settings = SalawatRepeatSettingsEntity(
-      isEnabled: true,
-      sound: SalawatRepeatSound.salawatNabi3,
-      intervalMinutes: 45,
-      window: SalawatRepeatWindow.custom,
-      customStartMinute: 1320,
-      customEndMinute: 360,
-    );
+    test('round trips every field', () async {
+      const settings = SalawatRepeatSettingsEntity(
+        isEnabled: true,
+        sound: SalawatRepeatSound.salawatNabi3,
+        intervalMinutes: 45,
+        window: SalawatRepeatWindow.custom,
+        customStartMinute: 1320,
+        customEndMinute: 360,
+      );
 
-    await dataSource.save(settings);
+      await dataSource.save(settings);
 
-    expect(dataSource.load(), settings);
-  });
+      expect(dataSource.load(), settings);
+    });
 
-  test('falls back to the defaults on corrupt json', () async {
-    store.values[AppStorageKeys.salawatRepeatSettings] = '{not json';
+    test('falls back to the defaults on corrupt json', () async {
+      store.values[AppStorageKeys.salawatRepeatSettings] = '{not json';
 
-    expect(dataSource.load(), const SalawatRepeatSettingsEntity());
-  });
+      expect(dataSource.load(), const SalawatRepeatSettingsEntity());
+    });
 
-  test('ignores unknown values and out of range minutes', () async {
-    store.values[AppStorageKeys.salawatRepeatSettings] = jsonEncode(
-      <String, Object>{
-        SalawatRepeatConstants.salawatRepeatEnabledKey: true,
-        SalawatRepeatConstants.salawatRepeatSoundKey: 'unknown',
-        SalawatRepeatConstants.salawatRepeatIntervalMinutesKey: 500,
-        SalawatRepeatConstants.salawatRepeatWindowKey: 'unknown',
-        SalawatRepeatConstants.salawatRepeatCustomStartMinuteKey: 5000,
-        SalawatRepeatConstants.salawatRepeatCustomEndMinuteKey: -3,
-      },
-    );
+    test('ignores unknown values and out of range minutes', () async {
+      store.values[AppStorageKeys.salawatRepeatSettings] = jsonEncode(
+        <String, Object>{
+          SalawatRepeatConstants.salawatRepeatEnabledKey: true,
+          SalawatRepeatConstants.salawatRepeatSoundKey: 'unknown',
+          SalawatRepeatConstants.salawatRepeatIntervalMinutesKey: 500,
+          SalawatRepeatConstants.salawatRepeatWindowKey: 'unknown',
+          SalawatRepeatConstants.salawatRepeatCustomStartMinuteKey: 5000,
+          SalawatRepeatConstants.salawatRepeatCustomEndMinuteKey: -3,
+        },
+      );
 
-    final settings = dataSource.load();
+      final settings = dataSource.load();
 
-    expect(settings.isEnabled, isTrue);
-    expect(settings.sound, SalawatRepeatSound.defaultSound);
-    expect(settings.intervalMinutes, 120);
-    expect(settings.window, SalawatRepeatWindow.allDay);
-    expect(
-      settings.customStartMinute,
-      SalawatRepeatConstants.customDefaultStartMinute,
-    );
-    expect(
-      settings.customEndMinute,
-      SalawatRepeatConstants.customDefaultEndMinute,
-    );
-  });
+      expect(settings.isEnabled, isTrue);
+      expect(settings.sound, SalawatRepeatSound.defaultSound);
+      expect(settings.intervalMinutes, 120);
+      expect(settings.window, SalawatRepeatWindow.allDay);
+      expect(
+        settings.customStartMinute,
+        SalawatRepeatConstants.customDefaultStartMinute,
+      );
+      expect(
+        settings.customEndMinute,
+        SalawatRepeatConstants.customDefaultEndMinute,
+      );
+    });
 
-  test('snaps a stored interval onto the step grid', () async {
-    store.values[AppStorageKeys.salawatRepeatSettings] = jsonEncode(
-      <String, Object>{
-        SalawatRepeatConstants.salawatRepeatIntervalMinutesKey: 32,
-      },
-    );
+    test('snaps a stored interval onto the step grid', () async {
+      store.values[AppStorageKeys.salawatRepeatSettings] = jsonEncode(
+        <String, Object>{
+          SalawatRepeatConstants.salawatRepeatIntervalMinutesKey: 32,
+        },
+      );
 
-    expect(dataSource.load().intervalMinutes, 30);
+      expect(dataSource.load().intervalMinutes, 30);
+    });
   });
 }

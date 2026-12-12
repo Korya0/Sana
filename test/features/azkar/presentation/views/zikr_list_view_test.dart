@@ -25,107 +25,110 @@ import 'package:sana/features/azkar/presentation/widgets/common/zikr_counter.dar
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_item_card.dart';
 
 import '../../../../helpers/fake_volume_buttons_service.dart';
+import '../../../../helpers/locale_app_harness.dart';
 
 void main() {
   late FakeVolumeButtonsService volumeButtons;
 
-  setUp(() {
-    volumeButtons = FakeVolumeButtonsService();
-    sl.registerSingleton<VolumeButtonsService>(volumeButtons);
-    sl.registerFactory<AzkarCubit>(_azkarCubit);
-    sl.registerFactory<AzkarTasbeehSettingsCubit>(_settingsCubit);
-  });
+  group('ZikrListView', () {
+    setUp(() {
+      volumeButtons = FakeVolumeButtonsService();
+      sl.registerSingleton<VolumeButtonsService>(volumeButtons);
+      sl.registerFactory<AzkarCubit>(_azkarCubit);
+      sl.registerFactory<AzkarTasbeehSettingsCubit>(_settingsCubit);
+    });
 
-  tearDown(() async => sl.reset());
+    tearDown(() async => sl.reset());
 
-  testWidgets('renders the category title and its azkar', (tester) async {
-    await _pump(tester);
-    await tester.pumpAndSettle();
+    testWidgets('renders the category title and its azkar', (tester) async {
+      await _pump(tester);
+      await tester.pumpAndSettle();
 
-    expect(find.text('أذكار الصباح'), findsOneWidget);
-    expect(find.byType(ZikrItemCard), findsOneWidget);
-    expect(find.text('سبحان الله'), findsOneWidget);
-    expect(find.text('الحمد لله'), findsNothing);
-  });
+      expect(find.text('أذكار الصباح'), findsOneWidget);
+      expect(find.byType(ZikrItemCard), findsOneWidget);
+      expect(find.text('سبحان الله'), findsOneWidget);
+      expect(find.text('الحمد لله'), findsNothing);
+    });
 
-  testWidgets('meets the accessibility guidelines', (tester) async {
-    final semantics = tester.ensureSemantics();
-    await _pump(tester);
-    await tester.pumpAndSettle();
+    testWidgets('meets the accessibility guidelines', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester);
+      await tester.pumpAndSettle();
 
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
 
-    semantics.dispose();
-  });
+      semantics.dispose();
+    });
 
-  testWidgets('the counter increments and the controls decrement or reset', (
-    tester,
-  ) async {
-    await _pump(tester);
-    await tester.pumpAndSettle();
+    testWidgets('the counter increments and the controls decrement or reset', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(ZikrCounter));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(ZikrCounter));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(ZikrCounter));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(ZikrCounter));
+      await tester.pumpAndSettle();
 
-    final before = tester.widget<ZikrItemCardContent>(
-      find.byType(ZikrItemCardContent).first,
-    );
-    expect(before.progress.remaining, 31);
+      final before = tester.widget<ZikrItemCardContent>(
+        find.byType(ZikrItemCardContent).first,
+      );
+      expect(before.progress.remaining, 31);
 
-    await tester.tap(find.byIcon(AppIcons.minusCircle));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(AppIcons.minusCircle));
+      await tester.pumpAndSettle();
 
-    final afterTap = tester.widget<ZikrItemCardContent>(
-      find.byType(ZikrItemCardContent).first,
-    );
-    expect(afterTap.progress.remaining, 32);
+      final afterTap = tester.widget<ZikrItemCardContent>(
+        find.byType(ZikrItemCardContent).first,
+      );
+      expect(afterTap.progress.remaining, 32);
 
-    await tester.tap(find.byKey(const ValueKey('count_reset_button')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('count_reset_button')));
+      await tester.pumpAndSettle();
 
-    final afterLongPress = tester.widget<ZikrItemCardContent>(
-      find.byType(ZikrItemCardContent).first,
-    );
-    expect(afterLongPress.progress.remaining, 33);
-  });
+      final afterLongPress = tester.widget<ZikrItemCardContent>(
+        find.byType(ZikrItemCardContent).first,
+      );
+      expect(afterLongPress.progress.remaining, 33);
+    });
 
-  testWidgets('counts the first incomplete zikr with volume buttons', (
-    tester,
-  ) async {
-    await _pump(tester);
-    await tester.pumpAndSettle();
+    testWidgets('counts the first incomplete zikr with volume buttons', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await tester.pumpAndSettle();
 
-    expect(volumeButtons.handler, isNotNull);
+      expect(volumeButtons.handler, isNotNull);
 
-    final before = tester.widget<ZikrItemCardContent>(
-      find.byType(ZikrItemCardContent).first,
-    );
-    expect(before.progress.remaining, 33);
+      final before = tester.widget<ZikrItemCardContent>(
+        find.byType(ZikrItemCardContent).first,
+      );
+      expect(before.progress.remaining, 33);
 
-    volumeButtons.emit(VolumeButtonDirection.up);
-    await tester.pumpAndSettle();
+      volumeButtons.emit(VolumeButtonDirection.up);
+      await tester.pumpAndSettle();
 
-    final afterUp = tester.widget<ZikrItemCardContent>(
-      find.byType(ZikrItemCardContent).first,
-    );
-    expect(afterUp.progress.remaining, 32);
+      final afterUp = tester.widget<ZikrItemCardContent>(
+        find.byType(ZikrItemCardContent).first,
+      );
+      expect(afterUp.progress.remaining, 32);
 
-    volumeButtons.emit(VolumeButtonDirection.down);
-    await tester.pumpAndSettle();
+      volumeButtons.emit(VolumeButtonDirection.down);
+      await tester.pumpAndSettle();
 
-    final afterDown = tester.widget<ZikrItemCardContent>(
-      find.byType(ZikrItemCardContent).first,
-    );
-    expect(afterDown.progress.remaining, 33);
+      final afterDown = tester.widget<ZikrItemCardContent>(
+        find.byType(ZikrItemCardContent).first,
+      );
+      expect(afterDown.progress.remaining, 33);
+    });
   });
 }
 
 Future<void> _pump(WidgetTester tester) => tester.pumpWidget(
-  MaterialApp(
+  localeApp(
     theme: AppTheme.light,
     builder: (context, child) {
       AppSize.init(context);

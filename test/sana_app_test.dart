@@ -17,44 +17,46 @@ void main() {
   late FakeAppKeyValueStore store;
   late ThemeCubit themeCubit;
 
-  setUp(() {
-    store = FakeAppKeyValueStore();
-    themeCubit = ThemeCubit(store)..loadSavedTheme();
-    sl
-      ..registerSingleton<ThemeCubit>(themeCubit)
-      ..registerSingleton<AppRouteObserver>(AppRouteObserver());
-  });
+  group('SanaApp', () {
+    setUp(() {
+      store = FakeAppKeyValueStore();
+      themeCubit = ThemeCubit(store)..loadSavedTheme();
+      sl
+        ..registerSingleton<ThemeCubit>(themeCubit)
+        ..registerSingleton<AppRouteObserver>(AppRouteObserver());
+    });
 
-  tearDown(() async {
-    await sl.reset();
-    await themeCubit.close();
-  });
+    tearDown(() async {
+      await sl.reset();
+      await themeCubit.close();
+    });
 
-  testWidgets('builds the routed app with the injected icon service', (
-    tester,
-  ) async {
-    final iconService = _FakeAppIconService();
+    testWidgets('builds the routed app with the injected icon service', (
+      tester,
+    ) async {
+      final iconService = _FakeAppIconService();
 
-    await tester.pumpWidget(SanaApp(iconService: iconService));
-    await tester.pump();
+      await tester.pumpWidget(SanaApp(iconService: iconService));
+      await tester.pump();
 
-    expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.byType(MainView), findsOneWidget);
-    expect(find.byType(HomeView), findsOneWidget);
+      expect(find.byType(MaterialApp), findsOneWidget);
+      expect(find.byType(MainView), findsOneWidget);
+      expect(find.byType(HomeView), findsOneWidget);
 
-    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.themeMode, ThemeMode.system);
-  });
+      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.system);
+    });
 
-  testWidgets('follows the theme cubit mode', (tester) async {
-    await tester.pumpWidget(SanaApp(iconService: _FakeAppIconService()));
-    await tester.pump();
+    testWidgets('follows the theme cubit mode', (tester) async {
+      await tester.pumpWidget(SanaApp(iconService: _FakeAppIconService()));
+      await tester.pump();
 
-    await themeCubit.changeTheme(ThemeMode.dark);
-    await tester.pump();
+      await themeCubit.changeTheme(ThemeMode.dark);
+      await tester.pump();
 
-    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.themeMode, ThemeMode.dark);
+      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.dark);
+    });
   });
 }
 

@@ -4,6 +4,8 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/layout/app_content_width.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppContentWidth', () {
     testWidgets('fills the available width on a narrow surface', (
@@ -43,7 +45,7 @@ Future<void> _pump(WidgetTester tester, Size surface) async {
   addTearDown(tester.view.resetDevicePixelRatio);
 
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

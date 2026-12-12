@@ -20,6 +20,8 @@ import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_a
 import 'package:sana/features/azkar/presentation/widgets/common/reading_settings_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/edit_target_count_bottom_sheet.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('rapid taps', () {
     testWidgets(
@@ -179,7 +181,7 @@ Future<void> _openSheetFromSecondPage(
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

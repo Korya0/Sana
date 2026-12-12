@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/router/app_route_args.dart';
 
+import '../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppRouteArgsReader', () {
     late GoRouter router;
@@ -33,7 +35,7 @@ void main() {
 
     Future<void> pumpTarget(WidgetTester tester, Object? extra) async {
       await tester.pumpWidget(
-        MaterialApp.router(routerConfig: router),
+        localeAppRouter(routerConfig: router),
       );
       await tester.pumpAndSettle();
       router.push<void>('/target', extra: extra);

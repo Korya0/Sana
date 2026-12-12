@@ -7,6 +7,8 @@ import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/buttons/app_primary_button.dart';
 import 'package:sana/core/widgets/buttons/app_secondary_button.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppButton', () {
     testWidgets('renders the label and fires taps when primary', (
@@ -169,7 +171,7 @@ void main() {
 
 Future<void> _pump(WidgetTester tester, {required Widget child}) async {
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

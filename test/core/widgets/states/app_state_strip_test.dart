@@ -5,13 +5,15 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/states/app_state_strip.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppStateStrip', () {
     testWidgets('renders the message and fires retry on tap', (tester) async {
       var retried = false;
 
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           theme: AppTheme.light,
           builder: (context, child) {
             AppSize.init(context);

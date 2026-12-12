@@ -11,6 +11,8 @@ import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settin
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_home_options_bottom_sheet.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AzkarHomeOptionsBottomSheet', () {
     testWidgets('shows a titled header and bare option rows', (tester) async {
@@ -64,7 +66,7 @@ Future<void> _open(
   addTearDown(cubit.close);
 
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

@@ -8,15 +8,17 @@ void main() {
     ZikrEntity(id: 2, text: 'ب', count: 5),
   ];
 
-  test('finds a zikr by id', () {
-    expect(items.byId(2)?.text, 'ب');
-  });
+  group('ZikrListExtensions', () {
+    test('finds a zikr by id', () {
+      expect(items.byId(2)?.text, 'ب');
+    });
 
-  test('returns null for a missing id', () {
-    expect(items.byId(99), isNull);
-  });
+    test('returns null for a missing id', () {
+      expect(items.byId(99), isNull);
+    });
 
-  test('returns null for an empty list', () {
-    expect(<ZikrEntity>[].byId(1), isNull);
+    test('returns null for an empty list', () {
+      expect(<ZikrEntity>[].byId(1), isNull);
+    });
   });
 }

@@ -17,56 +17,58 @@ void main() {
   late _FakePlatform platform;
   late AzkarReminderCleanerImpl cleaner;
 
-  setUp(() {
-    log = [];
-    repository = _FakeRepository(log);
-    platform = _FakePlatform(log);
-    cleaner = AzkarReminderCleanerImpl(
-      repository,
-      NotificationService(
-        platform: platform,
-        store: _FakeStore(),
-        logger: const AppLogger(),
-        batteryOptimization: _FakeBatteryOptimizationPlatform(),
-      ),
+  group('AzkarReminderCleanerImpl', () {
+    setUp(() {
+      log = [];
+      repository = _FakeRepository(log);
+      platform = _FakePlatform(log);
+      cleaner = AzkarReminderCleanerImpl(
+        repository,
+        NotificationService(
+          platform: platform,
+          store: _FakeStore(),
+          logger: const AppLogger(),
+          batteryOptimization: _FakeBatteryOptimizationPlatform(),
+        ),
+      );
+    });
+
+    AzkarReminderEntity reminder(String categoryId) => AzkarReminderEntity(
+      categoryId: categoryId,
+      categoryName: categoryId,
+      notificationId: 'azkar_$categoryId',
+      hour: 7,
+      minute: 0,
+      weekdays: const {1},
     );
-  });
 
-  AzkarReminderEntity reminder(String categoryId) => AzkarReminderEntity(
-    categoryId: categoryId,
-    categoryName: categoryId,
-    notificationId: 'azkar_$categoryId',
-    hour: 7,
-    minute: 0,
-    weekdays: const {1},
-  );
+    test('deletes the records before cancelling their notifications', () async {
+      repository.items
+        ..add(reminder('morning'))
+        ..add(reminder('evening'));
 
-  test('deletes the records before cancelling their notifications', () async {
-    repository.items
-      ..add(reminder('morning'))
-      ..add(reminder('evening'));
+      final result = await cleaner.deleteByCategory('morning');
 
-    final result = await cleaner.deleteByCategory('morning');
+      expect(result, isA<Success<void>>());
+      expect(log, ['repository.deleteByCategory', 'platform.cancel']);
+      expect(platform.cancelled, ['azkar_morning']);
+      expect(
+        repository.items.map((item) => item.categoryId),
+        ['evening'],
+      );
+    });
 
-    expect(result, isA<Success<void>>());
-    expect(log, ['repository.deleteByCategory', 'platform.cancel']);
-    expect(platform.cancelled, ['azkar_morning']);
-    expect(
-      repository.items.map((item) => item.categoryId),
-      ['evening'],
-    );
-  });
+    test('a failed delete keeps the schedule untouched', () async {
+      repository
+        ..items.add(reminder('morning'))
+        ..deleteByCategoryFailure = true;
 
-  test('a failed delete keeps the schedule untouched', () async {
-    repository
-      ..items.add(reminder('morning'))
-      ..deleteByCategoryFailure = true;
+      final result = await cleaner.deleteByCategory('morning');
 
-    final result = await cleaner.deleteByCategory('morning');
-
-    expect(result, isA<FailureResult<void>>());
-    expect(platform.cancelled, isEmpty);
-    expect(repository.items, hasLength(1));
+      expect(result, isA<FailureResult<void>>());
+      expect(platform.cancelled, isEmpty);
+      expect(repository.items, hasLength(1));
+    });
   });
 }
 

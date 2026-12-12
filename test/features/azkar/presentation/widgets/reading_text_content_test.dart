@@ -5,30 +5,34 @@ import 'package:sana/features/azkar/presentation/widgets/common/reading_text_con
 import 'azkar_widget_test_harness.dart';
 
 void main() {
-  testWidgets('renders the main text at the requested font size', (
-    tester,
-  ) async {
-    await pumpAzkarWidget(
+  group('ReadingTextContent', () {
+    testWidgets('renders the main text at the requested font size', (
       tester,
-      const ReadingTextContent(text: 'سبحان الله', fontSize: 26),
-    );
+    ) async {
+      await pumpAzkarWidget(
+        tester,
+        const ReadingTextContent(text: 'سبحان الله', fontSize: 26),
+      );
 
-    final text = tester.widget<Text>(find.text('سبحان الله'));
-    expect(text.style?.fontSize, 26);
-    expect(text.textAlign, TextAlign.center);
-  });
+      final text = tester.widget<Text>(find.text('سبحان الله'));
+      expect(text.style?.fontSize, 26);
+      expect(text.textAlign, TextAlign.center);
+    });
 
-  testWidgets('renders an optional description below the text', (tester) async {
-    await pumpAzkarWidget(
+    testWidgets('renders an optional description below the text', (
       tester,
-      const ReadingTextContent(
-        text: 'سبحان الله',
-        subText: 'فضل الذكر',
-        fontSize: 20,
-      ),
-    );
+    ) async {
+      await pumpAzkarWidget(
+        tester,
+        const ReadingTextContent(
+          text: 'سبحان الله',
+          subText: 'فضل الذكر',
+          fontSize: 20,
+        ),
+      );
 
-    expect(find.text('سبحان الله'), findsOneWidget);
-    expect(find.text('فضل الذكر'), findsOneWidget);
+      expect(find.text('سبحان الله'), findsOneWidget);
+      expect(find.text('فضل الذكر'), findsOneWidget);
+    });
   });
 }

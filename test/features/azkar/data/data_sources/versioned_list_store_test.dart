@@ -9,111 +9,114 @@ void main() {
   late _FakeKeyValueStore store;
   late _StringListStore listStore;
 
-  setUp(() {
-    store = _FakeKeyValueStore();
-    listStore = _StringListStore(store);
-  });
-
-  Map<String, dynamic> envelope(
-    List<Map<String, dynamic>> items, {
-    int v = 1,
-  }) => {'version': v, 'items': items};
-  Map<String, dynamic> entry(String value) => {'value': value};
-
-  test('writes a versioned envelope', () async {
-    await listStore.saveItem('a');
-
-    final decoded =
-        json.decode(store.raw['storage_key'] as String) as Map<String, dynamic>;
-
-    expect(decoded['version'], 1);
-    expect(decoded['items'], [entry('a')]);
-  });
-
-  test('deletes an item', () async {
-    await listStore.saveItem('a');
-    await listStore.saveItem('b');
-
-    await listStore.deleteItem('a');
-
-    expect(await listStore.loadItems(), ['b']);
-  });
-
-  test('reads a legacy plain list', () async {
-    store.raw['storage_key'] = json.encode([entry('legacy')]);
-
-    expect(await listStore.loadItems(), ['legacy']);
-  });
-
-  test('reads an envelope without a version', () async {
-    store.raw['storage_key'] = json.encode({
-      'items': [entry('v1')],
+  group('VersionedListStore', () {
+    setUp(() {
+      store = _FakeKeyValueStore();
+      listStore = _StringListStore(store);
     });
 
-    expect(await listStore.loadItems(), ['v1']);
-  });
+    Map<String, dynamic> envelope(
+      List<Map<String, dynamic>> items, {
+      int v = 1,
+    }) => {'version': v, 'items': items};
+    Map<String, dynamic> entry(String value) => {'value': value};
 
-  test('best-effort reads a newer schema', () async {
-    store.raw['storage_key'] = json.encode(
-      envelope([entry('future')], v: 99),
-    );
+    test('writes a versioned envelope', () async {
+      await listStore.saveItem('a');
 
-    expect(await listStore.loadItems(), ['future']);
-  });
+      final decoded =
+          json.decode(store.raw['storage_key'] as String)
+              as Map<String, dynamic>;
 
-  test('backs up unreadable data and returns an empty list', () async {
-    store.raw['storage_key'] = 'broken';
-
-    expect(await listStore.loadItems(), isEmpty);
-    expect(store.raw['unreadable_key'], 'broken');
-  });
-
-  test('keeps the first backup', () async {
-    store.raw['storage_key'] = 'first';
-    await listStore.loadItems();
-    store.raw['storage_key'] = 'second';
-    await listStore.loadItems();
-
-    expect(store.raw['unreadable_key'], 'first');
-  });
-
-  test('skips non-object entries', () async {
-    store.raw['storage_key'] = json.encode({
-      'version': 1,
-      'items': [42, entry('ok')],
+      expect(decoded['version'], 1);
+      expect(decoded['items'], [entry('a')]);
     });
 
-    expect(await listStore.loadItems(), ['ok']);
-  });
+    test('deletes an item', () async {
+      await listStore.saveItem('a');
+      await listStore.saveItem('b');
 
-  test('returns an unmodifiable list', () async {
-    await listStore.saveItem('a');
+      await listStore.deleteItem('a');
 
-    final items = await listStore.loadItems();
+      expect(await listStore.loadItems(), ['b']);
+    });
 
-    expect(() => items.add('b'), throwsA(isA<UnsupportedError>()));
-  });
+    test('reads a legacy plain list', () async {
+      store.raw['storage_key'] = json.encode([entry('legacy')]);
 
-  test('reuses the cache between reads', () async {
-    await listStore.saveItem('a');
-    final reads = store.readCount;
+      expect(await listStore.loadItems(), ['legacy']);
+    });
 
-    await listStore.loadItems();
-    await listStore.loadItems();
+    test('reads an envelope without a version', () async {
+      store.raw['storage_key'] = json.encode({
+        'items': [entry('v1')],
+      });
 
-    expect(store.readCount, reads);
-  });
+      expect(await listStore.loadItems(), ['v1']);
+    });
 
-  test('serializes concurrent writes', () async {
-    store.writeDelay = const Duration(milliseconds: 5);
+    test('best-effort reads a newer schema', () async {
+      store.raw['storage_key'] = json.encode(
+        envelope([entry('future')], v: 99),
+      );
 
-    await Future.wait([
-      listStore.saveItem('a'),
-      listStore.saveItem('b'),
-      listStore.saveItem('c'),
-    ]);
+      expect(await listStore.loadItems(), ['future']);
+    });
 
-    expect(await listStore.loadItems(), hasLength(3));
+    test('backs up unreadable data and returns an empty list', () async {
+      store.raw['storage_key'] = 'broken';
+
+      expect(await listStore.loadItems(), isEmpty);
+      expect(store.raw['unreadable_key'], 'broken');
+    });
+
+    test('keeps the first backup', () async {
+      store.raw['storage_key'] = 'first';
+      await listStore.loadItems();
+      store.raw['storage_key'] = 'second';
+      await listStore.loadItems();
+
+      expect(store.raw['unreadable_key'], 'first');
+    });
+
+    test('skips non-object entries', () async {
+      store.raw['storage_key'] = json.encode({
+        'version': 1,
+        'items': [42, entry('ok')],
+      });
+
+      expect(await listStore.loadItems(), ['ok']);
+    });
+
+    test('returns an unmodifiable list', () async {
+      await listStore.saveItem('a');
+
+      final items = await listStore.loadItems();
+
+      expect(() => items.add('b'), throwsA(isA<UnsupportedError>()));
+    });
+
+    test('reuses the cache between reads', () async {
+      await listStore.saveItem('a');
+      final reads = store.readCount;
+
+      await listStore.loadItems();
+      await listStore.loadItems();
+
+      expect(store.readCount, reads);
+    });
+
+    test('serializes concurrent writes', () async {
+      store.writeDelay = const Duration(milliseconds: 5);
+
+      await Future.wait([
+        listStore.saveItem('a'),
+        listStore.saveItem('b'),
+        listStore.saveItem('c'),
+      ]);
+
+      expect(await listStore.loadItems(), hasLength(3));
+    });
   });
 }
 

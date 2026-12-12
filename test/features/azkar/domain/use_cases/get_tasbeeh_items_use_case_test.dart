@@ -6,23 +6,25 @@ import 'package:sana/features/azkar/domain/repositories/tasbeeh_repository.dart'
 import 'package:sana/features/azkar/domain/use_cases/get_tasbeeh_items_use_case.dart';
 
 void main() {
-  test('returns items from the repository', () async {
-    final repository = _FakeRepository();
-    final useCase = GetTasbeehItemsUseCase(repository);
+  group('GetTasbeehItemsUseCase', () {
+    test('returns items from the repository', () async {
+      final repository = _FakeRepository();
+      final useCase = GetTasbeehItemsUseCase(repository);
 
-    final result = await useCase();
+      final result = await useCase();
 
-    expect(result, isA<Success<List<TasbeehItemEntity>>>());
-    expect((result as Success).data, repository.items);
-  });
+      expect(result, isA<Success<List<TasbeehItemEntity>>>());
+      expect((result as Success).data, repository.items);
+    });
 
-  test('passes the repository failure through', () async {
-    final repository = _FakeRepository(fail: true);
-    final useCase = GetTasbeehItemsUseCase(repository);
+    test('passes the repository failure through', () async {
+      final repository = _FakeRepository(fail: true);
+      final useCase = GetTasbeehItemsUseCase(repository);
 
-    final result = await useCase();
+      final result = await useCase();
 
-    expect(result, isA<FailureResult<List<TasbeehItemEntity>>>());
+      expect(result, isA<FailureResult<List<TasbeehItemEntity>>>());
+    });
   });
 }
 

@@ -18,39 +18,44 @@ import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 void main() {
   late GetIt container;
 
-  setUp(() {
-    container = GetIt.asNewInstance();
-    container.registerLazySingleton<AppLogger>(() => const AppLogger());
-  });
+  group('QiblaDi', () {
+    setUp(() {
+      container = GetIt.asNewInstance();
+      container.registerLazySingleton<AppLogger>(() => const AppLogger());
+    });
 
-  tearDown(() async {
-    await container.reset();
-  });
+    tearDown(() async {
+      await container.reset();
+    });
 
-  test('registers data sources and repository', () {
-    setupQiblaDependencies(container);
+    test('registers data sources and repository', () {
+      setupQiblaDependencies(container);
 
-    expect(container.isRegistered<LocationLocalDataSource>(), isTrue);
-    expect(container.isRegistered<CompassLocalDataSource>(), isTrue);
-    expect(container.isRegistered<QiblaRepository>(), isTrue);
-  });
+      expect(container.isRegistered<LocationLocalDataSource>(), isTrue);
+      expect(container.isRegistered<CompassLocalDataSource>(), isTrue);
+      expect(container.isRegistered<QiblaRepository>(), isTrue);
+    });
 
-  test('registers every use case', () {
-    setupQiblaDependencies(container);
+    test('registers every use case', () {
+      setupQiblaDependencies(container);
 
-    expect(container.isRegistered<CalculateQiblaDirectionUseCase>(), isTrue);
-    expect(container.isRegistered<CheckCompassSensorUseCase>(), isTrue);
-    expect(container.isRegistered<CheckLocationPermissionUseCase>(), isTrue);
-    expect(container.isRegistered<RequestLocationPermissionUseCase>(), isTrue);
-    expect(container.isRegistered<GetCompassStreamUseCase>(), isTrue);
-    expect(container.isRegistered<GetLocationStreamUseCase>(), isTrue);
-    expect(container.isRegistered<OpenAppSettingsUseCase>(), isTrue);
-    expect(container.isRegistered<OpenLocationSettingsUseCase>(), isTrue);
-  });
+      expect(container.isRegistered<CalculateQiblaDirectionUseCase>(), isTrue);
+      expect(container.isRegistered<CheckCompassSensorUseCase>(), isTrue);
+      expect(container.isRegistered<CheckLocationPermissionUseCase>(), isTrue);
+      expect(
+        container.isRegistered<RequestLocationPermissionUseCase>(),
+        isTrue,
+      );
+      expect(container.isRegistered<GetCompassStreamUseCase>(), isTrue);
+      expect(container.isRegistered<GetLocationStreamUseCase>(), isTrue);
+      expect(container.isRegistered<OpenAppSettingsUseCase>(), isTrue);
+      expect(container.isRegistered<OpenLocationSettingsUseCase>(), isTrue);
+    });
 
-  test('registers the cubit as a factory', () {
-    setupQiblaDependencies(container);
+    test('registers the cubit as a factory', () {
+      setupQiblaDependencies(container);
 
-    expect(container.isRegistered<QiblaCubit>(), isTrue);
+      expect(container.isRegistered<QiblaCubit>(), isTrue);
+    });
   });
 }

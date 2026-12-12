@@ -28,286 +28,328 @@ import 'package:sana/features/azkar/presentation/widgets/common/tasbeeh_options_
 import 'package:sana/features/azkar/presentation/widgets/tasbeeh/tasbeeh_item_card.dart';
 
 import '../../../../helpers/fake_volume_buttons_service.dart';
+import '../../../../helpers/locale_app_harness.dart';
 import '../../../../helpers/scroll_assertions.dart';
 
 void main() {
   late FakeVolumeButtonsService volumeButtons;
   late _FakeTasbeehRepository repository;
 
-  setUp(() {
-    volumeButtons = FakeVolumeButtonsService();
-    sl.registerSingleton<VolumeButtonsService>(volumeButtons);
-    repository = _FakeTasbeehRepository();
-    sl.registerFactory<TasbeehCubit>(() => _tasbeehCubit(repository));
-    sl.registerFactory<AzkarTasbeehSettingsCubit>(_azkarTasbeehSettingsCubit);
-  });
+  group('TasbeehView', () {
+    setUp(() {
+      volumeButtons = FakeVolumeButtonsService();
+      sl.registerSingleton<VolumeButtonsService>(volumeButtons);
+      repository = _FakeTasbeehRepository();
+      sl.registerFactory<TasbeehCubit>(() => _tasbeehCubit(repository));
+      sl.registerFactory<AzkarTasbeehSettingsCubit>(_azkarTasbeehSettingsCubit);
+    });
 
-  tearDown(() async => sl.reset());
+    tearDown(() async => sl.reset());
 
-  testWidgets('renders and counts from the populated tasbeeh screen', (
-    tester,
-  ) async {
-    await _pumpView(tester);
+    testWidgets('renders and counts from the populated tasbeeh screen', (
+      tester,
+    ) async {
+      await _pumpView(tester);
 
-    expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehListTitle), findsOneWidget);
-    expectNoExtraScroll(tester, reason: 'tasbeeh reader state must not scroll');
+      expect(tester.takeException(), isNull);
+      expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
+      expect(find.text(AppStrings.tasbeehListTitle), findsOneWidget);
+      expectNoExtraScroll(
+        tester,
+        reason: 'tasbeeh reader state must not scroll',
+      );
 
-    // Open the list and choose a different tasbeeh.
-    await tester.tap(find.text(AppStrings.tasbeehListTitle));
-    await tester.pumpAndSettle();
+      // Open the list and choose a different tasbeeh.
+      await tester.tap(find.text(AppStrings.tasbeehListTitle));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(TasbeehOptionsBottomSheet), findsOneWidget);
-    final sheet = find.byType(TasbeehOptionsBottomSheet);
-    expect(
-      find.descendant(of: sheet, matching: find.text('سبحان الله')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: sheet, matching: find.text('الحمد لله')),
-      findsOneWidget,
-    );
-    expect(find.text(AppStrings.fontSize), findsNothing);
-    expect(find.text(AppStrings.hapticFeedback), findsNothing);
+      expect(find.byType(TasbeehOptionsBottomSheet), findsOneWidget);
+      final sheet = find.byType(TasbeehOptionsBottomSheet);
+      expect(
+        find.descendant(of: sheet, matching: find.text('سبحان الله')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.text('الحمد لله')),
+        findsOneWidget,
+      );
+      expect(find.text(AppStrings.fontSize), findsNothing);
+      expect(find.text(AppStrings.hapticFeedback), findsNothing);
 
-    await tester.tap(
-      find.descendant(of: sheet, matching: find.text('الحمد لله')),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: sheet, matching: find.text('الحمد لله')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(TasbeehItemCard), findsOneWidget);
-    expect(_selectedItem(tester).id, 'hamd');
-    expect(_selectedItem(tester).currentCount, 0);
-    expect(find.byKey(const ValueKey('counter_33')), findsOneWidget);
+      expect(find.byType(TasbeehItemCard), findsOneWidget);
+      expect(_selectedItem(tester).id, 'hamd');
+      expect(_selectedItem(tester).currentCount, 0);
+      expect(find.byKey(const ValueKey('counter_33')), findsOneWidget);
 
-    final counter = find.byType(CounterRing);
-    expect(counter, findsOneWidget);
-    expect(find.byIcon(AppIcons.minusCircle), findsOneWidget);
-    expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
+      final counter = find.byType(CounterRing);
+      expect(counter, findsOneWidget);
+      expect(find.byIcon(AppIcons.minusCircle), findsOneWidget);
+      expect(find.byKey(const ValueKey('count_reset_button')), findsOneWidget);
 
-    // Tapping the circular counter counts one repetition.
-    await tester.tap(counter);
-    await tester.pumpAndSettle();
-    expect(_selectedCount(tester), 1);
-    expect(find.byKey(const ValueKey('counter_32')), findsOneWidget);
-
-    expect(volumeButtons.handler, isNotNull);
-    volumeButtons.emit(VolumeButtonDirection.up);
-    await tester.pumpAndSettle();
-    expect(_selectedCount(tester), 2);
-
-    volumeButtons.emit(VolumeButtonDirection.down);
-    await tester.pumpAndSettle();
-    expect(_selectedCount(tester), 1);
-
-    // Decrement directly from the counter controls.
-    await tester.tap(find.byIcon(AppIcons.minusCircle));
-    await tester.pumpAndSettle();
-    expect(_selectedCount(tester), 0);
-
-    // Count up again and reset fully from the counter controls.
-    for (var index = 0; index < 3; index++) {
+      // Tapping the circular counter counts one repetition.
       await tester.tap(counter);
       await tester.pumpAndSettle();
-    }
-    expect(_selectedCount(tester), 3);
+      expect(_selectedCount(tester), 1);
+      expect(find.byKey(const ValueKey('counter_32')), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('count_reset_button')));
-    await tester.pumpAndSettle();
-    expect(_selectedCount(tester), 0);
-
-    for (var index = 0; index < 33; index++) {
-      await tester.tap(counter);
+      expect(volumeButtons.handler, isNotNull);
+      volumeButtons.emit(VolumeButtonDirection.up);
       await tester.pumpAndSettle();
-    }
+      expect(_selectedCount(tester), 2);
 
-    expect(_selectedCount(tester), 33);
-    expect(find.byKey(const ValueKey('counter_done')), findsOneWidget);
+      volumeButtons.emit(VolumeButtonDirection.down);
+      await tester.pumpAndSettle();
+      expect(_selectedCount(tester), 1);
 
-    // A tap after completion starts a fresh target cycle.
-    await tester.tap(counter);
-    await tester.pumpAndSettle();
-    expect(_selectedCount(tester), 1);
-    expect(find.byKey(const ValueKey('counter_32')), findsOneWidget);
+      // Decrement directly from the counter controls.
+      await tester.tap(find.byIcon(AppIcons.minusCircle));
+      await tester.pumpAndSettle();
+      expect(_selectedCount(tester), 0);
 
-    await tester.tap(find.byTooltip(AppStrings.readingSettingsTitle));
-    await tester.pumpAndSettle();
-
-    expect(find.text(AppStrings.fontSize), findsOneWidget);
-    expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('an empty list shows the home tasbeeh card and adds a preset', (
-    tester,
-  ) async {
-    repository.items = [];
-    await _pumpView(tester);
-
-    expect(find.byType(TasbeehCard), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(TasbeehCard),
-        matching: find.text(AppStrings.tasbeehTitle),
-      ),
-      findsOneWidget,
-    );
-    expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
-    expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
-    expectNoExtraScroll(
-      tester,
-      reason: 'tasbeeh initial state must not scroll',
-    );
-
-    await tester.tap(find.text(AppStrings.tasbeehPresetSubhanAllah));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(TasbeehCard), findsNothing);
-    expect(find.byType(TasbeehItemCard), findsOneWidget);
-    expect(_selectedItem(tester).text, AppStrings.tasbeehPresetSubhanAllah);
-  });
-
-  testWidgets('the empty state custom action opens the add sheet', (
-    tester,
-  ) async {
-    repository.items = [];
-    await _pumpView(tester);
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(TasbeehCard),
-        matching: find.text(AppStrings.addTasbeeh),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text(AppStrings.addTasbeeh), findsNWidgets(2));
-    expect(find.text(AppStrings.tasbeehName), findsOneWidget);
-
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(AppTextAreaField),
-        matching: find.byType(TextField),
-      ),
-      'سبحان الله وبحمده',
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(AppStrings.save));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(TasbeehItemCard), findsOneWidget);
-    expect(_selectedItem(tester).text, 'سبحان الله وبحمده');
-  });
-
-  testWidgets('the loaded body add action opens the add sheet', (tester) async {
-    await _pumpView(tester);
-
-    await tester.tap(find.text(AppStrings.addTasbeeh));
-    await tester.pumpAndSettle();
-
-    expect(find.text(AppStrings.tasbeehName), findsOneWidget);
-  });
-
-  testWidgets('reading settings show font size controls inline', (
-    tester,
-  ) async {
-    await _pumpView(tester);
-
-    await tester.tap(find.byTooltip(AppStrings.readingSettingsTitle));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.fontSize), findsOneWidget);
-    expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
-    expect(find.text(AppStrings.volumeButtonCount), findsOneWidget);
-    expect(find.byTooltip(AppStrings.back), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the error state retries and loads the tasbeehs', (tester) async {
-    repository.loadFailure = true;
-    await _pumpView(tester);
-
-    expect(find.text('load failed'), findsOneWidget);
-    expectNoExtraScroll(tester, reason: 'tasbeeh error state must not scroll');
-
-    repository.loadFailure = false;
-    await tester.tap(find.text(AppStrings.tryAgain));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(TasbeehItemCard), findsOneWidget);
-  });
-
-  testWidgets('the loaded screen fits a narrow viewport without scrolling', (
-    tester,
-  ) async {
-    await _pumpView(tester, size: const Size(320, 640));
-
-    expect(find.byType(TasbeehItemCard), findsOneWidget);
-    expectNoExtraScroll(
-      tester,
-      reason: 'narrow tasbeeh screen must not scroll',
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('meets the accessibility guidelines', (tester) async {
-    final semantics = tester.ensureSemantics();
-
-    await _pumpView(tester);
-
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
-
-    semantics.dispose();
-  });
-
-  testWidgets(
-    'does not scroll at 1.5 text scale in every supported viewport',
-    (tester) async {
-      for (final viewport in _viewports) {
-        await _pumpView(
-          tester,
-          size: viewport.size,
-          topInset: viewport.topInset,
-          textScale: 1.5,
-        );
-        expectNoExtraScroll(
-          tester,
-          reason:
-              'tasbeeh screen must not scroll at ${viewport.size} '
-              'with top inset ${viewport.topInset}',
-        );
-        await tester.pumpWidget(const SizedBox.shrink());
+      // Count up again and reset fully from the counter controls.
+      for (var index = 0; index < 3; index++) {
+        await tester.tap(counter);
+        await tester.pumpAndSettle();
       }
-    },
-  );
+      expect(_selectedCount(tester), 3);
 
-  testWidgets('a long tasbeeh scrolls only inside its reading area', (
-    tester,
-  ) async {
-    repository.items = [
-      TasbeehItemEntity(
-        id: 'long',
-        text: List.filled(60, 'سبحان الله وبحمده').join(' '),
-        currentCount: 0,
-        targetCount: 33,
-        lastUsedAt: DateTime(2026),
-      ),
-    ];
-    await _pumpView(tester, size: const Size(320, 640), textScale: 1.5);
+      await tester.tap(find.byKey(const ValueKey('count_reset_button')));
+      await tester.pumpAndSettle();
+      expect(_selectedCount(tester), 0);
 
-    final scrollables = tester.stateList<ScrollableState>(
-      find.byType(Scrollable),
+      for (var index = 0; index < 33; index++) {
+        await tester.tap(counter);
+        await tester.pumpAndSettle();
+      }
+
+      expect(_selectedCount(tester), 33);
+      expect(find.byKey(const ValueKey('counter_done')), findsOneWidget);
+
+      // A tap after completion starts a fresh target cycle.
+      await tester.tap(counter);
+      await tester.pumpAndSettle();
+      expect(_selectedCount(tester), 1);
+      expect(find.byKey(const ValueKey('counter_32')), findsOneWidget);
+
+      await tester.tap(find.byTooltip(AppStrings.readingSettingsTitle));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.fontSize), findsOneWidget);
+      expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an empty list shows the home tasbeeh card and adds a preset', (
+      tester,
+    ) async {
+      repository.items = [];
+      await _pumpView(tester);
+
+      expect(find.byType(TasbeehCard), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TasbeehCard),
+          matching: find.text(AppStrings.tasbeehTitle),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
+      expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
+      expectNoExtraScroll(
+        tester,
+        reason: 'tasbeeh initial state must not scroll',
+      );
+
+      await tester.tap(find.text(AppStrings.tasbeehPresetSubhanAllah));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TasbeehCard), findsNothing);
+      expect(find.byType(TasbeehItemCard), findsOneWidget);
+      expect(_selectedItem(tester).text, AppStrings.tasbeehPresetSubhanAllah);
+    });
+
+    testWidgets('the empty state custom action opens the add sheet', (
+      tester,
+    ) async {
+      repository.items = [];
+      await _pumpView(tester);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TasbeehCard),
+          matching: find.text(AppStrings.addTasbeeh),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.addTasbeeh), findsNWidgets(2));
+      expect(find.text(AppStrings.tasbeehName), findsOneWidget);
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AppTextAreaField),
+          matching: find.byType(TextField),
+        ),
+        'سبحان الله وبحمده',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(AppStrings.save));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TasbeehItemCard), findsOneWidget);
+      expect(_selectedItem(tester).text, 'سبحان الله وبحمده');
+    });
+
+    testWidgets('the loaded body add action opens the add sheet', (
+      tester,
+    ) async {
+      await _pumpView(tester);
+
+      await tester.tap(find.text(AppStrings.addTasbeeh));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.tasbeehName), findsOneWidget);
+    });
+
+    testWidgets('reading settings show font size controls inline', (
+      tester,
+    ) async {
+      await _pumpView(tester);
+
+      await tester.tap(find.byTooltip(AppStrings.readingSettingsTitle));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.fontSize), findsOneWidget);
+      expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
+      expect(find.text(AppStrings.volumeButtonCount), findsOneWidget);
+      expect(find.byTooltip(AppStrings.back), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the error state retries and loads the tasbeehs', (
+      tester,
+    ) async {
+      repository.loadFailure = true;
+      await _pumpView(tester);
+
+      expect(find.text('load failed'), findsOneWidget);
+      expectNoExtraScroll(
+        tester,
+        reason: 'tasbeeh error state must not scroll',
+      );
+
+      repository.loadFailure = false;
+      await tester.tap(find.text(AppStrings.tryAgain));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TasbeehItemCard), findsOneWidget);
+    });
+
+    testWidgets('the loaded screen fits a narrow viewport without scrolling', (
+      tester,
+    ) async {
+      await _pumpView(tester, size: const Size(320, 640));
+
+      expect(find.byType(TasbeehItemCard), findsOneWidget);
+      expectNoExtraScroll(
+        tester,
+        reason: 'narrow tasbeeh screen must not scroll',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('meets the accessibility guidelines', (tester) async {
+      final semantics = tester.ensureSemantics();
+
+      await _pumpView(tester);
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+      semantics.dispose();
+    });
+
+    testWidgets(
+      'does not scroll at 1.5 text scale in every supported viewport',
+      (tester) async {
+        for (final viewport in _viewports) {
+          await _pumpView(
+            tester,
+            size: viewport.size,
+            topInset: viewport.topInset,
+            textScale: 1.5,
+          );
+          expectNoExtraScroll(
+            tester,
+            reason:
+                'tasbeeh screen must not scroll at ${viewport.size} '
+                'with top inset ${viewport.topInset}',
+          );
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      },
     );
-    expect(scrollables.first.position.extentAfter, 0);
-    expect(
-      scrollables
-          .skip(1)
-          .any((scrollable) => scrollable.position.maxScrollExtent > 0),
-      isTrue,
-      reason: 'the long reading text must scroll inside its card',
-    );
+
+    testWidgets('a long tasbeeh scrolls only inside its reading area', (
+      tester,
+    ) async {
+      repository.items = [
+        TasbeehItemEntity(
+          id: 'long',
+          text: List.filled(60, 'سبحان الله وبحمده').join(' '),
+          currentCount: 0,
+          targetCount: 33,
+          lastUsedAt: DateTime(2026),
+        ),
+      ];
+      await _pumpView(tester, size: const Size(320, 640), textScale: 1.5);
+
+      final scrollables = tester.stateList<ScrollableState>(
+        find.byType(Scrollable),
+      );
+      expect(scrollables.first.position.extentAfter, 0);
+      expect(
+        scrollables
+            .skip(1)
+            .any((scrollable) => scrollable.position.maxScrollExtent > 0),
+        isTrue,
+        reason: 'the long reading text must scroll inside its card',
+      );
+    });
+
+    testWidgets('a tall tasbeeh keeps its reading area scrollable', (
+      tester,
+    ) async {
+      repository.items = [
+        TasbeehItemEntity(
+          id: 'long',
+          text: List.filled(60, 'سبحان الله وبحمده').join(' '),
+          currentCount: 0,
+          targetCount: 33,
+          lastUsedAt: DateTime(2026),
+        ),
+      ];
+      await _pumpView(tester, size: const Size(320, 640), textScale: 1.5);
+
+      _expectScrollable(
+        tester,
+        'legitimate long tasbeeh text must remain scrollable inside its card',
+      );
+
+      final scrollables = tester.stateList<ScrollableState>(
+        find.byType(Scrollable),
+      );
+      expect(
+        scrollables.first.position.extentAfter,
+        0,
+        reason: 'the tasbeeh screen itself must stay fixed',
+      );
+    });
   });
 }
 
@@ -334,7 +376,7 @@ Future<void> _pumpView(
   addTearDown(router.dispose);
 
   await tester.pumpWidget(
-    MaterialApp.router(
+    localeAppRouter(
       theme: AppTheme.light,
       routerConfig: router,
       builder: (context, child) {
@@ -358,6 +400,26 @@ TasbeehItemEntity _selectedItem(WidgetTester tester) =>
     tester.widget<TasbeehItemCard>(find.byType(TasbeehItemCard)).item;
 
 int _selectedCount(WidgetTester tester) => _selectedItem(tester).currentCount;
+
+// Real scroll positions, never a widget's optional controller: a scrollable
+// without a controller would otherwise be skipped silently.
+List<ScrollPosition> _scrollPositions(WidgetTester tester) {
+  final states = tester.stateList<ScrollableState>(find.byType(Scrollable));
+  expect(
+    states,
+    isNotEmpty,
+    reason: 'the screen must own a scrollable to measure',
+  );
+  return [for (final state in states) state.position];
+}
+
+void _expectScrollable(WidgetTester tester, String reason) {
+  expect(
+    _scrollPositions(tester).any((position) => position.extentAfter > 0),
+    isTrue,
+    reason: reason,
+  );
+}
 
 const _viewports = <({Size size, double topInset})>[
   (size: Size(320, 640), topInset: 0),

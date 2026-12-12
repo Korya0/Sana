@@ -7,9 +7,11 @@ import 'package:sana/core/theme/colors/colors_light.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/features/salawat_repeat/presentation/widgets/home/salawat_repeat_home_card.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 Future<void> _pumpCard(WidgetTester tester, ThemeData theme) async {
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: theme,
       builder: (context, child) {
         AppSize.init(context);
@@ -24,20 +26,22 @@ Future<void> _pumpCard(WidgetTester tester, ThemeData theme) async {
 }
 
 void main() {
-  testWidgets('light mode keeps the app green instead of the board gold', (
-    tester,
-  ) async {
-    await _pumpCard(tester, AppTheme.light);
+  group('SalawatRepeatBrand', () {
+    testWidgets('light mode keeps the app green instead of the board gold', (
+      tester,
+    ) async {
+      await _pumpCard(tester, AppTheme.light);
 
-    // The entry icon reads the brand token, so it turns green with the rest
-    final icon = tester.widget<Icon>(find.byIcon(AppIcons.refresh));
-    expect(icon.color, AppColorsLight.iconBrand);
-  });
+      // The entry icon reads the brand token, so it turns green with the rest
+      final icon = tester.widget<Icon>(find.byIcon(AppIcons.refresh));
+      expect(icon.color, AppColorsLight.iconBrand);
+    });
 
-  testWidgets('dark mode keeps the app gold', (tester) async {
-    await _pumpCard(tester, AppTheme.dark);
+    testWidgets('dark mode keeps the app gold', (tester) async {
+      await _pumpCard(tester, AppTheme.dark);
 
-    final icon = tester.widget<Icon>(find.byIcon(AppIcons.refresh));
-    expect(icon.color, AppColorsDark.iconBrand);
+      final icon = tester.widget<Icon>(find.byIcon(AppIcons.refresh));
+      expect(icon.color, AppColorsDark.iconBrand);
+    });
   });
 }

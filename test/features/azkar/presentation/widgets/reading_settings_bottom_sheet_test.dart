@@ -9,6 +9,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_tasbeeh_settings_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/reading_settings_bottom_sheet.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
 import 'azkar_widget_test_harness.dart';
 
 void main() {
@@ -86,7 +87,7 @@ Future<void> _open(
   final cubit = await createLoadedSettingsCubit();
 
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

@@ -18,37 +18,41 @@ import 'package:sana/features/azkar/domain/use_cases/get_zikrs_by_category_use_c
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_section.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
-  testWidgets('section header does not duplicate the manage entry', (
-    tester,
-  ) async {
-    final repository = _Repository();
-    final cubit = _cubit(repository);
-    await cubit.loadCategories();
-    final visited = <String>[];
+  group('AzkarSectionActions', () {
+    testWidgets('section header does not duplicate the manage entry', (
+      tester,
+    ) async {
+      final repository = _Repository();
+      final cubit = _cubit(repository);
+      await cubit.loadCategories();
+      final visited = <String>[];
 
-    await _pump(tester, cubit, visited);
+      await _pump(tester, cubit, visited);
 
-    expect(find.text(AppStrings.azkarTitle), findsOneWidget);
-    expect(find.text(AppStrings.manageCustomAzkar), findsNothing);
-  });
+      expect(find.text(AppStrings.azkarTitle), findsOneWidget);
+      expect(find.text(AppStrings.manageCustomAzkar), findsNothing);
+    });
 
-  testWidgets('create action opens the form and reloads on save', (
-    tester,
-  ) async {
-    final repository = _Repository();
-    final cubit = _cubit(repository);
-    await cubit.loadCategories();
-    final visited = <String>[];
+    testWidgets('create action opens the form and reloads on save', (
+      tester,
+    ) async {
+      final repository = _Repository();
+      final cubit = _cubit(repository);
+      await cubit.loadCategories();
+      final visited = <String>[];
 
-    await _pump(tester, cubit, visited);
-    expect(repository.categoryCalls, 1);
+      await _pump(tester, cubit, visited);
+      expect(repository.categoryCalls, 1);
 
-    await tester.tap(find.text(AppStrings.addCustomAzkar));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text(AppStrings.addCustomAzkar));
+      await tester.pumpAndSettle();
 
-    expect(visited, contains(AppRoutes.customAzkarFormView));
-    expect(repository.categoryCalls, 2);
+      expect(visited, contains(AppRoutes.customAzkarFormView));
+      expect(repository.categoryCalls, 2);
+    });
   });
 }
 
@@ -102,7 +106,7 @@ Future<void> _pump(
   addTearDown(router.dispose);
 
   await tester.pumpWidget(
-    MaterialApp.router(
+    localeAppRouter(
       theme: AppTheme.light,
       routerConfig: router,
       builder: (context, child) {

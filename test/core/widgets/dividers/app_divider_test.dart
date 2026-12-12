@@ -5,13 +5,15 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppDivider', () {
     testWidgets('renders one theme-coloured line spanning the width', (
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           theme: AppTheme.light,
           builder: (context, child) {
             AppSize.init(context);

@@ -7,6 +7,8 @@ import 'package:sana/core/services/clipboard/clipboard_service.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/clipboard_copy.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 class _FailingClipboardService extends ClipboardService {
   const _FailingClipboardService();
 
@@ -23,51 +25,53 @@ class _WorkingClipboardService extends ClipboardService {
 }
 
 void main() {
-  testWidgets('returns true without showing a toast', (tester) async {
-    bool? succeeded;
+  group('ClipboardCopy', () {
+    testWidgets('returns true without showing a toast', (tester) async {
+      bool? succeeded;
 
-    await _pump(
-      tester,
-      onPressed: (context) async {
-        succeeded = await copyText(
-          context,
-          'text',
-          errorMessage: 'copy failed',
-          service: const _WorkingClipboardService(),
-        );
-      },
-    );
+      await _pump(
+        tester,
+        onPressed: (context) async {
+          succeeded = await copyText(
+            context,
+            'text',
+            errorMessage: 'copy failed',
+            service: const _WorkingClipboardService(),
+          );
+        },
+      );
 
-    await tester.tap(find.text('copy'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('copy'));
+      await tester.pumpAndSettle();
 
-    expect(succeeded, isTrue);
-    expect(find.text('copy failed'), findsNothing);
-  });
+      expect(succeeded, isTrue);
+      expect(find.text('copy failed'), findsNothing);
+    });
 
-  testWidgets('returns false and shows the error message', (tester) async {
-    bool? succeeded;
+    testWidgets('returns false and shows the error message', (tester) async {
+      bool? succeeded;
 
-    await _pump(
-      tester,
-      onPressed: (context) async {
-        succeeded = await copyText(
-          context,
-          'text',
-          errorMessage: 'copy failed',
-          service: const _FailingClipboardService(),
-        );
-      },
-    );
+      await _pump(
+        tester,
+        onPressed: (context) async {
+          succeeded = await copyText(
+            context,
+            'text',
+            errorMessage: 'copy failed',
+            service: const _FailingClipboardService(),
+          );
+        },
+      );
 
-    await tester.tap(find.text('copy'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('copy'));
+      await tester.pumpAndSettle();
 
-    expect(succeeded, isFalse);
-    expect(find.text('copy failed'), findsOneWidget);
+      expect(succeeded, isFalse);
+      expect(find.text('copy failed'), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+    });
   });
 }
 
@@ -75,7 +79,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required Future<void> Function(BuildContext context) onPressed,
 }) => tester.pumpWidget(
-  MaterialApp(
+  localeApp(
     theme: AppTheme.light,
     builder: (context, child) {
       AppSize.init(context);

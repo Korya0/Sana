@@ -9,22 +9,26 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'azkar_widget_test_harness.dart';
 
 void main() {
-  testWidgets('renders the list skeleton with a create action', (tester) async {
-    await pumpAzkarSliver(
+  group('CustomAzkarListSkeleton', () {
+    testWidgets('renders the list skeleton with a create action', (
       tester,
-      const CustomAzkarListSkeleton(),
-      settle: false,
-    );
-    await tester.pump();
+    ) async {
+      await pumpAzkarSliver(
+        tester,
+        const CustomAzkarListSkeleton(),
+        settle: false,
+      );
+      await tester.pump();
 
-    expect(find.byType(SliverSkeletonizer), findsOneWidget);
-    expect(
-      find.byType(CustomAzkarCategoryListTile),
-      findsNWidgets(azkarListSkeletonCount),
-    );
-    expect(
-      find.widgetWithText(AppPrimaryButton, AppStrings.addCustomAzkar),
-      findsOneWidget,
-    );
+      expect(find.byType(SliverSkeletonizer), findsOneWidget);
+      expect(
+        find.byType(CustomAzkarCategoryListTile),
+        findsNWidgets(azkarListSkeletonCount),
+      );
+      expect(
+        find.widgetWithText(AppPrimaryButton, AppStrings.addCustomAzkar),
+        findsOneWidget,
+      );
+    });
   });
 }

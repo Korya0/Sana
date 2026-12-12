@@ -32,55 +32,57 @@ Widget _card(QiblaEntity entity) {
 }
 
 void main() {
-  testWidgets('card keeps consistent height across all 5 states', (
-    tester,
-  ) async {
-    final entities = <QiblaEntity>[
-      _entity(direction: 0, heading: 0), // facing
-      _entity(direction: 45, heading: 0), // turn right
-      _entity(direction: 338, heading: 0), // turn left
-      _entity(direction: 45, heading: 0, lowAccuracy: true), // low accuracy
-      _entity(direction: 45, heading: 0, tilt: 30), // not flat
-    ];
+  group('MessageCardHeight', () {
+    testWidgets('card keeps consistent height across all 5 states', (
+      tester,
+    ) async {
+      final entities = <QiblaEntity>[
+        _entity(direction: 0, heading: 0), // facing
+        _entity(direction: 45, heading: 0), // turn right
+        _entity(direction: 338, heading: 0), // turn left
+        _entity(direction: 45, heading: 0, lowAccuracy: true), // low accuracy
+        _entity(direction: 45, heading: 0, tilt: 30), // not flat
+      ];
 
-    final heights = <double>{};
-    for (final entity in entities) {
+      final heights = <double>{};
+      for (final entity in entities) {
+        await pumpQiblaWidget(
+          tester,
+          SizedBox(width: 360, child: _card(entity)),
+          size: const Size(400, 900),
+        );
+        heights.add(tester.getSize(find.byType(QiblaMessageCard)).height);
+      }
+
+      expect(heights.length, 1);
+    });
+
+    testWidgets('card grows with a much longer message', (tester) async {
       await pumpQiblaWidget(
         tester,
-        SizedBox(width: 360, child: _card(entity)),
-        size: const Size(400, 900),
+        SizedBox(width: 320, child: _card(_entity(direction: 0, heading: 0))),
+        size: const Size(320, 640),
       );
-      heights.add(tester.getSize(find.byType(QiblaMessageCard)).height);
-    }
+      final shortHeight = tester.getSize(find.byType(QiblaMessageCard)).height;
 
-    expect(heights.length, 1);
-  });
-
-  testWidgets('card grows with a much longer message', (tester) async {
-    await pumpQiblaWidget(
-      tester,
-      SizedBox(width: 320, child: _card(_entity(direction: 0, heading: 0))),
-      size: const Size(320, 640),
-    );
-    final shortHeight = tester.getSize(find.byType(QiblaMessageCard)).height;
-
-    await pumpQiblaWidget(
-      tester,
-      const SizedBox(
-        width: 320,
-        child: QiblaMessageCard(
-          title: AppStrings.qiblaUnsupportedMessage,
-          subtitle:
-              '${AppStrings.qiblaUnsupportedMessage} ${AppStrings.qiblaFlatSurfaceGuidance} '
-              '${AppStrings.qiblaFlatSurfaceGuidance} ${AppStrings.qiblaHoldInDirection}',
-          tone: QiblaGuidanceTone.normal,
-          remainingDegrees: 0,
+      await pumpQiblaWidget(
+        tester,
+        const SizedBox(
+          width: 320,
+          child: QiblaMessageCard(
+            title: AppStrings.qiblaUnsupportedMessage,
+            subtitle:
+                '${AppStrings.qiblaUnsupportedMessage} ${AppStrings.qiblaFlatSurfaceGuidance} '
+                '${AppStrings.qiblaFlatSurfaceGuidance} ${AppStrings.qiblaHoldInDirection}',
+            tone: QiblaGuidanceTone.normal,
+            remainingDegrees: 0,
+          ),
         ),
-      ),
-      size: const Size(320, 640),
-    );
-    final longHeight = tester.getSize(find.byType(QiblaMessageCard)).height;
+        size: const Size(320, 640),
+      );
+      final longHeight = tester.getSize(find.byType(QiblaMessageCard)).height;
 
-    expect(longHeight, greaterThan(shortHeight));
+      expect(longHeight, greaterThan(shortHeight));
+    });
   });
 }

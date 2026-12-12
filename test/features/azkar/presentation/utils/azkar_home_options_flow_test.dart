@@ -19,6 +19,7 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/cubits/categories/azkar_categories_cubit.dart';
 import 'package:sana/features/azkar/presentation/utils/azkar_home_options_flow.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
 import '../widgets/azkar_widget_test_harness.dart';
 
 void main() {
@@ -178,7 +179,7 @@ Future<void> _pumpApp(
   addTearDown(router.dispose);
 
   await tester.pumpWidget(
-    MaterialApp.router(
+    localeAppRouter(
       routerConfig: router,
       theme: AppTheme.light,
       builder: (context, child) {

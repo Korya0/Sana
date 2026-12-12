@@ -82,16 +82,18 @@ void main() {
     }
   });
 
-  tearDown(() async {
-    await sl.reset();
-  });
+  group('AppInitializer', () {
+    tearDown(() async {
+      await sl.reset();
+    });
 
-  test('initialize wires DI, the bloc observer and services', () async {
-    await AppInitializer.initialize();
+    test('initialize wires DI, the bloc observer and services', () async {
+      await AppInitializer.initialize();
 
-    expect(Bloc.observer, isA<AppBlocObserver>());
-    expect(sl.isRegistered<ThemeCubit>(), isTrue);
-    expect(sl.isRegistered<NotificationNavigation>(), isTrue);
-    expect(sl.isRegistered<NotificationService>(), isTrue);
+      expect(Bloc.observer, isA<AppBlocObserver>());
+      expect(sl.isRegistered<ThemeCubit>(), isTrue);
+      expect(sl.isRegistered<NotificationNavigation>(), isTrue);
+      expect(sl.isRegistered<NotificationService>(), isTrue);
+    });
   });
 }

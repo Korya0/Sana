@@ -5,6 +5,8 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/router/views/settings_appearance_section.dart';
 import 'package:sana/core/theme/app_theme.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('SettingsAppearanceSection', () {
     testWidgets('dropdown change calls onChanged with the mode', (
@@ -13,7 +15,7 @@ void main() {
       ThemeMode? changed;
 
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           theme: AppTheme.light,
           builder: (context, child) {
             AppSize.init(context);

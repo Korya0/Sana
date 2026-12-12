@@ -8,33 +8,35 @@ import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
 import 'package:sana/features/qibla/domain/use_cases/check_compass_sensor_use_case.dart';
 
 void main() {
-  test('returns true when device has compass sensor', () async {
-    final repository = _FakeRepository(hasSensor: true);
+  group('CheckCompassSensorUseCase', () {
+    test('returns true when device has compass sensor', () async {
+      final repository = _FakeRepository(hasSensor: true);
 
-    final result = await CheckCompassSensorUseCase(repository)();
+      final result = await CheckCompassSensorUseCase(repository)();
 
-    final success = result as Success<bool>;
-    expect(success.data, true);
-  });
+      final success = result as Success<bool>;
+      expect(success.data, true);
+    });
 
-  test('returns false when device has no compass sensor', () async {
-    final repository = _FakeRepository(hasSensor: false);
+    test('returns false when device has no compass sensor', () async {
+      final repository = _FakeRepository(hasSensor: false);
 
-    final result = await CheckCompassSensorUseCase(repository)();
+      final result = await CheckCompassSensorUseCase(repository)();
 
-    final success = result as Success<bool>;
-    expect(success.data, false);
-  });
+      final success = result as Success<bool>;
+      expect(success.data, false);
+    });
 
-  test('passes failure result through unchanged', () async {
-    final repository = _FakeRepository(hasSensor: true, failing: true);
+    test('passes failure result through unchanged', () async {
+      final repository = _FakeRepository(hasSensor: true, failing: true);
 
-    final result = await CheckCompassSensorUseCase(repository)();
+      final result = await CheckCompassSensorUseCase(repository)();
 
-    final failure = result as FailureResult<bool>;
-    expect(failure.failure, isA<SensorFailure>());
-    expect(failure.failure.message, 'sensor check failed');
-    expect(repository.callCount, 1);
+      final failure = result as FailureResult<bool>;
+      expect(failure.failure, isA<SensorFailure>());
+      expect(failure.failure.message, 'sensor check failed');
+      expect(repository.callCount, 1);
+    });
   });
 }
 

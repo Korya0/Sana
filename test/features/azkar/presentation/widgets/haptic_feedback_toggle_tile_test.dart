@@ -9,24 +9,28 @@ import 'package:sana/features/azkar/presentation/widgets/common/haptic_feedback_
 import 'azkar_widget_test_harness.dart';
 
 void main() {
-  testWidgets('shows the saved state and persists a toggle', (tester) async {
-    final cubit = await createLoadedSettingsCubit(hapticFeedbackEnabled: true);
+  group('HapticFeedbackToggleTile', () {
+    testWidgets('shows the saved state and persists a toggle', (tester) async {
+      final cubit = await createLoadedSettingsCubit(
+        hapticFeedbackEnabled: true,
+      );
 
-    await pumpAzkarWidget(
-      tester,
-      BlocProvider<AzkarTasbeehSettingsCubit>.value(
-        value: cubit,
-        child: const HapticFeedbackToggleTile(),
-      ),
-    );
+      await pumpAzkarWidget(
+        tester,
+        BlocProvider<AzkarTasbeehSettingsCubit>.value(
+          value: cubit,
+          child: const HapticFeedbackToggleTile(),
+        ),
+      );
 
-    expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+      expect(find.text(AppStrings.hapticFeedback), findsOneWidget);
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
 
-    await tester.tap(find.byType(AppPressable));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(AppPressable));
+      await tester.pumpAndSettle();
 
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
-    expect(cubit.state.settingsOrDefault.hapticFeedbackEnabled, isFalse);
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(cubit.state.settingsOrDefault.hapticFeedbackEnabled, isFalse);
+    });
   });
 }

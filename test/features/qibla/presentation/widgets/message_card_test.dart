@@ -8,143 +8,148 @@ import 'package:sana/features/qibla/presentation/widgets/message_card.dart';
 import 'widget_test_harness.dart';
 
 void main() {
-  testWidgets('renders title, subtitle, and degrees in normal tone', (
-    tester,
-  ) async {
-    await pumpQiblaWidget(
+  group('MessageCard', () {
+    testWidgets('renders title, subtitle, and degrees in normal tone', (
       tester,
-      const QiblaMessageCard(
-        title: AppStrings.qiblaTurnRight,
-        subtitle: AppStrings.qiblaTurnGuidance,
-        tone: QiblaGuidanceTone.normal,
-        remainingDegrees: 45,
-      ),
-    );
-
-    expect(find.text(AppStrings.qiblaTurnRight), findsOneWidget);
-    expect(find.text(AppStrings.qiblaTurnGuidance), findsOneWidget);
-    expect(find.text(AppStrings.qiblaDegreesLabel(45)), findsOneWidget);
-  });
-
-  testWidgets('shows a neutral icon instead of degrees without a heading', (
-    tester,
-  ) async {
-    await pumpQiblaWidget(
-      tester,
-      const QiblaMessageCard(
-        title: AppStrings.qiblaWaitingForHeading,
-        subtitle: AppStrings.qiblaWaitingForHeadingGuidance,
-        tone: QiblaGuidanceTone.normal,
-        remainingDegrees: null,
-      ),
-    );
-
-    expect(find.byIcon(AppIcons.compass), findsOneWidget);
-    expect(find.text(AppStrings.qiblaDegreesLabel(0)), findsNothing);
-  });
-
-  testWidgets('renders checkmark in success and error icon in error tone', (
-    tester,
-  ) async {
-    await pumpQiblaWidget(
-      tester,
-      const QiblaMessageCard(
-        title: AppStrings.qiblaFacing,
-        subtitle: AppStrings.qiblaHoldInDirection,
-        tone: QiblaGuidanceTone.success,
-        remainingDegrees: 0,
-      ),
-    );
-    expect(find.byIcon(AppIcons.checkCircle), findsOneWidget);
-
-    await pumpQiblaWidget(
-      tester,
-      const QiblaMessageCard(
-        title: AppStrings.qiblaLowAccuracy,
-        subtitle: AppStrings.qiblaFlatSurfaceGuidance,
-        tone: QiblaGuidanceTone.error,
-        remainingDegrees: 22,
-      ),
-    );
-    expect(find.byIcon(AppIcons.error), findsOneWidget);
-  });
-
-  testWidgets('success, error and normal tones use distinct title colors', (
-    tester,
-  ) async {
-    final colors = <Color?>[];
-    for (final tone in QiblaGuidanceTone.values) {
+    ) async {
       await pumpQiblaWidget(
         tester,
-        QiblaMessageCard(
+        const QiblaMessageCard(
           title: AppStrings.qiblaTurnRight,
           subtitle: AppStrings.qiblaTurnGuidance,
-          tone: tone,
-          remainingDegrees: 15,
+          tone: QiblaGuidanceTone.normal,
+          remainingDegrees: 45,
         ),
       );
-      colors.add(
-        tester.widget<Text>(find.text(AppStrings.qiblaTurnRight)).style!.color,
+
+      expect(find.text(AppStrings.qiblaTurnRight), findsOneWidget);
+      expect(find.text(AppStrings.qiblaTurnGuidance), findsOneWidget);
+      expect(find.text(AppStrings.qiblaDegreesLabel(45)), findsOneWidget);
+    });
+
+    testWidgets('shows a neutral icon instead of degrees without a heading', (
+      tester,
+    ) async {
+      await pumpQiblaWidget(
+        tester,
+        const QiblaMessageCard(
+          title: AppStrings.qiblaWaitingForHeading,
+          subtitle: AppStrings.qiblaWaitingForHeadingGuidance,
+          tone: QiblaGuidanceTone.normal,
+          remainingDegrees: null,
+        ),
       );
-    }
 
-    expect(colors.toSet().length, 3);
-  });
+      expect(find.byIcon(AppIcons.compass), findsOneWidget);
+      expect(find.text(AppStrings.qiblaDegreesLabel(0)), findsNothing);
+    });
 
-  testWidgets('rapid tone bounces do not throw duplicate key errors', (
-    tester,
-  ) async {
-    await pumpQiblaWidget(
+    testWidgets('renders checkmark in success and error icon in error tone', (
       tester,
-      const QiblaMessageCard(
-        title: AppStrings.qiblaTurnRight,
-        subtitle: AppStrings.qiblaTurnGuidance,
-        tone: QiblaGuidanceTone.normal,
-        remainingDegrees: 30,
-      ),
-    );
+    ) async {
+      await pumpQiblaWidget(
+        tester,
+        const QiblaMessageCard(
+          title: AppStrings.qiblaFacing,
+          subtitle: AppStrings.qiblaHoldInDirection,
+          tone: QiblaGuidanceTone.success,
+          remainingDegrees: 0,
+        ),
+      );
+      expect(find.byIcon(AppIcons.checkCircle), findsOneWidget);
 
-    await pumpQiblaWidget(
+      await pumpQiblaWidget(
+        tester,
+        const QiblaMessageCard(
+          title: AppStrings.qiblaLowAccuracy,
+          subtitle: AppStrings.qiblaFlatSurfaceGuidance,
+          tone: QiblaGuidanceTone.error,
+          remainingDegrees: 22,
+        ),
+      );
+      expect(find.byIcon(AppIcons.error), findsOneWidget);
+    });
+
+    testWidgets('success, error and normal tones use distinct title colors', (
       tester,
-      const QiblaMessageCard(
-        title: AppStrings.qiblaLowAccuracy,
-        subtitle: AppStrings.qiblaFlatSurfaceGuidance,
-        tone: QiblaGuidanceTone.error,
-        remainingDegrees: 30,
-      ),
-      settle: false,
-    );
-    await tester.pump(const Duration(milliseconds: 50));
+    ) async {
+      final colors = <Color?>[];
+      for (final tone in QiblaGuidanceTone.values) {
+        await pumpQiblaWidget(
+          tester,
+          QiblaMessageCard(
+            title: AppStrings.qiblaTurnRight,
+            subtitle: AppStrings.qiblaTurnGuidance,
+            tone: tone,
+            remainingDegrees: 15,
+          ),
+        );
+        colors.add(
+          tester
+              .widget<Text>(find.text(AppStrings.qiblaTurnRight))
+              .style!
+              .color,
+        );
+      }
 
-    await pumpQiblaWidget(
+      expect(colors.toSet().length, 3);
+    });
+
+    testWidgets('rapid tone bounces do not throw duplicate key errors', (
       tester,
-      const QiblaMessageCard(
-        title: AppStrings.qiblaTurnRight,
-        subtitle: AppStrings.qiblaTurnGuidance,
-        tone: QiblaGuidanceTone.normal,
-        remainingDegrees: 30,
-      ),
-      settle: false,
-    );
-    await tester.pumpAndSettle(const Duration(milliseconds: 500));
+    ) async {
+      await pumpQiblaWidget(
+        tester,
+        const QiblaMessageCard(
+          title: AppStrings.qiblaTurnRight,
+          subtitle: AppStrings.qiblaTurnGuidance,
+          tone: QiblaGuidanceTone.normal,
+          remainingDegrees: 30,
+        ),
+      );
 
-    expect(tester.takeException(), isNull);
-  });
+      await pumpQiblaWidget(
+        tester,
+        const QiblaMessageCard(
+          title: AppStrings.qiblaLowAccuracy,
+          subtitle: AppStrings.qiblaFlatSurfaceGuidance,
+          tone: QiblaGuidanceTone.error,
+          remainingDegrees: 30,
+        ),
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 50));
 
-  testWidgets('fits a scaled small screen', (tester) async {
-    await pumpQiblaWidget(
-      tester,
-      const QiblaMessageCard(
-        title: AppStrings.qiblaLowAccuracy,
-        subtitle: AppStrings.qiblaFlatSurfaceGuidance,
-        tone: QiblaGuidanceTone.error,
-        remainingDegrees: 12,
-      ),
-      size: const Size(320, 640),
-      textScaler: const TextScaler.linear(1.5),
-    );
+      await pumpQiblaWidget(
+        tester,
+        const QiblaMessageCard(
+          title: AppStrings.qiblaTurnRight,
+          subtitle: AppStrings.qiblaTurnGuidance,
+          tone: QiblaGuidanceTone.normal,
+          remainingDegrees: 30,
+        ),
+        settle: false,
+      );
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
 
-    expect(find.byType(QiblaMessageCard), findsOneWidget);
-    expect(tester.takeException(), isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('fits a scaled small screen', (tester) async {
+      await pumpQiblaWidget(
+        tester,
+        const QiblaMessageCard(
+          title: AppStrings.qiblaLowAccuracy,
+          subtitle: AppStrings.qiblaFlatSurfaceGuidance,
+          tone: QiblaGuidanceTone.error,
+          remainingDegrees: 12,
+        ),
+        size: const Size(320, 640),
+        textScaler: const TextScaler.linear(1.5),
+      );
+
+      expect(find.byType(QiblaMessageCard), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

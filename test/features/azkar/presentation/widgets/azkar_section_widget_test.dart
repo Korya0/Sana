@@ -36,6 +36,7 @@ import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azka
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_section.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_category_actions_bottom_sheet.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
 import '../../../../helpers/scroll_assertions.dart';
 
 void main() {
@@ -193,7 +194,7 @@ Future<void> _pump(WidgetTester tester, AzkarCategoriesCubit cubit) async {
   addTearDown(azkarTasbeehSettingsCubit.close);
 
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

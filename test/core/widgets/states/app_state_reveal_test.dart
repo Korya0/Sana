@@ -7,7 +7,9 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/states/app_state_reveal.dart';
 
-Widget _wrap(Widget child, {bool disableAnimations = false}) => MaterialApp(
+import '../../../helpers/locale_app_harness.dart';
+
+Widget _wrap(Widget child, {bool disableAnimations = false}) => localeApp(
   theme: AppTheme.light,
   builder: (context, widget) {
     AppSize.init(context);

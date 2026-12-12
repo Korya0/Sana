@@ -9,60 +9,62 @@ import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/custo
 import 'azkar_widget_test_harness.dart';
 
 void main() {
-  testWidgets('renders each zikr and routes edit and delete taps', (
-    tester,
-  ) async {
-    final cubit = await createLoadedSettingsCubit();
-    var edited = -1;
-    var deleted = -1;
-
-    await pumpAzkarSliver(
+  group('CustomAzkarFormItemsSection', () {
+    testWidgets('renders each zikr and routes edit and delete taps', (
       tester,
-      BlocProvider<AzkarTasbeehSettingsCubit>.value(
-        value: cubit,
-        child: CustomAzkarFormItemsSection(
-          items: const [
-            ZikrEntity(id: 1, text: 'سبحان الله', count: 3),
-            ZikrEntity(id: 2, text: 'الحمد لله', count: 3),
-          ],
-          isBuiltIn: false,
-          topInset: 0,
-          onEdit: (index) => edited = index,
-          onDelete: (index) => deleted = index,
-          onReorder: (_, _) {},
+    ) async {
+      final cubit = await createLoadedSettingsCubit();
+      var edited = -1;
+      var deleted = -1;
+
+      await pumpAzkarSliver(
+        tester,
+        BlocProvider<AzkarTasbeehSettingsCubit>.value(
+          value: cubit,
+          child: CustomAzkarFormItemsSection(
+            items: const [
+              ZikrEntity(id: 1, text: 'سبحان الله', count: 3),
+              ZikrEntity(id: 2, text: 'الحمد لله', count: 3),
+            ],
+            isBuiltIn: false,
+            topInset: 0,
+            onEdit: (index) => edited = index,
+            onDelete: (index) => deleted = index,
+            onReorder: (_, _) {},
+          ),
         ),
-      ),
-    );
+      );
 
-    // Each zikr renders its text and an info button that hosts its actions.
-    expect(find.text('سبحان الله'), findsOneWidget);
-    expect(find.text('الحمد لله'), findsOneWidget);
-    expect(find.byIcon(AppIcons.info), findsNWidgets(2));
+      // Each zikr renders its text and an info button that hosts its actions.
+      expect(find.text('سبحان الله'), findsOneWidget);
+      expect(find.text('الحمد لله'), findsOneWidget);
+      expect(find.byIcon(AppIcons.info), findsNWidgets(2));
 
-    // Edit/delete live inside the info menu, so no direct icons are shown
-    // until the menu is opened.
-    expect(find.text(AppStrings.editZikr), findsNothing);
-    expect(find.text(AppStrings.deleteZikr), findsNothing);
-    expect(find.byIcon(AppIcons.edit), findsNothing);
+      // Edit/delete live inside the info menu, so no direct icons are shown
+      // until the menu is opened.
+      expect(find.text(AppStrings.editZikr), findsNothing);
+      expect(find.text(AppStrings.deleteZikr), findsNothing);
+      expect(find.byIcon(AppIcons.edit), findsNothing);
 
-    // Open the first tile's menu and route its edit action.
-    await tester.tap(find.byIcon(AppIcons.info).at(0));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.editZikr), findsOneWidget);
-    expect(find.text(AppStrings.deleteZikr), findsOneWidget);
+      // Open the first tile's menu and route its edit action.
+      await tester.tap(find.byIcon(AppIcons.info).at(0));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.editZikr), findsOneWidget);
+      expect(find.text(AppStrings.deleteZikr), findsOneWidget);
 
-    await tester.tap(find.text(AppStrings.editZikr));
-    await tester.pumpAndSettle();
-    expect(edited, 0);
-    expect(find.text(AppStrings.editZikr), findsNothing);
+      await tester.tap(find.text(AppStrings.editZikr));
+      await tester.pumpAndSettle();
+      expect(edited, 0);
+      expect(find.text(AppStrings.editZikr), findsNothing);
 
-    // Open the second tile's menu and route its delete action.
-    await tester.tap(find.byIcon(AppIcons.info).at(1));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.deleteZikr), findsOneWidget);
+      // Open the second tile's menu and route its delete action.
+      await tester.tap(find.byIcon(AppIcons.info).at(1));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.deleteZikr), findsOneWidget);
 
-    await tester.tap(find.text(AppStrings.deleteZikr));
-    await tester.pumpAndSettle();
-    expect(deleted, 1);
+      await tester.tap(find.text(AppStrings.deleteZikr));
+      await tester.pumpAndSettle();
+      expect(deleted, 1);
+    });
   });
 }

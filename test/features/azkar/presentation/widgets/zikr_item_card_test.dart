@@ -11,6 +11,8 @@ import 'package:sana/features/azkar/presentation/widgets/common/zikr_badge.dart'
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_action_chip.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zikr_item_card.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('ZikrItemCardContent', () {
     testWidgets('reset is visible and disabled while the counter is zero', (
@@ -156,7 +158,7 @@ Future<void> _pumpCard(
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

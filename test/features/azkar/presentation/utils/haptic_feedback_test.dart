@@ -10,64 +10,68 @@ import '../widgets/azkar_widget_test_harness.dart';
 void main() {
   final calls = <MethodCall>[];
 
-  setUp(() {
-    calls.clear();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-          calls.add(call);
-          return null;
-        });
-  });
+  group('HapticFeedback', () {
+    setUp(() {
+      calls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            calls.add(call);
+            return null;
+          });
+    });
 
-  tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, null);
-  });
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null);
+    });
 
-  testWidgets('decrement haptics respect the settings toggle', (tester) async {
-    final disabledCubit = await createLoadedSettingsCubit(
-      hapticFeedbackEnabled: false,
-    );
-    late BuildContext disabledContext;
-
-    await pumpAzkarWidget(
+    testWidgets('decrement haptics respect the settings toggle', (
       tester,
-      BlocProvider<AzkarTasbeehSettingsCubit>.value(
-        value: disabledCubit,
-        child: Builder(
-          builder: (context) {
-            disabledContext = context;
-            return const SizedBox.shrink();
-          },
+    ) async {
+      final disabledCubit = await createLoadedSettingsCubit(
+        hapticFeedbackEnabled: false,
+      );
+      late BuildContext disabledContext;
+
+      await pumpAzkarWidget(
+        tester,
+        BlocProvider<AzkarTasbeehSettingsCubit>.value(
+          value: disabledCubit,
+          child: Builder(
+            builder: (context) {
+              disabledContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
         ),
-      ),
-    );
+      );
 
-    playDecrementHapticFeedback(disabledContext);
-    await tester.pump();
-    expect(_vibrations(calls), 0);
+      playDecrementHapticFeedback(disabledContext);
+      await tester.pump();
+      expect(_vibrations(calls), 0);
 
-    final enabledCubit = await createLoadedSettingsCubit(
-      hapticFeedbackEnabled: true,
-    );
-    late BuildContext enabledContext;
+      final enabledCubit = await createLoadedSettingsCubit(
+        hapticFeedbackEnabled: true,
+      );
+      late BuildContext enabledContext;
 
-    await pumpAzkarWidget(
-      tester,
-      BlocProvider<AzkarTasbeehSettingsCubit>.value(
-        value: enabledCubit,
-        child: Builder(
-          builder: (context) {
-            enabledContext = context;
-            return const SizedBox.shrink();
-          },
+      await pumpAzkarWidget(
+        tester,
+        BlocProvider<AzkarTasbeehSettingsCubit>.value(
+          value: enabledCubit,
+          child: Builder(
+            builder: (context) {
+              enabledContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
         ),
-      ),
-    );
+      );
 
-    playDecrementHapticFeedback(enabledContext);
-    await tester.pump();
-    expect(_vibrations(calls), 1);
+      playDecrementHapticFeedback(enabledContext);
+      await tester.pump();
+      expect(_vibrations(calls), 1);
+    });
   });
 }
 

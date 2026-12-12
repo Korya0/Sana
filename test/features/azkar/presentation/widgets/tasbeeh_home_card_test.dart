@@ -25,209 +25,222 @@ import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasb
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_home_card.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/tasbeeh_options_bottom_sheet.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
 import '../../../../helpers/scroll_assertions.dart';
 import 'azkar_widget_test_harness.dart';
 
 void main() {
   late _FakeTasbeehRepository repository;
 
-  setUp(() {
-    repository = _FakeTasbeehRepository();
-    sl.registerFactory<TasbeehCubit>(
-      () => TasbeehCubit(
-        GetTasbeehItemsUseCase(repository),
-        SaveTasbeehItemUseCase(repository),
-        DeleteTasbeehItemUseCase(repository),
-      ),
+  group('TasbeehHomeCard', () {
+    setUp(() {
+      repository = _FakeTasbeehRepository();
+      sl.registerFactory<TasbeehCubit>(
+        () => TasbeehCubit(
+          GetTasbeehItemsUseCase(repository),
+          SaveTasbeehItemUseCase(repository),
+          DeleteTasbeehItemUseCase(repository),
+        ),
+      );
+    });
+
+    tearDown(() async => sl.reset());
+
+    testWidgets(
+      'does not animate the saved card after returning from its screen',
+      (tester) async {
+        await _pumpCard(tester);
+
+        final pulse = find.byKey(const ValueKey('tasbeeh_counter_pulse'));
+        expect(pulse, findsNothing);
+
+        await tester.tap(find.text(AppStrings.continueCounting));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Return'));
+        await tester.pumpAndSettle();
+
+        expect(pulse, findsNothing);
+        expect(tester.takeException(), isNull);
+      },
     );
-  });
 
-  tearDown(() async => sl.reset());
-
-  testWidgets(
-    'does not animate the saved card after returning from its screen',
-    (tester) async {
+    testWidgets('empty state shows the initial chips and the custom action', (
+      tester,
+    ) async {
+      repository.items = [];
       await _pumpCard(tester);
 
-      final pulse = find.byKey(const ValueKey('tasbeeh_counter_pulse'));
-      expect(pulse, findsNothing);
+      expect(find.byType(TasbeehCard), findsOneWidget);
+      expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
+      expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
+      expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
+      expect(find.text(AppStrings.tasbeehPresetIstighfar), findsOneWidget);
+      expect(find.text(AppStrings.tasbeehPresetAlhamdulillah), findsOneWidget);
+      expect(find.text(AppStrings.tasbeehPresetSubhanAllah), findsOneWidget);
+    });
+
+    testWidgets('tapping continue counting navigates to the counter screen', (
+      tester,
+    ) async {
+      await _pumpCard(tester);
 
       await tester.tap(find.text(AppStrings.continueCounting));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Return'));
-      await tester.pumpAndSettle();
 
-      expect(pulse, findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
+      expect(find.text('Return'), findsOneWidget);
+    });
 
-  testWidgets('empty state shows the initial chips and the custom action', (
-    tester,
-  ) async {
-    repository.items = [];
-    await _pumpCard(tester);
+    testWidgets(
+      'saved item uses two lines, no remaining label, and both actions',
+      (
+        tester,
+      ) async {
+        repository.items = [
+          TasbeehItemEntity(
+            id: 'long',
+            text: 'سبحان الله وبحمده سبحان الله العظيم ' * 4,
+            currentCount: 2,
+            targetCount: 33,
+            lastUsedAt: DateTime(2026),
+          ),
+        ];
+        await _pumpCard(tester);
 
-    expect(find.byType(TasbeehCard), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
-    expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehPresetIstighfar), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehPresetAlhamdulillah), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehPresetSubhanAllah), findsOneWidget);
-  });
+        expect(find.byType(TasbeehDotRing), findsOneWidget);
+        expect(find.text(AppStrings.continueCounting), findsOneWidget);
+        expect(find.text(AppStrings.tasbeehChange), findsOneWidget);
+        expect(find.textContaining('متبقي'), findsNothing);
 
-  testWidgets('tapping continue counting navigates to the counter screen', (
-    tester,
-  ) async {
-    await _pumpCard(tester);
+        final title = tester.widget<Text>(
+          find.text(repository.items.single.text),
+        );
+        expect(title.maxLines, AppConstants.maxTwoLines);
+        expect(title.overflow, TextOverflow.ellipsis);
+      },
+    );
 
-    await tester.tap(find.text(AppStrings.continueCounting));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Return'), findsOneWidget);
-  });
-
-  testWidgets(
-    'saved item uses two lines, no remaining label, and both actions',
-    (
-      tester,
-    ) async {
-      repository.items = [
-        TasbeehItemEntity(
-          id: 'long',
-          text: 'سبحان الله وبحمده سبحان الله العظيم ' * 4,
-          currentCount: 2,
-          targetCount: 33,
-          lastUsedAt: DateTime(2026),
-        ),
-      ];
+    testWidgets('a failed preset add shows the failure toast', (tester) async {
+      repository.items = [];
+      repository.saveFailure = true;
       await _pumpCard(tester);
 
-      expect(find.byType(TasbeehDotRing), findsOneWidget);
-      expect(find.text(AppStrings.continueCounting), findsOneWidget);
-      expect(find.text(AppStrings.tasbeehChange), findsOneWidget);
-      expect(find.textContaining('متبقي'), findsNothing);
+      await tester.tap(find.text(AppStrings.tasbeehPresetIstighfar));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
 
-      final title = tester.widget<Text>(
-        find.text(repository.items.single.text),
-      );
-      expect(title.maxLines, AppConstants.maxTwoLines);
-      expect(title.overflow, TextOverflow.ellipsis);
-    },
-  );
+      expect(find.text('save failed'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+    });
 
-  testWidgets('a failed preset add shows the failure toast', (tester) async {
-    repository.items = [];
-    repository.saveFailure = true;
-    await _pumpCard(tester);
+    testWidgets('the continue chip opens the counter screen', (tester) async {
+      await _pumpCard(tester);
 
-    await tester.tap(find.text(AppStrings.tasbeehPresetIstighfar));
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+      await tester.tap(find.text(AppStrings.continueCounting));
+      await tester.pumpAndSettle();
 
-    expect(find.text('save failed'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-  });
+      expect(find.text('Return'), findsOneWidget);
+      expect(find.byType(TasbeehOptionsBottomSheet), findsNothing);
+    });
 
-  testWidgets('the continue chip opens the counter screen', (tester) async {
-    await _pumpCard(tester);
+    testWidgets(
+      'adding a preset from the empty state opens the counter screen',
+      (
+        tester,
+      ) async {
+        repository.items = [];
+        await _pumpCard(tester);
 
-    await tester.tap(find.text(AppStrings.continueCounting));
-    await tester.pumpAndSettle();
+        await tester.tap(find.text(AppStrings.tasbeehPresetIstighfar));
+        await tester.pumpAndSettle();
 
-    expect(find.text('Return'), findsOneWidget);
-    expect(find.byType(TasbeehOptionsBottomSheet), findsNothing);
-  });
-
-  testWidgets('adding a preset from the empty state opens the counter screen', (
-    tester,
-  ) async {
-    repository.items = [];
-    await _pumpCard(tester);
-
-    await tester.tap(find.text(AppStrings.tasbeehPresetIstighfar));
-    await tester.pumpAndSettle();
-
-    expect(repository.items, isNotEmpty);
-    expect(repository.items.single.targetCount, tasbeehDotCount);
-    expect(find.text('Return'), findsOneWidget);
-  });
-
-  testWidgets('the custom action creates a tasbeeh and opens its screen', (
-    tester,
-  ) async {
-    repository.items = [];
-    await _pumpCard(tester);
-
-    await tester.tap(find.text(AppStrings.addTasbeeh));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.addTasbeeh), findsWidgets);
-
-    await _fillAndSaveTasbeeh(tester, 'سبحان الله وبحمده');
-
-    expect(repository.items.single.text, 'سبحان الله وبحمده');
-    expect(find.text('Return'), findsOneWidget);
-  });
-
-  testWidgets('the change button selects an item and opens it', (
-    tester,
-  ) async {
-    await _pumpCard(tester);
-
-    await tester.tap(find.text(AppStrings.tasbeehChange));
-    await tester.pumpAndSettle();
-
-    final sheet = find.byType(TasbeehOptionsBottomSheet);
-    expect(sheet, findsOneWidget);
-    await tester.tap(
-      find.descendant(of: sheet, matching: find.text('سبحان الله')),
+        expect(repository.items, isNotEmpty);
+        expect(repository.items.single.targetCount, tasbeehDotCount);
+        expect(find.text('Return'), findsOneWidget);
+      },
     );
-    await tester.pumpAndSettle();
 
-    expect(find.text('Return'), findsOneWidget);
-  });
+    testWidgets('the custom action creates a tasbeeh and opens its screen', (
+      tester,
+    ) async {
+      repository.items = [];
+      await _pumpCard(tester);
 
-  testWidgets('the all-tasbeeh callback adds a tasbeeh when none are loaded', (
-    tester,
-  ) async {
-    await _pumpCard(tester);
-    final card = tester.widget<TasbeehCard>(find.byType(TasbeehCard));
-    final openAll = card.onChangeTasbeeh;
+      await tester.tap(find.text(AppStrings.addTasbeeh));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.addTasbeeh), findsWidgets);
 
-    // Force the cubit into an error state so the options flow falls back to
-    // its create path, which reports the newly added id through onAdded.
-    repository.loadFailure = true;
-    final cubit = tester.element(find.byType(TasbeehCard)).read<TasbeehCubit>();
-    await cubit.loadItems();
-    await tester.pumpAndSettle();
-    expect(find.text('load failed'), findsOneWidget);
+      await _fillAndSaveTasbeeh(tester, 'سبحان الله وبحمده');
 
-    openAll();
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
+      expect(repository.items.single.text, 'سبحان الله وبحمده');
+      expect(find.text('Return'), findsOneWidget);
+    });
 
-    repository.loadFailure = false;
-    await _fillAndSaveTasbeeh(tester, 'الحمد لله');
+    testWidgets('the change button selects an item and opens it', (
+      tester,
+    ) async {
+      await _pumpCard(tester);
 
-    expect(find.text('Return'), findsOneWidget);
-  });
+      await tester.tap(find.text(AppStrings.tasbeehChange));
+      await tester.pumpAndSettle();
 
-  testWidgets('the error state retries and reloads the items', (tester) async {
-    repository.loadFailure = true;
-    await _pumpCard(tester);
-    await tester.pumpAndSettle();
+      final sheet = find.byType(TasbeehOptionsBottomSheet);
+      expect(sheet, findsOneWidget);
+      await tester.tap(
+        find.descendant(of: sheet, matching: find.text('سبحان الله')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(AppStateStrip), findsOneWidget);
-    expect(find.text('load failed'), findsOneWidget);
-    expectNoExtraScroll(tester, reason: 'home tasbeeh error must not scroll');
+      expect(find.text('Return'), findsOneWidget);
+    });
 
-    repository.loadFailure = false;
-    await tester.tap(find.byType(AppStateStrip));
-    await tester.pumpAndSettle();
+    testWidgets(
+      'the all-tasbeeh callback adds a tasbeeh when none are loaded',
+      (
+        tester,
+      ) async {
+        await _pumpCard(tester);
+        final card = tester.widget<TasbeehCard>(find.byType(TasbeehCard));
+        final openAll = card.onChangeTasbeeh;
 
-    expect(find.byType(TasbeehDotRing), findsOneWidget);
+        // Force the cubit into an error state so the options flow falls back to
+        // its create path, which reports the newly added id through onAdded.
+        repository.loadFailure = true;
+        final cubit = tester
+            .element(find.byType(TasbeehCard))
+            .read<TasbeehCubit>();
+        await cubit.loadItems();
+        await tester.pumpAndSettle();
+        expect(find.text('load failed'), findsOneWidget);
+
+        openAll();
+        await tester.pumpAndSettle();
+        expect(find.text(AppStrings.addTasbeeh), findsOneWidget);
+
+        repository.loadFailure = false;
+        await _fillAndSaveTasbeeh(tester, 'الحمد لله');
+
+        expect(find.text('Return'), findsOneWidget);
+      },
+    );
+
+    testWidgets('the error state retries and reloads the items', (
+      tester,
+    ) async {
+      repository.loadFailure = true;
+      await _pumpCard(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppStateStrip), findsOneWidget);
+      expect(find.text('load failed'), findsOneWidget);
+      expectNoExtraScroll(tester, reason: 'home tasbeeh error must not scroll');
+
+      repository.loadFailure = false;
+      await tester.tap(find.byType(AppStateStrip));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TasbeehDotRing), findsOneWidget);
+    });
   });
 }
 
@@ -276,7 +289,7 @@ Future<void> _pumpCard(WidgetTester tester) async {
   addTearDown(router.dispose);
 
   await tester.pumpWidget(
-    MaterialApp.router(
+    localeAppRouter(
       theme: AppTheme.light,
       routerConfig: router,
       builder: (context, child) {

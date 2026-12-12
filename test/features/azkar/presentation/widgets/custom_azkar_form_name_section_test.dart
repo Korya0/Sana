@@ -7,38 +7,40 @@ import 'package:sana/features/azkar/presentation/widgets/custom_azkar_form/custo
 import 'azkar_widget_test_harness.dart';
 
 void main() {
-  testWidgets('shows the required name field when unlocked', (tester) async {
-    final controller = TextEditingController(text: 'أذكاري');
-    addTearDown(controller.dispose);
+  group('CustomAzkarFormNameSection', () {
+    testWidgets('shows the required name field when unlocked', (tester) async {
+      final controller = TextEditingController(text: 'أذكاري');
+      addTearDown(controller.dispose);
 
-    await pumpAzkarSliver(
-      tester,
-      CustomAzkarFormNameSection(
-        controller: controller,
-        isLocked: false,
-        validator: (_) => null,
-      ),
-    );
+      await pumpAzkarSliver(
+        tester,
+        CustomAzkarFormNameSection(
+          controller: controller,
+          isLocked: false,
+          validator: (_) => null,
+        ),
+      );
 
-    expect(find.text(AppStrings.azkarName), findsOneWidget);
-    expect(find.text(AppStrings.azkarNameHint), findsOneWidget);
-    expect(find.text(AppStrings.requiredFieldMark), findsOneWidget);
-    expect(find.byIcon(AppIcons.lock), findsNothing);
-  });
+      expect(find.text(AppStrings.azkarName), findsOneWidget);
+      expect(find.text(AppStrings.azkarNameHint), findsOneWidget);
+      expect(find.text(AppStrings.requiredFieldMark), findsOneWidget);
+      expect(find.byIcon(AppIcons.lock), findsNothing);
+    });
 
-  testWidgets('shows the lock icon when the name is locked', (tester) async {
-    final controller = TextEditingController(text: 'أذكار الصباح');
-    addTearDown(controller.dispose);
+    testWidgets('shows the lock icon when the name is locked', (tester) async {
+      final controller = TextEditingController(text: 'أذكار الصباح');
+      addTearDown(controller.dispose);
 
-    await pumpAzkarSliver(
-      tester,
-      CustomAzkarFormNameSection(
-        controller: controller,
-        isLocked: true,
-        validator: (_) => null,
-      ),
-    );
+      await pumpAzkarSliver(
+        tester,
+        CustomAzkarFormNameSection(
+          controller: controller,
+          isLocked: true,
+          validator: (_) => null,
+        ),
+      );
 
-    expect(find.byIcon(AppIcons.lock), findsOneWidget);
+      expect(find.byIcon(AppIcons.lock), findsOneWidget);
+    });
   });
 }

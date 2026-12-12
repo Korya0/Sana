@@ -15,6 +15,8 @@ import 'package:sana/features/azkar/domain/repositories/azkar_reminder_repositor
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_bottom_sheet.dart';
 
+import '../../../../../helpers/locale_app_harness.dart';
+
 class _FakeRepository implements AzkarReminderRepository {
   @override
   Future<Result<List<AzkarReminderEntity>>> load() async => const Success([]);
@@ -78,7 +80,7 @@ class _FakeBatteryOptimizationPlatform implements BatteryOptimizationPlatform {
   Future<bool> requestIgnoreBatteryOptimizations() async => true;
 }
 
-Widget _pump(Widget child, TextScaler textScaler) => MaterialApp(
+Widget _pump(Widget child, TextScaler textScaler) => localeApp(
   theme: AppTheme.light,
   home: Builder(
     builder: (context) {
@@ -114,45 +116,50 @@ Future<void> _expectNoScroll(WidgetTester tester) async {
 }
 
 void main() {
-  for (final size in <Size>[
-    const Size(320, 640),
-    const Size(400, 900),
-  ]) {
-    for (final scale in <TextScaler>[
-      TextScaler.noScaling,
-      const TextScaler.linear(1.5),
+  group('AzkarReminderScroll', () {
+    for (final size in <Size>[
+      const Size(320, 640),
+      const Size(400, 900),
     ]) {
-      testWidgets('reminder form at $size with $scale has no needless scroll', (
-        tester,
-      ) async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final cubit = AzkarRemindersCubit(
-          repository: _FakeRepository(),
-          notificationService: NotificationService(
-            platform: _FakePlatform(),
-            store: _FakeStore(),
-            logger: const AppLogger(),
-            batteryOptimization: _FakeBatteryOptimizationPlatform(),
-          ),
-        );
-        addTearDown(cubit.close);
-
-        await tester.pumpWidget(
-          _pump(
-            BlocProvider<AzkarRemindersCubit>.value(
-              value: cubit,
-              child: const AzkarReminderFormBottomSheet(
-                categoryId: 'morning',
-                categoryName: 'Morning',
+      for (final scale in <TextScaler>[
+        TextScaler.noScaling,
+        const TextScaler.linear(1.5),
+      ]) {
+        testWidgets(
+          'reminder form at $size with $scale has no needless scroll',
+          (
+            tester,
+          ) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            final cubit = AzkarRemindersCubit(
+              repository: _FakeRepository(),
+              notificationService: NotificationService(
+                platform: _FakePlatform(),
+                store: _FakeStore(),
+                logger: const AppLogger(),
+                batteryOptimization: _FakeBatteryOptimizationPlatform(),
               ),
-            ),
-            scale,
-          ),
+            );
+            addTearDown(cubit.close);
+
+            await tester.pumpWidget(
+              _pump(
+                BlocProvider<AzkarRemindersCubit>.value(
+                  value: cubit,
+                  child: const AzkarReminderFormBottomSheet(
+                    categoryId: 'morning',
+                    categoryName: 'Morning',
+                  ),
+                ),
+                scale,
+              ),
+            );
+            await _expectNoScroll(tester);
+          },
         );
-        await _expectNoScroll(tester);
-      });
+      }
     }
-  }
+  });
 }

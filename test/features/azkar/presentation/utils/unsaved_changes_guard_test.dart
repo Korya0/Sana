@@ -5,6 +5,8 @@ import 'package:sana/core/constants/app_strings.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/features/azkar/presentation/utils/unsaved_changes_guard.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('UnsavedChangesGuard', () {
     testWidgets('pops immediately when the form is not dirty', (tester) async {
@@ -87,7 +89,7 @@ Future<void> _pump(
   required bool isDirty,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

@@ -8,6 +8,8 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/navigation/app_bottom_nav_bar.dart';
 import 'package:sana/core/widgets/navigation/bottom_nav_tab_config.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 const _tabs = [
   BottomNavTabConfig(label: 'الرئيسية', icon: AppIcons.home),
   BottomNavTabConfig(label: 'الأذكار', icon: AppIcons.azkar),
@@ -73,7 +75,7 @@ Future<void> _pump(
   required int currentIndex,
   required ValueChanged<int> onTabSelected,
 }) => tester.pumpWidget(
-  MaterialApp(
+  localeApp(
     theme: AppTheme.light,
     builder: (context, child) {
       AppSize.init(context);

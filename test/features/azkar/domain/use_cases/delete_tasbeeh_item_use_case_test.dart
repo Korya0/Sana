@@ -6,23 +6,25 @@ import 'package:sana/features/azkar/domain/repositories/tasbeeh_repository.dart'
 import 'package:sana/features/azkar/domain/use_cases/delete_tasbeeh_item_use_case.dart';
 
 void main() {
-  test('deletes through the repository', () async {
-    final repository = _FakeRepository();
-    final useCase = DeleteTasbeehItemUseCase(repository);
+  group('DeleteTasbeehItemUseCase', () {
+    test('deletes through the repository', () async {
+      final repository = _FakeRepository();
+      final useCase = DeleteTasbeehItemUseCase(repository);
 
-    final result = await useCase('t1');
+      final result = await useCase('t1');
 
-    expect(result, isA<Success<void>>());
-    expect(repository.deleted, ['t1']);
-  });
+      expect(result, isA<Success<void>>());
+      expect(repository.deleted, ['t1']);
+    });
 
-  test('passes the repository failure through', () async {
-    final repository = _FakeRepository(fail: true);
-    final useCase = DeleteTasbeehItemUseCase(repository);
+    test('passes the repository failure through', () async {
+      final repository = _FakeRepository(fail: true);
+      final useCase = DeleteTasbeehItemUseCase(repository);
 
-    final result = await useCase('t1');
+      final result = await useCase('t1');
 
-    expect(result, isA<FailureResult<void>>());
+      expect(result, isA<FailureResult<void>>());
+    });
   });
 }
 

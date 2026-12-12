@@ -3,11 +3,13 @@ import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 
 void main() {
-  test('exposes sensor availability and stream surface', () async {
-    final CompassLocalDataSource source = _FakeCompassLocalDataSource();
+  group('CompassLocalDataSource', () {
+    test('exposes sensor availability and stream surface', () async {
+      final CompassLocalDataSource source = _FakeCompassLocalDataSource();
 
-    expect(await source.hasCompassSensor(), isTrue);
-    expect((await source.onCompassChanged().first).heading, 42.0);
+      expect(await source.hasCompassSensor(), isTrue);
+      expect((await source.onCompassChanged().first).heading, 42.0);
+    });
   });
 }
 

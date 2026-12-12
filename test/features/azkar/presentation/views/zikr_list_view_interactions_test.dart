@@ -46,6 +46,7 @@ import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_ske
 import 'package:toastification/toastification.dart';
 
 import '../../../../helpers/fake_volume_buttons_service.dart';
+import '../../../../helpers/locale_app_harness.dart';
 import '../../../../helpers/scroll_assertions.dart';
 
 void main() {
@@ -259,6 +260,31 @@ void main() {
         expect(outerPosition.extentAfter, 0);
       },
     );
+
+    testWidgets('tall zikr content keeps an inner scroll extent', (
+      tester,
+    ) async {
+      final longText = List.filled(45, 'سبحان الله').join(' ');
+      await _pumpView(
+        tester,
+        _Config(azkar: [ZikrEntity(id: 1, text: longText, count: 1)]),
+        viewportSize: const Size(400, 640),
+      );
+
+      _expectScrollable(
+        tester,
+        'legitimate long zikr text must remain scrollable inside its card',
+      );
+
+      final outer = tester
+          .stateList<ScrollableState>(find.byType(Scrollable))
+          .first;
+      expect(
+        outer.position.extentAfter,
+        0,
+        reason: 'the reader screen itself must stay fixed',
+      );
+    });
   });
 
   group('ZikrListView counting', () {
@@ -844,7 +870,7 @@ Future<_Harness> _pumpView(
   );
   await tester.pumpWidget(
     ToastificationWrapper(
-      child: MaterialApp.router(
+      child: localeAppRouter(
         routerConfig: router,
         theme: AppTheme.light,
         builder: (context, child) {
@@ -893,6 +919,26 @@ Future<void> _expectFixedViewport(
     textScale: 1.5,
   );
   expectNoExtraScroll(tester, reason: 'reader screen must not scroll');
+}
+
+// Real scroll positions, never a widget's optional controller: a scrollable
+// without a controller would otherwise be skipped silently.
+List<ScrollPosition> _scrollPositions(WidgetTester tester) {
+  final states = tester.stateList<ScrollableState>(find.byType(Scrollable));
+  expect(
+    states,
+    isNotEmpty,
+    reason: 'the screen must own a scrollable to measure',
+  );
+  return [for (final state in states) state.position];
+}
+
+void _expectScrollable(WidgetTester tester, String reason) {
+  expect(
+    _scrollPositions(tester).any((position) => position.extentAfter > 0),
+    isTrue,
+    reason: reason,
+  );
 }
 
 AppIconButton _actionButton(WidgetTester tester, String tooltip) =>

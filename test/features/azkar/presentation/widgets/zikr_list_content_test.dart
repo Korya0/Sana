@@ -28,6 +28,8 @@ import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_card/zik
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_content.dart';
 import 'package:sana/features/azkar/presentation/widgets/zikr_list/zikr_list_skeleton.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('ZikrListContent', () {
     testWidgets('shows the skeleton before the first load', (tester) async {
@@ -179,7 +181,7 @@ Future<void> _pump(
   AzkarCubit cubit, {
   VoidCallback? onRetry,
 }) => tester.pumpWidget(
-  MaterialApp(
+  localeApp(
     theme: AppTheme.light,
     builder: (context, child) {
       AppSize.init(context);

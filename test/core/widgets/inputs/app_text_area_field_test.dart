@@ -6,6 +6,8 @@ import 'package:sana/core/widgets/inputs/app_text_area_field.dart';
 import 'package:sana/core/widgets/inputs/app_text_field.dart';
 import 'package:sana/features/azkar/data/constants/azkar_constants.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppTextAreaField', () {
     testWidgets('uses exactly one TextField from AppTextField', (
@@ -237,7 +239,7 @@ void main() {
 
 Future<void> _pump(WidgetTester tester, {required Widget child}) =>
     tester.pumpWidget(
-      MaterialApp(
+      localeApp(
         theme: AppTheme.light,
         builder: (context, child) {
           AppSize.init(context);

@@ -6,21 +6,23 @@ import 'package:sana/features/azkar/domain/repositories/azkar_repository.dart';
 import 'package:sana/features/azkar/domain/use_cases/get_azkar_categories_use_case.dart';
 
 void main() {
-  test('loads categories from the repository', () async {
-    const categories = [
-      AzkarCategoryEntity(
-        key: 'morning',
-        title: 'أذكار الصباح',
-        cardTitle: 'الصباح',
-      ),
-    ];
-    final repository = _FakeRepository(categories: categories);
+  group('GetAzkarCategoriesUseCase', () {
+    test('loads categories from the repository', () async {
+      const categories = [
+        AzkarCategoryEntity(
+          key: 'morning',
+          title: 'أذكار الصباح',
+          cardTitle: 'الصباح',
+        ),
+      ];
+      final repository = _FakeRepository(categories: categories);
 
-    final result = await GetAzkarCategoriesUseCase(repository)();
+      final result = await GetAzkarCategoriesUseCase(repository)();
 
-    final success = result as Success<List<AzkarCategoryEntity>>;
-    expect(success.data.single.key, 'morning');
-    expect(repository.categoryCalls, 1);
+      final success = result as Success<List<AzkarCategoryEntity>>;
+      expect(success.data.single.key, 'morning');
+      expect(repository.categoryCalls, 1);
+    });
   });
 }
 

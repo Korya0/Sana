@@ -7,6 +7,8 @@ import 'package:sana/core/widgets/buttons/app_button.dart';
 import 'package:sana/core/widgets/states/app_state_animated.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppAnimatedState (direct)', () {
     testWidgets('renders title, steps and action after the reveal', (
@@ -84,7 +86,7 @@ Future<void> _pump(
   Widget child, {
   bool disableAnimations = false,
 }) => tester.pumpWidget(
-  MaterialApp(
+  localeApp(
     theme: AppTheme.light,
     builder: (context, widget) {
       AppSize.init(context);

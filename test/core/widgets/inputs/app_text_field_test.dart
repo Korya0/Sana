@@ -9,6 +9,8 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/inputs/app_text_field.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppTextField', () {
     testWidgets(
@@ -387,7 +389,7 @@ void main() {
 
 Future<void> _pump(WidgetTester tester, {required Widget child}) =>
     tester.pumpWidget(
-      MaterialApp(
+      localeApp(
         theme: AppTheme.light,
         builder: (context, child) {
           AppSize.init(context);

@@ -11,6 +11,8 @@ import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_help/quran_help_dialog.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_reading_section.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 Future<void> _pump(
   WidgetTester tester, {
   Size size = const Size(320, 640),
@@ -19,7 +21,7 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, widget) {
         AppSize.init(context);
@@ -61,7 +63,7 @@ Future<void> _pumpRouted(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp.router(
+    localeAppRouter(
       theme: AppTheme.light,
       routerConfig: _router(readerExtras),
       builder: (context, widget) {

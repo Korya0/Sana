@@ -8,6 +8,8 @@ import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:toastification/toastification.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppToast', () {
     Future<void> pumpToast(
@@ -16,7 +18,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         ToastificationWrapper(
-          child: MaterialApp(
+          child: localeApp(
             theme: AppTheme.light,
             builder: (context, child) {
               AppSize.init(context);

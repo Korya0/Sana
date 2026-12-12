@@ -4,6 +4,8 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/context_extension.dart';
 
+import '../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppSize scaling', () {
     Future<double> pumpScaledP16(WidgetTester tester, Size size) async {
@@ -13,7 +15,7 @@ void main() {
 
       double? scaled;
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           theme: AppTheme.light,
           home: Builder(
             builder: (context) {
@@ -59,7 +61,7 @@ void main() {
 
       late BuildContext captured;
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           theme: AppTheme.light,
           home: MediaQuery(
             data: MediaQueryData(
@@ -116,7 +118,7 @@ void main() {
 
       late BuildContext context;
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           theme: AppTheme.light,
           home: Builder(
             builder: (builderContext) {

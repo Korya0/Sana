@@ -4,6 +4,8 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
 
+import '../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppSectionHeader', () {
     testWidgets('renders the title with no trailing widget', (tester) async {
@@ -28,7 +30,7 @@ void main() {
 }
 
 Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-  MaterialApp(
+  localeApp(
     theme: AppTheme.light,
     builder: (context, widget) {
       AppSize.init(context);

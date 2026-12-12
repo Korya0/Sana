@@ -158,160 +158,134 @@ void main() {
   late AzkarRemindersCubit cubit;
   final now = DateTime.utc(2026, 11, 29, 6);
 
-  setUp(() {
-    log = <String>[];
-    repository = _FakeRepository(log);
-    platform = _FakePlatform(log);
-    battery = _FakeBatteryOptimization();
-    cubit = AzkarRemindersCubit(
-      repository: repository,
-      notificationService: NotificationService(
-        platform: platform,
-        store: _FakeNotificationStore(),
-        logger: const AppLogger(),
-        batteryOptimization: battery,
-      ),
-    );
-  });
-
-  tearDown(() async {
-    debugDefaultTargetPlatformOverride = null;
-    await cubit.close();
-  });
-
-  Future<void> saveMorning() => cubit.save(
-    categoryId: 'morning',
-    categoryName: 'Morning',
-    hour: 8,
-    minute: 0,
-    weekdays: const {1},
-    now: now,
-  );
-
-  test(
-    'saved notification carries the category payload for tap navigation',
-    () async {
-      await cubit.save(
-        categoryId: 'morning',
-        categoryName: 'Morning',
-        hour: 8,
-        minute: 0,
-        weekdays: const {1},
-        now: now,
+  group('AzkarRemindersCubit', () {
+    setUp(() {
+      log = <String>[];
+      repository = _FakeRepository(log);
+      platform = _FakePlatform(log);
+      battery = _FakeBatteryOptimization();
+      cubit = AzkarRemindersCubit(
+        repository: repository,
+        notificationService: NotificationService(
+          platform: platform,
+          store: _FakeNotificationStore(),
+          logger: const AppLogger(),
+          batteryOptimization: battery,
+        ),
       );
+    });
 
-      expect(platform.scheduled.single.payload, 'azkar:morning');
-    },
-  );
+    tearDown(() async {
+      debugDefaultTargetPlatformOverride = null;
+      await cubit.close();
+    });
 
-  test('save persists the reminder before scheduling it', () async {
-    await saveMorning();
-
-    expect(log, ['repository.save', 'platform.schedule']);
-  });
-
-  test('save adds a reminder and emits ready state', () async {
-    await cubit.save(
+    Future<void> saveMorning() => cubit.save(
       categoryId: 'morning',
       categoryName: 'Morning',
       hour: 8,
-      minute: 0,
-      weekdays: const {1, 2, 3, 4, 5},
-      now: now,
-    );
-
-    expect(repository.items, hasLength(1));
-    expect(cubit.state.reminders, hasLength(1));
-    expect(cubit.state, isA<AzkarRemindersReady>());
-  });
-
-  test('load failure emits a failure state with the message', () async {
-    repository.loadFailure = true;
-
-    await cubit.load();
-
-    expect(cubit.state, isA<AzkarRemindersFailure>());
-    expect(
-      (cubit.state as AzkarRemindersFailure).failure.message,
-      'load failed',
-    );
-  });
-
-  test('save reports a repository failure without scheduling', () async {
-    repository.saveFailure = true;
-
-    await saveMorning();
-
-    expect(platform.scheduled, isEmpty);
-    expect(cubit.state, isA<AzkarRemindersFailure>());
-  });
-
-  test(
-    'a scheduling failure drops the saved reminder and its notification',
-    () async {
-      platform.scheduleError = true;
-
-      await saveMorning();
-
-      expect(repository.items, isEmpty);
-      expect(platform.scheduled, isEmpty);
-      expect(platform.cancelled, ['azkar_morning']);
-      expect(cubit.state, isA<AzkarRemindersFailure>());
-    },
-  );
-
-  test(
-    'a scheduling failure while editing restores the previous reminder',
-    () async {
-      await saveMorning();
-      platform.scheduleError = true;
-
-      await cubit.save(
-        categoryId: 'morning',
-        categoryName: 'Morning edited',
-        hour: 9,
-        minute: 30,
-        weekdays: const {2},
-        now: now,
-      );
-
-      final restored = repository.items.single;
-      expect(restored.categoryName, 'Morning');
-      expect(restored.hour, 8);
-      expect(restored.minute, 0);
-      expect(restored.weekdays, {1});
-      expect(platform.scheduled, hasLength(2));
-    },
-  );
-
-  test('save rejects a sixth category', () async {
-    for (var i = 0; i < 5; i++) {
-      await cubit.save(
-        categoryId: 'custom_$i',
-        categoryName: 'C$i',
-        hour: 8,
-        minute: 0,
-        weekdays: const {1},
-        now: now,
-      );
-    }
-
-    await cubit.save(
-      categoryId: 'custom_5',
-      categoryName: 'C5',
-      hour: 9,
       minute: 0,
       weekdays: const {1},
       now: now,
     );
 
-    expect(repository.items, hasLength(5));
-    expect(cubit.state, isA<AzkarRemindersFailure>());
-  });
+    test(
+      'saved notification carries the category payload for tap navigation',
+      () async {
+        await cubit.save(
+          categoryId: 'morning',
+          categoryName: 'Morning',
+          hour: 8,
+          minute: 0,
+          weekdays: const {1},
+          now: now,
+        );
 
-  test(
-    'canOpenReminderFor blocks a sixth category but allows existing ones',
-    () async {
+        expect(platform.scheduled.single.payload, 'azkar:morning');
+      },
+    );
+
+    test('save persists the reminder before scheduling it', () async {
+      await saveMorning();
+
+      expect(log, ['repository.save', 'platform.schedule']);
+    });
+
+    test('save adds a reminder and emits ready state', () async {
+      await cubit.save(
+        categoryId: 'morning',
+        categoryName: 'Morning',
+        hour: 8,
+        minute: 0,
+        weekdays: const {1, 2, 3, 4, 5},
+        now: now,
+      );
+
+      expect(repository.items, hasLength(1));
+      expect(cubit.state.reminders, hasLength(1));
+      expect(cubit.state, isA<AzkarRemindersReady>());
+    });
+
+    test('load failure emits a failure state with the message', () async {
+      repository.loadFailure = true;
+
+      await cubit.load();
+
+      expect(cubit.state, isA<AzkarRemindersFailure>());
+      expect(
+        (cubit.state as AzkarRemindersFailure).failure.message,
+        'load failed',
+      );
+    });
+
+    test('save reports a repository failure without scheduling', () async {
+      repository.saveFailure = true;
+
+      await saveMorning();
+
+      expect(platform.scheduled, isEmpty);
+      expect(cubit.state, isA<AzkarRemindersFailure>());
+    });
+
+    test(
+      'a scheduling failure drops the saved reminder and its notification',
+      () async {
+        platform.scheduleError = true;
+
+        await saveMorning();
+
+        expect(repository.items, isEmpty);
+        expect(platform.scheduled, isEmpty);
+        expect(platform.cancelled, ['azkar_morning']);
+        expect(cubit.state, isA<AzkarRemindersFailure>());
+      },
+    );
+
+    test(
+      'a scheduling failure while editing restores the previous reminder',
+      () async {
+        await saveMorning();
+        platform.scheduleError = true;
+
+        await cubit.save(
+          categoryId: 'morning',
+          categoryName: 'Morning edited',
+          hour: 9,
+          minute: 30,
+          weekdays: const {2},
+          now: now,
+        );
+
+        final restored = repository.items.single;
+        expect(restored.categoryName, 'Morning');
+        expect(restored.hour, 8);
+        expect(restored.minute, 0);
+        expect(restored.weekdays, {1});
+        expect(platform.scheduled, hasLength(2));
+      },
+    );
+
+    test('save rejects a sixth category', () async {
       for (var i = 0; i < 5; i++) {
         await cubit.save(
           categoryId: 'custom_$i',
@@ -323,135 +297,43 @@ void main() {
         );
       }
 
-      expect(cubit.canOpenReminderFor('custom_0'), isTrue);
-      expect(cubit.canOpenReminderFor('custom_5'), isFalse);
-      expect(cubit.canOpenReminderFor('after_prayer'), isFalse);
-    },
-  );
-
-  test('save rejects an ineligible built-in category', () async {
-    await cubit.save(
-      categoryId: 'after_prayer',
-      categoryName: 'أذكار بعد الصلاة',
-      hour: 8,
-      minute: 0,
-      weekdays: const {1},
-      now: now,
-    );
-
-    expect(repository.items, isEmpty);
-    expect(cubit.state, isA<AzkarRemindersFailure>());
-  });
-
-  test('delete removes the record before cancelling the schedule', () async {
-    await saveMorning();
-    log.clear();
-
-    await cubit.delete('azkar_morning');
-
-    expect(log, ['repository.delete', 'platform.cancel']);
-    expect(platform.cancelled, ['azkar_morning']);
-    expect(repository.items, isEmpty);
-  });
-
-  test('a delete failure keeps the schedule untouched', () async {
-    await saveMorning();
-    repository.deleteFailure = true;
-    log.clear();
-
-    await cubit.delete('azkar_morning');
-
-    expect(platform.cancelled, isEmpty);
-    expect(repository.items, hasLength(1));
-    expect(cubit.state, isA<AzkarRemindersFailure>());
-  });
-
-  test('preparePermission emits permissionRequired when not granted', () async {
-    platform.permissionGranted = false;
-
-    await cubit.preparePermission();
-
-    expect(cubit.state, isA<AzkarRemindersPermissionRequired>());
-  });
-
-  test(
-    'preparePermission emits battery guidance when optimization is on',
-    () async {
-      battery.ignoring = false;
-
-      await cubit.preparePermission();
-
-      final state = cubit.state as AzkarRemindersGuidance;
-      expect(state.needsBatteryOptimization, isTrue);
-    },
-  );
-
-  test('requesting the exemption rechecks and becomes ready', () async {
-    battery.ignoring = false;
-    await cubit.preparePermission();
-
-    await cubit.requestBatteryOptimizationExemption();
-
-    expect(battery.requests, 1);
-    expect(cubit.state, isA<AzkarRemindersReady>());
-  });
-
-  test('a denied exemption stays on the guidance instead of lying', () async {
-    battery
-      ..ignoring = false
-      ..grantOnRequest = false;
-    await cubit.preparePermission();
-
-    await cubit.requestBatteryOptimizationExemption();
-
-    expect(cubit.state, isA<AzkarRemindersFailure>());
-  });
-
-  test('a battery check failure is surfaced', () async {
-    battery.throwOnCheck = true;
-
-    await cubit.preparePermission();
-
-    expect(cubit.state, isA<AzkarRemindersFailure>());
-    expect(
-      (cubit.state as AzkarRemindersFailure).failure.message,
-      isNotEmpty,
-    );
-  });
-
-  test(
-    'exact alarm guidance appears on Android and clears after granting',
-    () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      platform.exactAllowed = false;
-
-      await cubit.preparePermission();
-      expect((cubit.state as AzkarRemindersGuidance).needsExactAlarm, isTrue);
-
-      await cubit.requestExactAlarms();
-
-      expect(platform.exactAllowed, isTrue);
-      expect(cubit.state, isA<AzkarRemindersReady>());
-    },
-  );
-
-  test('resumed lifecycle rechecks permission after settings', () async {
-    platform.permissionGranted = false;
-
-    cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
-    await Future<void>.delayed(Duration.zero);
-
-    expect(cubit.state, isA<AzkarRemindersPermissionRequired>());
-  });
-
-  test(
-    'save refuses to schedule when notification permission is missing',
-    () async {
-      platform.permissionGranted = false;
-
       await cubit.save(
-        categoryId: 'morning',
-        categoryName: 'Morning',
+        categoryId: 'custom_5',
+        categoryName: 'C5',
+        hour: 9,
+        minute: 0,
+        weekdays: const {1},
+        now: now,
+      );
+
+      expect(repository.items, hasLength(5));
+      expect(cubit.state, isA<AzkarRemindersFailure>());
+    });
+
+    test(
+      'canOpenReminderFor blocks a sixth category but allows existing ones',
+      () async {
+        for (var i = 0; i < 5; i++) {
+          await cubit.save(
+            categoryId: 'custom_$i',
+            categoryName: 'C$i',
+            hour: 8,
+            minute: 0,
+            weekdays: const {1},
+            now: now,
+          );
+        }
+
+        expect(cubit.canOpenReminderFor('custom_0'), isTrue);
+        expect(cubit.canOpenReminderFor('custom_5'), isFalse);
+        expect(cubit.canOpenReminderFor('after_prayer'), isFalse);
+      },
+    );
+
+    test('save rejects an ineligible built-in category', () async {
+      await cubit.save(
+        categoryId: 'after_prayer',
+        categoryName: 'أذكار بعد الصلاة',
         hour: 8,
         minute: 0,
         weekdays: const {1},
@@ -459,65 +341,188 @@ void main() {
       );
 
       expect(repository.items, isEmpty);
-      expect(cubit.state, isA<AzkarRemindersPermissionRequired>());
-    },
-  );
+      expect(cubit.state, isA<AzkarRemindersFailure>());
+    });
 
-  test('requestPermission emits ready when permission is granted', () async {
-    await cubit.requestPermission();
+    test('delete removes the record before cancelling the schedule', () async {
+      await saveMorning();
+      log.clear();
 
-    expect(cubit.state, isA<AzkarRemindersReady>());
-  });
+      await cubit.delete('azkar_morning');
 
-  test('requestPermission emits failure when permission is denied', () async {
-    platform.permissionGranted = false;
+      expect(log, ['repository.delete', 'platform.cancel']);
+      expect(platform.cancelled, ['azkar_morning']);
+      expect(repository.items, isEmpty);
+    });
 
-    await cubit.requestPermission();
+    test('a delete failure keeps the schedule untouched', () async {
+      await saveMorning();
+      repository.deleteFailure = true;
+      log.clear();
 
-    expect(cubit.state, isA<AzkarRemindersFailure>());
-  });
+      await cubit.delete('azkar_morning');
 
-  test(
-    'resuming after denial stays on denied state until permission is granted',
-    () async {
+      expect(platform.cancelled, isEmpty);
+      expect(repository.items, hasLength(1));
+      expect(cubit.state, isA<AzkarRemindersFailure>());
+    });
+
+    test(
+      'preparePermission emits permissionRequired when not granted',
+      () async {
+        platform.permissionGranted = false;
+
+        await cubit.preparePermission();
+
+        expect(cubit.state, isA<AzkarRemindersPermissionRequired>());
+      },
+    );
+
+    test(
+      'preparePermission emits battery guidance when optimization is on',
+      () async {
+        battery.ignoring = false;
+
+        await cubit.preparePermission();
+
+        final state = cubit.state as AzkarRemindersGuidance;
+        expect(state.needsBatteryOptimization, isTrue);
+      },
+    );
+
+    test('requesting the exemption rechecks and becomes ready', () async {
+      battery.ignoring = false;
+      await cubit.preparePermission();
+
+      await cubit.requestBatteryOptimizationExemption();
+
+      expect(battery.requests, 1);
+      expect(cubit.state, isA<AzkarRemindersReady>());
+    });
+
+    test('a denied exemption stays on the guidance instead of lying', () async {
+      battery
+        ..ignoring = false
+        ..grantOnRequest = false;
+      await cubit.preparePermission();
+
+      await cubit.requestBatteryOptimizationExemption();
+
+      expect(cubit.state, isA<AzkarRemindersFailure>());
+    });
+
+    test('a battery check failure is surfaced', () async {
+      battery.throwOnCheck = true;
+
+      await cubit.preparePermission();
+
+      expect(cubit.state, isA<AzkarRemindersFailure>());
+      expect(
+        (cubit.state as AzkarRemindersFailure).failure.message,
+        isNotEmpty,
+      );
+    });
+
+    test(
+      'exact alarm guidance appears on Android and clears after granting',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        platform.exactAllowed = false;
+
+        await cubit.preparePermission();
+        expect((cubit.state as AzkarRemindersGuidance).needsExactAlarm, isTrue);
+
+        await cubit.requestExactAlarms();
+
+        expect(platform.exactAllowed, isTrue);
+        expect(cubit.state, isA<AzkarRemindersReady>());
+      },
+    );
+
+    test('resumed lifecycle rechecks permission after settings', () async {
       platform.permissionGranted = false;
+
+      cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(cubit.state, isA<AzkarRemindersPermissionRequired>());
+    });
+
+    test(
+      'save refuses to schedule when notification permission is missing',
+      () async {
+        platform.permissionGranted = false;
+
+        await cubit.save(
+          categoryId: 'morning',
+          categoryName: 'Morning',
+          hour: 8,
+          minute: 0,
+          weekdays: const {1},
+          now: now,
+        );
+
+        expect(repository.items, isEmpty);
+        expect(cubit.state, isA<AzkarRemindersPermissionRequired>());
+      },
+    );
+
+    test('requestPermission emits ready when permission is granted', () async {
       await cubit.requestPermission();
-      expect(cubit.state, isA<AzkarRemindersFailure>());
-
-      cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
-      await Future<void>.delayed(Duration.zero);
-
-      expect(cubit.state, isA<AzkarRemindersFailure>());
-
-      platform.permissionGranted = true;
-      cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
-      await Future<void>.delayed(Duration.zero);
 
       expect(cubit.state, isA<AzkarRemindersReady>());
-    },
-  );
+    });
 
-  test('deleteByCategory removes the records before cancelling', () async {
-    await saveMorning();
-    log.clear();
+    test('requestPermission emits failure when permission is denied', () async {
+      platform.permissionGranted = false;
 
-    final result = await cubit.deleteByCategory('morning');
+      await cubit.requestPermission();
 
-    expect(result, isA<Success<void>>());
-    expect(log, ['repository.deleteByCategory', 'platform.cancel']);
-    expect(platform.cancelled, ['azkar_morning']);
-    expect(repository.items, isEmpty);
-  });
+      expect(cubit.state, isA<AzkarRemindersFailure>());
+    });
 
-  test('deleteByCategory failure reports and keeps the schedule', () async {
-    await saveMorning();
-    repository.deleteByCategoryFailure = true;
-    log.clear();
+    test(
+      'resuming after denial stays on denied state until permission is granted',
+      () async {
+        platform.permissionGranted = false;
+        await cubit.requestPermission();
+        expect(cubit.state, isA<AzkarRemindersFailure>());
 
-    final result = await cubit.deleteByCategory('morning');
+        cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await Future<void>.delayed(Duration.zero);
 
-    expect(result, isA<FailureResult<void>>());
-    expect(platform.cancelled, isEmpty);
-    expect(cubit.state, isA<AzkarRemindersFailure>());
+        expect(cubit.state, isA<AzkarRemindersFailure>());
+
+        platform.permissionGranted = true;
+        cubit.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(cubit.state, isA<AzkarRemindersReady>());
+      },
+    );
+
+    test('deleteByCategory removes the records before cancelling', () async {
+      await saveMorning();
+      log.clear();
+
+      final result = await cubit.deleteByCategory('morning');
+
+      expect(result, isA<Success<void>>());
+      expect(log, ['repository.deleteByCategory', 'platform.cancel']);
+      expect(platform.cancelled, ['azkar_morning']);
+      expect(repository.items, isEmpty);
+    });
+
+    test('deleteByCategory failure reports and keeps the schedule', () async {
+      await saveMorning();
+      repository.deleteByCategoryFailure = true;
+      log.clear();
+
+      final result = await cubit.deleteByCategory('morning');
+
+      expect(result, isA<FailureResult<void>>());
+      expect(platform.cancelled, isEmpty);
+      expect(cubit.state, isA<AzkarRemindersFailure>());
+    });
   });
 }

@@ -6,6 +6,8 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/overlays/app_help_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_help_page.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppHelpDialog', () {
     testWidgets('next control changes the page text', (tester) async {
@@ -14,7 +16,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           theme: AppTheme.light,
           builder: (context, child) {
             AppSize.init(context);
@@ -108,7 +110,7 @@ Future<void> _pumpDialog(
   WidgetTester tester, {
   required List<AppHelpPage> pages,
 }) => tester.pumpWidget(
-  MaterialApp(
+  localeApp(
     theme: AppTheme.light,
     builder: (context, child) {
       AppSize.init(context);

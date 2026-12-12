@@ -17,6 +17,8 @@ import 'package:sana/features/azkar/domain/repositories/azkar_reminder_repositor
 import 'package:sana/features/azkar/presentation/cubits/reminders/azkar_reminders_cubit.dart';
 import 'package:sana/features/azkar/presentation/widgets/common/azkar_reminder_form_bottom_sheet.dart';
 
+import '../../../../../helpers/locale_app_harness.dart';
+
 class _FakeRepository implements AzkarReminderRepository {
   final List<AzkarReminderEntity> items = <AzkarReminderEntity>[];
 
@@ -98,7 +100,7 @@ class _FakeStore implements NotificationStore {
   Future<void> save(List<AppNotification> notifications) async {}
 }
 
-Widget _pump(Widget child) => MaterialApp(
+Widget _pump(Widget child) => localeApp(
   theme: AppTheme.light,
   home: Builder(
     builder: (context) {
@@ -109,171 +111,183 @@ Widget _pump(Widget child) => MaterialApp(
 );
 
 void main() {
-  testWidgets('form shows time, weekdays and saves a reminder', (tester) async {
-    final repository = _FakeRepository();
-    final cubit = AzkarRemindersCubit(
-      repository: repository,
-      notificationService: NotificationService(
-        platform: _FakePlatform(),
-        store: _FakeStore(),
-        logger: const AppLogger(),
-        batteryOptimization: _FakeBatteryOptimization(),
-      ),
-    );
-    addTearDown(cubit.close);
-
-    await tester.pumpWidget(
-      _pump(
-        BlocProvider<AzkarRemindersCubit>.value(
-          value: cubit,
-          child: const AzkarReminderFormBottomSheet(
-            categoryId: 'morning',
-            categoryName: 'Morning',
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text(AppStrings.azkarReminderTime), findsOneWidget);
-    expect(find.text(AppStrings.azkarReminderSelectTime), findsOneWidget);
-    expect(find.text(AppStrings.dayMonday), findsOneWidget);
-    expect(find.text(AppStrings.daySunday), findsOneWidget);
-
-    await tester.tap(find.text(AppStrings.azkarReminderSelectTime));
-    await tester.pumpAndSettle();
-    final okLabel = MaterialLocalizations.of(
-      tester.element(find.byType(TimePickerDialog)),
-    ).okButtonLabel;
-    await tester.tap(find.text(okLabel));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(AppStrings.dayMonday));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(AppStrings.save));
-    await tester.pumpAndSettle();
-
-    expect(repository.items, hasLength(1));
-  });
-
-  testWidgets('permission rationale is shown before the form', (tester) async {
-    final platform = _FakePlatform()..permissionGranted = false;
-    final cubit = AzkarRemindersCubit(
-      repository: _FakeRepository(),
-      notificationService: NotificationService(
-        platform: platform,
-        store: _FakeStore(),
-        logger: const AppLogger(),
-        batteryOptimization: _FakeBatteryOptimization(),
-      ),
-    );
-    addTearDown(cubit.close);
-
-    await tester.pumpWidget(
-      _pump(
-        BlocProvider<AzkarRemindersCubit>.value(
-          value: cubit,
-          child: const AzkarReminderFormBottomSheet(
-            categoryId: 'morning',
-            categoryName: 'Morning',
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
-
-    platform.permissionGranted = true;
-    await tester.tap(find.byType(AppButton).first);
-    await tester.pumpAndSettle();
-
-    expect(find.text(AppStrings.azkarReminderTime), findsOneWidget);
-  });
-
-  testWidgets('an existing reminder is deletable while permission is denied', (
-    tester,
-  ) async {
-    final repository = _FakeRepository()
-      ..items.add(
-        const AzkarReminderEntity(
-          categoryId: 'morning',
-          categoryName: 'Morning',
-          notificationId: 'azkar_morning',
-          hour: 8,
-          minute: 0,
-          weekdays: {1},
+  group('AzkarReminderFormSheet', () {
+    testWidgets('form shows time, weekdays and saves a reminder', (
+      tester,
+    ) async {
+      final repository = _FakeRepository();
+      final cubit = AzkarRemindersCubit(
+        repository: repository,
+        notificationService: NotificationService(
+          platform: _FakePlatform(),
+          store: _FakeStore(),
+          logger: const AppLogger(),
+          batteryOptimization: _FakeBatteryOptimization(),
         ),
       );
-    final platform = _FakePlatform()..permissionGranted = false;
-    final cubit = AzkarRemindersCubit(
-      repository: repository,
-      notificationService: NotificationService(
-        platform: platform,
-        store: _FakeStore(),
-        logger: const AppLogger(),
-        batteryOptimization: _FakeBatteryOptimization(),
-      ),
-    );
-    addTearDown(cubit.close);
+      addTearDown(cubit.close);
 
-    await tester.pumpWidget(
-      _pump(
-        BlocProvider<AzkarRemindersCubit>.value(
-          value: cubit,
-          child: const AzkarReminderFormBottomSheet(
-            categoryId: 'morning',
-            categoryName: 'Morning',
+      await tester.pumpWidget(
+        _pump(
+          BlocProvider<AzkarRemindersCubit>.value(
+            value: cubit,
+            child: const AzkarReminderFormBottomSheet(
+              categoryId: 'morning',
+              categoryName: 'Morning',
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
 
-    expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
-    expect(find.text(AppStrings.delete), findsOneWidget);
+      expect(find.text(AppStrings.azkarReminderTime), findsOneWidget);
+      expect(find.text(AppStrings.azkarReminderSelectTime), findsOneWidget);
+      expect(find.text(AppStrings.dayMonday), findsOneWidget);
+      expect(find.text(AppStrings.daySunday), findsOneWidget);
 
-    await tester.tap(find.text(AppStrings.delete));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text(AppStrings.azkarReminderSelectTime));
+      await tester.pumpAndSettle();
+      final okLabel = MaterialLocalizations.of(
+        tester.element(find.byType(TimePickerDialog)),
+      ).okButtonLabel;
+      await tester.tap(find.text(okLabel));
+      await tester.pumpAndSettle();
 
-    expect(repository.items, isEmpty);
-  });
+      await tester.tap(find.text(AppStrings.dayMonday));
+      await tester.pumpAndSettle();
 
-  testWidgets('battery optimization guidance clears after the request', (
-    tester,
-  ) async {
-    final battery = _FakeBatteryOptimization()..ignoring = false;
-    final cubit = AzkarRemindersCubit(
-      repository: _FakeRepository(),
-      notificationService: NotificationService(
-        platform: _FakePlatform(),
-        store: _FakeStore(),
-        logger: const AppLogger(),
-        batteryOptimization: battery,
-      ),
-    );
-    addTearDown(cubit.close);
+      await tester.tap(find.text(AppStrings.save));
+      await tester.pumpAndSettle();
 
-    await tester.pumpWidget(
-      _pump(
-        BlocProvider<AzkarRemindersCubit>.value(
-          value: cubit,
-          child: const AzkarReminderFormBottomSheet(
-            categoryId: 'morning',
-            categoryName: 'Morning',
+      expect(repository.items, hasLength(1));
+    });
+
+    testWidgets('permission rationale is shown before the form', (
+      tester,
+    ) async {
+      final platform = _FakePlatform()..permissionGranted = false;
+      final cubit = AzkarRemindersCubit(
+        repository: _FakeRepository(),
+        notificationService: NotificationService(
+          platform: platform,
+          store: _FakeStore(),
+          logger: const AppLogger(),
+          batteryOptimization: _FakeBatteryOptimization(),
+        ),
+      );
+      addTearDown(cubit.close);
+
+      await tester.pumpWidget(
+        _pump(
+          BlocProvider<AzkarRemindersCubit>.value(
+            value: cubit,
+            child: const AzkarReminderFormBottomSheet(
+              categoryId: 'morning',
+              categoryName: 'Morning',
+            ),
           ),
         ),
-      ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.notificationPermissionTitle), findsOneWidget);
+
+      platform.permissionGranted = true;
+      await tester.tap(find.byType(AppButton).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.azkarReminderTime), findsOneWidget);
+    });
+
+    testWidgets(
+      'an existing reminder is deletable while permission is denied',
+      (
+        tester,
+      ) async {
+        final repository = _FakeRepository()
+          ..items.add(
+            const AzkarReminderEntity(
+              categoryId: 'morning',
+              categoryName: 'Morning',
+              notificationId: 'azkar_morning',
+              hour: 8,
+              minute: 0,
+              weekdays: {1},
+            ),
+          );
+        final platform = _FakePlatform()..permissionGranted = false;
+        final cubit = AzkarRemindersCubit(
+          repository: repository,
+          notificationService: NotificationService(
+            platform: platform,
+            store: _FakeStore(),
+            logger: const AppLogger(),
+            batteryOptimization: _FakeBatteryOptimization(),
+          ),
+        );
+        addTearDown(cubit.close);
+
+        await tester.pumpWidget(
+          _pump(
+            BlocProvider<AzkarRemindersCubit>.value(
+              value: cubit,
+              child: const AzkarReminderFormBottomSheet(
+                categoryId: 'morning',
+                categoryName: 'Morning',
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(AppStrings.notificationPermissionTitle),
+          findsOneWidget,
+        );
+        expect(find.text(AppStrings.delete), findsOneWidget);
+
+        await tester.tap(find.text(AppStrings.delete));
+        await tester.pumpAndSettle();
+
+        expect(repository.items, isEmpty);
+      },
     );
-    await tester.pumpAndSettle();
 
-    expect(find.text(AppStrings.batteryOptimizationTitle), findsOneWidget);
-    expect(find.text(AppStrings.azkarReminderTime), findsOneWidget);
+    testWidgets('battery optimization guidance clears after the request', (
+      tester,
+    ) async {
+      final battery = _FakeBatteryOptimization()..ignoring = false;
+      final cubit = AzkarRemindersCubit(
+        repository: _FakeRepository(),
+        notificationService: NotificationService(
+          platform: _FakePlatform(),
+          store: _FakeStore(),
+          logger: const AppLogger(),
+          batteryOptimization: battery,
+        ),
+      );
+      addTearDown(cubit.close);
 
-    await tester.tap(find.text(AppStrings.batteryOptimizationAction));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _pump(
+          BlocProvider<AzkarRemindersCubit>.value(
+            value: cubit,
+            child: const AzkarReminderFormBottomSheet(
+              categoryId: 'morning',
+              categoryName: 'Morning',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(battery.requests, 1);
-    expect(find.text(AppStrings.batteryOptimizationTitle), findsNothing);
+      expect(find.text(AppStrings.batteryOptimizationTitle), findsOneWidget);
+      expect(find.text(AppStrings.azkarReminderTime), findsOneWidget);
+
+      await tester.tap(find.text(AppStrings.batteryOptimizationAction));
+      await tester.pumpAndSettle();
+
+      expect(battery.requests, 1);
+      expect(find.text(AppStrings.batteryOptimizationTitle), findsNothing);
+    });
   });
 }

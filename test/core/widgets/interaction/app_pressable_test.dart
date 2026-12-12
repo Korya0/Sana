@@ -5,6 +5,8 @@ import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 const _key = ValueKey('pressable');
 
 void main() {
@@ -186,7 +188,7 @@ Future<void> _pump(
   Duration cooldown = Duration.zero,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       builder: (context, child) {
         AppSize.init(context);
         return child!;

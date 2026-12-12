@@ -5,6 +5,8 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/app_inset_card.dart';
 import 'package:sana/core/widgets/app_section_card.dart';
 
+import '../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppSectionCard', () {
     testWidgets('wraps the child in an inset card with default padding', (
@@ -35,7 +37,7 @@ void main() {
 }
 
 Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-  MaterialApp(
+  localeApp(
     theme: AppTheme.light,
     builder: (context, widget) {
       AppSize.init(context);

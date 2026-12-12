@@ -10,31 +10,33 @@ import 'package:sana/features/salawat_repeat/presentation/cubits/salawat_repeat/
 void main() {
   late GetIt container;
 
-  setUp(() {
-    container = GetIt.asNewInstance()
-      ..registerLazySingleton<NotificationNavigation>(
-        () => NotificationNavigation(),
+  group('SalawatRepeatDi', () {
+    setUp(() {
+      container = GetIt.asNewInstance()
+        ..registerLazySingleton<NotificationNavigation>(
+          () => NotificationNavigation(),
+        );
+    });
+
+    tearDown(() async {
+      await container.reset();
+    });
+
+    test('registers data sources and repository', () {
+      setupSalawatRepeatDependencies(container);
+
+      expect(container.isRegistered<SalawatRepeatLocalDataSource>(), isTrue);
+      expect(
+        container.isRegistered<SalawatRepeatSchedulerDataSource>(),
+        isTrue,
       );
-  });
+      expect(container.isRegistered<SalawatRepeatRepository>(), isTrue);
+    });
 
-  tearDown(() async {
-    await container.reset();
-  });
+    test('registers the cubit as a factory', () {
+      setupSalawatRepeatDependencies(container);
 
-  test('registers data sources and repository', () {
-    setupSalawatRepeatDependencies(container);
-
-    expect(container.isRegistered<SalawatRepeatLocalDataSource>(), isTrue);
-    expect(
-      container.isRegistered<SalawatRepeatSchedulerDataSource>(),
-      isTrue,
-    );
-    expect(container.isRegistered<SalawatRepeatRepository>(), isTrue);
-  });
-
-  test('registers the cubit as a factory', () {
-    setupSalawatRepeatDependencies(container);
-
-    expect(container.isRegistered<SalawatRepeatCubit>(), isTrue);
+      expect(container.isRegistered<SalawatRepeatCubit>(), isTrue);
+    });
   });
 }

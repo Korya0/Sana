@@ -31,288 +31,306 @@ void main() {
   late _FakeLocationService locationService;
   late QiblaRepositoryImpl repository;
 
-  setUp(() {
-    locationDataSource = _FakeLocationDataSource(
-      location: const LocationModel(
-        latitude: 30.0444,
-        longitude: 31.2357,
-        heading: 45,
-      ),
-    );
-    compassDataSource = _FakeCompassDataSource();
-    logger = RecordingLogger();
-    locationService = _FakeLocationService();
-    repository = QiblaRepositoryImpl(
-      locationDataSource,
-      compassDataSource,
-      logger,
-      locationService,
-    );
-  });
+  group('QiblaRepositoryImpl', () {
+    setUp(() {
+      locationDataSource = _FakeLocationDataSource(
+        location: const LocationModel(
+          latitude: 30.0444,
+          longitude: 31.2357,
+          heading: 45,
+        ),
+      );
+      compassDataSource = _FakeCompassDataSource();
+      logger = RecordingLogger();
+      locationService = _FakeLocationService();
+      repository = QiblaRepositoryImpl(
+        locationDataSource,
+        compassDataSource,
+        logger,
+        locationService,
+      );
+    });
 
-  tearDown(() {
-    messenger.setMockMethodCallHandler(permissionChannel, null);
-    messenger.setMockMethodCallHandler(geolocatorChannel, null);
-  });
+    tearDown(() {
+      messenger.setMockMethodCallHandler(permissionChannel, null);
+      messenger.setMockMethodCallHandler(geolocatorChannel, null);
+    });
 
-  const worldLocations = <_WorldCase>[
-    _WorldCase('Cairo', 30.0444, 31.2357, 136.137, 1287.216),
-    _WorldCase('London', 51.5074, -0.1278, 118.987, 4793.775),
-    _WorldCase('Sydney', -33.8688, 151.2093, 277.5, 13236.255),
-    _WorldCase('NewYork', 40.7128, -74.006, 58.482, 10306.306),
-    _WorldCase('Equator', 0, 0, 58.508, 4932.87),
-    _WorldCase('DateLine', -10, 179.9, 291.532, 15571.495),
-  ];
+    const worldLocations = <_WorldCase>[
+      _WorldCase('Cairo', 30.0444, 31.2357, 136.137, 1287.216),
+      _WorldCase('London', 51.5074, -0.1278, 118.987, 4793.775),
+      _WorldCase('Sydney', -33.8688, 151.2093, 277.5, 13236.255),
+      _WorldCase('NewYork', 40.7128, -74.006, 58.482, 10306.306),
+      _WorldCase('Equator', 0, 0, 58.508, 4932.87),
+      _WorldCase('DateLine', -10, 179.9, 291.532, 15571.495),
+    ];
 
-  for (final place in worldLocations) {
-    test('calculateQiblaDirection computes bearing at ${place.name}', () async {
-      locationDataSource.location = LocationModel(
-        latitude: place.latitude,
-        longitude: place.longitude,
-        heading: 45,
+    for (final place in worldLocations) {
+      test(
+        'calculateQiblaDirection computes bearing at ${place.name}',
+        () async {
+          locationDataSource.location = LocationModel(
+            latitude: place.latitude,
+            longitude: place.longitude,
+            heading: 45,
+          );
+
+          final result = await repository.calculateQiblaDirection();
+
+          final success = result as Success<QiblaEntity>;
+          expect(success.data.direction, closeTo(place.bearing, 0.5));
+          expect(success.data.distanceKm, closeTo(place.distance, 5));
+          expect(success.data.location.latitude, place.latitude);
+          expect(success.data.location.longitude, place.longitude);
+          expect(success.data.phoneHeading, 45);
+          expect(locationDataSource.callCount, 1);
+        },
+      );
+    }
+
+    test('calculateQiblaDirection returns zero distance at Kaaba', () async {
+      locationDataSource.location = const LocationModel(
+        latitude: 21.4225,
+        longitude: 39.8262,
       );
 
       final result = await repository.calculateQiblaDirection();
 
       final success = result as Success<QiblaEntity>;
-      expect(success.data.direction, closeTo(place.bearing, 0.5));
-      expect(success.data.distanceKm, closeTo(place.distance, 5));
-      expect(success.data.location.latitude, place.latitude);
-      expect(success.data.location.longitude, place.longitude);
-      expect(success.data.phoneHeading, 45);
-      expect(locationDataSource.callCount, 1);
+      expect(success.data.distanceKm, closeTo(0, 0.001));
+      expect(success.data.direction, closeTo(0, 0.001));
+      expect(success.data.phoneHeading, isNull);
     });
-  }
 
-  test('calculateQiblaDirection returns zero distance at Kaaba', () async {
-    locationDataSource.location = const LocationModel(
-      latitude: 21.4225,
-      longitude: 39.8262,
-    );
-
-    final result = await repository.calculateQiblaDirection();
-
-    final success = result as Success<QiblaEntity>;
-    expect(success.data.distanceKm, closeTo(0, 0.001));
-    expect(success.data.direction, closeTo(0, 0.001));
-    expect(success.data.phoneHeading, isNull);
-  });
-
-  test('calculateQiblaDirection returns LocationFailure on error', () async {
-    locationDataSource.error = StateError('gps unavailable');
-
-    final result = await repository.calculateQiblaDirection();
-
-    final failure = result as FailureResult<QiblaEntity>;
-    expect(failure.failure, isA<LocationFailure>());
-    expect(failure.failure.message, qiblaLocationUnavailableCode);
-    expect(logger.errorCount, 1);
-  });
-
-  test(
-    'calculateQiblaDirection passes an existing Failure without logging',
-    () async {
-      locationDataSource.error = const LocationFailure(message: 'from below');
+    test('calculateQiblaDirection returns LocationFailure on error', () async {
+      locationDataSource.error = StateError('gps unavailable');
 
       final result = await repository.calculateQiblaDirection();
 
       final failure = result as FailureResult<QiblaEntity>;
       expect(failure.failure, isA<LocationFailure>());
-      expect(failure.failure.message, 'from below');
-      expect(logger.errorCount, 0);
-    },
-  );
+      expect(failure.failure.message, qiblaLocationUnavailableCode);
+      expect(logger.errorCount, 1);
+    });
 
-  test('hasCompassSensor returns the data source value', () async {
-    final result = await repository.hasCompassSensor();
+    test(
+      'calculateQiblaDirection passes an existing Failure without logging',
+      () async {
+        locationDataSource.error = const LocationFailure(message: 'from below');
 
-    final success = result as Success<bool>;
-    expect(success.data, isTrue);
-    expect(compassDataSource.hasSensorCalls, 1);
-  });
+        final result = await repository.calculateQiblaDirection();
 
-  test('hasCompassSensor returns SensorFailure on error', () async {
-    compassDataSource.error = StateError('sensor missing');
-
-    final result = await repository.hasCompassSensor();
-
-    final failure = result as FailureResult<bool>;
-    expect(failure.failure, isA<SensorFailure>());
-    expect(failure.failure.message, qiblaCompassUnsupportedCode);
-    expect(logger.errorCount, 1);
-  });
-
-  test('checkLocationPermission delegates to the shared service', () async {
-    locationService.permission = const Success(
-      LocationPermissionStatus.denied,
+        final failure = result as FailureResult<QiblaEntity>;
+        expect(failure.failure, isA<LocationFailure>());
+        expect(failure.failure.message, 'from below');
+        expect(logger.errorCount, 0);
+      },
     );
 
-    final result = await repository.checkLocationPermission();
+    test('hasCompassSensor returns the data source value', () async {
+      final result = await repository.hasCompassSensor();
 
-    final success = result as Success<LocationPermissionStatus>;
-    expect(success.data, LocationPermissionStatus.denied);
-    expect(locationService.checkCalls, 1);
-  });
+      final success = result as Success<bool>;
+      expect(success.data, isTrue);
+      expect(compassDataSource.hasSensorCalls, 1);
+    });
 
-  test(
-    'checkLocationPermission passes permanentlyDenied through',
-    () async {
+    test('hasCompassSensor returns SensorFailure on error', () async {
+      compassDataSource.error = StateError('sensor missing');
+
+      final result = await repository.hasCompassSensor();
+
+      final failure = result as FailureResult<bool>;
+      expect(failure.failure, isA<SensorFailure>());
+      expect(failure.failure.message, qiblaCompassUnsupportedCode);
+      expect(logger.errorCount, 1);
+    });
+
+    test('checkLocationPermission delegates to the shared service', () async {
       locationService.permission = const Success(
-        LocationPermissionStatus.permanentlyDenied,
+        LocationPermissionStatus.denied,
       );
 
       final result = await repository.checkLocationPermission();
 
       final success = result as Success<LocationPermissionStatus>;
-      expect(success.data, LocationPermissionStatus.permanentlyDenied);
-    },
-  );
+      expect(success.data, LocationPermissionStatus.denied);
+      expect(locationService.checkCalls, 1);
+    });
 
-  test('checkLocationPermission passes through PermissionFailure', () async {
-    locationService.permission = const Result.failure(
-      PermissionFailure(message: AppStrings.locationPermissionDeniedTitle),
+    test(
+      'checkLocationPermission passes permanentlyDenied through',
+      () async {
+        locationService.permission = const Success(
+          LocationPermissionStatus.permanentlyDenied,
+        );
+
+        final result = await repository.checkLocationPermission();
+
+        final success = result as Success<LocationPermissionStatus>;
+        expect(success.data, LocationPermissionStatus.permanentlyDenied);
+      },
     );
 
-    final result = await repository.checkLocationPermission();
-
-    final failure = result as FailureResult<LocationPermissionStatus>;
-    expect(failure.failure, isA<PermissionFailure>());
-    expect(failure.failure.message, AppStrings.locationPermissionDeniedTitle);
-  });
-
-  test('requestLocationPermission delegates to the shared service', () async {
-    locationService.permission = const Success(
-      LocationPermissionStatus.granted,
-    );
-
-    final result = await repository.requestLocationPermission();
-
-    final success = result as Success<LocationPermissionStatus>;
-    expect(success.data, LocationPermissionStatus.granted);
-    expect(locationService.requestCalls, 1);
-  });
-
-  test('requestLocationPermission passes through PermissionFailure', () async {
-    locationService.permission = const Result.failure(
-      PermissionFailure(message: AppStrings.locationPermissionDeniedTitle),
-    );
-
-    final result = await repository.requestLocationPermission();
-
-    final failure = result as FailureResult<LocationPermissionStatus>;
-    expect(failure.failure, isA<PermissionFailure>());
-  });
-
-  test('getCompassStream passes through sensor data', () async {
-    final result = await repository.getCompassStream().first;
-
-    final success = result as Success<CompassSensorData>;
-    expect(success.data.heading, 12.0);
-    expect(success.data.tilt, 3.0);
-    expect(compassDataSource.streamCalls, 1);
-  });
-
-  test('getCompassStream converts errors to SensorFailure and logs', () async {
-    compassDataSource.stream = Stream.error(StateError('sensor read failed'));
-
-    final result = await repository.getCompassStream().first;
-
-    final failure = result as FailureResult<CompassSensorData>;
-    expect(failure.failure, isA<SensorFailure>());
-    expect(failure.failure.message, qiblaCompassUnsupportedCode);
-    expect(logger.errorCount, 1);
-  });
-
-  test('getCompassStream passes an existing Failure without logging', () async {
-    compassDataSource.stream = Stream.error(
-      const SensorFailure(message: 'from below'),
-    );
-
-    final result = await repository.getCompassStream().first;
-
-    final failure = result as FailureResult<CompassSensorData>;
-    expect(failure.failure.message, 'from below');
-    expect(logger.errorCount, 0);
-  });
-
-  test('getLocationStream passes through locations', () async {
-    final result = await repository.getLocationStream().first;
-
-    final success = result as Success<LocationModel>;
-    expect(success.data.latitude, 30.0444);
-    expect(success.data.heading, 45);
-    expect(locationDataSource.streamCalls, 1);
-  });
-
-  test(
-    'getLocationStream converts errors to LocationFailure and logs',
-    () async {
-      locationDataSource.stream = Stream.error(StateError('gps stream failed'));
-
-      final result = await repository.getLocationStream().first;
-
-      final failure = result as FailureResult<QiblaLocation>;
-      expect(failure.failure, isA<LocationFailure>());
-      expect(failure.failure.message, qiblaLocationUnavailableCode);
-      expect(logger.errorCount, 1);
-    },
-  );
-
-  test(
-    'getLocationStream passes an existing Failure without logging',
-    () async {
-      locationDataSource.stream = Stream<LocationModel>.error(
-        const LocationFailure(message: 'from below'),
+    test('checkLocationPermission passes through PermissionFailure', () async {
+      locationService.permission = const Result.failure(
+        PermissionFailure(message: AppStrings.locationPermissionDeniedTitle),
       );
 
+      final result = await repository.checkLocationPermission();
+
+      final failure = result as FailureResult<LocationPermissionStatus>;
+      expect(failure.failure, isA<PermissionFailure>());
+      expect(failure.failure.message, AppStrings.locationPermissionDeniedTitle);
+    });
+
+    test('requestLocationPermission delegates to the shared service', () async {
+      locationService.permission = const Success(
+        LocationPermissionStatus.granted,
+      );
+
+      final result = await repository.requestLocationPermission();
+
+      final success = result as Success<LocationPermissionStatus>;
+      expect(success.data, LocationPermissionStatus.granted);
+      expect(locationService.requestCalls, 1);
+    });
+
+    test(
+      'requestLocationPermission passes through PermissionFailure',
+      () async {
+        locationService.permission = const Result.failure(
+          PermissionFailure(message: AppStrings.locationPermissionDeniedTitle),
+        );
+
+        final result = await repository.requestLocationPermission();
+
+        final failure = result as FailureResult<LocationPermissionStatus>;
+        expect(failure.failure, isA<PermissionFailure>());
+      },
+    );
+
+    test('getCompassStream passes through sensor data', () async {
+      final result = await repository.getCompassStream().first;
+
+      final success = result as Success<CompassSensorData>;
+      expect(success.data.heading, 12.0);
+      expect(success.data.tilt, 3.0);
+      expect(compassDataSource.streamCalls, 1);
+    });
+
+    test(
+      'getCompassStream converts errors to SensorFailure and logs',
+      () async {
+        compassDataSource.stream = Stream.error(
+          StateError('sensor read failed'),
+        );
+
+        final result = await repository.getCompassStream().first;
+
+        final failure = result as FailureResult<CompassSensorData>;
+        expect(failure.failure, isA<SensorFailure>());
+        expect(failure.failure.message, qiblaCompassUnsupportedCode);
+        expect(logger.errorCount, 1);
+      },
+    );
+
+    test(
+      'getCompassStream passes an existing Failure without logging',
+      () async {
+        compassDataSource.stream = Stream.error(
+          const SensorFailure(message: 'from below'),
+        );
+
+        final result = await repository.getCompassStream().first;
+
+        final failure = result as FailureResult<CompassSensorData>;
+        expect(failure.failure.message, 'from below');
+        expect(logger.errorCount, 0);
+      },
+    );
+
+    test('getLocationStream passes through locations', () async {
       final result = await repository.getLocationStream().first;
 
-      final failure = result as FailureResult<QiblaLocation>;
-      expect(failure.failure.message, 'from below');
-      expect(logger.errorCount, 0);
-    },
-  );
+      final success = result as Success<LocationModel>;
+      expect(success.data.latitude, 30.0444);
+      expect(success.data.heading, 45);
+      expect(locationDataSource.streamCalls, 1);
+    });
 
-  test('openAppSettings delegates to the shared service', () async {
-    locationService.settingsResult = const Success<void>(null);
+    test(
+      'getLocationStream converts errors to LocationFailure and logs',
+      () async {
+        locationDataSource.stream = Stream.error(
+          StateError('gps stream failed'),
+        );
 
-    final result = await repository.openAppSettings();
+        final result = await repository.getLocationStream().first;
 
-    expect(result, isA<Success<void>>());
-    expect(locationService.appSettingsCalls, 1);
-  });
-
-  test('openAppSettings passes through GeneralFailure', () async {
-    locationService.settingsResult = const Result.failure(
-      GeneralFailure(message: AppStrings.locationPermissionDeniedTitle),
+        final failure = result as FailureResult<QiblaLocation>;
+        expect(failure.failure, isA<LocationFailure>());
+        expect(failure.failure.message, qiblaLocationUnavailableCode);
+        expect(logger.errorCount, 1);
+      },
     );
 
-    final result = await repository.openAppSettings();
+    test(
+      'getLocationStream passes an existing Failure without logging',
+      () async {
+        locationDataSource.stream = Stream<LocationModel>.error(
+          const LocationFailure(message: 'from below'),
+        );
 
-    final failure = result as FailureResult<void>;
-    expect(failure.failure, isA<GeneralFailure>());
-    expect(failure.failure.message, AppStrings.locationPermissionDeniedTitle);
-  });
+        final result = await repository.getLocationStream().first;
 
-  test('openLocationSettings delegates to the shared service', () async {
-    locationService.settingsResult = const Success<void>(null);
-
-    final result = await repository.openLocationSettings();
-
-    expect(result, isA<Success<void>>());
-    expect(locationService.locationSettingsCalls, 1);
-  });
-
-  test('openLocationSettings passes through GeneralFailure', () async {
-    locationService.settingsResult = const Result.failure(
-      GeneralFailure(message: AppStrings.locationUnavailableTitle),
+        final failure = result as FailureResult<QiblaLocation>;
+        expect(failure.failure.message, 'from below');
+        expect(logger.errorCount, 0);
+      },
     );
 
-    final result = await repository.openLocationSettings();
+    test('openAppSettings delegates to the shared service', () async {
+      locationService.settingsResult = const Success<void>(null);
 
-    final failure = result as FailureResult<void>;
-    expect(failure.failure, isA<GeneralFailure>());
-    expect(failure.failure.message, AppStrings.locationUnavailableTitle);
+      final result = await repository.openAppSettings();
+
+      expect(result, isA<Success<void>>());
+      expect(locationService.appSettingsCalls, 1);
+    });
+
+    test('openAppSettings passes through GeneralFailure', () async {
+      locationService.settingsResult = const Result.failure(
+        GeneralFailure(message: AppStrings.locationPermissionDeniedTitle),
+      );
+
+      final result = await repository.openAppSettings();
+
+      final failure = result as FailureResult<void>;
+      expect(failure.failure, isA<GeneralFailure>());
+      expect(failure.failure.message, AppStrings.locationPermissionDeniedTitle);
+    });
+
+    test('openLocationSettings delegates to the shared service', () async {
+      locationService.settingsResult = const Success<void>(null);
+
+      final result = await repository.openLocationSettings();
+
+      expect(result, isA<Success<void>>());
+      expect(locationService.locationSettingsCalls, 1);
+    });
+
+    test('openLocationSettings passes through GeneralFailure', () async {
+      locationService.settingsResult = const Result.failure(
+        GeneralFailure(message: AppStrings.locationUnavailableTitle),
+      );
+
+      final result = await repository.openLocationSettings();
+
+      final failure = result as FailureResult<void>;
+      expect(failure.failure, isA<GeneralFailure>());
+      expect(failure.failure.message, AppStrings.locationUnavailableTitle);
+    });
   });
 }
 

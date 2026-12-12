@@ -27,113 +27,117 @@ import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/a
 import 'package:sana/features/azkar/presentation/cubits/custom_azkar/custom_azkar_cubit.dart';
 import 'package:sana/features/azkar/presentation/views/zikr_form_view.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   late _RecordingCustomRepository repository;
 
-  setUp(() {
-    repository = _RecordingCustomRepository();
-    sl.registerFactory<CustomAzkarCubit>(
-      () => CustomAzkarCubit(
-        getCustomCategoriesUseCase: GetCustomCategoriesUseCase(repository),
-        saveCustomCategoryUseCase: SaveCustomCategoryUseCase(repository),
-        deleteCustomCategoryUseCase: DeleteCustomCategoryUseCase(repository),
-        getAzkarCategoriesUseCase: GetAzkarCategoriesUseCase(
-          const _EmptyAzkarRepository(),
+  group('CustomAzkarFormDoubleTap', () {
+    setUp(() {
+      repository = _RecordingCustomRepository();
+      sl.registerFactory<CustomAzkarCubit>(
+        () => CustomAzkarCubit(
+          getCustomCategoriesUseCase: GetCustomCategoriesUseCase(repository),
+          saveCustomCategoryUseCase: SaveCustomCategoryUseCase(repository),
+          deleteCustomCategoryUseCase: DeleteCustomCategoryUseCase(repository),
+          getAzkarCategoriesUseCase: GetAzkarCategoriesUseCase(
+            const _EmptyAzkarRepository(),
+          ),
         ),
-      ),
-    );
-    sl.registerFactory<GetCustomCategoriesUseCase>(
-      () => GetCustomCategoriesUseCase(repository),
-    );
-    sl.registerFactory<GetAzkarCategoriesUseCase>(
-      () => GetAzkarCategoriesUseCase(const _EmptyAzkarRepository()),
-    );
-    sl.registerFactory<AzkarTasbeehSettingsCubit>(() {
-      final settings = _FakeAzkarTasbeehSettingsRepository();
-      return AzkarTasbeehSettingsCubit(
-        GetAzkarTasbeehSettingsUseCase(settings),
-        UpdateAzkarTasbeehSettingsUseCase(settings),
       );
+      sl.registerFactory<GetCustomCategoriesUseCase>(
+        () => GetCustomCategoriesUseCase(repository),
+      );
+      sl.registerFactory<GetAzkarCategoriesUseCase>(
+        () => GetAzkarCategoriesUseCase(const _EmptyAzkarRepository()),
+      );
+      sl.registerFactory<AzkarTasbeehSettingsCubit>(() {
+        final settings = _FakeAzkarTasbeehSettingsRepository();
+        return AzkarTasbeehSettingsCubit(
+          GetAzkarTasbeehSettingsUseCase(settings),
+          UpdateAzkarTasbeehSettingsUseCase(settings),
+        );
+      });
     });
-  });
 
-  tearDown(() async => sl.reset());
+    tearDown(() async => sl.reset());
 
-  testWidgets('double tapping save stores the category once', (tester) async {
-    tester.view.physicalSize = const Size(800, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets('double tapping save stores the category once', (tester) async {
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    final router = GoRouter(
-      initialLocation: '/test',
-      routes: [
-        GoRoute(
-          path: '/test',
-          builder: (context, state) => Scaffold(
-            body: Center(
-              child: TextButton(
-                onPressed: () =>
-                    context.pushNamed(AppRoutes.customAzkarFormView),
-                child: const Text('open form'),
+      final router = GoRouter(
+        initialLocation: '/test',
+        routes: [
+          GoRoute(
+            path: '/test',
+            builder: (context, state) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () =>
+                      context.pushNamed(AppRoutes.customAzkarFormView),
+                  child: const Text('open form'),
+                ),
               ),
             ),
           ),
+          ...azkarTasbeehRoutes,
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        localeAppRouter(
+          theme: AppTheme.light,
+          routerConfig: router,
+          builder: (context, child) {
+            AppSize.init(context);
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: child!,
+            );
+          },
         ),
-        ...azkarTasbeehRoutes,
-      ],
-    );
-    addTearDown(router.dispose);
+      );
 
-    await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light,
-        routerConfig: router,
-        builder: (context, child) {
-          AppSize.init(context);
-          return Directionality(
-            textDirection: TextDirection.rtl,
-            child: child!,
-          );
-        },
-      ),
-    );
+      await tester.tap(find.text('open form'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('open form'));
-    await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'قسمي');
 
-    await tester.enterText(find.byType(TextField).first, 'قسمي');
+      // Add one zikr so the form can be saved.
+      await tester.tap(find.byIcon(AppIcons.addCircle));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pumpAndSettle();
 
-    // Add one zikr so the form can be saved.
-    await tester.tap(find.byIcon(AppIcons.addCircle));
-    await tester.pump(const Duration(milliseconds: 150));
-    await tester.pumpAndSettle();
+      final formFields = find.descendant(
+        of: find.byType(ZikrFormView),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(formFields.at(0), 'سبحان الله');
+      await tester.enterText(formFields.at(2), '33');
+      final formSave = find.descendant(
+        of: find.byType(ZikrFormView),
+        matching: find.widgetWithText(AppTextButton, AppStrings.save),
+      );
+      await tester.ensureVisible(formSave);
+      await tester.pumpAndSettle();
+      await tester.tap(formSave);
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pumpAndSettle();
 
-    final formFields = find.descendant(
-      of: find.byType(ZikrFormView),
-      matching: find.byType(TextField),
-    );
-    await tester.enterText(formFields.at(0), 'سبحان الله');
-    await tester.enterText(formFields.at(2), '33');
-    final formSave = find.descendant(
-      of: find.byType(ZikrFormView),
-      matching: find.widgetWithText(AppTextButton, AppStrings.save),
-    );
-    await tester.ensureVisible(formSave);
-    await tester.pumpAndSettle();
-    await tester.tap(formSave);
-    await tester.pump(const Duration(milliseconds: 150));
-    await tester.pumpAndSettle();
+      final save = find.widgetWithText(AppTextButton, AppStrings.save);
+      await tester.tap(save);
+      await tester.tap(save);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 3));
 
-    final save = find.widgetWithText(AppTextButton, AppStrings.save);
-    await tester.tap(save);
-    await tester.tap(save);
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 3));
-
-    expect(repository.saves, hasLength(1));
-    expect(repository.saves.single.name, 'قسمي');
+      expect(repository.saves, hasLength(1));
+      expect(repository.saves.single.name, 'قسمي');
+    });
   });
 }
 

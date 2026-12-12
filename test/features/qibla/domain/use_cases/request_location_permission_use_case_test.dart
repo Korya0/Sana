@@ -8,52 +8,56 @@ import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
 import 'package:sana/features/qibla/domain/use_cases/request_location_permission_use_case.dart';
 
 void main() {
-  test('returns granted when permission is granted', () async {
-    final repository = _FakeRepository(
-      status: LocationPermissionStatus.granted,
-    );
-
-    final result = await RequestLocationPermissionUseCase(repository)();
-
-    final success = result as Success<LocationPermissionStatus>;
-    expect(success.data, LocationPermissionStatus.granted);
-  });
-
-  test('returns denied when permission is denied', () async {
-    final repository = _FakeRepository(status: LocationPermissionStatus.denied);
-
-    final result = await RequestLocationPermissionUseCase(repository)();
-
-    final success = result as Success<LocationPermissionStatus>;
-    expect(success.data, LocationPermissionStatus.denied);
-  });
-
-  test(
-    'returns permanentlyDenied when permission is permanently denied',
-    () async {
+  group('RequestLocationPermissionUseCase', () {
+    test('returns granted when permission is granted', () async {
       final repository = _FakeRepository(
-        status: LocationPermissionStatus.permanentlyDenied,
+        status: LocationPermissionStatus.granted,
       );
 
       final result = await RequestLocationPermissionUseCase(repository)();
 
       final success = result as Success<LocationPermissionStatus>;
-      expect(success.data, LocationPermissionStatus.permanentlyDenied);
-    },
-  );
+      expect(success.data, LocationPermissionStatus.granted);
+    });
 
-  test('passes failure result through unchanged', () async {
-    final repository = _FakeRepository(
-      status: LocationPermissionStatus.granted,
-      failing: true,
+    test('returns denied when permission is denied', () async {
+      final repository = _FakeRepository(
+        status: LocationPermissionStatus.denied,
+      );
+
+      final result = await RequestLocationPermissionUseCase(repository)();
+
+      final success = result as Success<LocationPermissionStatus>;
+      expect(success.data, LocationPermissionStatus.denied);
+    });
+
+    test(
+      'returns permanentlyDenied when permission is permanently denied',
+      () async {
+        final repository = _FakeRepository(
+          status: LocationPermissionStatus.permanentlyDenied,
+        );
+
+        final result = await RequestLocationPermissionUseCase(repository)();
+
+        final success = result as Success<LocationPermissionStatus>;
+        expect(success.data, LocationPermissionStatus.permanentlyDenied);
+      },
     );
 
-    final result = await RequestLocationPermissionUseCase(repository)();
+    test('passes failure result through unchanged', () async {
+      final repository = _FakeRepository(
+        status: LocationPermissionStatus.granted,
+        failing: true,
+      );
 
-    final failure = result as FailureResult<LocationPermissionStatus>;
-    expect(failure.failure, isA<PermissionFailure>());
-    expect(failure.failure.message, 'permission request failed');
-    expect(repository.callCount, 1);
+      final result = await RequestLocationPermissionUseCase(repository)();
+
+      final failure = result as FailureResult<LocationPermissionStatus>;
+      expect(failure.failure, isA<PermissionFailure>());
+      expect(failure.failure.message, 'permission request failed');
+      expect(repository.callCount, 1);
+    });
   });
 }
 

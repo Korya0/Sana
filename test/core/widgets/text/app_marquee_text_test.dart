@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/widgets/app_marquee_text.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppMarqueeText', () {
     Widget buildTestWidget({
@@ -10,7 +12,7 @@ void main() {
       double width = 80,
       TextDirection textDirection = TextDirection.rtl,
       bool reduceMotion = false,
-    }) => MaterialApp(
+    }) => localeApp(
       home: Directionality(
         textDirection: textDirection,
         child: Builder(

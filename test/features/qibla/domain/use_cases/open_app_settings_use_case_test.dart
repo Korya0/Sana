@@ -8,23 +8,25 @@ import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
 import 'package:sana/features/qibla/domain/use_cases/open_app_settings_use_case.dart';
 
 void main() {
-  test('delegates and returns success', () async {
-    final repository = _FakeRepository();
+  group('OpenAppSettingsUseCase', () {
+    test('delegates and returns success', () async {
+      final repository = _FakeRepository();
 
-    final result = await OpenAppSettingsUseCase(repository)();
+      final result = await OpenAppSettingsUseCase(repository)();
 
-    expect(result, isA<Success<void>>());
-    expect(repository.callCount, 1);
-  });
+      expect(result, isA<Success<void>>());
+      expect(repository.callCount, 1);
+    });
 
-  test('passes failure result through', () async {
-    final repository = _FakeRepository(failing: true);
+    test('passes failure result through', () async {
+      final repository = _FakeRepository(failing: true);
 
-    final result = await OpenAppSettingsUseCase(repository)();
+      final result = await OpenAppSettingsUseCase(repository)();
 
-    final failure = result as FailureResult<void>;
-    expect(failure.failure, isA<GeneralFailure>());
-    expect(repository.callCount, 1);
+      final failure = result as FailureResult<void>;
+      expect(failure.failure, isA<GeneralFailure>());
+      expect(repository.callCount, 1);
+    });
   });
 }
 

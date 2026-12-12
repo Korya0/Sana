@@ -35,131 +35,139 @@ import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azka
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_home_options_bottom_sheet.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/tasbeeh/tasbeeh_home_card.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   late List<AzkarCategoryEntity> categories;
 
-  setUp(() {
-    categories = _FakeAzkarRepository.defaultCategories;
-    sl.registerFactory<AzkarCategoriesCubit>(
-      () => _categoriesCubit(categories),
+  group('AzkarTasbeehHomeView', () {
+    setUp(() {
+      categories = _FakeAzkarRepository.defaultCategories;
+      sl.registerFactory<AzkarCategoriesCubit>(
+        () => _categoriesCubit(categories),
+      );
+      sl.registerFactory<CustomAzkarCubit>(_customAzkarCubit);
+      sl.registerFactory<AzkarTasbeehSettingsCubit>(_settingsCubit);
+      sl.registerFactory<TasbeehCubit>(_tasbeehCubit);
+    });
+
+    tearDown(() async => sl.reset());
+
+    testWidgets('renders the header and the category cards', (tester) async {
+      await _pump(tester);
+
+      expect(find.text(AppStrings.azkarTitle), findsOneWidget);
+      // Tab roots never show a back arrow.
+      expect(find.byIcon(AppIcons.back), findsNothing);
+      expect(find.byType(AzkarCategoriesGrid), findsOneWidget);
+      expect(find.text('الصباح'), findsOneWidget);
+      expect(find.text('المساء'), findsOneWidget);
+    });
+
+    testWidgets('meets the accessibility guidelines', (tester) async {
+      final semantics = tester.ensureSemantics();
+
+      await _pump(tester);
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+      semantics.dispose();
+    });
+
+    testWidgets('opens the options sheet from the section header', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      await tester.tap(find.byIcon(AppIcons.more));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byType(AzkarHomeOptionsBottomSheet), findsOneWidget);
+      expect(find.text(AppStrings.manageCustomAzkar), findsOneWidget);
+    });
+
+    testWidgets('renders the tasbeeh title and initial content', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      expect(find.byType(TasbeehHomeCard), findsOneWidget);
+      expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
+      expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
+    });
+
+    testWidgets('places the tasbeeh section above the azkar categories', (
+      tester,
+    ) async {
+      await _pump(tester);
+
+      final header = find.ancestor(
+        of: find.text(AppStrings.azkarTitle),
+        matching: find.byType(AppSectionHeader),
+      );
+      final tasbeeh = find.byType(TasbeehHomeCard);
+
+      expect(
+        tester.getBottomLeft(tasbeeh).dy,
+        lessThan(tester.getTopLeft(header).dy),
+      );
+      expect(
+        tester.getTopLeft(header).dy - tester.getBottomLeft(tasbeeh).dy,
+        closeTo(AppSize.p12, 1),
+      );
+    });
+
+    testWidgets(
+      'the category grid does not scroll at 1.5 text scale',
+      (tester) async {
+        for (final viewport in _viewports) {
+          await _pump(
+            tester,
+            size: viewport.size,
+            topInset: viewport.topInset,
+            textScale: 1.5,
+          );
+          await tester.pump(const Duration(milliseconds: 600));
+
+          final grid = tester.state<ScrollableState>(
+            find.descendant(
+              of: find.byType(AzkarCategoriesGrid),
+              matching: find.byType(Scrollable),
+            ),
+          );
+          expect(
+            grid.position.extentAfter,
+            0,
+            reason:
+                'the category grid must not scroll at ${viewport.size} '
+                'with top inset ${viewport.topInset}',
+          );
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      },
     );
-    sl.registerFactory<CustomAzkarCubit>(_customAzkarCubit);
-    sl.registerFactory<AzkarTasbeehSettingsCubit>(_settingsCubit);
-    sl.registerFactory<TasbeehCubit>(_tasbeehCubit);
-  });
 
-  tearDown(() async => sl.reset());
+    testWidgets('scrolls when the category grid is taller than the viewport', (
+      tester,
+    ) async {
+      categories = List.generate(
+        24,
+        (index) => AzkarCategoryEntity(
+          key: 'category_$index',
+          title: 'قسم $index',
+          cardTitle: 'قسم $index',
+        ),
+      );
+      await _pump(tester, size: const Size(320, 640), textScale: 1.5);
 
-  testWidgets('renders the header and the category cards', (tester) async {
-    await _pump(tester);
-
-    expect(find.text(AppStrings.azkarTitle), findsOneWidget);
-    // Tab roots never show a back arrow.
-    expect(find.byIcon(AppIcons.back), findsNothing);
-    expect(find.byType(AzkarCategoriesGrid), findsOneWidget);
-    expect(find.text('الصباح'), findsOneWidget);
-    expect(find.text('المساء'), findsOneWidget);
-  });
-
-  testWidgets('meets the accessibility guidelines', (tester) async {
-    final semantics = tester.ensureSemantics();
-
-    await _pump(tester);
-
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
-
-    semantics.dispose();
-  });
-
-  testWidgets('opens the options sheet from the section header', (
-    tester,
-  ) async {
-    await _pump(tester);
-
-    await tester.tap(find.byIcon(AppIcons.more));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(find.byType(AzkarHomeOptionsBottomSheet), findsOneWidget);
-    expect(find.text(AppStrings.manageCustomAzkar), findsOneWidget);
-  });
-
-  testWidgets('renders the tasbeeh title and initial content', (tester) async {
-    await _pump(tester);
-
-    expect(find.byType(TasbeehHomeCard), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehTitle), findsOneWidget);
-    expect(find.text(AppStrings.tasbeehHint), findsOneWidget);
-  });
-
-  testWidgets('places the tasbeeh section above the azkar categories', (
-    tester,
-  ) async {
-    await _pump(tester);
-
-    final header = find.ancestor(
-      of: find.text(AppStrings.azkarTitle),
-      matching: find.byType(AppSectionHeader),
-    );
-    final tasbeeh = find.byType(TasbeehHomeCard);
-
-    expect(
-      tester.getBottomLeft(tasbeeh).dy,
-      lessThan(tester.getTopLeft(header).dy),
-    );
-    expect(
-      tester.getTopLeft(header).dy - tester.getBottomLeft(tasbeeh).dy,
-      closeTo(AppSize.p12, 1),
-    );
-  });
-
-  testWidgets(
-    'the category grid does not scroll at 1.5 text scale',
-    (tester) async {
-      for (final viewport in _viewports) {
-        await _pump(
-          tester,
-          size: viewport.size,
-          topInset: viewport.topInset,
-          textScale: 1.5,
-        );
-        await tester.pump(const Duration(milliseconds: 600));
-
-        final grid = tester.state<ScrollableState>(
-          find.descendant(
-            of: find.byType(AzkarCategoriesGrid),
-            matching: find.byType(Scrollable),
-          ),
-        );
-        expect(
-          grid.position.extentAfter,
-          0,
-          reason:
-              'the category grid must not scroll at ${viewport.size} '
-              'with top inset ${viewport.topInset}',
-        );
-        await tester.pumpWidget(const SizedBox.shrink());
-      }
-    },
-  );
-
-  testWidgets('scrolls when the category grid is taller than the viewport', (
-    tester,
-  ) async {
-    categories = List.generate(
-      24,
-      (index) => AzkarCategoryEntity(
-        key: 'category_$index',
-        title: 'قسم $index',
-        cardTitle: 'قسم $index',
-      ),
-    );
-    await _pump(tester, size: const Size(320, 640), textScale: 1.5);
-
-    final outer = tester.state<ScrollableState>(find.byType(Scrollable).first);
-    expect(outer.position.extentAfter, greaterThan(0));
+      final outer = tester.state<ScrollableState>(
+        find.byType(Scrollable).first,
+      );
+      expect(outer.position.extentAfter, greaterThan(0));
+    });
   });
 }
 
@@ -184,7 +192,7 @@ Future<void> _pump(
   }
 
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

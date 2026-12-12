@@ -11,13 +11,14 @@ import 'package:sana/core/widgets/slivers/common_sliver_app_bar.dart';
 import 'package:sana/core/widgets/states/app_state_strip.dart';
 import 'package:sana/core/widgets/states/app_state_view.dart';
 
+import '../../../helpers/locale_app_harness.dart';
 import '../../../helpers/scroll_assertions.dart';
 
 Widget _wrap(
   Widget child, {
   TextScaler textScaler = TextScaler.noScaling,
   bool disableAnimations = false,
-}) => MaterialApp(
+}) => localeApp(
   theme: AppTheme.light,
   home: Builder(
     builder: (context) {

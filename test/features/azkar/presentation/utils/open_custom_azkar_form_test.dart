@@ -7,6 +7,8 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/features/azkar/domain/entities/custom_category_entity.dart';
 import 'package:sana/features/azkar/presentation/utils/open_custom_azkar_form.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('OpenCustomAzkarForm', () {
     testWidgets('reloads when the form returns a saved category', (
@@ -141,7 +143,7 @@ Future<void> _pumpApp(
   addTearDown(router.dispose);
 
   await tester.pumpWidget(
-    MaterialApp.router(
+    localeAppRouter(
       routerConfig: router,
       theme: AppTheme.light,
       builder: (context, child) {

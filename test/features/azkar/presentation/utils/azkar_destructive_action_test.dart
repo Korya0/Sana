@@ -8,6 +8,8 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/features/azkar/presentation/utils/azkar_destructive_action.dart';
 import 'package:toastification/toastification.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AzkarDestructiveAction.run', () {
     testWidgets('returns false and does not run action when cancelled', (
@@ -108,7 +110,7 @@ void main() {
 Future<void> _pump(WidgetTester tester) async {
   await tester.pumpWidget(
     ToastificationWrapper(
-      child: MaterialApp(
+      child: localeApp(
         theme: AppTheme.light,
         builder: (context, child) {
           AppSize.init(context);

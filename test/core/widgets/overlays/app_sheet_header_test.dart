@@ -9,6 +9,8 @@ import 'package:sana/core/widgets/buttons/app_icon_button.dart';
 import 'package:sana/core/widgets/buttons/app_text_button.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppSheetHeader', () {
     Future<void> pumpHeader(
@@ -16,7 +18,7 @@ void main() {
       AppSheetHeader header,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           theme: AppTheme.light,
           builder: (context, child) {
             AppSize.init(context);

@@ -13,23 +13,25 @@ void main() {
     lastUsedAt: DateTime(2026, 11, 17),
   );
 
-  test('saves the item through the repository', () async {
-    final repository = _FakeRepository();
-    final useCase = SaveTasbeehItemUseCase(repository);
+  group('SaveTasbeehItemUseCase', () {
+    test('saves the item through the repository', () async {
+      final repository = _FakeRepository();
+      final useCase = SaveTasbeehItemUseCase(repository);
 
-    final result = await useCase(item);
+      final result = await useCase(item);
 
-    expect(result, isA<Success<void>>());
-    expect(repository.saved, [item]);
-  });
+      expect(result, isA<Success<void>>());
+      expect(repository.saved, [item]);
+    });
 
-  test('passes the repository failure through', () async {
-    final repository = _FakeRepository(fail: true);
-    final useCase = SaveTasbeehItemUseCase(repository);
+    test('passes the repository failure through', () async {
+      final repository = _FakeRepository(fail: true);
+      final useCase = SaveTasbeehItemUseCase(repository);
 
-    final result = await useCase(item);
+      final result = await useCase(item);
 
-    expect(result, isA<FailureResult<void>>());
+      expect(result, isA<FailureResult<void>>());
+    });
   });
 }
 

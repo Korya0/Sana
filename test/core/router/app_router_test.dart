@@ -22,6 +22,8 @@ import 'package:sana/features/azkar/presentation/views/azkar_tasbeeh_home_view.d
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
 import 'package:sana/features/salawat_repeat/presentation/views/salawat_repeat_view.dart';
 
+import '../../helpers/locale_app_harness.dart';
+
 void main() {
   late Directory tempDir;
 
@@ -79,103 +81,105 @@ void main() {
     }
   });
 
-  test('the removed reminders screen is not reachable', () {
-    final paths = _paths(AppRouter.router.configuration.routes);
+  group('AppRouter', () {
+    test('the removed reminders screen is not reachable', () {
+      final paths = _paths(AppRouter.router.configuration.routes);
 
-    expect(paths.where((path) => path.contains('reminder')), isEmpty);
-  });
+      expect(paths.where((path) => path.contains('reminder')), isEmpty);
+    });
 
-  test('qibla is a route and splash is gone', () {
-    final paths = _paths(AppRouter.router.configuration.routes).toList();
+    test('qibla is a route and splash is gone', () {
+      final paths = _paths(AppRouter.router.configuration.routes).toList();
 
-    expect(paths, contains(AppRoutes.qiblaView));
-    expect(paths, isNot(contains('/splash')));
-  });
+      expect(paths, contains(AppRoutes.qiblaView));
+      expect(paths, isNot(contains('/splash')));
+    });
 
-  test('bottom nav tabs match the shell branches in order', () {
-    final shell = AppRouter.router.configuration.routes
-        .whereType<StatefulShellRoute>()
-        .single;
-    final branchPaths = [
-      for (final branch in shell.branches)
-        (branch.routes.single as GoRoute).path,
-    ];
+    test('bottom nav tabs match the shell branches in order', () {
+      final shell = AppRouter.router.configuration.routes
+          .whereType<StatefulShellRoute>()
+          .single;
+      final branchPaths = [
+        for (final branch in shell.branches)
+          (branch.routes.single as GoRoute).path,
+      ];
 
-    expect(branchPaths, [
-      AppRoutes.homeView,
-      AppRoutes.azkarTasbeehHomeView,
-      AppRoutes.settingsView,
-    ]);
-    expect(mainBottomNavTabs, hasLength(branchPaths.length));
-    expect(
-      mainBottomNavTabs.map((tab) => tab.label).toList(),
-      [AppStrings.homeTab, AppStrings.azkarTitle, AppStrings.settingsTab],
-    );
-  });
+      expect(branchPaths, [
+        AppRoutes.homeView,
+        AppRoutes.azkarTasbeehHomeView,
+        AppRoutes.settingsView,
+      ]);
+      expect(mainBottomNavTabs, hasLength(branchPaths.length));
+      expect(
+        mainBottomNavTabs.map((tab) => tab.label).toList(),
+        [AppStrings.homeTab, AppStrings.azkarTitle, AppStrings.settingsTab],
+      );
+    });
 
-  testWidgets('an unknown path reaches the not-found state', (tester) async {
-    AppRouter.router.go('/definitely-unknown');
+    testWidgets('an unknown path reaches the not-found state', (tester) async {
+      AppRouter.router.go('/definitely-unknown');
 
-    await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light,
-        routerConfig: AppRouter.router,
-        builder: (context, child) {
-          AppSize.init(context);
-          return Directionality(
-            textDirection: TextDirection.rtl,
-            child: child ?? const SizedBox.shrink(),
-          );
-        },
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        localeAppRouter(
+          theme: AppTheme.light,
+          routerConfig: AppRouter.router,
+          builder: (context, child) {
+            AppSize.init(context);
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(AppStateView), findsOneWidget);
-    expect(find.text(AppStrings.pageNotFound), findsOneWidget);
+      expect(find.byType(AppStateView), findsOneWidget);
+      expect(find.text(AppStrings.pageNotFound), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
 
-  testWidgets('every declared parameterless path builds its view', (
-    tester,
-  ) async {
-    await _pumpRouter(tester);
+    testWidgets('every declared parameterless path builds its view', (
+      tester,
+    ) async {
+      await _pumpRouter(tester);
 
-    const cases = <(String, Type)>[
-      (AppRoutes.azkarTasbeehHomeView, AzkarTasbeehHomeView),
-      (AppRoutes.settingsView, SettingsView),
-      (AppRoutes.qiblaView, QiblaView),
-      (AppRoutes.salawatRepeatView, SalawatRepeatView),
-      (AppRoutes.homeView, HomeView),
-    ];
-    for (final (path, viewType) in cases) {
-      AppRouter.router.go(path);
+      const cases = <(String, Type)>[
+        (AppRoutes.azkarTasbeehHomeView, AzkarTasbeehHomeView),
+        (AppRoutes.settingsView, SettingsView),
+        (AppRoutes.qiblaView, QiblaView),
+        (AppRoutes.salawatRepeatView, SalawatRepeatView),
+        (AppRoutes.homeView, HomeView),
+      ];
+      for (final (path, viewType) in cases) {
+        AppRouter.router.go(path);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.byType(viewType), findsOneWidget, reason: path);
+      }
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('MainView bottom tabs switch shell branches', (tester) async {
+      await _pumpRouter(tester);
+
+      AppRouter.router.go(AppRoutes.homeView);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(HomeView), findsOneWidget);
+      expect(find.byType(MainView), findsOneWidget);
 
-      expect(find.byType(viewType), findsOneWidget, reason: path);
-    }
+      await tester.tap(find.text(AppStrings.settingsTab));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      expect(find.byType(SettingsView), findsOneWidget);
 
-  testWidgets('MainView bottom tabs switch shell branches', (tester) async {
-    await _pumpRouter(tester);
-
-    AppRouter.router.go(AppRoutes.homeView);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(HomeView), findsOneWidget);
-    expect(find.byType(MainView), findsOneWidget);
-
-    await tester.tap(find.text(AppStrings.settingsTab));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.byType(SettingsView), findsOneWidget);
-
-    await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
   });
 }
 
@@ -184,7 +188,7 @@ void main() {
 Future<void> _pumpRouter(WidgetTester tester) => tester.pumpWidget(
   BlocProvider<ThemeCubit>.value(
     value: sl<ThemeCubit>(),
-    child: MaterialApp.router(
+    child: localeAppRouter(
       theme: AppTheme.light,
       routerConfig: AppRouter.router,
       builder: (context, child) {

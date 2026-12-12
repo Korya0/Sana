@@ -7,6 +7,8 @@ import 'package:sana/core/widgets/app_action_toolbar_divider.dart';
 import 'package:sana/features/azkar/domain/entities/azkar_category_entity.dart';
 import 'package:sana/features/azkar/presentation/widgets/azkar_tasbeeh_home/azkar/azkar_categories_grid.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AzkarCategoriesGrid', () {
     testWidgets('renders toolbar container, dividers, and category labels', (
@@ -89,7 +91,7 @@ Future<void> _pump(
   addTearDown(tester.view.resetDevicePixelRatio);
 
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

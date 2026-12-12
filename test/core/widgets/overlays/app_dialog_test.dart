@@ -9,13 +9,15 @@ import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 Future<void> _pumpDialogOpener(
   WidgetTester tester, {
   required WidgetBuilder builder,
   required void Function(Object? result) onResult,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

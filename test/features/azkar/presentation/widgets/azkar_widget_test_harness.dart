@@ -9,6 +9,8 @@ import 'package:sana/features/azkar/domain/use_cases/get_azkar_tasbeeh_settings_
 import 'package:sana/features/azkar/domain/use_cases/update_azkar_tasbeeh_settings_use_case.dart';
 import 'package:sana/features/azkar/presentation/cubits/azkar_tasbeeh_settings/azkar_tasbeeh_settings_cubit.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 Future<void> pumpAzkarWidget(
   WidgetTester tester,
   Widget child, {
@@ -20,7 +22,7 @@ Future<void> pumpAzkarWidget(
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
-    MaterialApp(
+    localeApp(
       theme: AppTheme.light,
       builder: (context, child) {
         AppSize.init(context);

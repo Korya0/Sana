@@ -32,64 +32,66 @@ import 'package:sana/features/azkar/presentation/cubits/tasbeeh/tasbeeh_cubit.da
 void main() {
   late GetIt container;
 
-  setUp(() {
-    container = GetIt.asNewInstance()
-      ..registerLazySingleton<NotificationNavigation>(
-        () => NotificationNavigation(),
+  group('AzkarDi', () {
+    setUp(() {
+      container = GetIt.asNewInstance()
+        ..registerLazySingleton<NotificationNavigation>(
+          () => NotificationNavigation(),
+        );
+    });
+
+    tearDown(() async {
+      await container.reset();
+    });
+
+    test('registers data sources and repositories', () {
+      setupAzkarDependencies(container);
+
+      expect(container.isRegistered<AzkarLocalDataSource>(), isTrue);
+      expect(container.isRegistered<CustomCategoryLocalDataSource>(), isTrue);
+      expect(container.isRegistered<TasbeehLocalDataSource>(), isTrue);
+      expect(container.isRegistered<AzkarReminderLocalDataSource>(), isTrue);
+      expect(container.isRegistered<AzkarRepository>(), isTrue);
+      expect(container.isRegistered<CustomCategoryRepository>(), isTrue);
+      expect(
+        container.isRegistered<AzkarTasbeehSettingsRepository>(),
+        isTrue,
       );
-  });
+      expect(container.isRegistered<TasbeehRepository>(), isTrue);
+      expect(container.isRegistered<AzkarReminderRepository>(), isTrue);
+      expect(container.isRegistered<AzkarReminderCleaner>(), isTrue);
+    });
 
-  tearDown(() async {
-    await container.reset();
-  });
+    test('registers every use case', () {
+      setupAzkarDependencies(container);
 
-  test('registers data sources and repositories', () {
-    setupAzkarDependencies(container);
+      expect(container.isRegistered<GetAzkarCategoriesUseCase>(), isTrue);
+      expect(container.isRegistered<GetCustomCategoriesUseCase>(), isTrue);
+      expect(container.isRegistered<SaveCustomCategoryUseCase>(), isTrue);
+      expect(container.isRegistered<DeleteCustomCategoryUseCase>(), isTrue);
+      expect(container.isRegistered<GetZikrsByCategoryUseCase>(), isTrue);
+      expect(
+        container.isRegistered<GetAzkarTasbeehSettingsUseCase>(),
+        isTrue,
+      );
+      expect(
+        container.isRegistered<UpdateAzkarTasbeehSettingsUseCase>(),
+        isTrue,
+      );
+      expect(container.isRegistered<GetTasbeehItemsUseCase>(), isTrue);
+      expect(container.isRegistered<SaveTasbeehItemUseCase>(), isTrue);
+      expect(container.isRegistered<DeleteTasbeehItemUseCase>(), isTrue);
+    });
 
-    expect(container.isRegistered<AzkarLocalDataSource>(), isTrue);
-    expect(container.isRegistered<CustomCategoryLocalDataSource>(), isTrue);
-    expect(container.isRegistered<TasbeehLocalDataSource>(), isTrue);
-    expect(container.isRegistered<AzkarReminderLocalDataSource>(), isTrue);
-    expect(container.isRegistered<AzkarRepository>(), isTrue);
-    expect(container.isRegistered<CustomCategoryRepository>(), isTrue);
-    expect(
-      container.isRegistered<AzkarTasbeehSettingsRepository>(),
-      isTrue,
-    );
-    expect(container.isRegistered<TasbeehRepository>(), isTrue);
-    expect(container.isRegistered<AzkarReminderRepository>(), isTrue);
-    expect(container.isRegistered<AzkarReminderCleaner>(), isTrue);
-  });
+    test('registers every cubit', () {
+      setupAzkarDependencies(container);
 
-  test('registers every use case', () {
-    setupAzkarDependencies(container);
-
-    expect(container.isRegistered<GetAzkarCategoriesUseCase>(), isTrue);
-    expect(container.isRegistered<GetCustomCategoriesUseCase>(), isTrue);
-    expect(container.isRegistered<SaveCustomCategoryUseCase>(), isTrue);
-    expect(container.isRegistered<DeleteCustomCategoryUseCase>(), isTrue);
-    expect(container.isRegistered<GetZikrsByCategoryUseCase>(), isTrue);
-    expect(
-      container.isRegistered<GetAzkarTasbeehSettingsUseCase>(),
-      isTrue,
-    );
-    expect(
-      container.isRegistered<UpdateAzkarTasbeehSettingsUseCase>(),
-      isTrue,
-    );
-    expect(container.isRegistered<GetTasbeehItemsUseCase>(), isTrue);
-    expect(container.isRegistered<SaveTasbeehItemUseCase>(), isTrue);
-    expect(container.isRegistered<DeleteTasbeehItemUseCase>(), isTrue);
-  });
-
-  test('registers every cubit', () {
-    setupAzkarDependencies(container);
-
-    expect(container.isRegistered<AzkarCategoriesCubit>(), isTrue);
-    expect(container.isRegistered<CustomAzkarCubit>(), isTrue);
-    expect(container.isRegistered<AzkarCubit>(), isTrue);
-    expect(container.isRegistered<AzkarTasbeehSettingsCubit>(), isTrue);
-    expect(container.isRegistered<AzkarRemindersCubit>(), isTrue);
-    expect(container.isRegistered<TasbeehCubit>(), isTrue);
+      expect(container.isRegistered<AzkarCategoriesCubit>(), isTrue);
+      expect(container.isRegistered<CustomAzkarCubit>(), isTrue);
+      expect(container.isRegistered<AzkarCubit>(), isTrue);
+      expect(container.isRegistered<AzkarTasbeehSettingsCubit>(), isTrue);
+      expect(container.isRegistered<AzkarRemindersCubit>(), isTrue);
+      expect(container.isRegistered<TasbeehCubit>(), isTrue);
+    });
   });
 }

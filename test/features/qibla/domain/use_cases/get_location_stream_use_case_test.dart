@@ -8,26 +8,28 @@ import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
 import 'package:sana/features/qibla/domain/use_cases/get_location_stream_use_case.dart';
 
 void main() {
-  test('delegates and emits locations', () async {
-    final repository = _FakeRepository();
+  group('GetLocationStreamUseCase', () {
+    test('delegates and emits locations', () async {
+      final repository = _FakeRepository();
 
-    final result = await GetLocationStreamUseCase(repository)().first;
+      final result = await GetLocationStreamUseCase(repository)().first;
 
-    final success = result as Success<QiblaLocation>;
-    expect(success.data.latitude, 21.4225);
-    expect(success.data.longitude, 39.8262);
-    expect(repository.callCount, 1);
-  });
+      final success = result as Success<QiblaLocation>;
+      expect(success.data.latitude, 21.4225);
+      expect(success.data.longitude, 39.8262);
+      expect(repository.callCount, 1);
+    });
 
-  test('passes failure results through', () async {
-    final repository = _FakeRepository(failing: true);
+    test('passes failure results through', () async {
+      final repository = _FakeRepository(failing: true);
 
-    final result = await GetLocationStreamUseCase(repository)().first;
+      final result = await GetLocationStreamUseCase(repository)().first;
 
-    final failure = result as FailureResult<QiblaLocation>;
-    expect(failure.failure, isA<LocationFailure>());
-    expect(failure.failure.message, 'stream failure');
-    expect(repository.callCount, 1);
+      final failure = result as FailureResult<QiblaLocation>;
+      expect(failure.failure, isA<LocationFailure>());
+      expect(failure.failure.message, 'stream failure');
+      expect(repository.callCount, 1);
+    });
   });
 }
 

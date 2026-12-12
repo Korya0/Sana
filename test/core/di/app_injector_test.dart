@@ -54,50 +54,55 @@ void main() {
     }
   });
 
-  setUp(() {
-    container = GetIt.asNewInstance();
-  });
+  group('AppInjector', () {
+    setUp(() {
+      container = GetIt.asNewInstance();
+    });
 
-  tearDown(() async {
-    await container.reset();
-  });
+    tearDown(() async {
+      await container.reset();
+    });
 
-  test('setupCoreDependencies registers the core services', () async {
-    await setupCoreDependencies(container);
+    test('setupCoreDependencies registers the core services', () async {
+      await setupCoreDependencies(container);
 
-    expect(container.isRegistered<AppLogger>(), isTrue);
-    expect(container.isRegistered<AppKeyValueStore>(), isTrue);
-    expect(container.isRegistered<HiveKeyValueStore>(), isTrue);
-    expect(container.isRegistered<NotificationNavigation>(), isTrue);
-    expect(container.isRegistered<NotificationPlatform>(), isTrue);
-    expect(container.isRegistered<NotificationStore>(), isTrue);
-    expect(container.isRegistered<NotificationService>(), isTrue);
-    expect(container.isRegistered<LocationService>(), isTrue);
-    expect(container.isRegistered<MicrophonePermissionService>(), isTrue);
-    expect(container.isRegistered<VolumeButtonsService>(), isTrue);
-    expect(container.isRegistered<AppIconService>(), isTrue);
-    expect(container.isRegistered<AppRouteObserver>(), isTrue);
-    expect(container.isRegistered<ThemeCubit>(), isTrue);
-  });
+      expect(container.isRegistered<AppLogger>(), isTrue);
+      expect(container.isRegistered<AppKeyValueStore>(), isTrue);
+      expect(container.isRegistered<HiveKeyValueStore>(), isTrue);
+      expect(container.isRegistered<NotificationNavigation>(), isTrue);
+      expect(container.isRegistered<NotificationPlatform>(), isTrue);
+      expect(container.isRegistered<NotificationStore>(), isTrue);
+      expect(container.isRegistered<NotificationService>(), isTrue);
+      expect(container.isRegistered<LocationService>(), isTrue);
+      expect(container.isRegistered<MicrophonePermissionService>(), isTrue);
+      expect(container.isRegistered<VolumeButtonsService>(), isTrue);
+      expect(container.isRegistered<AppIconService>(), isTrue);
+      expect(container.isRegistered<AppRouteObserver>(), isTrue);
+      expect(container.isRegistered<ThemeCubit>(), isTrue);
+    });
 
-  test('setupCoreDependencies registers the feature cubits', () async {
-    await setupCoreDependencies(container);
+    test('setupCoreDependencies registers the feature cubits', () async {
+      await setupCoreDependencies(container);
 
-    expect(container.isRegistered<TasbeehCubit>(), isTrue);
-    expect(container.isRegistered<QiblaCubit>(), isTrue);
-    expect(container.isRegistered<QuranCubit>(), isTrue);
-    expect(container.isRegistered<SalawatRepeatCubit>(), isTrue);
-  });
+      expect(container.isRegistered<TasbeehCubit>(), isTrue);
+      expect(container.isRegistered<QiblaCubit>(), isTrue);
+      expect(container.isRegistered<QuranCubit>(), isTrue);
+      expect(container.isRegistered<SalawatRepeatCubit>(), isTrue);
+    });
 
-  test('core singletons resolve and the store round-trips', () async {
-    await setupCoreDependencies(container);
+    test('core singletons resolve and the store round-trips', () async {
+      await setupCoreDependencies(container);
 
-    expect(container<AppLogger>(), isA<AppLogger>());
-    expect(container<NotificationNavigation>(), isA<NotificationNavigation>());
-    expect(container<ThemeCubit>(), isA<ThemeCubit>());
+      expect(container<AppLogger>(), isA<AppLogger>());
+      expect(
+        container<NotificationNavigation>(),
+        isA<NotificationNavigation>(),
+      );
+      expect(container<ThemeCubit>(), isA<ThemeCubit>());
 
-    final store = container<AppKeyValueStore>();
-    await store.write<String>('di_test_key', 'di_test_value');
-    expect(store.read<String>('di_test_key'), 'di_test_value');
+      final store = container<AppKeyValueStore>();
+      await store.write<String>('di_test_key', 'di_test_value');
+      expect(store.read<String>('di_test_key'), 'di_test_value');
+    });
   });
 }

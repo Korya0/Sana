@@ -8,26 +8,28 @@ import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
 import 'package:sana/features/qibla/domain/use_cases/get_compass_stream_use_case.dart';
 
 void main() {
-  test('delegates and emits compass data', () async {
-    final repository = _FakeRepository();
+  group('GetCompassStreamUseCase', () {
+    test('delegates and emits compass data', () async {
+      final repository = _FakeRepository();
 
-    final result = await GetCompassStreamUseCase(repository)().first;
+      final result = await GetCompassStreamUseCase(repository)().first;
 
-    final success = result as Success<CompassSensorData>;
-    expect(success.data.heading, 33.0);
-    expect(success.data.tilt, 4.0);
-    expect(repository.callCount, 1);
-  });
+      final success = result as Success<CompassSensorData>;
+      expect(success.data.heading, 33.0);
+      expect(success.data.tilt, 4.0);
+      expect(repository.callCount, 1);
+    });
 
-  test('passes failure results through', () async {
-    final repository = _FakeRepository(failing: true);
+    test('passes failure results through', () async {
+      final repository = _FakeRepository(failing: true);
 
-    final result = await GetCompassStreamUseCase(repository)().first;
+      final result = await GetCompassStreamUseCase(repository)().first;
 
-    final failure = result as FailureResult<CompassSensorData>;
-    expect(failure.failure, isA<SensorFailure>());
-    expect(failure.failure.message, 'stream failure');
-    expect(repository.callCount, 1);
+      final failure = result as FailureResult<CompassSensorData>;
+      expect(failure.failure, isA<SensorFailure>());
+      expect(failure.failure.message, 'stream failure');
+      expect(repository.callCount, 1);
+    });
   });
 }
 

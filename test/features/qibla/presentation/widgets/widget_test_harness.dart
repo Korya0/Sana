@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/app_theme.dart';
 
+import '../../../../helpers/locale_app_harness.dart';
+
 Future<void> pumpQiblaWidget(
   WidgetTester tester,
   Widget child, {
@@ -29,12 +31,12 @@ Future<void> pumpQiblaWidget(
 
   await tester.pumpWidget(
     router == null
-        ? MaterialApp(
+        ? localeApp(
             theme: AppTheme.light,
             builder: appBuilder,
             home: Scaffold(body: child),
           )
-        : MaterialApp.router(
+        : localeAppRouter(
             theme: AppTheme.light,
             builder: appBuilder,
             routerConfig: router,

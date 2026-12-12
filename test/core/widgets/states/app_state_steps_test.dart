@@ -4,11 +4,13 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/states/app_state_steps.dart';
 
+import '../../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppStateSteps', () {
     testWidgets('renders step numbers and texts', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        localeApp(
           theme: AppTheme.light,
           builder: (context, child) {
             AppSize.init(context);

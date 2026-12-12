@@ -5,6 +5,8 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_selection_mark.dart';
 
+import '../../helpers/locale_app_harness.dart';
+
 void main() {
   group('AppSelectionMark', () {
     testWidgets('a chosen row shows the filled circle with a check', (
@@ -37,7 +39,7 @@ void main() {
 
 Future<void> _pump(WidgetTester tester, {required bool isSelected}) =>
     tester.pumpWidget(
-      MaterialApp(
+      localeApp(
         theme: AppTheme.light,
         builder: (context, child) {
           AppSize.init(context);
