@@ -12,6 +12,7 @@ void main() {
     test('each subtype is a Failure with its own message', () {
       const failures = <Failure>[
         CacheFailure(message: 'cache'),
+        NetworkFailure(message: 'network'),
         LocationFailure(message: 'location'),
         SensorFailure(message: 'sensor'),
         PermissionFailure(message: 'permission'),
@@ -21,13 +22,22 @@ void main() {
 
       expect(
         failures.map((f) => f.message),
-        ['cache', 'location', 'sensor', 'permission', 'general', 'unknown'],
+        [
+          'cache',
+          'network',
+          'location',
+          'sensor',
+          'permission',
+          'general',
+          'unknown',
+        ],
       );
     });
 
     test('sealed switch is exhaustive over the subtypes', () {
       String label(Failure failure) => switch (failure) {
         CacheFailure() => 'cache',
+        NetworkFailure() => 'network',
         LocationFailure() => 'location',
         SensorFailure() => 'sensor',
         PermissionFailure() => 'permission',
@@ -36,6 +46,7 @@ void main() {
       };
 
       expect(label(const CacheFailure(message: 'x')), 'cache');
+      expect(label(const NetworkFailure(message: 'x')), 'network');
       expect(label(const LocationFailure(message: 'x')), 'location');
       expect(label(const SensorFailure(message: 'x')), 'sensor');
       expect(label(const PermissionFailure(message: 'x')), 'permission');

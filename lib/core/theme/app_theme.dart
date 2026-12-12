@@ -4,6 +4,7 @@ import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/colors/colors_dark.dart';
 import 'package:sana/core/theme/colors/colors_light.dart';
 import 'package:sana/core/theme/extensions/app_colors.dart';
+import 'package:sana/core/theme/extensions/maktaba_reader_colors.dart';
 import 'package:sana/core/theme/fonts/app_fonts_family.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 
@@ -13,6 +14,7 @@ class AppTheme {
   static ThemeData get light => _buildTheme(
     brightness: Brightness.light,
     colors: AppColors.light,
+    readerColors: MaktabaReaderColors.light,
     inversePrimary: AppColorsDark.primary,
     surfaceContainerLowest: AppColorsLight.secondaryScaffoldBackgroundColor,
     surfaceContainer: AppColorsLight.scaffoldBackgroundColor,
@@ -23,6 +25,7 @@ class AppTheme {
   static ThemeData get dark => _buildTheme(
     brightness: Brightness.dark,
     colors: AppColors.dark,
+    readerColors: MaktabaReaderColors.dark,
     inversePrimary: AppColorsLight.primary,
     surfaceContainerLowest: AppColorsDark.scaffoldBackgroundColor,
     surfaceContainer: AppColorsDark.secondaryScaffoldBackgroundColor,
@@ -35,6 +38,7 @@ class AppTheme {
   static ThemeData _buildTheme({
     required Brightness brightness,
     required AppColors colors,
+    required MaktabaReaderColors readerColors,
     required Color inversePrimary,
     required Color surfaceContainerLowest,
     required Color surfaceContainer,
@@ -94,6 +98,6 @@ class AppTheme {
       surfaceDim: colors.surfaceDisabled,
       surfaceBright: colors.secondaryScaffoldBackgroundColor,
     ),
-    extensions: [colors],
+    extensions: [colors, readerColors],
   );
 }

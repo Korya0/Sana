@@ -5,6 +5,7 @@ import 'package:sana/core/di/app_injector.dart';
 import 'package:sana/core/router/app_route_observer.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/router/features/azkar_tasbeeh_router.dart';
+import 'package:sana/core/router/features/maktaba_router.dart';
 import 'package:sana/core/router/features/quran_router.dart';
 import 'package:sana/core/router/views/home_view.dart';
 import 'package:sana/core/router/views/settings_view.dart';
@@ -34,6 +35,9 @@ abstract final class AppRouter {
 
       // Quran reader
       ...quranRoutes,
+
+      // Maktaba books screen and reader
+      ...maktabaRoutes,
 
       // Qibla routes
       GoRoute(

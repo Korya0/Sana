@@ -4,12 +4,16 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/extensions/app_colors.dart';
+import 'package:sana/core/theme/extensions/maktaba_reader_colors.dart';
 
 enum AppSizeClass { compact, medium, expanded, large }
 
 extension ContextExtension on BuildContext {
   // AppTheme always registers the AppColors extension.
   AppColors get color => Theme.of(this).extension<AppColors>()!;
+  // AppTheme always registers the MaktabaReaderColors extension.
+  MaktabaReaderColors get readerColors =>
+      Theme.of(this).extension<MaktabaReaderColors>()!;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
 
   // System UI

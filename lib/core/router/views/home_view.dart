@@ -4,6 +4,7 @@ import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/utils/context_extension.dart';
 import 'package:sana/core/widgets/layout/app_content_width.dart';
+import 'package:sana/features/maktaba/presentation/widgets/common/maktaba_home_card.dart';
 import 'package:sana/features/salawat_repeat/presentation/widgets/home/salawat_repeat_home_card.dart';
 
 // Temporarily in core/router until a shell feature hosts it: it depends
@@ -25,6 +26,14 @@ class HomeView extends StatelessWidget {
             sliver: SliverToBoxAdapter(
               child: AppContentWidth(child: readingSection),
             ),
+          ),
+        ),
+
+        // Maktaba library card: the books being read and its two shortcuts
+        SliverPadding(
+          padding: AppSize.shp.copyWith(top: AppSize.p12),
+          sliver: const SliverToBoxAdapter(
+            child: AppContentWidth(child: MaktabaHomeCard()),
           ),
         ),
 

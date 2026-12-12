@@ -1,16 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/constants/app_strings.dart';
+import 'package:sana/core/di/features/maktaba_di.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/router/views/home_view.dart';
+import 'package:sana/core/services/local_storage/app_key_value_store.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/app_pressable.dart';
+import 'package:sana/features/maktaba/data/data_sources/maktaba_catalog_data_source.dart';
+import 'package:sana/features/maktaba/domain/entities/book_entity.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_reading_section.dart';
 
+import '../../../helpers/fake_app_key_value_store.dart';
 import '../../../helpers/locale_app_harness.dart';
-import '../../../helpers/scroll_assertions.dart';
+
+// The library card on the home reads the catalog through the container, so the
+// home needs the feature registered; an empty catalog keeps the card in its
+// empty state and the test focused on the home layout.
+class _EmptyCatalogDataSource implements MaktabaCatalogDataSource {
+  @override
+  Future<List<BookEntity>> loadCatalog() async => <BookEntity>[];
+}
+
+void _registerMaktaba() {
+  final container = GetIt.instance;
+  container.reset();
+  container.registerSingleton<AppKeyValueStore>(FakeAppKeyValueStore());
+  setupMaktabaDependencies(container);
+  // The card only needs the catalog; an empty one keeps it in its empty state.
+  container
+    ..unregister<MaktabaCatalogDataSource>()
+    ..registerSingleton<MaktabaCatalogDataSource>(_EmptyCatalogDataSource());
+}
 
 GoRouter _router() => GoRouter(
   initialLocation: '/',
@@ -88,6 +112,9 @@ void _expectScrollable(WidgetTester tester, String reason) {
 }
 
 void main() {
+  setUp(_registerMaktaba);
+  tearDown(GetIt.instance.reset);
+
   group('HomeView', () {
     testWidgets('home renders the reading section', (tester) async {
       await _pumpHome(tester, size: const Size(400, 900), topInset: 0);
@@ -103,14 +130,16 @@ void main() {
     ]) {
       for (final inset in [0.0, 47.0]) {
         testWidgets(
-          'home does not scroll at ${size.width.toInt()} with $inset top inset',
+          'home keeps a working scroll at ${size.width.toInt()} with $inset top inset',
           (tester) async {
             await _pumpHome(tester, size: size, topInset: inset);
-            expectNoExtraScroll(
+            // The library card now sits between the reading section and the
+            // salawat card, so the home scrolls instead of fitting.
+            _expectScrollable(
               tester,
-              reason: 'home content fits',
-              axis: AxisDirection.down,
+              'home stays scrollable at ${size.width.toInt()}',
             );
+            expect(tester.takeException(), isNull);
           },
         );
       }
@@ -123,11 +152,8 @@ void main() {
         topInset: 47,
         textScaler: const TextScaler.linear(1.5),
       );
-      expectNoExtraScroll(
-        tester,
-        reason: 'home content fits',
-        axis: AxisDirection.down,
-      );
+      _expectScrollable(tester, 'home stays scrollable at 1.5 text scale');
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('home content scrolls when it genuinely overflows', (

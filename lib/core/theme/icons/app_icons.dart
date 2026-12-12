@@ -73,4 +73,21 @@ class AppIcons {
   static const IconData funeral = SolarIconsBold.heartBroken;
   static const IconData travel = SolarIconsBold.plane;
   static const IconData openingSupplication = FlutterIslamicIcons.solidSajadah;
+
+  // Maktaba
+  static const IconData maktaba = SolarIconsBold.library;
+  static const IconData dropdown = SolarIconsBold.altArrowDown;
+  static const IconData maktabaSearch = SolarIconsBold.magnifier;
+  static const IconData maktabaFontSize = SolarIconsBold.text;
+  static const IconData maktabaTafsir = SolarIconsBold.notebook;
+  static const IconData maktabaHadith = SolarIconsBold.documentText;
+  static const IconData maktabaFiqh = SolarIconsBold.scale;
+  static const IconData maktabaAqeedah = SolarIconsBold.lightbulb;
+  static const IconData maktabaSeerah = FlutterIslamicIcons.solidMosque;
+  static const IconData maktabaTarajim = SolarIconsBold.usersGroupRounded;
+  static const IconData maktabaHistory = SolarIconsBold.history;
+  static const IconData maktabaLanguage = SolarIconsBold.translation;
+  static const IconData maktabaAdab = SolarIconsBold.penNewSquare;
+  static const IconData maktabaAkhlaq = SolarIconsBold.heart;
+  static const IconData maktabaTurath = SolarIconsBold.archive;
 }

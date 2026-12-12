@@ -19,4 +19,12 @@ abstract final class AppRoutes {
 
   // Salawat repeat
   static const String salawatRepeatView = '/salawat-repeat';
+
+  // Maktaba
+  static const String maktabaView = '/maktaba';
+  static const String maktabaBookIdParam = 'bookId';
+  static const String maktabaSectionParam = 'section';
+  static const String maktabaSectionNumberParam = 'sectionNumber';
+  static const String maktabaOffsetParam = 'offset';
+  static const String maktabaReaderView = '/maktaba/read/:$maktabaBookIdParam';
 }

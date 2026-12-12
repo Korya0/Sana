@@ -31,4 +31,12 @@ class AppStorageKeys {
 
   // Qibla
   static const String qiblaHelpSeen = 'qibla_help_seen';
+
+  // Maktaba
+  static const String maktabaUseJsDelivr = 'maktaba_use_jsdelivr';
+  static const String maktabaHideShia = 'maktaba_hide_shia';
+  static const String maktabaRecentBookIds = 'maktaba_recent_book_ids';
+  static const String maktabaReaderFontSize = 'maktaba_reader_font_size';
+  static const String maktabaReadingPositions = 'maktaba_reading_positions';
+  static const String maktabaBookmarks = 'maktaba_bookmarks';
 }

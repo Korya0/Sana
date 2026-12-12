@@ -362,6 +362,66 @@ class AppStrings {
   static const String salawatRepeatCustomWindowInvalid =
       'وقت البداية ووقت النهاية يجب أن يكونا مختلفين.';
 
+  // Maktaba
+  static const String maktabaTitle = 'المكتبة الإسلامية';
+  static const String maktabaContinue = 'أكمل';
+  static const String maktabaIndex = 'فهرس';
+  static const String maktabaBookmarks = 'فواصل';
+  static const String maktabaMyBooks = 'كتبي';
+  static const String maktabaAllBooks = 'الكل';
+  static const String maktabaSearchHint = 'ابحث بعنوان الكتاب أو المؤلف';
+  static const String maktabaLoadError = 'تعذّر تحميل المكتبة';
+  static const String maktabaBooksLoadError = 'تعذّر تحميل الكتب';
+  static const String maktabaOffline = 'لا يوجد اتصال بالإنترنت';
+  static const String maktabaNoBooks = 'لا توجد كتب في هذا التصنيف';
+  static const String maktabaNoStartedBooks = 'لم تبدأ قراءة أي كتاب بعد';
+  static const String maktabaReaderEmpty = 'لا يوجد نص في هذا الموضع';
+  static const String maktabaDetails = 'التفاصيل';
+  static const String maktabaBookmark = 'فاصل';
+  static const String maktabaBookmarkSaved = 'فاصل محفوظ';
+  static const String maktabaCollapse = 'طي';
+  static const String maktabaContinueReading = 'أكمل قراءة';
+  static const String maktabaSectionsTitle = 'أقسام الكتاب';
+  // Heading prefix that opens a section in the contents tree
+  static const String maktabaContentsSectionPrefix = 'كتاب';
+  static const String maktabaContentsLooseTitle = 'مقدمة الكتاب';
+  static const String maktabaNoSections = 'لا توجد أقسام لهذا الكتاب';
+  static const String maktabaEndOfBook = 'تمّ الكتاب';
+  static const String maktabaBackToBooks = 'العودة إلى الفهرس';
+  static const String maktabaFontPreview = 'الحمد لله رب العالمين';
+  static const String maktabaBookmarksEmpty = 'لم تحفظ فاصلًا بعد';
+  static const String maktabaBookmarksHint =
+      'اضغط «فاصل» في القارئ لحفظ صفحتك.';
+  static const String maktabaRemoveStartedDialogTitle =
+      'إزالة من متابعة القراءة؟';
+  static const String maktabaRemove = 'إزالة';
+  static const String maktabaBookmarkAdded = 'حُفظ الفاصل';
+  static const String maktabaBookmarkRemoved = 'أُلغي الفاصل';
+  static const String maktabaBookmarkSaveError = 'تعذّر حفظ الفاصل';
+  static const String maktabaFontSizeSaveError = 'تعذّر حفظ حجم الخط';
+  static String maktabaRemoveStartedMessage(String title) =>
+      'ستُزال «$title» من القائمة، ويبقى موضع القراءة محفوظًا.';
+  static String maktabaAuthorDeath(int year) => 'ت $yearهـ';
+  static String maktabaChaptersCount(int count) => '$count باب';
+  static String maktabaOpenBook(String title) => 'فتح «$title»';
+  static String maktabaBookProgress(int percent) => 'أُنجز $percent٪';
+  static String maktabaBookmarkPage(int page) => 'صفحة $page';
+  static String maktabaFontSizeValue(int size) => '$size';
+  static String maktabaInfoSource(String source) => 'المصدر: $source';
+  static String maktabaInfoLicense(String license) => 'الترخيص: $license';
+
+  // Maktaba categories
+  static const String maktabaCategoryHadith = 'حديث';
+  static const String maktabaCategoryFiqh = 'فقه';
+  static const String maktabaCategoryAqeedah = 'عقيدة';
+  static const String maktabaCategorySeerah = 'سيرة';
+  static const String maktabaCategoryTarajim = 'تراجم';
+  static const String maktabaCategoryHistory = 'تاريخ';
+  static const String maktabaCategoryLanguage = 'لغة';
+  static const String maktabaCategoryAdab = 'أدب';
+  static const String maktabaCategoryAkhlaq = 'أخلاق';
+  static const String maktabaCategoryTurath = 'تراث';
+
   // Help
   static const String helpGuide = 'الإرشادات';
   static const String helpGotIt = 'فهمت';

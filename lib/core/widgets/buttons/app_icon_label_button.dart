@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_sizes.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/context_extension.dart';
@@ -21,6 +22,7 @@ class AppIconLabelButton extends StatelessWidget {
     this.iconSize,
     this.minWidth,
     this.isFilled = true,
+    this.fitsLabel = false,
   }) : assert((icon == null) != (iconWidget == null)),
        assert(iconSize == null || iconSize >= 0),
        assert(labelFontSize == null || labelFontSize >= 0),
@@ -38,6 +40,10 @@ class AppIconLabelButton extends StatelessWidget {
   final double? iconSize;
   final double? minWidth;
   final bool isFilled;
+
+  /// Shrinks the label to the button instead of scrolling it, for toolbars
+  /// that must show every label in full at phone widths.
+  final bool fitsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -93,14 +99,28 @@ class AppIconLabelButton extends StatelessWidget {
             SizedBox(
               height: AppSize.h18,
               child: Center(
-                child: AppMarqueeText(
-                  text: label,
-                  style: AppTextStyles.withOverrides(
-                    defaultLabelStyle,
-                    color: labelColor,
-                    fontSize: labelFontSize,
-                  ),
-                ),
+                child: fitsLabel
+                    ? FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: AppConstants.maxOneLine,
+                          softWrap: false,
+                          style: AppTextStyles.withOverrides(
+                            defaultLabelStyle,
+                            color: labelColor,
+                            fontSize: labelFontSize,
+                          ),
+                        ),
+                      )
+                    : AppMarqueeText(
+                        text: label,
+                        style: AppTextStyles.withOverrides(
+                          defaultLabelStyle,
+                          color: labelColor,
+                          fontSize: labelFontSize,
+                        ),
+                      ),
               ),
             ),
           ],

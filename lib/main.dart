@@ -8,7 +8,6 @@ import 'package:sana/core/utils/app_logger.dart';
 import 'package:sana/sana_app.dart';
 import 'package:sana/startup_failure_app.dart';
 
-
 // App entry
 Future<void> main() async {
   // Unexpected errors, installed before initialization so startup errors are

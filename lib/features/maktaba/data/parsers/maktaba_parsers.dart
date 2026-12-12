@@ -1,0 +1,3 @@
+export 'package:sana/features/maktaba/data/parsers/maktaba_catalog_parser.dart';
+export 'package:sana/features/maktaba/data/parsers/maktaba_hadith_parser.dart';
+export 'package:sana/features/maktaba/data/parsers/maktaba_openiti_parser.dart';

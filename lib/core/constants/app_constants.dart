@@ -75,4 +75,25 @@ class AppConstants {
   // Help illustration checkmark scale (shared by the qibla and quran
   // help flows, so it is cross-feature rather than qibla tuning)
   static const double helpCheckmarkStartScale = 0.8;
+
+  // Maktaba
+  // Cover width/height ratio of the drawn book cover.
+  static const double maktabaCoverAspectRatio = 0.72;
+  // Started books listed inside the home card.
+  static const int maktabaHomeCardBooksLimit = 6;
+  // Stored recent book ids, capped so the list never grows unbounded.
+  static const int maktabaRecentBooksStoredLimit = 20;
+  // Rows the home card shows before the list scrolls; the last one is cut off
+  // by the card edge so the scroll is visible.
+  static const double maktabaHomeCardVisibleRows = 3.4;
+  // Scroll cache ahead of the reader viewport so heavy pages build early.
+  static const double maktabaScrollCacheExtent = 1200;
+  // Loading skeletons mirror the real layouts without measuring the device.
+  static const int maktabaSkeletonBookCount = 4;
+  static const int maktabaSkeletonCategoryCount = 5;
+  static const int maktabaSkeletonLineCount = 3;
+  // Reader font slider steps between the min and max size.
+  static const int maktabaFontSizeDivisions = 6;
+  // Reader progress is stored as a 0-1 fraction of the document.
+  static const int maktabaProgressPercentScale = 100;
 }
